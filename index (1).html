@@ -89,11 +89,11 @@ footer { margin-top: 30px; color: var(--muted); font-size: .88rem; display: flex
       <div class="body"><h2>Cờ vua</h2><p>Đấu máy, hai người và học khai cuộc.</p><div class="tags"><span class="tag">Đấu máy</span><span class="tag">Học cờ</span></div></div>
     </div>
 
-    <div class="card soon" aria-disabled="true">
-      <span class="ribbon">Sắp ra mắt</span>
+    <a class="card" href="caro/" id="cCaro">
+      <span class="ribbon live" id="crRib">Chơi được</span>
       <div class="art caro"><svg viewBox="0 0 200 200" aria-hidden="true"><g stroke="#cfeee6" stroke-width="3" opacity=".7"><path d="M20 70H180M20 130H180M70 20V180M130 20V180"/></g><g stroke="#ff7a1a" stroke-width="12" stroke-linecap="round"><path d="M32 32l26 26M58 32L32 58"/><path d="M142 142l26 26M168 142l-26 26"/></g><circle cx="100" cy="100" r="17" fill="none" stroke="#f6d11a" stroke-width="12"/></svg></div>
-      <div class="body"><h2>Caro</h2><p>Năm quân liền hàng, đấu máy nhiều mức.</p><div class="tags"><span class="tag">Đấu máy</span><span class="tag">2 người</span></div></div>
-    </div>
+      <div class="body"><h2>Caro</h2><p>Năm quân liền hàng: đấu máy năm mức, hai người, học các đòn 3-3, 4-3, 4-4 và giải thế cờ.</p><div class="tags"><span class="tag">Đấu máy</span><span class="tag">2 người</span><span class="tag">Học cờ</span><span class="tag">Thế cờ</span></div><div class="go">Vào Caro →</div></div>
+    </a>
 
     <div class="card soon" aria-disabled="true">
       <span class="ribbon">Sắp ra mắt</span>
@@ -115,6 +115,8 @@ footer { margin-top: 30px; color: var(--muted); font-size: .88rem; display: flex
   window.addEventListener('online', upd); window.addEventListener('offline', upd); upd();
   var s = lsGet('xq.save.play', null) || lsGet('xq.save.two', null);
   if (s && s.moves && s.moves.length) { var r = document.getElementById('xqRib'); r.textContent = 'Có ván dang dở'; }
+  var sc = lsGet('cr.save.play', null) || lsGet('cr.save.two', null);
+  if (sc && sc.moves && sc.moves.length) document.getElementById('crRib').textContent = 'Có ván dang dở';
   var ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   var standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
   if (ios && !standalone) document.getElementById('iosHint').hidden = false;
