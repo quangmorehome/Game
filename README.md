@@ -1,18 +1,5 @@
-# Phòng game
+# Luyện Rubik 20 giây
 
-Trang tổng hợp các trò chơi chạy thẳng trong trình duyệt, dùng được ngoại tuyến (PWA).
+Trang luyện Rubik (CFOP, OLL/PLL/F2L, bấm giờ, giải khối thật bằng camera). Một trang tĩnh, chạy được ngoại tuyến như ứng dụng (PWA).
 
-- `rubik/`: Luyện Rubik 20 giây (công thức CFOP, bấm giờ, ôn tập, giải khối thật bằng camera)
-- `xiangqi/`: Cờ tướng (đấu máy nhiều mức, 2 người, học cờ, giải thế cờ)
-- `caro/`: Caro 15x15 (đấu máy, 2 người, học các đòn đôi, giải thế cờ)
-- `chess/`: Cờ vua đủ luật (nhập thành, bắt tốt qua đường, phong cấp), đấu máy 5 mức, 2 người, học luật, 9 khai cuộc, 100 thế chiếu bí
-- `tycoon/`: Cờ tỷ phú bàn 3D (3 góc nhìn) bản đồ Việt Nam (mua đất, xây nhà, đấu giá, thế chấp, nhà tù, thẻ; đấu 1–3 máy, 2–4 người một máy, trao đổi đất, học chơi)
-- `tala/`: Tá lả (Phỏm) 52 lá: đấu 1–3 máy, ăn bài, hạ phỏm, gửi bài, ù, tính điểm nhiều ván, học chơi
-
-Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi mở địa chỉ trang. Trên điện thoại, chọn "Thêm vào Màn hình chính".
-
-## Cờ tỷ phú — bản mới (v12)
-- iPad xoay ngang/dọc tự vừa khung; chạm ra ngoài tự đóng bảng Tài sản/Trao đổi/thẻ ô.
-- Gợi ý nâng cấp nhà (⬆ trên ô, dòng 💡 giữa bàn, chấm ở nút Tài sản).
-- HUD: số ô, tổng tài sản, chấm màu các khu đang sở hữu. Trang chủ hub hiện tóm tắt ván đang dở.
-- Trao đổi: nút chọn, nút tiền nhanh 10–500, máy báo trước có đồng ý không và cần bù bao nhiêu.
+Mở bằng GitHub Pages, rồi "Thêm vào Màn hình chính" (iPhone/iPad: Safari, Chia sẻ; Android/máy tính: menu, Cài đặt ứng dụng).
