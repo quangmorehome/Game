@@ -1,5 +1,9 @@
-# Luyện Rubik 20 giây
+# Phòng game
 
-Trang luyện Rubik (CFOP, OLL/PLL/F2L, bấm giờ, giải khối thật bằng camera). Một trang tĩnh, chạy được ngoại tuyến như ứng dụng (PWA).
+Trang tổng hợp các trò chơi chạy thẳng trong trình duyệt, dùng được ngoại tuyến (PWA).
 
-Mở bằng GitHub Pages, rồi "Thêm vào Màn hình chính" (iPhone/iPad: Safari, Chia sẻ; Android/máy tính: menu, Cài đặt ứng dụng).
+- `rubik/`: Luyện Rubik 20 giây (công thức CFOP, bấm giờ, ôn tập, giải khối thật bằng camera)
+- `xiangqi/`: Cờ tướng (đấu máy nhiều mức, 2 người, học cờ, giải thế cờ)
+- Sắp có: Cờ vua, Caro, Cờ tỷ phú
+
+Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi mở địa chỉ trang. Trên điện thoại, chọn "Thêm vào Màn hình chính".
