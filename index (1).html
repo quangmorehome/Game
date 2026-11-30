@@ -144,15 +144,19 @@ table.t th, table.t td { padding: 3px 5px; text-align: right; border-bottom: 1px
 .bdwrap { border-radius: 18px; background: radial-gradient(120% 90% at 50% 45%, #1f4468 0%, #12263a 55%, #0b1520 100%); box-shadow: var(--shadow); }
 .scene { position: relative; margin: 0 auto; }
 .slab, .gsh { position: absolute; border-radius: 16px; pointer-events: none; transform-origin: 50% 50%; }
-.gsh { background: rgba(0,0,0,.65); filter: blur(14px); }
+.gsh { background: rgba(0,0,0,.72); filter: blur(20px); }
 .l3 { position: absolute; inset: 0; pointer-events: none; z-index: 3; } #hs, #tk { position: absolute; inset: 0; }
-.hz { position: absolute; width: 0; height: 0; } .hz svg { position: absolute; left: 0; bottom: 0; transform: translateX(-50%); height: auto; overflow: visible; filter: drop-shadow(0 2px 2px rgba(0,0,0,.5)); }
+.hz { position: absolute; width: 0; height: 0; } .hz svg { position: absolute; left: 0; bottom: 0; transform: translateX(-50%); height: auto; overflow: visible; filter: drop-shadow(0 0 .7px rgba(0,0,0,.55)); }
 .tok3 { position: absolute; width: 0; height: 0; transition: left .1s linear, top .1s linear; }
 .tok3 .in { position: absolute; left: 0; bottom: 0; transform: translateX(-50%); }
-.tok3 svg { display: block; width: 100%; height: auto; overflow: visible; filter: drop-shadow(0 3px 3px rgba(0,0,0,.55)); }
-.tok3.cur .in { animation: bob 1.3s ease-in-out infinite; } .tok3.mv .in { animation: hop .22s ease-out infinite; }
+.tok3 svg { display: block; width: 100%; height: auto; overflow: visible; }
+.tok3 .ps { position: absolute; left: 0; bottom: -8%; z-index: 0; transition: transform .2s, opacity .2s; transform-origin: 55% 50%; } .tok3 .pb { position: relative; z-index: 1; filter: drop-shadow(0 0 .8px rgba(0,0,0,.55)); }
+.tok3.cur .pb { animation: bob2 1.3s ease-in-out infinite; } .tok3.cur .ps { animation: shb 1.3s ease-in-out infinite; } .tok3.mv .pb { animation: hop2 .22s ease-out infinite; } .tok3.mv .ps { animation: shh .22s ease-out infinite; }
+@keyframes bob2 { 50% { transform: translateY(-6%); } } @keyframes hop2 { 50% { transform: translateY(-30%); } } @keyframes shb { 50% { transform: scale(.88); opacity: .8; } } @keyframes shh { 50% { transform: scale(.66); opacity: .55; } }
 @keyframes bob { 50% { transform: translateX(-50%) translateY(-7%); } } @keyframes hop { 50% { transform: translateX(-50%) translateY(-30%); } }
-.sqr { box-shadow: inset 0 2px 0 rgba(255,255,255,.55), inset 0 -3px 0 rgba(0,0,0,.14); }
+.sqr { box-shadow: inset 0 2px 0 rgba(255,255,255,.6), inset 0 -3px 0 rgba(0,0,0,.16), inset 1px 0 0 rgba(255,255,255,.25), inset -1px 0 0 rgba(0,0,0,.08); background-image: linear-gradient(160deg, rgba(255,255,255,.22), rgba(255,255,255,0) 45%, rgba(0,0,0,.07)); }
+#bd::after { content: ''; position: absolute; inset: 0; border-radius: 12px; pointer-events: none; z-index: 6; background: linear-gradient(115deg, rgba(255,255,255,.22) 0%, rgba(255,255,255,0) 36%, rgba(0,0,0,0) 60%, rgba(0,0,0,.2) 100%); }
+.ctr { box-shadow: inset 0 4px 16px rgba(0,0,0,.3), inset 0 0 0 2px rgba(255,255,255,.35); }
 .sqr .bar { box-shadow: inset 0 3px 3px rgba(255,255,255,.4), inset 0 -3px 3px rgba(0,0,0,.2); }
 .sqr .own { height: 6px; }
 .sqr.here { z-index: 1; animation: here 1.4s ease-in-out infinite; }
@@ -282,7 +286,11 @@ body.app:not(.land):not(.learn) .hud .sfeed, body.app:not(.land):not(.learn) .hu
 .trc { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } @media (max-width: 600px) { .trc { grid-template-columns: 1fr; } }
 .trs { background: var(--panel2); border-radius: 14px; padding: 10px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .trt { font-weight: 800; font-size: .88rem; letter-spacing: .03em; }
-.tlist { display: flex; flex-direction: column; gap: 6px; max-height: 200px; overflow: auto; overscroll-behavior: contain; }
+.tlist { display: flex; flex-direction: column; gap: 6px; }
+.fwb { -webkit-overflow-scrolling: touch; touch-action: pan-y; }
+.tin { display: inline-flex; align-items: center; gap: 6px; } .tin i { font-style: normal; font-weight: 700; color: var(--muted); }
+.tni { width: 112px; min-height: 46px; text-align: center; font-size: 1.4rem !important; font-weight: 800; font-variant-numeric: tabular-nums; border-radius: 12px; border: 2px solid var(--line); background: var(--panel); color: var(--ink); padding: 2px 6px; -moz-appearance: textfield; } .tni:focus { outline: none; border-color: var(--accent2); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent2) 30%, transparent); }
+.tni::-webkit-outer-spin-button, .tni::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 .tb { display: flex; align-items: center; gap: 8px; min-height: 46px; padding: 6px 10px; border-radius: 12px; background: var(--panel); border: 2px solid transparent; font-size: .95rem; text-align: left; color: var(--ink); cursor: pointer; }
 .tb.on { border-color: var(--good); background: color-mix(in srgb, var(--good) 16%, var(--panel)); }
 .tc { width: 10px; align-self: stretch; border-radius: 4px; flex: none; } .tn { flex: 1; min-width: 0; font-weight: 700; } .tp { color: var(--muted); font-size: .8rem; white-space: nowrap; } .tk { color: var(--good); font-weight: 900; }
@@ -339,8 +347,9 @@ body.app:not(.land):not(.learn) .hud .sfeed, body.app:not(.land):not(.learn) .hu
           <div class="row"><button class="btn primary" id="bNew">Ván mới</button><button class="btn" id="bEnd">Chốt ván (so tài sản)</button></div>
           <div class="small muted">Tiền tính bằng triệu (tr). Mỗi người bắt đầu với 1.500tr. Người cuối cùng còn tiền thắng.</div>
         </div>
-  <details class="box wn" id="whatsnew" open><summary style="font-weight:700;cursor:pointer">Có gì mới: gợi ý xây nhà, trao đổi mới, thẻ người chơi chi tiết</summary>
+  <details class="box wn" id="whatsnew" open><summary style="font-weight:700;cursor:pointer">Có gì mới: giao diện 3D mới — quân cờ nhân vật, nhà tầng, khách sạn có đổ bóng; trao đổi gõ được số tiền</summary>
           <ul class="small">
+            <li><b>Giao diện mới</b>: quân cờ là nhân vật (nón lá, mũ lưỡi trai, mũ chóp, vương miện), nhà 2 tầng mái xanh, khách sạn tháp 5 tầng sáng đèn, biệt thự nhỏ mái theo màu chủ — tất cả có đổ bóng lên mặt bàn, bàn có độ dày và ánh sáng.</li>
             <li><b>Gợi ý nâng cấp nhà</b>: khi đủ bộ và đủ tiền, giữa bàn hiện dòng 💡 kèm nút <b>Xây</b>, ô đó trên bàn có nhãn ⬆ nhấp nháy, và nút 🏠 Tài sản có chấm xanh.</li>
             <li><b>Chạm ra ngoài</b> bảng nhỏ (Tài sản, Trao đổi, thẻ ô) là tự đóng.</li>
             <li><b>Thẻ người chơi</b> có tiền mặt, tổng tài sản, số ô và <b>chấm màu</b> từng khu đang sở hữu (chấm đặc là đủ bộ, chấm rỗng là mới có một phần). Bên cạnh bàn có nhật ký và tóm tắt đất của bạn.</li>
@@ -813,18 +822,114 @@ body.app:not(.land):not(.learn) .hud .sfeed, body.app:not(.land):not(.learn) .hu
     if (opp > 0 && mine === 0) return '<b>Tùy bạn:</b> đối thủ đã giữ ô cùng bộ; mua để chặn hoặc đấu giá.';
     return '<b class="good">Nên mua.</b>';
   }
-  function houseSVG(hotel) {
-    if (hotel) return '<svg viewBox="0 0 30 36"><polygon points="3,13 15,7 27,13 15,19" fill="#ff8a8a"/><polygon points="3,13 15,19 15,34 3,28" fill="#a31622"/><polygon points="15,19 27,13 27,28 15,34" fill="#d62b3b"/><g fill="#ffe08a"><polygon points="6,20 11,22.6 11,26 6,23.4"/><polygon points="19,22.6 24,20 24,23.4 19,26"/><polygon points="6,25 11,27.6 11,30 6,28"/><polygon points="19,27.6 24,25 24,28 19,30"/></g></svg>';
-    return '<svg viewBox="0 0 24 28"><polygon points="2,11 12,5 22,11 12,17" fill="#8ff0a4"/><polygon points="2,11 12,17 12,27 2,21" fill="#1a8a43"/><polygon points="12,17 22,11 22,21 12,27" fill="#27b45a"/><polygon points="14.5,19.6 19.5,16.6 19.5,22.6 14.5,25.6" fill="#ffe08a"/></svg>';
+/* Art: hình minh họa SVG có chiều sâu cho Cờ tỷ phú (nhà tầng, khách sạn, biệt thự chủ, quân cờ nhân vật).
+   Ánh sáng từ trên-trái: mặt trước sáng vừa, mặt hông tối, mái có hai tông, bóng đổ xuống dưới-phải. */
+var Art = (function () {
+  var PC = ['#e0584f', '#3b82f6', '#e5a91a', '#2fa866'];
+  function sh(hex, f) { var n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255; function c(x) { return Math.max(0, Math.min(255, Math.round(x * f))); } return 'rgb(' + c(r) + ',' + c(g) + ',' + c(b) + ')'; }
+  function stops(a) { return a.map(function (s) { return '<stop offset="' + s[0] + '" stop-color="' + s[1] + '"' + (s[2] != null ? ' stop-opacity="' + s[2] + '"' : '') + '/>'; }).join(''); }
+  function lin(id, x1, y1, x2, y2, a) { return '<linearGradient id="' + id + '" x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '">' + stops(a) + '</linearGradient>'; }
+  function rad(id, cx, cy, r, a, fx, fy) { return '<radialGradient id="' + id + '" cx="' + cx + '" cy="' + cy + '" r="' + r + '"' + (fx != null ? ' fx="' + fx + '" fy="' + fy + '"' : '') + '>' + stops(a) + '</radialGradient>'; }
+  function defs() {
+    var d = '';
+    d += rad('caSh', .5, .5, .5, [[0, '#000', .62], [.55, '#000', .28], [1, '#000', 0]]);
+    d += lin('caWF', 0, 0, 0, 1, [[0, '#fffaf0'], [1, '#e7dfc8']]);
+    d += lin('caWS', 0, 0, 0, 1, [[0, '#d8cfb3'], [1, '#a79d80']]);
+    d += lin('caRG', 0, 0, 1, 1, [[0, '#46d479'], [1, '#1b8a46']]);
+    d += lin('caRGs', 0, 0, 1, 1, [[0, '#2fb35f'], [1, '#126b34']]);
+    d += lin('caRX', 0, 0, 1, 1, [[0, '#a6acb8'], [1, '#737a88']]);
+    d += lin('caGl', 0, 0, 1, 1, [[0, '#d9f3ff'], [.5, '#8cc9ee'], [1, '#4b93c4']]);
+    d += lin('caGls', 0, 0, 1, 1, [[0, '#9ed3ee'], [1, '#3f7fae']]);
+    d += lin('caDr', 0, 0, 1, 0, [[0, '#9a6430'], [1, '#6a4120']]);
+    d += lin('caBr', 0, 0, 1, 1, [[0, '#c9694a'], [1, '#8f4430']]);
+    /* khách sạn */
+    d += lin('caHF', 0, 0, 0, 1, [[0, '#e4505b'], [.55, '#c2303d'], [1, '#98202c']]);
+    d += lin('caHS', 0, 0, 0, 1, [[0, '#a8202d'], [1, '#5f0e19']]);
+    d += lin('caHT', 0, 0, 1, 1, [[0, '#ff8f98'], [1, '#e4505b']]);
+    d += lin('caHW', 0, 0, 0, 1, [[0, '#fff6c2'], [1, '#ffc94a']]);
+    d += lin('caHWd', 0, 0, 0, 1, [[0, '#7a3a44'], [1, '#4c2029']]);
+    d += lin('caHWs', 0, 0, 0, 1, [[0, '#ffe08a'], [1, '#e29a2a']]);
+    d += lin('caGd', 0, 0, 1, 1, [[0, '#fff0a8'], [.5, '#f6c33f'], [1, '#c48a12']]);
+    /* quân cờ */
+    d += rad('caSk', .38, .3, .75, [[0, '#fff0de'], [.55, '#f6c79c'], [1, '#d38f60']]);
+    d += lin('caStraw', 0, 0, 1, 1, [[0, '#f8e49c'], [.6, '#d9b45a'], [1, '#a98332']]);
+    PC.forEach(function (c, i) {
+      d += lin('caP' + i, 0, 0, 1, 0, [[0, sh(c, 1.32)], [.42, c], [1, sh(c, .58)]]);
+      d += lin('caPd' + i, 0, 0, 0, 1, [[0, sh(c, .8)], [1, sh(c, .45)]]);
+      d += lin('caV' + i, 0, 0, 1, 1, [[0, sh(c, 1.3)], [1, sh(c, .72)]]);
+    });
+    return '<svg width="0" height="0" style="position:absolute;left:-9px;top:-9px" aria-hidden="true" focusable="false"><defs>' + d + '</defs></svg>';
   }
-  function shade(hex, f) { var n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255; function c(x) { return Math.max(0, Math.min(255, Math.round(x * f))); } return 'rgb(' + c(r) + ',' + c(g) + ',' + c(b) + ')'; }
-  function villaSVG(col, mt) {
-    if (mt) col = '#8a8f9c';
-    return '<svg viewBox="0 0 26 30"><polygon points="4,14 13,19 13,28.5 4,23.5" fill="#cfc8b4"/><polygon points="13,19 22,14 22,23.5 13,28.5" fill="#f1ecdc"/><polygon points="2,13.5 13,20 13,3.5" fill="' + shade(col, 0.72) + '"/><polygon points="13,20 24,13.5 13,3.5" fill="' + col + '"/><polygon points="15.5,22.5 19.5,20.2 19.5,25 15.5,27.3" fill="#6a5a3a"/><line x1="13" y1="3.5" x2="13" y2="20" stroke="rgba(255,255,255,.4)" stroke-width=".6"/></svg>';
+  function P(pts, fill, extra) { return '<polygon points="' + pts + '" fill="' + fill + '"' + (extra || '') + '/>'; }
+  /* nhà tầng: floors tầng, roof = gradient id mái. Ô chiếu: mặt trước + hông phải + mái hai dốc. */
+  function building(floors, roofId, w, tag) {
+    var yb = 43, fh = 11.5, H = floors * fh, yt = yb - H, top = yt - 17, vb = '0 ' + top.toFixed(1) + ' 28 ' + (46 - top).toFixed(1), s = '';
+    s += '<ellipse cx="16.5" cy="43.6" rx="12.5" ry="3.3" fill="url(#caSh)"/>';
+    s += P('19,' + yt + ' 25,' + (yt - 3) + ' 25,' + (yb - 3) + ' 19,' + yb, 'url(#caWS)');
+    s += '<rect x="3" y="' + yt + '" width="16" height="' + H + '" fill="url(#caWF)"/>';
+    s += P('3,' + yt + ' 11,' + (yt - 10) + ' 19,' + yt, 'url(#caWF)');
+    s += '<path d="M3 ' + yt + 'H19" stroke="rgba(120,100,60,.35)" stroke-width=".5"/>';
+    var f, y;
+    for (f = 1; f < floors; f++) { y = yb - f * fh; s += '<path d="M3 ' + y + 'H19L25 ' + (y - 3) + '" fill="none" stroke="rgba(130,110,70,.4)" stroke-width=".55"/>'; }
+    for (f = 0; f < floors; f++) {
+      y = yb - (f + 1) * fh;
+      if (f === 0) { s += '<rect x="5.2" y="' + (y + 3.2) + '" width="4.2" height="8.3" rx=".5" fill="url(#caDr)"/><circle cx="8.5" cy="' + (y + 8) + '" r=".45" fill="#ffd36a"/>'; s += '<rect x="12" y="' + (y + 3.4) + '" width="5" height="4.6" rx=".4" fill="url(#caGl)" stroke="#7a6a4a" stroke-width=".5"/>'; }
+      else { s += '<rect x="5" y="' + (y + 2.6) + '" width="4.6" height="5.4" rx=".4" fill="url(#caGl)" stroke="#7a6a4a" stroke-width=".5"/><rect x="12" y="' + (y + 2.6) + '" width="4.6" height="5.4" rx=".4" fill="url(#caGl)" stroke="#7a6a4a" stroke-width=".5"/><path d="M4.4 ' + (y + 8.4) + 'H10.2M11.4 ' + (y + 8.4) + 'H17.2" stroke="#8a7650" stroke-width="1"/>'; }
+      s += P('20.4,' + (y + 3.9 - 0.7) + ' 23.6,' + (y + 2.3 - 0.7) + ' 23.6,' + (y + 7.6 - 0.7) + ' 20.4,' + (y + 9.2 - 0.7), 'url(#caGls)', ' stroke="#6d6040" stroke-width=".35"');
+    }
+    s += P('11,' + (yt - 10) + ' 17,' + (yt - 13) + ' 25,' + (yt - 3) + ' 19,' + yt, 'url(#' + roofId + ')');
+    s += '<path d="M11 ' + (yt - 10) + 'L17 ' + (yt - 13) + 'M3 ' + yt + 'L11 ' + (yt - 10) + 'L19 ' + yt + 'L25 ' + (yt - 3) + '" fill="none" stroke="rgba(255,255,255,.5)" stroke-width=".7" stroke-linejoin="round"/>';
+    s += '<path d="M19 ' + yt + 'L25 ' + (yt - 3) + '" stroke="rgba(0,0,0,.28)" stroke-width="1"/>';
+    if (tag !== 'villa') s += '<rect x="19.6" y="' + (yt - 11.5) + '" width="2.8" height="6.5" fill="url(#caBr)"/>' + P('19.6,' + (yt - 11.5) + ' 22.4,' + (yt - 11.5) + ' 23.4,' + (yt - 12.5) + ' 20.6,' + (yt - 12.5), '#d98262');
+    return '<svg viewBox="' + vb + '" preserveAspectRatio="xMidYMax meet" aria-hidden="true">' + s + '</svg>';
   }
-  function pawnSVG(col, num) {
-    return '<svg viewBox="0 0 24 34"><ellipse cx="12" cy="31.5" rx="9.5" ry="2.8" fill="rgba(0,0,0,.4)"/><path d="M12 4.5c-3.1 0-5 2.1-5 4.4 0 1.7.9 3 2.3 3.7C7.4 15.6 5.5 20 4.6 29.5h14.8c-.9-9.5-2.8-13.9-4.7-16.9 1.4-.7 2.3-2 2.3-3.7 0-2.3-1.9-4.4-5-4.4z" fill="' + col + '" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/><ellipse cx="9.4" cy="8.6" rx="1.5" ry="2.3" fill="rgba(255,255,255,.55)"/><text x="12" y="25" text-anchor="middle" font-size="9" font-weight="800" fill="#fff" stroke="rgba(0,0,0,.5)" stroke-width=".6" font-family="Inter,system-ui,sans-serif">' + num + '</text></svg>';
+  function house(w) { return building(2, 'caRG', w, 'house').replace('<svg ', '<svg style="width:' + w + 'px" '); }
+  function villa(i, mt, w) { return building(1, mt ? 'caRX' : 'caV' + i, w, 'villa').replace('<svg ', '<svg style="width:' + (w || 0) + 'px" '); }
+  /* khách sạn: tháp 5 tầng, bảng sao vàng, ăng-ten, cửa sổ sáng đèn */
+  function hotel(w) {
+    var s = '', r, c, y, x;
+    s += '<ellipse cx="25" cy="74.6" rx="21" ry="4.4" fill="url(#caSh)"/>';
+    s += P('28,18 40,12 40,68 28,74', 'url(#caHS)');
+    s += '<rect x="4" y="18" width="24" height="56" fill="url(#caHF)"/>';
+    s += P('4,18 16,12 40,12 28,18', 'url(#caHT)');
+    s += '<path d="M4 18H28L40 12" fill="none" stroke="rgba(255,255,255,.55)" stroke-width=".8"/><path d="M28 18V74" stroke="rgba(0,0,0,.25)" stroke-width=".8"/>';
+    for (r = 0; r < 5; r++) {
+      y = 21.5 + r * 8.5;
+      for (c = 0; c < 3; c++) { x = 6.6 + c * 7.2; s += '<rect x="' + x + '" y="' + y + '" width="5" height="5.2" rx=".5" fill="url(#' + (((r * 3 + c) % 5 === 3) ? 'caHWd' : 'caHW') + ')" stroke="#6b1520" stroke-width=".4"/>'; }
+      for (c = 0; c < 2; c++) { var u1 = 2.2 + c * 4.9, u2 = u1 + 3.2; s += P((28 + u1) + ',' + (y - u1 / 2) + ' ' + (28 + u2) + ',' + (y - u2 / 2) + ' ' + (28 + u2) + ',' + (y + 5.2 - u2 / 2) + ' ' + (28 + u1) + ',' + (y + 5.2 - u1 / 2), 'url(#' + (((r * 2 + c) % 4 === 1) ? 'caHWd' : 'caHWs') + ')'); }
+    }
+    s += '<path d="M4 63.6H28" stroke="rgba(255,220,160,.55)" stroke-width=".7"/>';
+    s += '<rect x="11" y="64.6" width="10" height="9.4" rx=".6" fill="url(#caHW)" stroke="#6b1520" stroke-width=".45"/><path d="M16 64.6V74" stroke="#a8202d" stroke-width=".6"/>';
+    s += P('8.5,64.2 23.5,64.2 25.6,61.2 6.4,61.2', 'url(#caGd)');
+    s += '<rect x="8.5" y="3.6" width="15" height="9.6" rx="1.1" fill="url(#caGd)" stroke="#8d5e0a" stroke-width=".55"/>';
+    [11.6, 16, 20.4].forEach(function (cx) { var pts = [], k; for (k = 0; k < 10; k++) { var a = -Math.PI / 2 + k * Math.PI / 5, rr = k % 2 ? 1.0 : 2.3; pts.push((cx + rr * Math.cos(a)).toFixed(2) + ',' + (8.4 + rr * Math.sin(a)).toFixed(2)); } s += P(pts.join(' '), '#b8231f'); });
+    s += '<path d="M10 13.2v2.6M23 13.2v2.6" stroke="#8d5e0a" stroke-width=".8"/>';
+    s += '<path d="M35 12V2" stroke="#d8d8de" stroke-width=".8"/><circle cx="35" cy="1.7" r="1.1" fill="#ff4e4e"/>';
+    return '<svg viewBox="0 0 48 80" preserveAspectRatio="xMidYMax meet" aria-hidden="true" style="width:' + w + 'px">' + s + '</svg>';
   }
+  /* quân cờ nhân vật: 0 nón lá, 1 mũ lưỡi trai, 2 mũ chóp, 3 vương miện */
+  function pawn(i, num) {
+    var c = PC[i % 4], k = i % 4, s = '', hat = '';
+    if (k === 0) hat = '<path d="M16 1.2L2.6 12.2Q16 15.4 29.4 12.2Z" fill="url(#caStraw)" stroke="#8f6c25" stroke-width=".5" stroke-linejoin="round"/><path d="M16 1.2L9 13.6M16 1.2L23 13.6M16 1.2L16 14" stroke="rgba(120,84,20,.35)" stroke-width=".45"/><path d="M10.6 13.3Q10.5 19 13.2 21.2M21.4 13.3Q21.5 19 18.8 21.2" fill="none" stroke="#d0342c" stroke-width=".8"/>';
+    else if (k === 1) hat = '<path d="M8.4 12.2C8.2 3.4 23.8 3.4 23.6 12.2Z" fill="url(#caP1)" stroke="rgba(255,255,255,.85)" stroke-width=".7"/><path d="M16 12.2L26.6 12.2Q28.6 12.4 27.6 13.9L16 13.9Z" fill="url(#caPd1)" stroke="rgba(255,255,255,.6)" stroke-width=".5"/><circle cx="16" cy="5.1" r="1" fill="#fff"/>';
+    else if (k === 2) hat = '<ellipse cx="16" cy="11.4" rx="9.8" ry="2.5" fill="url(#caPd2)" stroke="rgba(255,255,255,.7)" stroke-width=".5"/><path d="M10.6 11.4V3Q16 1 21.4 3V11.4Q16 13 10.6 11.4Z" fill="url(#caP2)" stroke="rgba(255,255,255,.75)" stroke-width=".6"/><ellipse cx="16" cy="3" rx="5.4" ry="1.5" fill="' + sh(c, 1.35) + '"/><path d="M10.6 9.4Q16 11 21.4 9.4V7.8Q16 9.4 10.6 7.8Z" fill="#2b2118"/>';
+    else hat = '<path d="M9.6 11.4L8.8 3.2 13 7.2 16 2 19 7.2 23.2 3.2 22.4 11.4Q16 13 9.6 11.4Z" fill="url(#caGd)" stroke="#8d5e0a" stroke-width=".6" stroke-linejoin="round"/><circle cx="16" cy="8.6" r="1.1" fill="#e5383b"/><circle cx="12.6" cy="9.4" r=".75" fill="#3b82f6"/><circle cx="19.4" cy="9.4" r=".75" fill="#2fb36a"/>';
+    s += '<path d="M5.6 41.6v2.2C5.6 46 10.2 47.4 16 47.4S26.4 46 26.4 43.8v-2.2Z" fill="url(#caPd' + k + ')"/>';
+    s += '<ellipse cx="16" cy="41.6" rx="10.4" ry="3.7" fill="url(#caP' + k + ')" stroke="rgba(255,255,255,.8)" stroke-width=".6"/>';
+    s += '<path d="M9.6 41C10.2 32.6 12.4 26.6 13.7 22.8H18.3C19.6 26.6 21.8 32.6 22.4 41Q16 43.4 9.6 41Z" fill="url(#caP' + k + ')" stroke="rgba(255,255,255,.7)" stroke-width=".6" stroke-linejoin="round"/>';
+    s += '<path d="M11.6 39.2C12.2 33 13.8 28.4 14.8 25" fill="none" stroke="rgba(255,255,255,.38)" stroke-width="1.5" stroke-linecap="round"/>';
+    s += '<ellipse cx="16" cy="22.8" rx="5.3" ry="2" fill="url(#caP' + k + ')" stroke="rgba(255,255,255,.6)" stroke-width=".5"/>';
+    s += '<circle cx="16" cy="33.4" r="4.3" fill="#fff" stroke="' + sh(c, .6) + '" stroke-width=".6"/><text x="16" y="36" text-anchor="middle" font-size="7" font-weight="800" fill="' + sh(c, .72) + '" font-family="system-ui,sans-serif">' + num + '</text>';
+    s += '<circle cx="16" cy="15" r="7.4" fill="url(#caSk)" stroke="rgba(110,56,22,.45)" stroke-width=".5"/>';
+    s += '<circle cx="13.1" cy="15.4" r=".95" fill="#2b2118"/><circle cx="18.9" cy="15.4" r=".95" fill="#2b2118"/><circle cx="12.2" cy="17.6" r="1.3" fill="rgba(240,100,100,.35)"/><circle cx="19.8" cy="17.6" r="1.3" fill="rgba(240,100,100,.35)"/><path d="M13.9 18.4Q16 20.4 18.1 18.4" fill="none" stroke="#8a3b2a" stroke-width=".8" stroke-linecap="round"/>';
+    s += '<ellipse cx="13.4" cy="11.6" rx="2" ry="1.2" fill="rgba(255,255,255,.4)" transform="rotate(-25 13.4 11.6)"/>';
+    return '<svg class="pb" viewBox="0 0 32 48" aria-hidden="true">' + s + hat + '</svg>';
+  }
+  function pshadow() { return '<svg class="ps" viewBox="0 0 32 10" aria-hidden="true"><ellipse cx="18" cy="5" rx="13" ry="3.6" fill="url(#caSh)"/></svg>'; }
+  return { defs: defs, house: house, hotel: hotel, villa: villa, pawn: pawn, pshadow: pshadow, PC: PC, sh: sh };
+})();
+
+  document.body.insertAdjacentHTML('afterbegin', Art.defs());
 
   /* ---- 3D: chiếu điểm khớp với CSS perspective()/rotateX()/rotateZ() ---- */
   var G3 = null, VW = { tilt: { rx: 52, rz: 0, d: 1.9 }, dia: { rx: 58, rz: 45, d: 2.0 }, flat: { rx: 0, rz: 0, d: 0 } };
@@ -852,17 +957,20 @@ body.app:not(.land):not(.learn) .hud .sfeed, body.app:not(.land):not(.learn) .hu
     var tf = v.d ? 'perspective(' + G3.d + 'px) rotateX(' + v.rx + 'deg) rotateZ(' + v.rz + 'deg)' : 'none';
     bd.style.transform = tf;
     var sl = $('slabs'); if (sl.children.length !== SLABN) { sl.innerHTML = ''; for (i = 0; i < SLABN; i++) { var e = document.createElement('div'); e.className = 'slab'; sl.appendChild(e); } }
-    for (i = 0; i < SLABN; i++) { var se = sl.children[i]; se.style.display = v.d ? '' : 'none'; if (!v.d) continue; se.style.width = se.style.height = W + 'px'; se.style.left = (cx0 - W / 2) + 'px'; se.style.top = (cy0 - W / 2) + 'px'; se.style.background = i === 0 ? '#6c8aa8' : i < 3 ? '#2b4560' : '#1b2d42'; se.style.transform = tf + ' translateZ(' + (-(i + 1) * th * W / SLABN) + 'px)'; }
-    var gs = $('gsh'); gs.style.display = v.d ? '' : 'none'; if (v.d) { gs.style.width = gs.style.height = W * 1.04 + 'px'; gs.style.left = (cx0 - W * 0.52) + 'px'; gs.style.top = (cy0 - W * 0.52) + 'px'; gs.style.transform = tf + ' translateZ(' + (-th * W - W * 0.02) + 'px)'; }
+    for (i = 0; i < SLABN; i++) { var se = sl.children[i]; se.style.display = v.d ? '' : 'none'; if (!v.d) continue; se.style.width = se.style.height = W + 'px'; se.style.left = (cx0 - W / 2) + 'px'; se.style.top = (cy0 - W / 2) + 'px'; se.style.background = i === 0 ? '#a9c3da' : i < 3 ? '#3d5a7a' : i < 5 ? '#27405b' : '#16263a'; se.style.transform = tf + ' translateZ(' + (-(i + 1) * th * W / SLABN) + 'px)'; }
+    var gs = $('gsh'); gs.style.display = v.d ? '' : 'none'; if (v.d) { gs.style.width = gs.style.height = W * 1.02 + 'px'; gs.style.left = (cx0 - W * 0.49) + 'px'; gs.style.top = (cy0 - W * 0.46) + 'px'; gs.style.transform = tf + ' translateZ(' + (-th * W - W * 0.02) + 'px)'; }
     /* hình học ô */
     var kids = bd.children, tg = [], hw = bd.clientWidth / 2, hh = bd.clientHeight / 2;
     for (i = 0; i < 40; i++) { var el = kids[i]; tg[i] = { x: el.offsetLeft + el.offsetWidth / 2 - hw, y: el.offsetTop + el.offsetHeight / 2 - hh, w: el.offsetWidth, h: el.offsetHeight }; }
     /* nhà */
-    var hsH = '', un = W / 12.5;
+    var hsH = '', un = W / 12.5, flat = view === 'flat';
     for (i = 0; i < 40; i++) {
-      var n = S.hs[i]; if (!(n > 0)) continue; var t = tg[i], k;
-      if (n === 5) { var q = G3.p(t.x, t.y - t.h * 0.36, 0); hsH += '<div class="hz" style="left:' + q.X.toFixed(1) + 'px;top:' + q.Y.toFixed(1) + 'px;z-index:' + Math.round(q.Y) + '"><svg viewBox="0 0 30 36" style="width:' + (un * (view === 'flat' ? 0.4 : 0.5) * q.s).toFixed(1) + 'px">' + houseSVG(true).replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '') + '</svg></div>'; }
-      else for (k = 0; k < n; k++) { var q2 = G3.p(t.x + (k - (n - 1) / 2) * t.w * 0.22, t.y - t.h * 0.36, 0); hsH += '<div class="hz" style="left:' + q2.X.toFixed(1) + 'px;top:' + q2.Y.toFixed(1) + 'px;z-index:' + Math.round(q2.Y) + '"><svg viewBox="0 0 24 28" style="width:' + (un * (view === 'flat' ? 0.2 : 0.26) * q2.s).toFixed(1) + 'px">' + houseSVG(false).replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '') + '</svg></div>'; }
+      var n = S.hs[i]; if (!(n > 0)) continue; var t = tg[i], k, q;
+      if (n === 5) { q = G3.p(t.x, t.y - t.h * 0.3, 0); hsH += '<div class="hz" style="left:' + q.X.toFixed(1) + 'px;top:' + q.Y.toFixed(1) + 'px;z-index:' + Math.round(q.Y) + '">' + Art.hotel((un * (flat ? 0.52 : 0.64) * q.s).toFixed(1)) + '</div>'; }
+      else {
+        var slots = n === 1 ? [[0, 0]] : n === 2 ? [[-0.5, 0], [0.5, 0]] : n === 3 ? [[-0.5, -1], [0.5, -1], [0, 1]] : [[-0.5, -1], [0.5, -1], [-0.5, 1], [0.5, 1]], hw = (n === 1 ? 0.5 : n === 2 ? 0.44 : 0.37) * un * (flat ? 0.8 : 1);
+        for (k = 0; k < n; k++) { var q2 = G3.p(t.x + slots[k][0] * t.w * (n === 2 ? 0.42 : 0.4), t.y - t.h * 0.33 + slots[k][1] * t.h * 0.075, 0); hsH += '<div class="hz" style="left:' + q2.X.toFixed(1) + 'px;top:' + q2.Y.toFixed(1) + 'px;z-index:' + Math.round(q2.Y) + '">' + Art.house((hw * q2.s).toFixed(1)) + '</div>'; }
+      }
     }
     $('hs').innerHTML = hsH;
     /* nhà chủ: hiện ngay khi mua, mái theo màu người chơi */
@@ -871,20 +979,20 @@ body.app:not(.land):not(.learn) .hud .sfeed, body.app:not(.land):not(.learn) .hu
       var oo = mode === 'learn' ? -1 : S.own[i], oe = ownEls[i];
       if (oo < 0) { if (oe && oe.parentNode) oe.parentNode.removeChild(oe); delete ownEls[i]; continue; }
       var key = oo + (S.mt[i] ? 'm' : '');
-      if (!oe || oe.dataset.k !== key) { var ne = document.createElement('div'); ne.className = 'hz ow' + (ownReady && !oe ? ' pop' : ''); ne.dataset.k = key; ne.innerHTML = villaSVG(PCOL[oo], !!S.mt[i]); if (oe && oe.parentNode) oe.parentNode.replaceChild(ne, oe); else owL.appendChild(ne); ownEls[i] = oe = ne; }
-      var ot = tg[i], oq = G3.p(ot.x, ot.y + ot.h * 0.2, 0);
-      oe.style.left = oq.X.toFixed(1) + 'px'; oe.style.top = oq.Y.toFixed(1) + 'px'; oe.style.zIndex = Math.round(oq.Y); oe.firstChild.style.width = (un * (view === 'flat' ? 0.34 : 0.44) * oq.s).toFixed(1) + 'px';
+      if (!oe || oe.dataset.k !== key) { var ne = document.createElement('div'); ne.className = 'hz ow' + (ownReady && !oe ? ' pop' : ''); ne.dataset.k = key; ne.innerHTML = Art.villa(oo, !!S.mt[i], 0); if (oe && oe.parentNode) oe.parentNode.replaceChild(ne, oe); else owL.appendChild(ne); ownEls[i] = oe = ne; }
+      var ot = tg[i], oq = G3.p(ot.x - ot.w * 0.3, ot.y + ot.h * 0.36, 0);
+      oe.style.left = oq.X.toFixed(1) + 'px'; oe.style.top = oq.Y.toFixed(1) + 'px'; oe.style.zIndex = Math.round(oq.Y); oe.firstChild.style.width = (un * (view === 'flat' ? 0.26 : 0.34) * oq.s).toFixed(1) + 'px';
     }
     ownReady = true;
     /* quân cờ (phần tử giữ nguyên để có hoạt ảnh) */
-    var tk = $('tk'), groups = {}; while (tk.children.length > S.pl.length) tk.removeChild(tk.lastChild);
+    var PO = [[[0, 0]], [[-0.5, 0], [0.5, 0]], [[-0.62, -0.1], [0, 0.12], [0.62, -0.1]], [[-0.62, -0.12], [0.62, -0.12], [-0.3, 0.14], [0.3, 0.14]]], tk = $('tk'), groups = {}; while (tk.children.length > S.pl.length) tk.removeChild(tk.lastChild);
     S.pl.forEach(function (p, pi) { if (!p.out) (groups[shown[pi]] = groups[shown[pi]] || []).push(pi); });
     S.pl.forEach(function (p, pi) {
-      var el = tk.children[pi]; if (!el) { el = document.createElement('div'); el.className = 'tok3'; el.innerHTML = '<div class="in">' + pawnSVG(PCOL[pi], pi + 1) + '</div>'; tk.appendChild(el); }
+      var el = tk.children[pi]; if (!el) { el = document.createElement('div'); el.className = 'tok3'; el.innerHTML = '<div class="in">' + Art.pshadow() + Art.pawn(pi, pi + 1) + '</div>'; tk.appendChild(el); }
       if (p.out || mode === 'learn') { el.style.display = 'none'; return; } el.style.display = '';
-      var g = groups[shown[pi]], idx = g.indexOf(pi), t = tg[shown[pi]], q = G3.p(t.x + (idx - (g.length - 1) / 2) * un * 0.34, t.y + t.h * 0.12, 0);
+      var g = groups[shown[pi]], idx = g.indexOf(pi), t = tg[shown[pi]], po = PO[Math.min(g.length, 4) - 1][idx] || [0, 0], q = G3.p(t.x + po[0] * Math.min(un * 0.66, t.w * 0.36), t.y + t.h * 0.12 + po[1] * un * 0.3, 0);
       el.className = 'tok3' + (pi === S.cur && S.phase !== 'over' ? ' cur' : '') + (pi === movingP ? ' mv' : '');
-      el.style.left = q.X.toFixed(1) + 'px'; el.style.top = q.Y.toFixed(1) + 'px'; el.style.zIndex = Math.round(q.Y) + 1; el.firstChild.style.width = (un * 0.6 * q.s).toFixed(1) + 'px';
+      el.style.left = q.X.toFixed(1) + 'px'; el.style.top = q.Y.toFixed(1) + 'px'; el.style.zIndex = Math.round(q.Y) + 1; el.firstChild.style.width = (un * 0.64 * q.s).toFixed(1) + 'px';
     });
     var cab = $('actBar');
     if (isApp && !learnM) { cab.style.width = Math.max(250, W * (view === 'dia' ? 0.46 : view === 'flat' ? 0.58 : 0.54)) + 'px'; cab.style.left = (cx0 + (Sw - Sw) / 2) + 'px'; cab.style.top = (cy0 + W * 0.02) + 'px'; cab.style.fontSize = Math.max(11, Math.min(15, W * 0.0175)) + 'px'; }
@@ -907,7 +1015,7 @@ body.app:not(.land):not(.learn) .hud .sfeed, body.app:not(.land):not(.learn) .hu
   }
   window.addEventListener('resize', onResize); if (window.ResizeObserver) new ResizeObserver(onResize).observe($('bdw'));
   function openMenu() { $('menu').hidden = false; } function closeMenu() { $('menu').hidden = true; }
-  (function () { var key = 'ct.new3d3', seen = lsGet(key, false), wn = $('whatsnew'); wn.open = !seen; if (!seen) openMenu(); $('wnClose').onclick = function () { lsSet(key, true); closeMenu(); }; $('bMenu').onclick = openMenu; $('menuX').onclick = function () { lsSet(key, true); closeMenu(); }; $('menu').addEventListener('click', function (e) { if (e.target === $('menu')) closeMenu(); }); document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeMenu(); }); })();
+  (function () { var key = 'ct.new3d4', seen = lsGet(key, false), wn = $('whatsnew'); wn.open = !seen; if (!seen) openMenu(); $('wnClose').onclick = function () { lsSet(key, true); closeMenu(); }; $('bMenu').onclick = openMenu; $('menuX').onclick = function () { lsSet(key, true); closeMenu(); }; $('menu').addEventListener('click', function (e) { if (e.target === $('menu')) closeMenu(); }); document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeMenu(); }); })();
   setView(view);
 
   function bindCenter() {
@@ -991,7 +1099,7 @@ body.app:not(.land):not(.learn) .hud .sfeed, body.app:not(.land):not(.learn) .hu
     for (i = 0; i < 40; i++) if (T.tradable(S, pi, i)) { any = true; var on = trUI[key][i]; x += '<button type="button" class="tb' + (on ? ' on' : '') + '" data-k="' + key + '" data-i="' + i + '"><span class="tc" style="background:' + (B[i].g ? T.GCOL[B[i].g] : '#8b93a7') + '"></span><span class="tn">' + B[i].n + '</span><span class="tp">' + B[i].p + 'tr' + (S.mt[i] ? ' · thế chấp' : '') + '</span>' + (on ? '<span class="tk">✓</span>' : '') + '</button>'; }
     if (!any) x += '<div class="small muted">Không có ô nào đổi được (ô có nhà phải bán nhà trước).</div>';
     var amt = key === 'give' ? (trUI.gm || 0) : (trUI.rm || 0);
-    x += '</div><div class="tcash"><div class="tcl">' + (key === 'give' ? 'ĐƯA THÊM TIỀN' : 'NHẬN THÊM TIỀN') + ' (tối đa ' + fmt(pl.m) + ')</div><div class="tcv"><button type="button" class="tq" data-c="' + key + '" data-v="-10">−10</button><b>' + amt + 'tr</b><button type="button" class="tq" data-c="' + key + '" data-v="+10">+10</button></div><div class="tqs">';
+    x += '</div><div class="tcash"><div class="tcl">' + (key === 'give' ? 'ĐƯA THÊM TIỀN' : 'NHẬN THÊM TIỀN') + ' (tối đa ' + fmt(pl.m) + ')</div><div class="tcv"><button type="button" class="tq" data-c="' + key + '" data-v="-10">−10</button><span class="tin"><input type="number" class="tni" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" min="0" max="' + pl.m + '" step="1" placeholder="0" data-c="' + key + '" value="' + (amt || '') + '" aria-label="' + (key === 'give' ? 'Số tiền đưa thêm (triệu)' : 'Số tiền nhận thêm (triệu)') + '"><i>tr</i></span><button type="button" class="tq" data-c="' + key + '" data-v="+10">+10</button></div><div class="tqs">';
     [10, 20, 30, 50, 100, 150, 200, 300, 500].forEach(function (v) { x += '<button type="button" class="tq' + (amt === v ? ' on' : '') + '" data-c="' + key + '" data-v="' + v + '"' + (v > pl.m ? ' disabled' : '') + '>' + v + '</button>'; });
     return x + '<button type="button" class="tq" data-c="' + key + '" data-v="0">Xóa</button></div></div></div>';
   }
@@ -1029,24 +1137,40 @@ body.app:not(.land):not(.learn) .hud .sfeed, body.app:not(.land):not(.learn) .hu
     h += '<div class="trp">' + others.map(function (k) { return '<button type="button" class="tpb' + (k === to ? ' on' : '') + '" data-to="' + k + '"><span class="av" style="background:' + PCOL[k] + '">' + (k + 1) + '</span><b>' + S.pl[k].n + '</b><span class="muted small">' + fmt(S.pl[k].m) + '</span></button>'; }).join('') + '</div>';
     h += '<div class="trc">' + tradeSide('give', me, 'BẠN ĐƯA', pme) + tradeSide('get', to, 'BẠN NHẬN TỪ ' + pto.n.toUpperCase(), pto) + '</div>';
     var o = offerFromUI(), okk = T.tradeOK(S, o);
-    h += tradeEvalHTML(o, okk) + (trUI.res ? '<div class="note">' + trUI.res + '</div>' : '');
+    h += '<div id="trEv">' + tradeEvalHTML(o, okk) + (trUI.res ? '<div class="note">' + trUI.res + '</div>' : '') + '</div>';
     h += '<div class="tact"><button class="btn primary trsend" id="trSend" type="button"' + (okk ? '' : ' disabled') + '>Gửi đề nghị</button></div></div>';
     box.innerHTML = h; var fb = box.querySelector('.fwb'); if (fb) fb.scrollTop = keep;
     function again() { trUI.res = ''; renderTrade(); }
     Array.prototype.forEach.call(box.querySelectorAll('[data-to]'), function (b) { b.onclick = function () { trUI.to = +b.dataset.to; trUI.get = {}; trUI.rm = 0; again(); }; });
     Array.prototype.forEach.call(box.querySelectorAll('[data-k]'), function (b) { b.onclick = function () { var d = trUI[b.dataset.k]; d[b.dataset.i] = !d[b.dataset.i]; again(); }; });
-    Array.prototype.forEach.call(box.querySelectorAll('[data-c]'), function (b) {
+    Array.prototype.forEach.call(box.querySelectorAll('.tq[data-c]'), function (b) {
       b.onclick = function () {
         var key = b.dataset.c, f = key === 'give' ? 'gm' : 'rm', other = key === 'give' ? 'rm' : 'gm', max = (key === 'give' ? pme : pto).m, v = b.dataset.v, cur = trUI[f] || 0, nv;
         if (v[0] === '+' || (v[0] === '-' && v.length > 1)) nv = cur + parseInt(v, 10); else { nv = parseInt(v, 10); if (nv === cur) nv = 0; }
         trUI[f] = Math.max(0, Math.min(max, nv)); if (trUI[f] > 0) trUI[other] = 0; again();
       };
     });
-    Array.prototype.forEach.call(box.querySelectorAll('[data-fix]'), function (b) {
+    function bindFix() { Array.prototype.forEach.call(box.querySelectorAll('[data-fix]'), function (b) {
       b.onclick = function () {
         var k = b.dataset.fix, v = +b.dataset.v;
         if (k === 'cash') { trUI.gm = v; trUI.rm = 0; } else if (k === 'prop') trUI.give[v] = true; else if (k === 'ask') { if (v < 0) { trUI.rm = -v; trUI.gm = 0; } else { trUI.gm = v; trUI.rm = 0; } }
         again();
+      };
+    }); }
+    bindFix();
+    function syncCash(src) {
+      var oo = offerFromUI(), ok2 = T.tradeOK(S, oo);
+      Array.prototype.forEach.call(box.querySelectorAll('.tni'), function (n) { if (n !== src) { var v = n.dataset.c === 'give' ? trUI.gm : trUI.rm; n.value = v ? v : ''; } });
+      Array.prototype.forEach.call(box.querySelectorAll('.tq[data-c]'), function (b) { if (/^[1-9]\d*$/.test(b.dataset.v)) b.classList.toggle('on', (b.dataset.c === 'give' ? trUI.gm : trUI.rm) === parseInt(b.dataset.v, 10)); });
+      $('trEv').innerHTML = tradeEvalHTML(oo, ok2) + (trUI.res ? '<div class="note">' + trUI.res + '</div>' : ''); bindFix(); $('trSend').disabled = !ok2;
+    }
+    Array.prototype.forEach.call(box.querySelectorAll('.tni'), function (n) {
+      n.onfocus = function () { try { n.select(); } catch (e) { } };
+      n.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); n.blur(); } };
+      n.oninput = function () {
+        var key = n.dataset.c, f = key === 'give' ? 'gm' : 'rm', other = key === 'give' ? 'rm' : 'gm', max = (key === 'give' ? pme : pto).m, v = Math.floor(+n.value || 0);
+        if (v < 0) v = 0; if (v > max) { v = max; n.value = String(max); }
+        trUI[f] = v; if (v > 0) trUI[other] = 0; trUI.res = ''; syncCash(n);
       };
     });
     $('trClose').onclick = function () { trUI.open = false; renderTrade(); };

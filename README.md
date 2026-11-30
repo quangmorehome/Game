@@ -16,3 +16,12 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 - Gợi ý nâng cấp nhà (⬆ trên ô, dòng 💡 giữa bàn, chấm ở nút Tài sản).
 - HUD: số ô, tổng tài sản, chấm màu các khu đang sở hữu. Trang chủ hub hiện tóm tắt ván đang dở.
 - Trao đổi: nút chọn, nút tiền nhanh 10–500, máy báo trước có đồng ý không và cần bù bao nhiêu.
+
+## Cờ tỷ phú — giao diện v14
+- Quân cờ nhân vật (nón lá, mũ lưỡi trai, mũ chóp, vương miện) có đổ bóng, nhảy/nhún kèm bóng co giãn.
+- Nhà 2 tầng mái xanh, khách sạn tháp 5 tầng sáng đèn, biệt thự chủ mái theo màu người chơi; tất cả vẽ SVG gradient + bóng đổ.
+- Bàn có độ dày, bóng đổ xuống nền, phản chiếu ánh sáng và vùng giữa lõm.
+
+## v15
+- Trao đổi (Cờ tỷ phú): cửa sổ cuộn được trọn vẹn; ô nhập số tiền gõ trực tiếp (tự giới hạn theo số tiền hiện có), kèm nút nhanh và ±10.
+- Đã kiểm tra trang chủ: 6 thẻ game mở đúng, có nút quay về, chạy offline.
