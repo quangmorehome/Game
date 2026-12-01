@@ -37,3 +37,13 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 - Có thưởng chi (xám cô, cù lũ, tứ quý, thùng phá sảnh), sập hầm, sập làng, binh lủng và mậu binh (Rồng cuốn, Sảnh rồng, cùng màu, lục phé bôn, 3 sảnh, 3 thùng).
 - Học chơi: luật, thứ hạng bài, tính điểm, mẹo và công cụ xếp thử 13 lá. Lưu ván và ví xu (bx.save, bx.wallet).
 - Tá lả/Binh: màu xu dễ đọc hơn ở giao diện sáng.
+
+## v18 — Nút "⟳ Kiểu khác"
+- Tá lả: khi bài có nhiều cách gom phỏm, bấm để chuyển qua lại giữa các cách (hiện số cách, hạ bài theo cách đang chọn). Bài chỉ có một cách thì nút mờ.
+- Binh xập xám: chuyển giữa tối đa 8 kiểu xếp hợp lệ khác nhau (mỗi kiểu một "dáng" 3 chi), nút nằm cạnh "So bài".
+
+## v19 — Binh xập xám kiểu Zing
+- Bàn 4 chỗ quanh (máy trái/trên/phải, bạn ở dưới); điện thoại tự đổi sang bố cục gọn.
+- Lật bài từng chi (đầu → giữa → cuối) kèm điểm +/− chi, banner Sập hầm / Sập làng / Binh lủng / Mậu binh.
+- Đồng hồ xếp bài (tắt/30/60/90 giây), hết giờ máy tự xếp và so bài.
+- Phòng cược (6 mức), Nhiệm vụ Idol hằng ngày, Thành tích và Danh hiệu trong Menu.

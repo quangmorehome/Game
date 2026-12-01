@@ -334,6 +334,27 @@ table.t th, table.t td { padding: 5px 7px; text-align: right; border-bottom: 1px
     for (p = 0; p < H.length; p++) if (!(usedm & (1 << p))) { dead.push(H[p]); dp += pts(H[p]); }
     var r = { melds: melds, dead: sortCards(dead), pts: dp }; if (cacheN > 20000) { cache = {}; cacheN = 0; } cache[key] = r; cacheN++; return r;
   }
+  /* các cách xếp khác nhau (chỉ lấy cách "đầy": không thể thêm phỏm nào nữa), ít rác nhất trước */
+  var acache = {};
+  function alts(H, max) {
+    var key = sortCards(H).join(','); max = max || 8; if (acache[key]) return acache[key];
+    var c = candidates(H), seen = {}, out = [];
+    (function dfs(i, used, chosen) {
+      var maximal = true, k;
+      for (k = 0; k < c.length; k++) if (!(c[k].m & used)) { maximal = false; break; }
+      if (maximal) {
+        var melds = chosen.map(function (x) { return sortCards(x.ix.map(function (p) { return H[p]; })); }).sort(function (a, b) { return a[0] - b[0]; }), kk = melds.map(function (m) { return m.join('.'); }).join('|');
+        if (!seen[kk]) { seen[kk] = 1; var um = {}, dead = [], dp = 0; melds.forEach(function (m) { m.forEach(function (x) { um[x] = 1; }); }); H.forEach(function (x) { if (!um[x]) { dead.push(x); dp += pts(x); } }); out.push({ melds: melds, dead: sortCards(dead), pts: dp }); }
+        return;
+      }
+      for (k = i; k < c.length; k++) { if (c[k].m & used) continue; chosen.push(c[k]); dfs(k + 1, used | c[k].m, chosen); chosen.pop(); }
+      /* nhánh bỏ qua các phỏm còn lại cũng phải được xét: tự nhiên bởi vòng lặp (mỗi nhánh chọn ít nhất một phỏm) */
+    })(0, 0, []);
+    if (!out.length) out.push({ melds: [], dead: sortCards(H), pts: H.reduce(function (a, x) { return a + pts(x); }, 0) });
+    out.sort(function (a, b) { return a.pts - b.pts || b.melds.length - a.melds.length; });
+    if (out.length > max) out.length = max;
+    var r = out; if (Object.keys(acache).length > 4000) acache = {}; acache[key] = r; return r;
+  }
   /* nhóm phỏm do người chơi tự xếp: chỉ nhận nhóm hợp lệ, rời nhau, nằm trong tay */
   function setPref(s, i, groups) {
     var p = s.pl[i], used = {}, out = [];
@@ -461,7 +482,7 @@ table.t th, table.t td { padding: 5px 7px; text-align: right; border-bottom: 1px
     if (s.phase === 'gui') { guiAll(s); return guiDone(s); }
     return false;
   }
-  root.Tala = { PAY: PAY, U_PAY: U_PAY, MOM_PEN: MOM_PEN, setPref: setPref, arrange: arrange, isSet: isSet, isRun: isRun, RN: RN, SN: SN, rank: rank, suit: suit, pts: pts, name: name, isMeld: isMeld, sortCards: sortCards, best: best, eatOptions: eatOptions, winDiscards: winDiscards, newMatch: newMatch, deal: deal, draw: draw, eat: eat, eatOpts: eatOpts, discard: discard, win: win, gui: gui, guiAll: guiAll, guiDone: guiDone, guiOptions: guiOptions, guiCur: guiCur, hasMeld: hasMeld, deadPts: deadPts, nextRound: nextRound, standings: standings, actor: actor, botStep: botStep, attachIdx: attachIdx, eligibleEat: eligibleEat };
+  root.Tala = { PAY: PAY, U_PAY: U_PAY, MOM_PEN: MOM_PEN, setPref: setPref, alts: alts, arrange: arrange, isSet: isSet, isRun: isRun, RN: RN, SN: SN, rank: rank, suit: suit, pts: pts, name: name, isMeld: isMeld, sortCards: sortCards, best: best, eatOptions: eatOptions, winDiscards: winDiscards, newMatch: newMatch, deal: deal, draw: draw, eat: eat, eatOpts: eatOpts, discard: discard, win: win, gui: gui, guiAll: guiAll, guiDone: guiDone, guiOptions: guiOptions, guiCur: guiCur, hasMeld: hasMeld, deadPts: deadPts, nextRound: nextRound, standings: standings, actor: actor, botStep: botStep, attachIdx: attachIdx, eligibleEat: eligibleEat };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.Tala;
 })(typeof self !== 'undefined' ? self : this);
 
@@ -528,7 +549,7 @@ table.t th, table.t td { padding: 5px 7px; text-align: right; border-bottom: 1px
   function removeFromArr(c) { arr.groups.forEach(function (g) { var i = g.indexOf(c); if (i >= 0) g.splice(i, 1); }); var i2 = arr.loose.indexOf(c); if (i2 >= 0) arr.loose.splice(i2, 1); arr.groups = arr.groups.filter(function (g) { return g.length; }); }
   function reconcile() {
     var hand = S.pl[0].hand;
-    if (arr.mode === 'auto') { var b = T.best(hand); arr.groups = b.melds.map(function (m) { return m.slice(); }).sort(function (x, y) { return x[0] - y[0]; }); arr.loose = b.dead.slice(); return; }
+    if (arr.mode === 'auto') { var al = T.alts(hand), ak = T.sortCards(hand).join(','); if (arr.altKey !== ak) { arr.altKey = ak; arr.alt = 0; } var b = al[Math.min(arr.alt || 0, al.length - 1)]; arr.groups = b.melds.map(function (m) { return m.slice(); }).sort(function (x, y) { return x[0] - y[0]; }); arr.loose = b.dead.slice(); return; }
     var inH = {}, have = {}; hand.forEach(function (c) { inH[c] = 1; });
     arr.groups = arr.groups.map(function (g) { return g.filter(function (c) { return inH[c] && !have[c] && (have[c] = 1); }); }).filter(function (g) { return g.length; });
     arr.loose = arr.loose.filter(function (c) { return inH[c] && !have[c] && (have[c] = 1); });
@@ -545,7 +566,8 @@ table.t th, table.t td { padding: 5px 7px; text-align: right; border-bottom: 1px
   }
   function groupSel() { if (sel.length < 2) return; setManual(); sel.forEach(removeFromArr); arr.groups.push(sortG(sel.slice())); sel = []; save(); render(); }
   function splitSel() { if (!sel.length) return; setManual(); var mv = sel.filter(function (c) { return inArr(c) >= 0; }); mv.forEach(function (c) { removeFromArr(c); arr.loose.push(c); }); sel = []; save(); render(); }
-  function setAM(m) { arr.mode = m; if (m === 'auto') { sel = []; multi = false; } save(); render(); }
+  function nextAlt() { if (!canArrange()) return; var hand = S.pl[0].hand, al = T.alts(hand), ak = T.sortCards(hand).join(','); if (al.length < 2) return; if (arr.altKey !== ak) { arr.altKey = ak; arr.alt = 0; } arr.alt = ((arr.mode === 'auto' ? arr.alt || 0 : arr.alt || 0) + 1) % al.length; arr.mode = 'auto'; sel = []; multi = false; save(); render(); }
+  function setAM(m) { arr.mode = m; if (m === 'auto') { sel = []; multi = false; arr.alt = 0; } save(); render(); }
 
   /* kéo thả */
   function onDown(e) {
@@ -671,6 +693,8 @@ table.t th, table.t td { padding: 5px 7px; text-align: right; border-bottom: 1px
     if (canArrange() || S.phase === 'draw' || S.phase === 'discard') {
       var m = arr.mode === 'manual', rac = racNow(), opt = T.best(me.hand).pts;
       h += '<span class="seg" role="group" aria-label="Cách xếp bài"><button type="button" data-am="auto" aria-pressed="' + !m + '">Tự động</button><button type="button" data-am="manual" aria-pressed="' + m + '">Thủ công</button></span>';
+      var nAl = T.alts(me.hand).length, ia = Math.min(arr.alt || 0, nAl - 1) + 1;
+      h += '<button type="button" class="tl alt" data-t="alt"' + (nAl < 2 ? ' disabled title="Bài này chỉ có một cách xếp"' : '') + '>⟳ Kiểu khác' + (nAl > 1 ? ' ' + (m ? '' : ia + '/') + nAl : '') + '</button>';
       if (m) { var anyG = sel.some(function (c) { return inArr(c) >= 0; }); h += '<button type="button" class="tl" data-t="multi" aria-pressed="' + multi + '">Chọn nhiều</button><button type="button" class="tl" data-t="group"' + (sel.length >= 2 ? '' : ' disabled') + '>Nhóm</button><button type="button" class="tl" data-t="split"' + (anyG ? '' : ' disabled') + '>Tách</button>'; }
       h += '<span class="rac">Rác: <b>' + rac + '</b> điểm' + (m && opt < rac ? ' · <button type="button" class="tl" data-am="auto" style="min-height:24px;padding:2px 9px">Tự xếp còn ' + opt + '</button>' : '') + '</span>';
     } else if (reveal() && me.fin) h += '<span class="rac">Rác còn lại: <b>' + T.deadPts(me) + '</b> điểm</span>';
@@ -706,7 +730,7 @@ table.t th, table.t td { padding: 5px 7px; text-align: right; border-bottom: 1px
     Array.prototype.forEach.call(document.querySelectorAll('#mid [data-x], #me [data-x]'), function (b) { b.onclick = function () { doX(b.dataset.x, b.dataset.k); }; });
     Array.prototype.forEach.call($('me').querySelectorAll('.cd[data-c]'), function (b) { b.onclick = function (e) { var c = +b.dataset.c; if (S.phase === 'gui' && T.actor(S) === 0) { act(function () { return T.gui(S, c); }); return; } if (e.detail === 0 && canArrange()) tapCard(c); }; });
     Array.prototype.forEach.call($('me').querySelectorAll('[data-am]'), function (b) { b.onclick = function () { setAM(b.dataset.am); }; });
-    Array.prototype.forEach.call($('me').querySelectorAll('[data-t]'), function (b) { b.onclick = function () { var t = b.dataset.t; if (t === 'multi') { multi = !multi; if (!multi && sel.length > 1) sel = sel.slice(0, 1); render(); } else if (t === 'group') groupSel(); else if (t === 'split') splitSel(); }; });
+    Array.prototype.forEach.call($('me').querySelectorAll('[data-t]'), function (b) { b.onclick = function () { var t = b.dataset.t; if (t === 'alt') nextAlt(); else if (t === 'multi') { multi = !multi; if (!multi && sel.length > 1) sel = sel.slice(0, 1); render(); } else if (t === 'group') groupSel(); else if (t === 'split') splitSel(); }; });
   }
 
   /* ===== kết quả ván + xu ===== */
