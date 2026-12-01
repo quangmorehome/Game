@@ -25,3 +25,15 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 ## v15
 - Trao đổi (Cờ tỷ phú): cửa sổ cuộn được trọn vẹn; ô nhập số tiền gõ trực tiếp (tự giới hạn theo số tiền hiện có), kèm nút nhanh và ±10.
 - Đã kiểm tra trang chủ: 6 thẻ game mở đúng, có nút quay về, chạy offline.
+
+## v16 — Tá lả thiết kế lại (kiểu Zing)
+- Bàn 4 chỗ có avatar, ví xu, mức cược/điểm; bài đã đánh xếp trước mặt từng người; xu bay khi thắng/thua; bảng xu, ví, danh hiệu.
+- Xếp bài: Tự động hoặc Thủ công (kéo thả lá vào nhóm, chọn nhiều + Nhóm / Tách). Hạ bài theo nhóm bạn đã xếp (nhóm sai không tính); kéo lá lên bàn để đánh.
+- Bố cục riêng cho máy tính, tablet, điện thoại dọc và ngang; lưu/khôi phục ván (td.save2).
+
+## v17 — Binh xập xám (mới)
+- Mậu binh 2–4 người: chia 13 lá, xếp 3 chi (3-5-5), xu cược, ví xu, avatar như Tá lả.
+- Máy xếp sẵn cách tốt nhất; đổi chỗ lá bằng chạm-chạm hoặc kéo thả; nút Tự động / Thủ công / Bài gốc. Cảnh báo binh lủng bằng viền đỏ.
+- Có thưởng chi (xám cô, cù lũ, tứ quý, thùng phá sảnh), sập hầm, sập làng, binh lủng và mậu binh (Rồng cuốn, Sảnh rồng, cùng màu, lục phé bôn, 3 sảnh, 3 thùng).
+- Học chơi: luật, thứ hạng bài, tính điểm, mẹo và công cụ xếp thử 13 lá. Lưu ván và ví xu (bx.save, bx.wallet).
+- Tá lả/Binh: màu xu dễ đọc hơn ở giao diện sáng.
