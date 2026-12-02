@@ -47,3 +47,11 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 - Lật bài từng chi (đầu → giữa → cuối) kèm điểm +/− chi, banner Sập hầm / Sập làng / Binh lủng / Mậu binh.
 - Đồng hồ xếp bài (tắt/30/60/90 giây), hết giờ máy tự xếp và so bài.
 - Phòng cược (6 mức), Nhiệm vụ Idol hằng ngày, Thành tích và Danh hiệu trong Menu.
+
+## v20 — Sudoku và Ô ăn quan
+- Sudoku: 4 mức khó (tạo đề có đúng một đáp án, chấm độ khó bằng suy luận), ghi chú, gợi ý có giải thích, báo lỗi, ván hôm nay, kỷ lục, phần học kỹ thuật.
+- Ô ăn quan: đấu máy 4 mức hoặc 2 người, hoạt cảnh rải quân, gợi ý, đi lại, tùy chọn luật quan non.
+
+## v21 — Tá lả, Binh xập xám
+- Tá lả: "Kiểu khác" luôn có nhiều cách (đổi tổ hợp phỏm và các cặp bài chờ ăn); điện thoại không còn tràn (bài tự co vừa hàng, ghế gọn); thủ công chọn nhiều lá, chuyển phỏm sang nhóm khác; hạ phỏm ở lá chốt, báo chốt, ăn chốt (+4 điểm), ăn tối đa 3 lá, đền làng.
+- Binh xập xám: tính xì (mỗi Át 4 chi, so từng cặp), nhân sập 2/3/4 theo số nhà bị sập; bật/tắt ở Tùy chọn.

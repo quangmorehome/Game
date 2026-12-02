@@ -53,8 +53,15 @@ nav button[aria-selected="true"] { background: linear-gradient(180deg, color-mix
 .stack { display: flex; flex-direction: column; gap: 12px; }
 .grid { display: grid; grid-template-columns: minmax(0, 600px) minmax(290px, 1fr); gap: 18px; align-items: start; }
 .boardwrap { position: relative; }
-svg.board { display: block; width: 100%; height: auto; max-height: calc(100vh - 150px); border-radius: 18px; box-shadow: 0 20px 50px rgba(0,0,0,.45); touch-action: manipulation; user-select: none; -webkit-user-select: none; background: #e3c186; }
-.cell { cursor: pointer; }
+.bv { position: relative; width: 100%; aspect-ratio: 1 / 1; max-height: calc(100vh - 150px); min-height: 280px; border-radius: 18px; overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,.45); background: var(--panel2); touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; overscroll-behavior: contain; cursor: crosshair; }
+.bv.drag { cursor: grabbing; }
+svg.board { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.zoomctl { position: absolute; right: 10px; bottom: 10px; display: flex; flex-direction: column; gap: 6px; z-index: 3; }
+.zoomctl button { width: 42px; height: 42px; border: 0; border-radius: 12px; background: color-mix(in srgb, var(--panel) 90%, transparent); color: var(--ink); font-weight: 700; font-size: 1.25rem; line-height: 1; box-shadow: 0 2px 8px rgba(0,0,0,.4); display: grid; place-items: center; padding: 0; }
+.zoomctl button:active { transform: scale(.94); }
+.zoomctl button svg { width: 20px; height: 20px; }
+.zoomtag { position: absolute; left: 10px; bottom: 10px; z-index: 3; font-size: .78rem; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: color-mix(in srgb, var(--panel) 88%, transparent); color: var(--muted); pointer-events: none; }
+.tip { margin-top: 8px; }
 .banner { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); background: rgba(10,12,22,.93); color: #fff; border: 2px solid var(--accent2); border-radius: 18px; padding: 16px 22px; text-align: center; box-shadow: 0 16px 40px rgba(0,0,0,.6); z-index: 5; max-width: 86%; }
 .banner b { display: block; font-family: var(--font-display); font-size: 1.5rem; }
 .status { font-weight: 700; font-size: 1.05rem; min-height: 1.6em; }
@@ -72,7 +79,7 @@ select { background: var(--panel2); border: 0; border-radius: 10px; padding: 8px
 .good { color: var(--good); } .bad { color: var(--bad); }
 .panel:not([hidden]) { animation: pin .22s ease-out; }
 @keyframes pin { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-@media (max-width: 860px) { .grid { grid-template-columns: minmax(0, 1fr); } svg.board { max-height: none; } h1 { font-size: 1.35rem; } }
+@media (max-width: 860px) { .grid { grid-template-columns: minmax(0, 1fr); } .bv { max-height: none; } h1 { font-size: 1.35rem; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
 </head>
@@ -89,8 +96,18 @@ select { background: var(--panel2); border: 0; border-radius: 10px; padding: 8px
 
   <div class="grid">
     <div class="boardwrap">
-      <svg class="board" id="board" viewBox="0 0 628 628" role="img" aria-label="Bàn cờ caro 15 nhân 15"></svg>
+      <div class="bv" id="bv">
+        <svg class="board" id="board" role="img" aria-label="Bàn cờ caro"><g id="world"><g id="stat"></g><g id="ghost" pointer-events="none"></g></g></svg>
+        <div class="zoomtag" id="zoomTag"></div>
+        <div class="zoomctl" id="zoomCtl">
+          <button type="button" id="zIn" aria-label="Phóng to" title="Phóng to">+</button>
+          <button type="button" id="zOut" aria-label="Thu nhỏ" title="Thu nhỏ">&minus;</button>
+          <button type="button" id="zHome" aria-label="Về giữa (nước đi mới nhất)" title="Về giữa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>
+          <button type="button" id="zFit" aria-label="Xem toàn bàn" title="Toàn bàn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+        </div>
+      </div>
       <div class="banner" id="banner" hidden></div>
+      <div class="small muted tip" id="tip">Chạm để đặt quân. Kéo để cuộn bàn, chụm hai ngón hoặc lăn chuột để thu phóng.</div>
     </div>
 
     <div class="stack">
@@ -100,6 +117,9 @@ select { background: var(--panel2); border: 0; border-radius: 10px; padding: 8px
           <div class="row" id="optAI">
             <label class="f">Độ khó <select id="level"></select></label>
             <label class="f">Bạn cầm quân <select id="mySide"><option value="1">X (đi trước)</option><option value="-1">O (đi sau)</option></select></label>
+          </div>
+          <div class="row">
+            <label class="f">Cỡ bàn <select id="size"><option value="15">15 × 15 (chuẩn)</option><option value="19">19 × 19</option><option value="25">25 × 25</option><option value="35">35 × 35</option><option value="inf">Vô hạn (tự mở rộng)</option></select></label>
           </div>
           <div class="row">
             <label class="f">Luật thắng
@@ -131,11 +151,13 @@ select { background: var(--panel2); border: 0; border-radius: 10px; padding: 8px
 </div>
 
 <script id="crsrc">
-/* Engine Caro (Gomoku) 15x15. 1 = X (đi trước), -1 = O. Luật: 'free' (5 liền trở lên thắng), 'vn' (5 liền trở lên, nhưng bị chặn cả hai đầu bằng quân đối thủ thì không tính). */
+/* Engine Caro (Gomoku), cỡ bàn N x N đổi được (setSize), mặc định 15. 1 = X (đi trước), -1 = O. Luật: 'free' (5 liền trở lên thắng), 'vn' (5 liền trở lên, nhưng bị chặn cả hai đầu bằng quân đối thủ thì không tính). */
 (function (root) {
   'use strict';
   var N = 15, DIRS = [[0, 1], [1, 0], [1, 1], [1, -1]];
   var WT = [0, 1, 9, 70, 800, 100000]; // trọng số cửa sổ 5 ô theo số quân (cửa sổ chỉ có một loại quân)
+  var SEEN = new Int32Array(N * N), STAMP = 0, ST = null; // ST: danh sách quân đang có (chỉ trong search) để khỏi quét cả bàn
+  function setSize(n) { N = n; SEEN = new Int32Array(N * N); STAMP = 0; }
   function newBoard() { return new Int8Array(N * N); }
   function rc(i) { return [(i / N) | 0, i % N]; }
   function inb(r, c) { return r >= 0 && r < N && c >= 0 && c < N; }
@@ -175,12 +197,14 @@ select { background: var(--panel2); border: 0; border-radius: 10px; padding: 8px
   function count(b) { var n = 0; for (var i = 0; i < N * N; i++) if (b[i]) n++; return n; }
 
   function candidates(b, rad) {
-    rad = rad || 2; var seen = new Uint8Array(N * N), out = [], any = false, i, r, c, dr, dc, rr, cc;
-    for (i = 0; i < N * N; i++) {
-      if (!b[i]) continue; any = true; r = (i / N) | 0; c = i % N;
-      for (dr = -rad; dr <= rad; dr++) for (dc = -rad; dc <= rad; dc++) { rr = r + dr; cc = c + dc; if (!inb(rr, cc)) continue; var j = rr * N + cc; if (!b[j] && !seen[j]) { seen[j] = 1; out.push(j); } }
+    rad = rad || 2; var out = [], i, j, r, c, dr, dc, rr, cc, k, list = ST;
+    if (!list) { list = []; for (i = 0; i < N * N; i++) if (b[i]) list.push(i); }
+    STAMP++;
+    for (k = 0; k < list.length; k++) {
+      i = list[k]; r = (i / N) | 0; c = i % N;
+      for (dr = -rad; dr <= rad; dr++) for (dc = -rad; dc <= rad; dc++) { rr = r + dr; cc = c + dc; if (!inb(rr, cc)) continue; j = rr * N + cc; if (!b[j] && SEEN[j] !== STAMP) { SEEN[j] = STAMP; out.push(j); } }
     }
-    if (!any) out.push(7 * N + 7);
+    if (!list.length) out.push((N >> 1) * N + (N >> 1));
     return out;
   }
 
@@ -200,10 +224,15 @@ select { background: var(--panel2); border: 0; border-radius: 10px; padding: 8px
     return s;
   }
   function evaluate(b, p) { // tổng toàn bàn: của p trừ của đối thủ
-    var s = 0, d, r, c, t, a, o, dr, dc, v;
+    var s = 0, d, r, c, t, a, o, dr, dc, v, rA = 0, rB = N - 1, cA = 0, cB = N - 1;
+    if (ST && ST.length) { // chỉ quét vùng quanh các quân đã đặt
+      var mnR = 1e9, mxR = -1, mnC = 1e9, mxC = -1, q, qr, qc;
+      for (q = 0; q < ST.length; q++) { qr = (ST[q] / N) | 0; qc = ST[q] % N; if (qr < mnR) mnR = qr; if (qr > mxR) mxR = qr; if (qc < mnC) mnC = qc; if (qc > mxC) mxC = qc; }
+      rA = Math.max(0, mnR - 4); rB = Math.min(N - 1, mxR + 4); cA = Math.max(0, mnC - 4); cB = Math.min(N - 1, mxC + 4);
+    }
     for (d = 0; d < 4; d++) {
       dr = DIRS[d][0]; dc = DIRS[d][1];
-      for (r = 0; r < N; r++) for (c = 0; c < N; c++) {
+      for (r = rA; r <= rB; r++) for (c = cA; c <= cB; c++) {
         var r1 = r + 4 * dr, c1 = c + 4 * dc; if (!inb(r1, c1)) continue;
         a = 0; o = 0;
         for (t = 0; t < 5; t++) { v = b[(r + t * dr) * N + c + t * dc]; if (v === 1) a++; else if (v === -1) o++; }
@@ -232,7 +261,7 @@ select { background: var(--panel2); border: 0; border-radius: 10px; padding: 8px
     return arr.slice(0, width).map(function (x) { return x[0]; });
   }
   function negamax(b, p, depth, alpha, beta, width, ply) {
-    if ((++nodes & 255) === 0 && Date.now() > deadline) stopped = true;
+    if ((++nodes & 31) === 0 && Date.now() > deadline) stopped = true;
     if (stopped) return 0;
     var cands = candidates(b, 2), i, k;
     if (!cands.length) return 0;
@@ -243,9 +272,9 @@ select { background: var(--panel2); border: 0; border-radius: 10px; padding: 8px
     if (depth <= 0) return evaluate(b, p);
     var list = thr.length ? cands : ordered(b, p, cands, width), best = -1e9, sc;
     for (k = 0; k < list.length; k++) {
-      i = list[k]; b[i] = p;
+      i = list[k]; b[i] = p; ST.push(i);
       sc = -negamax(b, -p, depth - 1, -beta, -alpha, width, ply + 1);
-      b[i] = 0;
+      b[i] = 0; ST.pop();
       if (stopped) return 0;
       if (sc > best) best = sc; if (sc > alpha) alpha = sc; if (alpha >= beta) break;
     }
@@ -259,10 +288,15 @@ select { background: var(--panel2); border: 0; border-radius: 10px; padding: 8px
     { id: 4, name: 'Khó', depth: 5, width: 8, noise: 0, ms: 4000 }
   ];
   /* chọn nước: trả {move, depth} */
-  function search(b0, p, rule, lv) {
+  function search(b0, p, rule, lv, n) {
+    if (n && n !== N) setSize(n);
+    ST = []; for (var q = 0; q < b0.length; q++) if (b0[q]) ST.push(q);
+    try { return search0(b0, p, rule, lv); } finally { ST = null; }
+  }
+  function search0(b0, p, rule, lv) {
     var b = new Int8Array(b0); RULE = rule; nodes = 0; stopped = false; deadline = Date.now() + (lv.ms || 1000);
     var cands = candidates(b, 2);
-    if (count(b) === 0) return { move: 7 * N + 7, depth: 0 };
+    if (count(b) === 0) return { move: (N >> 1) * N + (N >> 1), depth: 0 };
     var w = winningMoves(b, p, rule, cands); if (w.length) return { move: w[0], depth: 0, win: true };
     var thr = winningMoves(b, -p, rule, cands);
     if (thr.length && (lv.id > 0 || Math.random() < 0.6)) return { move: thr[0], depth: 0, block: true };
@@ -276,9 +310,9 @@ select { background: var(--panel2); border: 0; border-radius: 10px; padding: 8px
       var alpha = -1e9, beta = 1e9, curBest = null, curS = -1e9, scored = [];
       var rootList = list.slice(0, Math.max(lv.width, 6));
       for (k = 0; k < rootList.length; k++) {
-        i = rootList[k]; b[i] = p;
+        i = rootList[k]; b[i] = p; ST.push(i);
         var sc = -negamax(b, -p, d - 1, -beta, -alpha, lv.width, 1);
-        b[i] = 0;
+        b[i] = 0; ST.pop();
         if (stopped) break;
         if (lv.noise) sc += (Math.random() - 0.5) * lv.noise * 120;
         if (sc > curS) { curS = sc; curBest = i; }
@@ -318,7 +352,7 @@ select { background: var(--panel2); border: 0; border-radius: 10px; padding: 8px
     return false;
   }
 
-  root.Caro = { N: N, newBoard: newBoard, isWinAt: isWinAt, winLine: winLine, candidates: candidates, evaluate: evaluate, moveScore: moveScore, winningMoves: winningMoves, search: search, LEVELS: LEVELS, forcedWin: forcedWin, count: count, localScore: localScore };
+  root.Caro = { get N() { return N; }, setSize: setSize, newBoard: newBoard, isWinAt: isWinAt, winLine: winLine, candidates: candidates, evaluate: evaluate, moveScore: moveScore, winningMoves: winningMoves, search: search, LEVELS: LEVELS, forcedWin: forcedWin, count: count, localScore: localScore };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.Caro;
 })(typeof self !== 'undefined' ? self : this);
 
@@ -329,20 +363,46 @@ select { background: var(--panel2); border: 0; border-radius: 10px; padding: 8px
   var $ = function (id) { return document.getElementById(id); };
   function lsGet(k, d) { try { var v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }
   function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } }
-  var C = self.Caro, N = C.N, PUZ = [{"b":"................................................O.OO............XX..O..........XX...........OXXXXO.........X.OXOX...........XOOOOX........O......................................................................................","p":1,"k":"A","sol":[121]},{"b":".......................................................O..........O..X...........XXX............XXOX...........XXO...........OXOO..........XOOOO..............X..................................................................","p":-1,"k":"A","sol":[144]},{"b":".......................................................................X............XO.........X.XXO...........OXO.............OOX...........X.O..............XO.................................................................","p":-1,"k":"A","sol":[175]},{"b":"................................................................................O...O..........O..O..........OXXXX..O........OXXXOX.........X.OXX.........O...X.O...........OO............X......................................","p":1,"k":"A","sol":[114]},{"b":"..............................................................................OXOOOXO.O........OXXXOX...........XOX...........X.XO..........O.X.O.........X......................................................................","p":1,"k":"A","sol":[156]},{"b":".................................................................................OOO.............XO............OXXXX.............................................................................................................","p":1,"k":"A","sol":[116]},{"b":"......................................................X.............O..X........X.O...O........XOX..XO........O.XOXXO.......XOXXXOXO........O.XOO.........XOOOOX..........XX.....................................................","p":-1,"k":"A","sol":[146]},{"b":"................................................................................O................O..............XO..O...........XOX.............X.............X.O...........X....................................................","p":1,"k":"A","sol":[186]},{"b":"..................................O.............OX..............X..............X..............X.XOO.............XO..............O................................................................................................","p":1,"k":"A","sol":[109]},{"b":"......................................XXX.............O..X.........XOOOXO.........OXX.OO.......XO.X...O.......XOXX...OX.......XOX...........OXOO.................................................................................","p":-1,"k":"A","sol":[132]},{"b":".................................................................X..O...........X..............XX.............XOX...........XOO.O.........O......................................................................................","p":-1,"k":"B","sol":[50]},{"b":"..................................................O.............XX..O...........X..............XX.............XOX...........XOO.O.........O......................................................................................","p":-1,"k":"B","sol":[48]},{"b":"................................................O.O.............XX..O...........X.............XXX.............XOX...........XOOOO.........O......................................................................................","p":1,"k":"B","sol":[129]},{"b":"................................................O.O.............XX..O..........XX.............XXXO............XOX...........XOOOOX........O......................................................................................","p":-1,"k":"B","sol":[109]},{"b":"................................................O.O.............XX..O..........XX............XXXXO...........OXOX...........XOOOOX........O......................................................................................","p":-1,"k":"B","sol":[92]},{"b":".................................................................................X.X............XXO............XXO...........OXOO............O.O..............X..................................................................","p":-1,"k":"B","sol":[66]},{"b":"..................................................................O..X...........X.X............XXO............XXO...........OXOO............O.O..............X..................................................................","p":-1,"k":"B","sol":[55]},{"b":".....................................................................................O...........XXO............XO.............OOX...........X...................................................................................","p":1,"k":"B","sol":[71]},{"b":"................................................O.O.............XX..O..........XX...........OXXXXO...........OXOX...........XOOOOX........O......................................................................................","p":1,"k":"C","plies":3,"sol":[51,107]},{"b":".......................................................O..........O..X...........XXX............XXOX...........XXO...........OXOO............OOO..............X..................................................................","p":-1,"k":"C","plies":3,"sol":[140,144]},{"b":".......................................................................X............XO...........XXO...........OXO.............OOX...........X.O..............X..................................................................","p":-1,"k":"C","plies":3,"sol":[95,159]},{"b":"..............................................................................OXOOOXO..........OXXXOX...........XOX...........X.XO..........O...O.........X......................................................................","p":1,"k":"C","plies":3,"sol":[86,142]},{"b":"......................................XXX.............O............XOOOXO.........OXX.OO.......XO.X...O.......XOXX....X.......XOX...........OXOO.................................................................................","p":-1,"k":"C","plies":3,"sol":[57,117]},{"b":"..............................................................O...............X...O...........O.O.............OXXXXO..........O.X.............X..................................................................................","p":1,"k":"C","plies":3,"sol":[100,156]},{"b":"...............................................................................X.X..O..........OX.X...........OOXO............XOO..........OXXXOX........OO.O.XX..............X...............O..................................","p":1,"k":"C","plies":3,"sol":[129,189]},{"b":"................................................................OX..............X..............XXXO............OXO.............OO................................................................................................","p":1,"k":"C","plies":3,"sol":[50,110]},{"b":"....................................................O..............X..............XXX............XXXO...........XO.O.........OOO.............O.............X.............O.......................................................","p":1,"k":"C","plies":3,"sol":[81,85]},{"b":"...................................................................................................X............XOOX...........OOX...........OOXX........................X.......................................................","p":-1,"k":"C","plies":3,"sol":[100,156]},{"b":".....................................................................OO............X.........XO.OOX...........XOX............OXX...........XO.X.............OOO.............XXX..................................................","p":-1,"k":"C","plies":3,"sol":[155,159]},{"b":".................................................................................................X.............XXX.O..........OOXO.............O.................................................................................","p":1,"k":"C","plies":3,"sol":[110]},{"b":"................................................................................................OO..............XO..............XX..........O.XXXO..............................O................................................","p":1,"k":"C","plies":5,"sol":[114]},{"b":"....................................................O..............X..............XX.............XXXO...........XO.O.........O.O.............O.............X.............O.......................................................","p":1,"k":"C","plies":5,"sol":[84]},{"b":"......................................................................X...........X.O.........O.O.X...........OXX.X...........O..................................................................................................","p":-1,"k":"C","plies":5,"sol":[78,142]},{"b":"..............................................................................................XOOOOX...........OX.X............OXX...............................................................................................","p":1,"k":"C","plies":5,"sol":[84,144]},{"b":"..............................................................................O...O...........X..X............OXX.............OX..O...........OOX.............X..................................................................","p":1,"k":"C","plies":5,"sol":[96]},{"b":"..............................................................................................OXXX.O..........XOX.............O...............O..................................................................................","p":1,"k":"C","plies":5,"sol":[80,82]},{"b":"................................................................OOO.............X............OXXXO..........X.OOX.........X.XX..O.......O........................................................................................","p":1,"k":"C","plies":5,"sol":[123]},{"b":"...............................................................................X......X........OOO..O..........OX.X...........XOX.............XOX...........O..X................O................................................","p":1,"k":"C","plies":5,"sol":[129,174]},{"b":"................................................................................O..............XOOOXO..........XX............OXX............X..O..........X.............O........................................................","p":1,"k":"C","plies":5,"sol":[113]},{"b":"...............................................................X...............OO..............XOOOXO..........XX............OXX............X..O..........X.............O........................................................","p":1,"k":"C","plies":5,"sol":[113]}];
-  var S = 40, M = 34, W = (N - 1) * S + 2 * M;
+  var C = self.Caro, N = 15, INF_N = 61, PUZ = [{"b":"................................................O.OO............XX..O..........XX...........OXXXXO.........X.OXOX...........XOOOOX........O......................................................................................","p":1,"k":"A","sol":[121]},{"b":".......................................................O..........O..X...........XXX............XXOX...........XXO...........OXOO..........XOOOO..............X..................................................................","p":-1,"k":"A","sol":[144]},{"b":".......................................................................X............XO.........X.XXO...........OXO.............OOX...........X.O..............XO.................................................................","p":-1,"k":"A","sol":[175]},{"b":"................................................................................O...O..........O..O..........OXXXX..O........OXXXOX.........X.OXX.........O...X.O...........OO............X......................................","p":1,"k":"A","sol":[114]},{"b":"..............................................................................OXOOOXO.O........OXXXOX...........XOX...........X.XO..........O.X.O.........X......................................................................","p":1,"k":"A","sol":[156]},{"b":".................................................................................OOO.............XO............OXXXX.............................................................................................................","p":1,"k":"A","sol":[116]},{"b":"......................................................X.............O..X........X.O...O........XOX..XO........O.XOXXO.......XOXXXOXO........O.XOO.........XOOOOX..........XX.....................................................","p":-1,"k":"A","sol":[146]},{"b":"................................................................................O................O..............XO..O...........XOX.............X.............X.O...........X....................................................","p":1,"k":"A","sol":[186]},{"b":"..................................O.............OX..............X..............X..............X.XOO.............XO..............O................................................................................................","p":1,"k":"A","sol":[109]},{"b":"......................................XXX.............O..X.........XOOOXO.........OXX.OO.......XO.X...O.......XOXX...OX.......XOX...........OXOO.................................................................................","p":-1,"k":"A","sol":[132]},{"b":".................................................................X..O...........X..............XX.............XOX...........XOO.O.........O......................................................................................","p":-1,"k":"B","sol":[50]},{"b":"..................................................O.............XX..O...........X..............XX.............XOX...........XOO.O.........O......................................................................................","p":-1,"k":"B","sol":[48]},{"b":"................................................O.O.............XX..O...........X.............XXX.............XOX...........XOOOO.........O......................................................................................","p":1,"k":"B","sol":[129]},{"b":"................................................O.O.............XX..O..........XX.............XXXO............XOX...........XOOOOX........O......................................................................................","p":-1,"k":"B","sol":[109]},{"b":"................................................O.O.............XX..O..........XX............XXXXO...........OXOX...........XOOOOX........O......................................................................................","p":-1,"k":"B","sol":[92]},{"b":".................................................................................X.X............XXO............XXO...........OXOO............O.O..............X..................................................................","p":-1,"k":"B","sol":[66]},{"b":"..................................................................O..X...........X.X............XXO............XXO...........OXOO............O.O..............X..................................................................","p":-1,"k":"B","sol":[55]},{"b":".....................................................................................O...........XXO............XO.............OOX...........X...................................................................................","p":1,"k":"B","sol":[71]},{"b":"................................................O.O.............XX..O..........XX...........OXXXXO...........OXOX...........XOOOOX........O......................................................................................","p":1,"k":"C","plies":3,"sol":[51,107]},{"b":".......................................................O..........O..X...........XXX............XXOX...........XXO...........OXOO............OOO..............X..................................................................","p":-1,"k":"C","plies":3,"sol":[140,144]},{"b":".......................................................................X............XO...........XXO...........OXO.............OOX...........X.O..............X..................................................................","p":-1,"k":"C","plies":3,"sol":[95,159]},{"b":"..............................................................................OXOOOXO..........OXXXOX...........XOX...........X.XO..........O...O.........X......................................................................","p":1,"k":"C","plies":3,"sol":[86,142]},{"b":"......................................XXX.............O............XOOOXO.........OXX.OO.......XO.X...O.......XOXX....X.......XOX...........OXOO.................................................................................","p":-1,"k":"C","plies":3,"sol":[57,117]},{"b":"..............................................................O...............X...O...........O.O.............OXXXXO..........O.X.............X..................................................................................","p":1,"k":"C","plies":3,"sol":[100,156]},{"b":"...............................................................................X.X..O..........OX.X...........OOXO............XOO..........OXXXOX........OO.O.XX..............X...............O..................................","p":1,"k":"C","plies":3,"sol":[129,189]},{"b":"................................................................OX..............X..............XXXO............OXO.............OO................................................................................................","p":1,"k":"C","plies":3,"sol":[50,110]},{"b":"....................................................O..............X..............XXX............XXXO...........XO.O.........OOO.............O.............X.............O.......................................................","p":1,"k":"C","plies":3,"sol":[81,85]},{"b":"...................................................................................................X............XOOX...........OOX...........OOXX........................X.......................................................","p":-1,"k":"C","plies":3,"sol":[100,156]},{"b":".....................................................................OO............X.........XO.OOX...........XOX............OXX...........XO.X.............OOO.............XXX..................................................","p":-1,"k":"C","plies":3,"sol":[155,159]},{"b":".................................................................................................X.............XXX.O..........OOXO.............O.................................................................................","p":1,"k":"C","plies":3,"sol":[110]},{"b":"................................................................................................OO..............XO..............XX..........O.XXXO..............................O................................................","p":1,"k":"C","plies":5,"sol":[114]},{"b":"....................................................O..............X..............XX.............XXXO...........XO.O.........O.O.............O.............X.............O.......................................................","p":1,"k":"C","plies":5,"sol":[84]},{"b":"......................................................................X...........X.O.........O.O.X...........OXX.X...........O..................................................................................................","p":-1,"k":"C","plies":5,"sol":[78,142]},{"b":"..............................................................................................XOOOOX...........OX.X............OXX...............................................................................................","p":1,"k":"C","plies":5,"sol":[84,144]},{"b":"..............................................................................O...O...........X..X............OXX.............OX..O...........OOX.............X..................................................................","p":1,"k":"C","plies":5,"sol":[96]},{"b":"..............................................................................................OXXX.O..........XOX.............O...............O..................................................................................","p":1,"k":"C","plies":5,"sol":[80,82]},{"b":"................................................................OOO.............X............OXXXO..........X.OOX.........X.XX..O.......O........................................................................................","p":1,"k":"C","plies":5,"sol":[123]},{"b":"...............................................................................X......X........OOO..O..........OX.X...........XOX.............XOX...........O..X................O................................................","p":1,"k":"C","plies":5,"sol":[129,174]},{"b":"................................................................................O..............XOOOXO..........XX............OXX............X..O..........X.............O........................................................","p":1,"k":"C","plies":5,"sol":[113]},{"b":"...............................................................X...............OO..............XOOOXO..........XX............OXX............X..O..........X.............O........................................................","p":1,"k":"C","plies":5,"sol":[113]}];
+  var S = 40, M = 34, INFC = (INF_N - 1) >> 1;
   var style = lsGet('cr.style', 'xo');
-
-  function px(c) { return M + c * S; }
-  var STATIC = (function () {
-    var s = '<rect width="' + W + '" height="' + W + '" fill="#e3c186"/><rect x="' + (M - 12) + '" y="' + (M - 12) + '" width="' + ((N - 1) * S + 24) + '" height="' + ((N - 1) * S + 24) + '" fill="none" stroke="#6b4a1f" stroke-width="2.5" rx="3"/>';
-    var p = '', i; for (i = 0; i < N; i++) p += 'M' + px(0) + ' ' + px(i) + 'H' + px(N - 1) + 'M' + px(i) + ' ' + px(0) + 'V' + px(N - 1);
+  var SIZES = ['15', '19', '25', '35', 'inf'];
+  var curSize = '15', inf = false, VW = { r0: 0, c0: 0, r1: 14, c1: 14 };
+  var bv = $('bv'), world = $('world'), statG = $('stat'), ghostG = $('ghost');
+  var cam = { k: 1, tx: 0, ty: 0, vw: 0, vh: 0, touched: false };
+  function lab(c) { return inf ? c - INFC : c + 1; }
+  function px(c) { return M + (c - VW.c0) * S; }
+  function py(r) { return M + (r - VW.r0) * S; }
+  function worldW() { return (VW.c1 - VW.c0) * S + 2 * M; }
+  function worldH() { return (VW.r1 - VW.r0) * S + 2 * M; }
+  function applySize(v) {
+    v = String(v); if (SIZES.indexOf(v) < 0) v = '15';
+    curSize = v; inf = v === 'inf'; N = inf ? INF_N : +v; C.setSize(N);
+    if (inf) VW = { r0: INFC - 7, c0: INFC - 7, r1: INFC + 7, c1: INFC + 7 }; else VW = { r0: 0, c0: 0, r1: N - 1, c1: N - 1 };
+  }
+  var stKey = '', stStr = '';
+  function starPts() {
+    var out = [], r, c, n = N, m, mid;
+    if (inf) { for (r = VW.r0; r <= VW.r1; r++) for (c = VW.c0; c <= VW.c1; c++) if ((r - INFC) % 10 === 0 && (c - INFC) % 10 === 0) out.push([r, c]); return out; }
+    m = n <= 19 ? 3 : 4; mid = (n - 1) >> 1;
+    if (n === 15) return [[3, 3], [3, 11], [7, 7], [11, 3], [11, 11]];
+    [m, mid, n - 1 - m].forEach(function (a) { [m, mid, n - 1 - m].forEach(function (b) { out.push([a, b]); }); });
+    return out;
+  }
+  function buildStatic() {
+    var key = [VW.r0, VW.c0, VW.r1, VW.c1, inf ? 1 : 0, N].join(',');
+    if (key === stKey) return stStr;
+    var w = worldW(), h = worldH(), s, p = '', i;
+    s = '<rect width="' + w + '" height="' + h + '" fill="#e3c186"/><rect x="' + (M - 12) + '" y="' + (M - 12) + '" width="' + (w - 2 * M + 24) + '" height="' + (h - 2 * M + 24) + '" fill="none" stroke="#6b4a1f" stroke-width="2.5" rx="3"/>';
+    for (i = VW.r0; i <= VW.r1; i++) p += 'M' + px(VW.c0) + ' ' + py(i) + 'H' + px(VW.c1);
+    for (i = VW.c0; i <= VW.c1; i++) p += 'M' + px(i) + ' ' + py(VW.r0) + 'V' + py(VW.r1);
     s += '<path d="' + p + '" stroke="#6b4a1f" stroke-width="1.5" fill="none"/>';
-    [[3, 3], [3, 11], [7, 7], [11, 3], [11, 11]].forEach(function (a) { s += '<circle cx="' + px(a[1]) + '" cy="' + px(a[0]) + '" r="4" fill="#6b4a1f"/>'; });
+    starPts().forEach(function (a) { s += '<circle cx="' + px(a[1]) + '" cy="' + py(a[0]) + '" r="4" fill="#6b4a1f"/>'; });
     s += '<g font-size="11" fill="#6b4a1f" font-weight="700" text-anchor="middle" opacity=".8">';
-    for (i = 0; i < N; i++) s += '<text x="' + px(i) + '" y="' + (M - 17) + '">' + (i + 1) + '</text><text x="' + (M - 22) + '" y="' + (px(i) + 4) + '">' + (i + 1) + '</text>';
-    return s + '</g>';
-  })();
+    for (i = VW.c0; i <= VW.c1; i++) s += '<text x="' + px(i) + '" y="' + (M - 17) + '">' + lab(i) + '</text>';
+    for (i = VW.r0; i <= VW.r1; i++) s += '<text x="' + (M - 22) + '" y="' + (py(i) + 4) + '">' + lab(i) + '</text>';
+    stKey = key; stStr = s + '</g>'; return stStr;
+  }
 
   function drawStone(v, cx, cy, alpha) {
     var a = alpha ? ' opacity="' + alpha + '"' : '';
@@ -352,31 +412,150 @@ select { background: var(--panel2); border: 0; border-radius: 10px; padding: 8px
     if (v === 1) return '<g stroke="#d6403a" stroke-width="5.5" stroke-linecap="round"' + a + '><path d="M' + (cx - 11) + ' ' + (cy - 11) + 'L' + (cx + 11) + ' ' + (cy + 11) + 'M' + (cx + 11) + ' ' + (cy - 11) + 'L' + (cx - 11) + ' ' + (cy + 11) + '"/></g>';
     return '<circle cx="' + cx + '" cy="' + cy + '" r="12.5" fill="none" stroke="#2b6cdf" stroke-width="5.5"' + a + '/>';
   }
-  var view = { svg: $('board'), onCell: null };
-  view.svg.addEventListener('click', function (e) { var t = e.target.closest ? e.target.closest('[data-i]') : null; if (t && view.onCell) view.onCell(+t.getAttribute('data-i')); });
+  var view = { onCell: null };
+  function cx_(i) { return px(i % N); } function cy_(i) { return py((i / N) | 0); }
   function render(b, o) {
-    o = o || {}; var s = STATIC, i, r, c;
-    if (o.last >= 0 && o.last !== undefined) { r = (o.last / N) | 0; c = o.last % N; s += '<rect x="' + (px(c) - 19) + '" y="' + (px(r) - 19) + '" width="38" height="38" rx="8" fill="rgba(20,184,166,.28)" stroke="#14b8a6" stroke-width="2"/>'; }
-    if (o.win) { var f = o.win[0], l = o.win[o.win.length - 1]; s += '<line x1="' + px(f % N) + '" y1="' + px((f / N) | 0) + '" x2="' + px(l % N) + '" y2="' + px((l / N) | 0) + '" stroke="#f59e0b" stroke-width="9" stroke-linecap="round" opacity=".8"/>'; }
-    for (i = 0; i < N * N; i++) if (b[i]) s += drawStone(b[i], px(i % N), px((i / N) | 0));
-    if (o.marks) o.marks.forEach(function (m) { s += '<circle cx="' + px(m % N) + '" cy="' + px((m / N) | 0) + '" r="17" fill="rgba(34,197,94,.22)" stroke="#16a34a" stroke-width="3" stroke-dasharray="5 4"/>'; });
-    if (o.hint !== undefined && o.hint >= 0) s += '<circle cx="' + px(o.hint % N) + '" cy="' + px(((o.hint / N) | 0)) + '" r="19" fill="rgba(20,184,166,.25)" stroke="#14b8a6" stroke-width="4"/>';
-    var hit = ''; for (i = 0; i < N * N; i++) hit += '<rect class="cell" data-i="' + i + '" x="' + (px(i % N) - S / 2) + '" y="' + (px((i / N) | 0) - S / 2) + '" width="' + S + '" height="' + S + '" fill="transparent"/>';
-    view.svg.innerHTML = s + hit;
+    o = o || {}; var s = buildStatic(), i, r, c;
+    if (o.last >= 0 && o.last !== undefined) s += '<rect x="' + (cx_(o.last) - 19) + '" y="' + (cy_(o.last) - 19) + '" width="38" height="38" rx="8" fill="rgba(20,184,166,.28)" stroke="#14b8a6" stroke-width="2"/>';
+    if (o.win) { var f = o.win[0], l = o.win[o.win.length - 1]; s += '<line x1="' + cx_(f) + '" y1="' + cy_(f) + '" x2="' + cx_(l) + '" y2="' + cy_(l) + '" stroke="#f59e0b" stroke-width="9" stroke-linecap="round" opacity=".8"/>'; }
+    for (r = VW.r0; r <= VW.r1; r++) for (c = VW.c0; c <= VW.c1; c++) { i = r * N + c; if (b[i]) s += drawStone(b[i], px(c), py(r)); }
+    if (o.marks) o.marks.forEach(function (m) { s += '<circle cx="' + cx_(m) + '" cy="' + cy_(m) + '" r="17" fill="rgba(34,197,94,.22)" stroke="#16a34a" stroke-width="3" stroke-dasharray="5 4"/>'; });
+    if (o.hint !== undefined && o.hint >= 0) s += '<circle cx="' + cx_(o.hint) + '" cy="' + cy_(o.hint) + '" r="19" fill="rgba(20,184,166,.25)" stroke="#14b8a6" stroke-width="4"/>';
+    statG.innerHTML = s; ghostG.innerHTML = '';
+    if (cam.vw) applyCam(false); else updateTag();
   }
+
+  /* ---- camera: kéo, thu phóng ---- */
+  function measure() { var r = bv.getBoundingClientRect(); cam.vw = r.width; cam.vh = r.height; }
+  function fitK() { return Math.min(cam.vw / worldW(), cam.vh / worldH()); }
+  function minK() { return Math.min(fitK(), 1); }
+  function maxK() { return Math.max(2.4, fitK()); }
+  function clampCam() {
+    var Wk = worldW() * cam.k, Hk = worldH() * cam.k, pad = 60;
+    cam.tx = Wk <= cam.vw ? (cam.vw - Wk) / 2 : Math.min(pad, Math.max(cam.vw - Wk - pad, cam.tx));
+    cam.ty = Hk <= cam.vh ? (cam.vh - Hk) / 2 : Math.min(pad, Math.max(cam.vh - Hk - pad, cam.ty));
+  }
+  function updateTag() {
+    var t = inf ? 'Vô hạn ' + (VW.c1 - VW.c0 + 1) + '×' + (VW.r1 - VW.r0 + 1) : (VW.c1 - VW.c0 + 1) + '×' + (VW.r1 - VW.r0 + 1);
+    $('zoomTag').textContent = t + ' · ' + Math.round(cam.k * 100) + '%';
+  }
+  function applyCam(anim) {
+    if (!cam.vw) return; clampCam();
+    world.style.transition = anim ? 'transform .28s ease' : 'none';
+    world.style.transformOrigin = '0 0';
+    world.style.transform = 'translate(' + cam.tx + 'px,' + cam.ty + 'px) scale(' + cam.k + ')';
+    updateTag();
+  }
+  function zoomAt(f, cx, cy, anim) {
+    var nk = Math.min(maxK(), Math.max(minK(), cam.k * f)), q = nk / cam.k;
+    cam.tx = cx - (cx - cam.tx) * q; cam.ty = cy - (cy - cam.ty) * q; cam.k = nk; cam.touched = true; applyCam(anim);
+  }
+  function focusCell(i, anim) {
+    cam.tx = cam.vw / 2 - cx_(i) * cam.k; cam.ty = cam.vh / 2 - cy_(i) * cam.k; applyCam(anim);
+  }
+  function lastMove() { return G && G.moves.length ? G.moves[G.moves.length - 1] : -1; }
+  function resetView(anim) {
+    measure(); if (!cam.vw) return;
+    var cols = VW.c1 - VW.c0 + 1, f = fitK();
+    cam.k = Math.min(maxK(), cols <= 15 ? f : Math.max(f, .75)); cam.touched = false;
+    var l = mode === 'learn' ? -1 : lastMove();
+    if (l >= 0) focusCell(l, anim); else { cam.tx = cam.ty = 0; applyCam(anim); if (cols > 15) { var m = (VW.r0 + VW.r1) >> 1, mc = (VW.c0 + VW.c1) >> 1; focusCell(m * N + mc, anim); } }
+  }
+  function fitAll() { measure(); cam.k = minK(); cam.touched = true; cam.tx = cam.ty = 0; applyCam(true); }
+  function goHome() { measure(); var l = lastMove(); cam.touched = true; if (cam.k < .6 * maxK() && cam.k < 0.75) cam.k = Math.min(maxK(), Math.max(fitK(), .9)); if (l >= 0) focusCell(l, true); else { var m = (VW.r0 + VW.r1) >> 1, mc = (VW.c0 + VW.c1) >> 1; focusCell(m * N + mc, true); } }
+  function ensureVisible(i) {
+    if (!cam.vw || i < 0) return;
+    var sx = cam.tx + cx_(i) * cam.k, sy = cam.ty + cy_(i) * cam.k, mx = cam.vw * .2, my = cam.vh * .2;
+    if (sx < mx || sx > cam.vw - mx || sy < my || sy > cam.vh - my) focusCell(i, true);
+  }
+  function growWin(moves) { // chế độ vô hạn: nới thêm 5 ô mỗi phía khi có quân cách mép <= 2 ô
+    if (!inf || !moves.length) return false; var any = false, ch = true, n = 0;
+    while (ch && n++ < 20) {
+      ch = false; var a = 1e9, b = -1, c0 = 1e9, c1 = -1, k, r, c;
+      for (k = 0; k < moves.length; k++) { r = (moves[k] / N) | 0; c = moves[k] % N; if (r < a) a = r; if (r > b) b = r; if (c < c0) c0 = c; if (c > c1) c1 = c; }
+      var o = { r0: VW.r0, c0: VW.c0, r1: VW.r1, c1: VW.c1 };
+      if (a - VW.r0 <= 2 && VW.r0 > 0) VW.r0 = Math.max(0, VW.r0 - 5);
+      if (VW.r1 - b <= 2 && VW.r1 < N - 1) VW.r1 = Math.min(N - 1, VW.r1 + 5);
+      if (c0 - VW.c0 <= 2 && VW.c0 > 0) VW.c0 = Math.max(0, VW.c0 - 5);
+      if (VW.c1 - c1 <= 2 && VW.c1 < N - 1) VW.c1 = Math.min(N - 1, VW.c1 + 5);
+      if (o.r0 !== VW.r0 || o.c0 !== VW.c0 || o.r1 !== VW.r1 || o.c1 !== VW.c1) {
+        ch = any = true; cam.tx -= (o.c0 - VW.c0) * S * cam.k; cam.ty -= (o.r0 - VW.r0) * S * cam.k;
+      }
+    }
+    return any;
+  }
+  function cellAt(x, y) {
+    var rc0 = bv.getBoundingClientRect(), wx = (x - rc0.left - cam.tx) / cam.k, wy = (y - rc0.top - cam.ty) / cam.k;
+    var c = VW.c0 + Math.round((wx - M) / S), r = VW.r0 + Math.round((wy - M) / S);
+    if (r < VW.r0 || r > VW.r1 || c < VW.c0 || c > VW.c1) return -1;
+    if (Math.abs(wx - px(c)) > S * .6 || Math.abs(wy - py(r)) > S * .6) return -1;
+    return r * N + c;
+  }
+  var ptrs = {}, nptr = 0, gest = null;
+  function localXY(e) { var r = bv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+  bv.addEventListener('pointerdown', function (e) {
+    if (e.target.closest && e.target.closest('.zoomctl')) return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    try { bv.setPointerCapture(e.pointerId); } catch (_) { }
+    if (!ptrs[e.pointerId]) nptr++; ptrs[e.pointerId] = { x: e.clientX, y: e.clientY };
+    if (nptr === 1) gest = { sx: e.clientX, sy: e.clientY, moved: false, touch: e.pointerType !== 'mouse' };
+    else if (gest) { gest.moved = true; bv.classList.add('drag'); }
+  });
+  bv.addEventListener('pointermove', function (e) {
+    var p = ptrs[e.pointerId];
+    if (!p) { if (e.pointerType === 'mouse') hover(e); return; }
+    if (nptr >= 2) {
+      var ids = Object.keys(ptrs), a = ptrs[ids[0]], b = ptrs[ids[1]], oa = { x: a.x, y: a.y }, ob = { x: b.x, y: b.y };
+      p.x = e.clientX; p.y = e.clientY;
+      var r = bv.getBoundingClientRect(), od = Math.hypot(oa.x - ob.x, oa.y - ob.y) || 1, nd = Math.hypot(a.x - b.x, a.y - b.y) || 1;
+      var om = { x: (oa.x + ob.x) / 2 - r.left, y: (oa.y + ob.y) / 2 - r.top }, nm = { x: (a.x + b.x) / 2 - r.left, y: (a.y + b.y) / 2 - r.top };
+      var nk = Math.min(maxK(), Math.max(minK(), cam.k * nd / od)), q = nk / cam.k;
+      cam.tx = nm.x - (om.x - cam.tx) * q; cam.ty = nm.y - (om.y - cam.ty) * q; cam.k = nk; cam.touched = true; applyCam(false);
+      return;
+    }
+    if (gest && !gest.moved && Math.hypot(e.clientX - gest.sx, e.clientY - gest.sy) > (gest.touch ? 10 : 5)) { gest.moved = true; bv.classList.add('drag'); }
+    if (gest && gest.moved) { cam.tx += e.clientX - p.x; cam.ty += e.clientY - p.y; cam.touched = true; applyCam(false); }
+    p.x = e.clientX; p.y = e.clientY;
+  });
+  function endPtr(e) {
+    if (!ptrs[e.pointerId]) return;
+    delete ptrs[e.pointerId]; nptr--;
+    if (nptr <= 0) {
+      nptr = 0; bv.classList.remove('drag');
+      if (gest && !gest.moved && e.type === 'pointerup') { var i = cellAt(e.clientX, e.clientY); if (i >= 0 && view.onCell) view.onCell(i); }
+      gest = null;
+    }
+  }
+  bv.addEventListener('pointerup', endPtr); bv.addEventListener('pointercancel', endPtr);
+  bv.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') ghostG.innerHTML = ''; });
+  bv.addEventListener('wheel', function (e) {
+    e.preventDefault(); var p = localXY(e);
+    zoomAt(Math.exp(-e.deltaY * (e.ctrlKey ? .01 : .0015) * (e.deltaMode === 1 ? 16 : 1)), p.x, p.y, false);
+  }, { passive: false });
+  bv.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  function hover(e) {
+    if (!G || mode === 'learn' || G.result || thinking || G.p === aiSide()) { ghostG.innerHTML = ''; return; }
+    var i = cellAt(e.clientX, e.clientY);
+    ghostG.innerHTML = i >= 0 && !G.b[i] ? drawStone(G.p, cx_(i), cy_(i), .45) : '';
+  }
+  $('zIn').onclick = function () { zoomAt(1.35, cam.vw / 2, cam.vh / 2, true); };
+  $('zOut').onclick = function () { zoomAt(1 / 1.35, cam.vw / 2, cam.vh / 2, true); };
+  $('zHome').onclick = goHome; $('zFit').onclick = fitAll;
+  if (window.ResizeObserver) new ResizeObserver(function () { var w = cam.vw; measure(); if (!cam.vw) return; if (!cam.touched || !w) resetView(false); else applyCam(false); }).observe(bv);
+  else window.addEventListener('resize', function () { measure(); if (!cam.touched) resetView(false); else applyCam(false); });
 
   /* ---- AI trong Worker ---- */
   var worker = null, jobId = 0, pending = {};
   try {
-    var src = $('crsrc').textContent + '\nself.onmessage=function(e){var d=e.data,r=Caro.search(new Int8Array(d.b),d.p,d.rule,d.lv);self.postMessage({id:d.id,move:r.move,depth:r.depth});};';
+    var src = $('crsrc').textContent + '\nself.onmessage=function(e){var d=e.data,r=Caro.search(new Int8Array(d.b),d.p,d.rule,d.lv,d.n);self.postMessage({id:d.id,move:r.move,depth:r.depth});};';
     worker = new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' })));
     worker.onmessage = function (e) { var cb = pending[e.data.id]; if (cb) { delete pending[e.data.id]; cb(e.data); } };
     worker.onerror = function () { worker = null; };
   } catch (e) { worker = null; }
   function think(b, p, rule, lv, cb) {
     var id = ++jobId;
-    if (worker) { pending[id] = cb; worker.postMessage({ id: id, b: Array.prototype.slice.call(b), p: p, rule: rule, lv: lv }); }
-    else setTimeout(function () { var r = C.search(b, p, rule, lv); cb({ id: id, move: r.move, depth: r.depth }); }, 30);
+    if (worker) { pending[id] = cb; worker.postMessage({ id: id, b: Array.prototype.slice.call(b), p: p, rule: rule, lv: lv, n: N }); }
+    else setTimeout(function () { var r = C.search(b, p, rule, lv, N); cb({ id: id, move: r.move, depth: r.depth }); }, 30);
   }
   function cancelThink() { jobId++; pending = {}; }
 
@@ -388,14 +567,15 @@ select { background: var(--panel2); border: 0; border-radius: 10px; padding: 8px
   function aiSide() { return mode === 'play' ? -(+$('mySide').value) : 0; }
   function newGame() {
     cancelThink(); thinking = false; hintCell = -1; $('hintTxt').textContent = ''; $('banner').hidden = true;
+    applySize($('size').value);
     G = { b: C.newBoard(), moves: [], p: 1, result: null, win: null };
-    refresh(); maybeAI();
+    refresh(); resetView(false); maybeAI();
   }
   function place(i) {
     G.b[i] = G.p; G.moves.push(i); hintCell = -1; $('hintTxt').textContent = '';
     if (C.isWinAt(G.b, i, rule())) { G.result = { winner: G.p }; G.win = C.winLine(G.b, i, rule()); }
     else if (G.moves.length >= N * N) G.result = { winner: 0 };
-    G.p = -G.p; refresh();
+    G.p = -G.p; growWin(G.moves); refresh(); ensureVisible(i);
     if (G.result) { showResult(); stat(); } else maybeAI();
   }
   function stat() {
@@ -426,10 +606,10 @@ select { background: var(--panel2); border: 0; border-radius: 10px; padding: 8px
   function refresh() {
     render(G.b, { last: G.moves.length ? G.moves[G.moves.length - 1] : -1, win: G.win, hint: hintCell });
     setStatus(); $('bUndo').disabled = !G.moves.length;
-    $('info').textContent = 'Đã đi ' + G.moves.length + ' nước. ' + (rule() === 'vn' ? 'Luật Việt: 5 quân liền, nhưng nếu hai đầu đều bị quân đối thủ chặn thì không tính thắng.' : 'Luật tự do: 5 quân liền trở lên là thắng.');
+    $('info').textContent = 'Bàn ' + (inf ? 'vô hạn (đang hiện ' + (VW.c1 - VW.c0 + 1) + '×' + (VW.r1 - VW.r0 + 1) + ', tối đa ' + INF_N + '×' + INF_N + ')' : N + '×' + N) + '. Đã đi ' + G.moves.length + ' nước. ' + (rule() === 'vn' ? 'Luật Việt: 5 quân liền, nhưng nếu hai đầu đều bị quân đối thủ chặn thì không tính thắng.' : 'Luật tự do: 5 quân liền trở lên là thắng.');
     var s = lsGet('cr.stats', {}), x = s['L' + levelSel.value] || { w: 0, l: 0, d: 0 };
     $('statLine').textContent = mode === 'play' ? 'Thành tích mức "' + C.LEVELS[+levelSel.value].name + '": thắng ' + x.w + ', thua ' + x.l + ', hòa ' + x.d + '.' : '';
-    lsSet('cr.save.' + mode, { moves: G.moves, rule: rule(), side: $('mySide').value });
+    lsSet('cr.save.' + mode, { moves: G.moves, rule: rule(), side: $('mySide').value, n: curSize });
   }
   function onCell(i) {
     if (mode === 'learn') return learnCell(i);
@@ -447,8 +627,10 @@ select { background: var(--panel2); border: 0; border-radius: 10px; padding: 8px
   };
   $('bHint').onclick = function () {
     if (!G || G.result || thinking) return; $('hintTxt').textContent = 'Đang tìm gợi ý…'; var g = G;
-    think(G.b, G.p, rule(), C.LEVELS[4], function (r) { if (g !== G || r.move == null) return; hintCell = r.move; $('hintTxt').textContent = 'Gợi ý: đặt ở cột ' + (r.move % N + 1) + ', hàng ' + (((r.move / N) | 0) + 1) + '.'; refresh(); });
+    think(G.b, G.p, rule(), C.LEVELS[4], function (r) { if (g !== G || r.move == null) return; hintCell = r.move; $('hintTxt').textContent = 'Gợi ý: đặt ở cột ' + lab(r.move % N) + ', hàng ' + lab((r.move / N) | 0) + '.'; refresh(); ensureVisible(r.move); });
   };
+  var sz0 = String(lsGet('cr.size', '15')); $('size').value = SIZES.indexOf(sz0) >= 0 ? sz0 : '15';
+  $('size').onchange = function () { lsSet('cr.size', $('size').value); newGame(); };
   levelSel.onchange = function () { lsSet('cr.level', +levelSel.value); refresh(); };
   $('mySide').onchange = function () { lsSet('cr.side', +$('mySide').value); newGame(); };
   $('rule').onchange = function () { lsSet('cr.rule', rule()); if (mode === 'learn') loadLesson(); else newGame(); };
@@ -563,14 +745,16 @@ select { background: var(--panel2); border: 0; border-radius: 10px; padding: 8px
     $('p-game').hidden = m === 'learn'; $('p-learn').hidden = m !== 'learn';
     $('optAI').hidden = m !== 'play'; $('bHint').hidden = false;
     cancelThink(); thinking = false; hintCell = -1; $('banner').hidden = true;
-    if (m === 'learn') { loadLesson(); return; }
+    if (m === 'learn') { applySize('15'); G = null; loadLesson(); resetView(false); return; }
+    var sz1 = String(lsGet('cr.size', '15')); $('size').value = SIZES.indexOf(sz1) >= 0 ? sz1 : '15';
     var sv = lsGet('cr.save.' + m, null), ok = false;
     if (sv && sv.moves && sv.moves.length) {
       try {
+        var sz = String(sv.n || '15'); if (SIZES.indexOf(sz) < 0) sz = '15'; $('size').value = sz; applySize(sz);
         G = { b: C.newBoard(), moves: [], p: 1, result: null, win: null };
         $('rule').value = sv.rule || 'vn'; if (m === 'play' && sv.side) $('mySide').value = sv.side;
-        sv.moves.forEach(function (i) { G.b[i] = G.p; G.moves.push(i); if (C.isWinAt(G.b, i, rule())) { G.result = { winner: G.p }; G.win = C.winLine(G.b, i, rule()); } G.p = -G.p; });
-        ok = true; refresh(); if (G.result) showResult(); else maybeAI();
+        sv.moves.forEach(function (i) { if (!(i >= 0 && i < N * N) || G.b[i]) throw 0; G.b[i] = G.p; G.moves.push(i); if (C.isWinAt(G.b, i, rule())) { G.result = { winner: G.p }; G.win = C.winLine(G.b, i, rule()); } G.p = -G.p; });
+        growWin(G.moves); ok = true; refresh(); resetView(false); if (G.result) showResult(); else maybeAI();
       } catch (e) { ok = false; }
     }
     if (!ok) newGame();
@@ -579,7 +763,7 @@ select { background: var(--panel2); border: 0; border-radius: 10px; padding: 8px
   var start = lsGet('cr.tab', 'play'); if (['play', 'two', 'learn'].indexOf(start) < 0) start = 'play';
   var hh = (location.hash || '').replace('#', ''); if (['play', 'two', 'learn'].indexOf(hh) >= 0) start = hh;
   setMode(start);
-  window.__cr = { C: C, get G() { return G; }, setMode: setMode, onCell: onCell, get puz() { return puz; }, LESSONS: LESSONS, parse: parse, get lb() { return lb; } };
+  window.__cr = { cam: cam, get VW() { return VW; }, get N() { return N; }, get size() { return curSize; }, cellAt: cellAt, resetView: resetView, C: C, get G() { return G; }, setMode: setMode, onCell: onCell, get puz() { return puz; }, LESSONS: LESSONS, parse: parse, get lb() { return lb; } };
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) { window.addEventListener('load', function () { navigator.serviceWorker.register('../sw.js').catch(function () { }); }); }
 })();
 </script>

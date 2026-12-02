@@ -168,8 +168,8 @@ select { background: var(--panel2); border: 0; border-radius: 10px; padding: 8px
   var HLEG = [[-1, 0], [-1, 0], [1, 0], [1, 0], [0, -1], [0, 1], [0, -1], [0, 1]];
   var MATE = 100000;
 
-  function Pos() { this.b = new Int8Array(90); this.side = 1; this.kp = [0, 0, 0]; this.stack = []; this.hash = 0; this.hist = []; }
-  Pos.prototype.clone = function () { var p = new Pos(); p.b.set(this.b); p.side = this.side; p.kp = this.kp.slice(); p.stack = this.stack.slice(); p.hist = this.hist.slice(); return p; };
+  function Pos() { this.b = new Int8Array(90); this.side = 1; this.kp = [0, 0, 0]; this.stack = []; this.hash = 0; this.hist = []; this.hid = new Int8Array(90); }
+  Pos.prototype.clone = function () { var p = new Pos(); p.b.set(this.b); p.side = this.side; p.kp = this.kp.slice(); p.stack = this.stack.slice(); p.hist = this.hist.slice(); p.hid.set(this.hid); return p; };
 
   function fromFEN(fen) {
     var p = new Pos(), parts = fen.trim().split(/\s+/), rows = parts[0].split('/'), r, c, i, ch;
@@ -188,11 +188,55 @@ select { background: var(--panel2); border: 0; border-radius: 10px; padding: 8px
     var s = [], r, c;
     for (r = 0; r < 10; r++) {
       var row = '', e = 0;
-      for (c = 0; c < 9; c++) { var v = p.b[r * 9 + c]; if (!v) e++; else { if (e) { row += e; e = 0; } var ch = CH[Math.abs(v)]; row += v > 0 ? ch : ch.toLowerCase(); } }
+      for (c = 0; c < 9; c++) { var v = p.b[r * 9 + c]; if (!v) e++; else { if (e) { row += e; e = 0; } var ch = Math.abs(v) >= 10 ? 'Z' : CH[Math.abs(v)]; row += v > 0 ? ch : ch.toLowerCase(); } }
       if (e) row += e; s.push(row);
     }
     return s.join('/') + ' ' + (p.side > 0 ? 'w' : 'b');
   }
+
+  /* ---------- CỜ ÚP ----------
+     Quân úp mã hóa trong p.b là dấu * (10 + loại theo vị trí xuất phát); loại thật nằm ở p.hid[ô].
+     Nước đầu đi theo loại vị trí (HT); khi đi thì lật: p.b[đích] = dấu * loại thật. */
+  var HT = new Int8Array(90);
+  (function () {
+    var back = [R, H, E, A, K, A, E, H, R], c;
+    for (c = 0; c < 9; c++) { HT[81 + c] = back[c]; HT[c] = back[c]; }
+    HT[7 * 9 + 1] = HT[7 * 9 + 7] = HT[2 * 9 + 1] = HT[2 * 9 + 7] = C;
+    for (c = 0; c < 9; c += 2) { HT[6 * 9 + c] = P; HT[3 * 9 + c] = P; }
+  })();
+  var STD_SIDE = [2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 7, 7, 7];
+  function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = (Math.random() * (i + 1)) | 0, t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function hiddenFromInit(init) {
+    var p = fromFEN(START_FEN), sq;
+    for (sq = 0; sq < 90; sq++) if (init[sq]) { var sd = p.b[sq] > 0 ? 1 : -1; p.b[sq] = sd * (10 + HT[sq]); p.hid[sq] = init[sq]; }
+    return { pos: p, init: Array.prototype.slice.call(init) };
+  }
+  function newHidden() {
+    var p = fromFEN(START_FEN), init = [], sq, i; for (sq = 0; sq < 90; sq++) init.push(0);
+    [1, -1].forEach(function (sd) {
+      var sqs = [], types = [];
+      for (sq = 0; sq < 90; sq++) { var v = p.b[sq]; if (v * sd > 0 && Math.abs(v) !== K) { sqs.push(sq); types.push(Math.abs(v)); } }
+      shuffle(types); for (i = 0; i < sqs.length; i++) init[sqs[i]] = types[i];
+    });
+    return hiddenFromInit(init);
+  }
+  function validInit(init) {
+    if (!init || init.length !== 90) return false;
+    var p = fromFEN(START_FEN), sq, a = [[], []];
+    for (sq = 0; sq < 90; sq++) {
+      var v = p.b[sq], x = init[sq];
+      if (v && Math.abs(v) !== K) { if (!(x >= 2 && x <= 7)) return false; a[v > 0 ? 0 : 1].push(x); }
+      else if (x) return false;
+    }
+    return [0, 1].every(function (k) { return a[k].slice().sort().join() === STD_SIDE.join(); });
+  }
+  /* số quân úp chưa biết từng loại của mỗi bên: [Đỏ, Đen] mỗi phần tử mảng đếm theo loại 1..7 (thông tin công khai) */
+  function remaining(p) {
+    var r = [[0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0]], sq, v;
+    for (sq = 0; sq < 90; sq++) { v = p.b[sq]; if (v >= 10) r[0][p.hid[sq]]++; else if (v <= -10) r[1][p.hid[sq]]++; }
+    return r;
+  }
+  function tvAt(p, sq) { var v = p.b[sq], a = v < 0 ? -v : v; return a >= 10 ? p.hid[sq] : a; }
 
   function crossed(side, r) { return side > 0 ? r <= 4 : r >= 5; }
   function inPalace(side, r, c) { return c >= 3 && c <= 5 && (side > 0 ? r >= 7 && r <= 9 : r >= 0 && r <= 2); }
@@ -203,7 +247,7 @@ select { background: var(--panel2); border: 0; border-radius: 10px; padding: 8px
     function add(f, t2) { out.push(f | (t2 << 7)); }
     for (sq = 0; sq < 90; sq++) {
       v = b[sq]; if (!v || (v > 0) !== (side > 0)) continue;
-      t = v > 0 ? v : -v; r = (sq / 9) | 0; c = sq - r * 9;
+      t = v > 0 ? v : -v; if (t >= 10) t -= 10; r = (sq / 9) | 0; c = sq - r * 9;
       switch (t) {
         case K:
           for (i = 0; i < 4; i++) { nr = r + DIRS[i][0]; nc = c + DIRS[i][1]; if (!inPalace(side, nr, nc)) continue; to = nr * 9 + nc; tv = b[to]; if (tv * side > 0) continue; if (capsOnly && !tv) continue; add(sq, to); }
@@ -292,16 +336,17 @@ select { background: var(--panel2); border: 0; border-radius: 10px; padding: 8px
   }
 
   function make(p, m) {
-    var f = m & 127, t = m >> 7, cap = p.b[t], pc = p.b[f];
+    var f = m & 127, t = m >> 7, cap = p.b[t], pc = p.b[f], fl = 0;
+    if (pc >= 10 || pc <= -10) { fl = 1; pc = (pc > 0 ? 1 : -1) * p.hid[f]; }
     p.b[t] = pc; p.b[f] = 0;
     if (pc === K) p.kp[1] = t; else if (pc === -K) p.kp[2] = t;
-    p.stack.push(m | (Math.abs(cap) << 14));
+    p.stack.push(m | (Math.abs(cap) << 14) | (fl << 20));
     p.side = -p.side; return cap;
   }
   function unmake(p, cap) {
-    var s = p.stack.pop(), m = s & 16383, f = m & 127, t = m >> 7;
+    var s = p.stack.pop(), m = s & 16383, f = m & 127, t = m >> 7, fl = (s >> 20) & 1;
     p.side = -p.side;
-    var pc = p.b[t]; p.b[f] = pc; p.b[t] = cap;
+    var pc = p.b[t]; p.b[f] = fl ? (pc > 0 ? 1 : -1) * (10 + HT[f]) : pc; p.b[t] = cap;
     if (pc === K) p.kp[1] = f; else if (pc === -K) p.kp[2] = f;
   }
 
@@ -326,6 +371,7 @@ select { background: var(--panel2); border: 0; border-radius: 10px; padding: 8px
     var b = p.b, s = 0, sq, v, t, r, c, sd, val;
     for (sq = 0; sq < 90; sq++) {
       v = b[sq]; if (!v) continue; sd = v > 0 ? 1 : -1; t = v * sd; r = (sq / 9) | 0; c = sq - r * 9;
+      if (t >= 10) { s += sd * VAL[p.hid[sq]] * 0.93; continue; }
       val = VAL[t]; var rr = sd > 0 ? 9 - r : r; // rr: số hàng đã tiến từ phía mình
       var cd = 4 - Math.abs(c - 4); // gần cột giữa
       switch (t) {
@@ -343,8 +389,8 @@ select { background: var(--panel2); border: 0; border-radius: 10px; padding: 8px
   var order = function (p, ms) {
     var b = p.b, sc = [], i;
     for (i = 0; i < ms.length; i++) {
-      var f = ms[i] & 127, t = ms[i] >> 7, cap = b[t] ? Math.abs(b[t]) : 0;
-      sc.push(cap ? 10 * VAL[cap] - VAL[Math.abs(b[f])] / 10 + 100000 : 0);
+      var f = ms[i] & 127, t = ms[i] >> 7, cap = b[t] ? tvAt(p, t) : 0;
+      sc.push(cap ? 10 * VAL[cap] - VAL[tvAt(p, f)] / 10 + 100000 : 0);
     }
     var idx = ms.map(function (_, k) { return k; }).sort(function (a, c2) { return sc[c2] - sc[a]; });
     return idx.map(function (k) { return ms[k]; });
@@ -415,12 +461,69 @@ select { background: var(--panel2); border: 0; border-radius: 10px; padding: 8px
     return { move: bestMove, score: bestScore, depth: done, nodes: nodes, list: list };
   }
 
+  /* ---------- tìm kiếm thông tin ẩn (xác định hóa) ----------
+     Mỗi mẫu: gán ngẫu nhiên các loại quân CHƯA LỘ của mỗi bên cho các ô úp của bên đó (đúng phân bố hợp lệ),
+     tìm kiếm nông, rồi cộng điểm từng nước đi gốc qua các mẫu. Không đọc p.hid thật. rem = remaining() */
+  function sampleHid(p, rem) {
+    var q = p.clone(); q.stack = []; q.hid.fill(0);
+    [1, -1].forEach(function (sd, k) {
+      var sqs = [], lst = [], sq, t, n;
+      for (sq = 0; sq < 90; sq++) if (sd > 0 ? p.b[sq] >= 10 : p.b[sq] <= -10) sqs.push(sq);
+      for (t = 1; t <= 7; t++) for (n = 0; n < rem[k][t]; n++) lst.push(t);
+      shuffle(lst);
+      for (n = 0; n < sqs.length; n++) q.hid[sqs[n]] = lst[n] || HT[sqs[n]];
+    });
+    return q;
+  }
+  function rootScores(q, rootMoves, maxD) {
+    var root = order(q, rootMoves.slice()), res = null, d, i, cap, sc;
+    for (d = 1; d <= maxD; d++) {
+      var cur = [], best = -Infinity, ok = true;
+      for (i = 0; i < root.length; i++) {
+        var alpha = best === -Infinity ? -MATE - 10 : best - 120;
+        cap = make(q, root[i]); sc = -negamax(q, d - 1, -(MATE + 10), -alpha, 1); unmake(q, cap);
+        if (stopped) { ok = false; break; }
+        if (best !== -Infinity && sc < alpha) sc = alpha;
+        cur.push([root[i], sc]); if (sc > best) best = sc;
+      }
+      if (!ok) break;
+      res = cur; cur.sort(function (a, c2) { return c2[1] - a[1]; });
+      root = cur.map(function (x) { return x[0]; });
+      if (best > MATE - 50) break;
+    }
+    return res;
+  }
+  function searchHidden(p0, rem, opts) {
+    opts = opts || {};
+    var depth = opts.depth || 2, N = Math.max(1, opts.samples || 1), ms = opts.ms || 2000, noise = opts.noise || 0;
+    var p = p0.clone(); p.stack = [];
+    var hn = 0, sq; for (sq = 0; sq < 90; sq++) if (p.b[sq] >= 10 || p.b[sq] <= -10) hn++;
+    if (!hn) N = 1;
+    var q0 = sampleHid(p, rem), rootM = legalMoves(q0);
+    if (!rootM.length) return null;
+    if (rootM.length === 1) return { move: rootM[0], score: 0, depth: 0 };
+    var t0 = Date.now(), sums = {}, n = 0, i, k, q, res;
+    for (i = 0; i < N; i++) {
+      q = i ? sampleHid(p, rem) : q0; nodes = 0; stopped = false; deadline = t0 + ms * (i + 1) / N;
+      res = rootScores(q, rootM, depth); if (!res) continue;
+      for (k = 0; k < res.length; k++) sums[res[k][0]] = (sums[res[k][0]] || 0) + res[k][1];
+      n++; if (n >= 1 && Date.now() > t0 + ms) break;
+    }
+    if (!n) return { move: rootM[(Math.random() * rootM.length) | 0], score: 0, depth: 0 };
+    var bm = rootM[0], bs = -Infinity;
+    for (k = 0; k < rootM.length; k++) {
+      var v = (sums[rootM[k]] === undefined ? -MATE : sums[rootM[k]] / n) + (noise ? (Math.random() - 0.5) * noise : 0);
+      if (v > bs) { bs = v; bm = rootM[k]; }
+    }
+    return { move: bm, score: bs, depth: depth };
+  }
+
   /* ---------- ghi nước đi kiểu Việt ---------- */
   var NAME_R = ['', 'Tướng', 'Sĩ', 'Tượng', 'Mã', 'Xe', 'Pháo', 'Binh'];
   var NAME_B = ['', 'Tướng', 'Sĩ', 'Tượng', 'Mã', 'Xe', 'Pháo', 'Tốt'];
   function colNo(side, c) { return side > 0 ? 9 - c : c + 1; }
   function notation(p, m) {
-    var f = m & 127, t = m >> 7, v = p.b[f], side = v > 0 ? 1 : -1, ty = v * side;
+    var f = m & 127, t = m >> 7, v = p.b[f], side = v > 0 ? 1 : -1, ty = v * side; if (ty >= 10) ty -= 10;
     var fr = (f / 9) | 0, fc = f - fr * 9, tr = (t / 9) | 0, tc = t - tr * 9;
     var name = (side > 0 ? NAME_R : NAME_B)[ty], i, same = [];
     for (i = 0; i < 10; i++) { var q = i * 9 + fc; if (p.b[q] === v) same.push(i); }
@@ -442,14 +545,14 @@ select { background: var(--panel2); border: 0; border-radius: 10px; padding: 8px
   function parseMove(s) { var f = FILES.indexOf(s[0]), fr = 9 - (+s[1]), t = FILES.indexOf(s[2]), tr = 9 - (+s[3]); return (fr * 9 + f) | ((tr * 9 + t) << 7); }
 
   var LEVELS = [
-    { id: 0, name: 'Tập sự', depth: 1, ms: 400, noise: 260 },
-    { id: 1, name: 'Dễ', depth: 2, ms: 800, noise: 90 },
-    { id: 2, name: 'Vừa', depth: 3, ms: 2000, noise: 25 },
-    { id: 3, name: 'Khá', depth: 4, ms: 3500, noise: 8 },
-    { id: 4, name: 'Khó', depth: 6, ms: 6000, noise: 0 }
+    { id: 0, name: 'Tập sự', depth: 1, ms: 400, noise: 260, hdepth: 1, samples: 1 },
+    { id: 1, name: 'Dễ', depth: 2, ms: 800, noise: 90, hdepth: 2, samples: 3 },
+    { id: 2, name: 'Vừa', depth: 3, ms: 2000, noise: 25, hdepth: 3, samples: 5 },
+    { id: 3, name: 'Khá', depth: 4, ms: 3500, noise: 8, hdepth: 4, samples: 8 },
+    { id: 4, name: 'Khó', depth: 6, ms: 6000, noise: 0, hdepth: 5, samples: 12 }
   ];
 
-  root.XQ = { START_FEN: START_FEN, fromFEN: fromFEN, toFEN: toFEN, pseudo: pseudo, legalMoves: legalMoves, legalFrom: legalFrom, make: make, unmake: unmake, inCheck: inCheck, status: status, perft: perft, evaluate: evaluate, search: search, notation: notation, moveStr: moveStr, parseMove: parseMove, sqName: sqName, LEVELS: LEVELS, VAL: VAL, MATE: MATE, Pos: Pos };
+  root.XQ = { START_FEN: START_FEN, fromFEN: fromFEN, toFEN: toFEN, pseudo: pseudo, legalMoves: legalMoves, legalFrom: legalFrom, make: make, unmake: unmake, inCheck: inCheck, status: status, perft: perft, evaluate: evaluate, search: search, searchHidden: searchHidden, newHidden: newHidden, hiddenFromInit: hiddenFromInit, validInit: validInit, remaining: remaining, HT: HT, notation: notation, moveStr: moveStr, parseMove: parseMove, sqName: sqName, LEVELS: LEVELS, VAL: VAL, MATE: MATE, Pos: Pos };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.XQ;
 })(typeof self !== 'undefined' ? self : this);
 

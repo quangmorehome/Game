@@ -251,6 +251,19 @@ table.t th, table.t td { padding: 5px 7px; text-align: right; border-bottom: 1px
 @media (max-width: 430px) { .back { font-size: 0; padding: 8px 12px; } .back::before { content: '←'; font-size: 1.1rem; } }
 @media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) .wal .coin, :root:not([data-theme="dark"]) .ovc .coin, :root:not([data-theme="dark"]) .mc .coin { color: #9a6200; } }
 
+.hand.picking .gnew { display: grid; }
+.gb.wait .gl { background: repeating-linear-gradient(90deg, rgba(255,255,255,.55) 0 5px, transparent 5px 9px); box-shadow: none; } .gb.wait .gt { color: #cfe9da; opacity: .85; }
+.ghost[data-n]::after { content: attr(data-n); position: absolute; right: -8px; top: -10px; background: #ffd666; color: #2a1d00; font-weight: 800; font-size: .8rem; border-radius: 999px; padding: 0 7px; }
+.chotb { position: absolute; left: 50%; top: 36%; transform: translate(-50%, -50%); z-index: 30; pointer-events: none; text-align: center; font-family: var(--font-display); font-weight: 900; font-size: clamp(1.4rem, 6vw, 2.6rem); color: #ffd666; text-shadow: 0 3px 0 #7a4a00, 0 8px 24px rgba(0,0,0,.6); animation: chb 2.3s ease both; white-space: nowrap; }
+.chotb small { display: block; font-family: var(--font-body); font-size: .34em; font-weight: 700; color: #fff; text-shadow: 0 2px 6px rgba(0,0,0,.8); letter-spacing: .02em; max-width: 88vw; white-space: normal; margin-bottom: 2px; }
+.chotb.neg { color: #ff8a7f; text-shadow: 0 3px 0 #5a0d06, 0 8px 24px rgba(0,0,0,.6); }
+@keyframes chb { 0% { transform: translate(-50%, -50%) scale(.3); opacity: 0; } 12% { transform: translate(-50%, -50%) scale(1.12); opacity: 1; } 22% { transform: translate(-50%, -50%) scale(1); } 85% { opacity: 1; } 100% { transform: translate(-50%, -66%) scale(1); opacity: 0; } }
+.felt.port .sh { flex-direction: column; align-items: center; gap: 2px; } .felt.port .si { align-items: center; text-align: center; max-width: 100%; } .felt.port .nm, .felt.port .coin { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.felt.port .hand { overflow: hidden; }
+@media (prefers-reduced-motion: reduce) { .chotb { animation: none; } }
+.felt.port .sh .av { margin-bottom: 3px; }
+.hand.picking .gnew { min-width: calc(var(--cw) * .62); font-size: .6rem; padding: 2px; }
+
 .hand { padding-bottom: 14px; }
 </style>
 </head>
@@ -334,26 +347,44 @@ table.t th, table.t td { padding: 5px 7px; text-align: right; border-bottom: 1px
     for (p = 0; p < H.length; p++) if (!(usedm & (1 << p))) { dead.push(H[p]); dp += pts(H[p]); }
     var r = { melds: melds, dead: sortCards(dead), pts: dp }; if (cacheN > 20000) { cache = {}; cacheN = 0; } cache[key] = r; cacheN++; return r;
   }
-  /* các cách xếp khác nhau (chỉ lấy cách "đầy": không thể thêm phỏm nào nữa), ít rác nhất trước */
+  /* bài chờ: ghép các lá rác thành cặp có thể thành phỏm khi ăn/bốc (cùng số, hoặc cùng chất cách tối đa 1 bậc) */
+  function pairOK(x, y) { if (rank(x) === rank(y)) return suit(x) !== suit(y); return suit(x) === suit(y) && Math.abs(rank(x) - rank(y)) <= 2; }
+  function pairings(dead, max) {
+    var d = dead.slice(), out = [], seen = {}, best = 0, n = d.length;
+    (function dfs(i, used, cur) {
+      if (out.length > 60) return;
+      if (i >= n) { if (cur.length >= best) { var k = cur.map(function (p) { return p.join('.'); }).sort().join('|'); if (!seen[k]) { seen[k] = 1; if (cur.length > best) { best = cur.length; out.length = 0; seen = {}; seen[k] = 1; } out.push(cur.slice()); } } return; }
+      if (used & (1 << i)) { dfs(i + 1, used, cur); return; }
+      for (var j = i + 1; j < n; j++) if (!(used & (1 << j)) && pairOK(d[i], d[j])) { cur.push([d[i], d[j]]); dfs(i + 1, used | (1 << i) | (1 << j), cur); cur.pop(); }
+      dfs(i + 1, used | (1 << i), cur);
+    })(0, 0, []);
+    out.sort(function (a, b) { var va = a.reduce(function (t, p) { return t + (rank(p[0]) === rank(p[1]) ? 2 : 1); }, 0), vb = b.reduce(function (t, p) { return t + (rank(p[0]) === rank(p[1]) ? 2 : 1); }, 0); return vb - va; });
+    return out.slice(0, max || 3);
+  }
+  /* các cách xếp khác nhau: các tổ hợp phỏm khác nhau (đủ nhất trước, rồi bỏ bớt phỏm để giữ bài chờ),
+     mỗi tổ hợp kèm các cách ghép bài chờ khác nhau cho lá rác */
   var acache = {};
   function alts(H, max) {
-    var key = sortCards(H).join(','); max = max || 8; if (acache[key]) return acache[key];
-    var c = candidates(H), seen = {}, out = [];
+    var key = sortCards(H).join(','); max = max || 12; if (acache[key] && acache[key].m === max) return acache[key].v;
+    var c = candidates(H), seen = {}, full = [], part = [], cap = 0;
     (function dfs(i, used, chosen) {
+      if (++cap > 60000) return;
       var maximal = true, k;
       for (k = 0; k < c.length; k++) if (!(c[k].m & used)) { maximal = false; break; }
-      if (maximal) {
-        var melds = chosen.map(function (x) { return sortCards(x.ix.map(function (p) { return H[p]; })); }).sort(function (a, b) { return a[0] - b[0]; }), kk = melds.map(function (m) { return m.join('.'); }).join('|');
-        if (!seen[kk]) { seen[kk] = 1; var um = {}, dead = [], dp = 0; melds.forEach(function (m) { m.forEach(function (x) { um[x] = 1; }); }); H.forEach(function (x) { if (!um[x]) { dead.push(x); dp += pts(x); } }); out.push({ melds: melds, dead: sortCards(dead), pts: dp }); }
-        return;
-      }
+      var melds = chosen.map(function (x) { return sortCards(x.ix.map(function (p) { return H[p]; })); }).sort(function (a, b) { return a[0] - b[0]; }), kk = melds.map(function (m) { return m.join('.'); }).join('|');
+      if (!seen[kk]) { seen[kk] = 1; var um = {}, dead = [], dp = 0; melds.forEach(function (m) { m.forEach(function (x) { um[x] = 1; }); }); H.forEach(function (x) { if (!um[x]) { dead.push(x); dp += pts(x); } }); (maximal ? full : part).push({ melds: melds, dead: sortCards(dead), pts: dp }); }
       for (k = i; k < c.length; k++) { if (c[k].m & used) continue; chosen.push(c[k]); dfs(k + 1, used | c[k].m, chosen); chosen.pop(); }
-      /* nhánh bỏ qua các phỏm còn lại cũng phải được xét: tự nhiên bởi vòng lặp (mỗi nhánh chọn ít nhất một phỏm) */
     })(0, 0, []);
-    if (!out.length) out.push({ melds: [], dead: sortCards(H), pts: H.reduce(function (a, x) { return a + pts(x); }, 0) });
-    out.sort(function (a, b) { return a.pts - b.pts || b.melds.length - a.melds.length; });
-    if (out.length > max) out.length = max;
-    var r = out; if (Object.keys(acache).length > 4000) acache = {}; acache[key] = r; return r;
+    var srt = function (a, b) { return a.pts - b.pts || b.melds.length - a.melds.length; };
+    full.sort(srt); part.sort(srt);
+    var base = full.slice(0, 5); if (base.length < 4) base = base.concat(part.filter(function (x) { return x.melds.length > 0; }).slice(0, 4 - base.length));
+    if (!base.length) base.push({ melds: [], dead: sortCards(H), pts: H.reduce(function (a, x) { return a + pts(x); }, 0) });
+    var lists = base.map(function (b) { var pr = pairings(b.dead, 3); return pr.length ? pr : [[]]; }), out = [], seen2 = {}, r, bi;
+    for (r = 0; r < 3 && out.length < max; r++) for (bi = 0; bi < base.length && out.length < max; bi++) {
+      var L = lists[bi]; if (r >= L.length) continue; var o = { melds: base[bi].melds, dead: base[bi].dead, pts: base[bi].pts, waits: L[r] }, k2 = o.melds.map(function (m) { return m.join('.'); }).join('|') + '#' + o.waits.map(function (p) { return p.join('.'); }).join('|');
+      if (!seen2[k2]) { seen2[k2] = 1; out.push(o); }
+    }
+    if (Object.keys(acache).length > 3000) acache = {}; acache[key] = { m: max, v: out }; return out;
   }
   /* nhóm phỏm do người chơi tự xếp: chỉ nhận nhóm hợp lệ, rời nhau, nằm trong tay */
   function setPref(s, i, groups) {
@@ -368,6 +399,12 @@ table.t th, table.t td { padding: 5px 7px; text-align: right; border-bottom: 1px
     }
     return best(p.hand);
   }
+  /* hạ phỏm ở lá chốt: hạ các phỏm đã xếp (nhóm người chơi tự xếp nếu hợp lệ, không thì xếp tối ưu) trên các lá còn lại */
+  function layMelds(p) {
+    var hand = p.hand;
+    if (p.h && p.pref && p.pref.length) { var used = {}, ok = p.pref.every(function (m) { return isMeld(m) && m.every(function (c) { if (hand.indexOf(c) < 0 || used[c]) return false; used[c] = 1; return true; }); }); if (ok) return p.pref.map(function (m) { return m.slice(); }); }
+    return best(hand).melds;
+  }
   function eatOptions(hand, card) {
     var H2 = hand.concat([card]), c = candidates(H2), idx = H2.length - 1, out = [];
     c.forEach(function (x) { if (!(x.m & (1 << idx))) return; var rest = H2.filter(function (_, p) { return !(x.m & (1 << p)); }); out.push({ meld: sortCards(x.ix.map(function (p) { return H2[p]; })), rest: rest, dead: best(rest).pts }); });
@@ -381,7 +418,7 @@ table.t th, table.t td { padding: 5px 7px; text-align: right; border-bottom: 1px
       else if (isRun(m) && suit(m[0]) === su) { var rs = m.map(rank); if (r === Math.min.apply(null, rs) - 1 || r === Math.max.apply(null, rs) + 1) return i; } }
     return -1;
   }
-  var PAY = { 2: [1, -1], 3: [2, 0, -2], 4: [3, 1, -1, -3] }, U_PAY = 4, MOM_PEN = 2;
+  var PAY = { 2: [1, -1], 3: [2, 0, -2], 4: [3, 1, -1, -3] }, U_PAY = 4, MOM_PEN = 2, CHOT_PEN = 4, MAX_EAT = 3;
 
   function log(s, t) { s.log.push(t); if (s.log.length > 60) s.log.shift(); }
   function newMatch(players, rounds, bet) {
@@ -391,14 +428,14 @@ table.t th, table.t td { padding: 5px 7px; text-align: right; border-bottom: 1px
   }
   function deal(s) {
     var deck = shuffle(Array.apply(null, Array(52)).map(function (_, i) { return i; })), i, j;
-    s.pl.forEach(function (p) { p.hand = []; p.melds = []; p.disc = []; p.eaten = []; p.nd = 0; p.fin = null; p.pref = null; if (!p.h && p.coin < s.bet * 8) p.coin = s.bet * (30 + rnd(40)); });
+    s.pl.forEach(function (p) { p.hand = []; p.melds = []; p.disc = []; p.eaten = []; p.nd = 0; p.fin = null; p.pref = null; p.ate = 0; p.ateFrom = {}; if (!p.h && p.coin < s.bet * 8) p.coin = s.bet * (30 + rnd(40)); });
     for (i = 0; i < 9; i++) for (j = 0; j < s.n; j++) s.pl[j].hand.push(deck.pop());
-    s.pl[s.dealer].hand.push(deck.pop()); s.stock = deck; s.cur = s.dealer; s.phase = 'discard'; s.last = null; s.drawn = null; s.table = []; s.res = null; s.gi = 0; s.order = [];
+    s.pl[s.dealer].hand.push(deck.pop()); s.stock = deck; s.cur = s.dealer; s.phase = 'discard'; s.last = null; s.drawn = null; s.table = []; s.res = null; s.gi = 0; s.order = []; s.chotEat = null;
     s.pl.forEach(function (p) { p.hand = sortCards(p.hand); });
     log(s, 'Ván ' + s.round + ': ' + s.pl[s.dealer].n + ' làm nhà cái, đánh trước.');
   }
   function prev(s, i) { return (i + s.n - 1) % s.n; }
-  function eligibleEat(s) { return s.phase === 'draw' && s.last && s.last.from === prev(s, s.cur) && s.pl[s.last.from].eaten.indexOf(s.last.card) < 0; }
+  function eligibleEat(s) { return s.phase === 'draw' && s.pl[s.cur].ate < MAX_EAT && s.last && s.last.from === prev(s, s.cur) && s.pl[s.last.from].eaten.indexOf(s.last.card) < 0; }
   function eatOpts(s) { return eligibleEat(s) ? eatOptions(s.pl[s.cur].hand, s.last.card) : []; }
   function draw(s) {
     if (s.phase !== 'draw') return false; var p = s.pl[s.cur];
@@ -407,18 +444,25 @@ table.t th, table.t td { padding: 5px 7px; text-align: right; border-bottom: 1px
   }
   function eat(s, k) {
     var opts = eatOpts(s), o = opts[k || 0]; if (!o) return false; var p = s.pl[s.cur], c = s.last.card;
-    s.pl[s.last.from].eaten.push(c); p.hand = sortCards(o.rest); p.melds.push(o.meld); s.drawn = c; s.phase = 'discard'; log(s, p.n + ' ăn ' + name(c) + ' tạo phỏm: ' + o.meld.map(name).join(', ') + '.'); return true;
+    s.pl[s.last.from].eaten.push(c); p.ate++; p.ateFrom[s.last.from] = (p.ateFrom[s.last.from] || 0) + 1; if (s.last.chot) { s.chotEat = { by: s.cur, from: s.last.from }; log(s, '🔔 ' + p.n + ' ĂN CHỐT của ' + s.pl[s.last.from].n + '!'); } p.hand = sortCards(o.rest); p.melds.push(o.meld); s.drawn = c; s.phase = 'discard'; log(s, p.n + ' ăn ' + name(c) + ' tạo phỏm: ' + o.meld.map(name).join(', ') + '.'); if (!p.hand.length) uFinish(s, s.cur); return true;
   }
   function discard(s, c) {
     if (s.phase !== 'discard') return false; var p = s.pl[s.cur], i = p.hand.indexOf(c); if (i < 0) return false;
-    p.hand.splice(i, 1); p.disc.push(c); p.nd++; s.last = { from: s.cur, card: c }; s.drawn = null; log(s, p.n + ' đánh ' + name(c) + '.');
+    p.hand.splice(i, 1); var chot = p.nd === 3;
+    if (chot) { var ms = layMelds(p); if (ms.length) { ms.forEach(function (m) { p.melds.push(m); m.forEach(function (x) { p.hand.splice(p.hand.indexOf(x), 1); }); }); log(s, p.n + ' hạ phỏm: ' + ms.map(function (m) { return m.map(name).join(' '); }).join(' | ') + '.'); } }
+    p.disc.push(c); p.nd++; s.last = { from: s.cur, card: c, chot: chot }; s.drawn = null; log(s, p.n + ' đánh ' + name(c) + '.' + (chot ? ' 🔔 BÁO CHỐT!' : ''));
     if (s.pl.every(function (x) { return x.nd >= 4; }) || !s.stock.length && false) { startGui(s); return true; }
     s.cur = (s.cur + 1) % s.n; s.phase = 'draw'; if (!s.stock.length && !eligibleEat(s)) startGui(s); return true;
   }
+  function uFinish(s, wi) {
+    var p = s.pl[wi], d = s.pl.map(function (x, i) { return i === wi ? U_PAY * (s.n - 1) : -U_PAY; }), den = -1;
+    Object.keys(p.ateFrom).forEach(function (f) { if (p.ateFrom[f] >= MAX_EAT) den = +f; });
+    if (den >= 0) d = s.pl.map(function (x, i) { return i === wi ? U_PAY * (s.n - 1) : i === den ? -U_PAY * (s.n - 1) : 0; });
+    finishRound(s, { type: 'u', den: den, winner: wi, deltas: d, ranks: [wi], pts: s.pl.map(function () { return 0; }), mom: [] }); log(s, p.n + ' Ù!' + (den >= 0 ? ' ' + s.pl[den].n + ' đền làng.' : ''));
+  }
   function win(s, c) {
     if (s.phase !== 'discard') return false; var p = s.pl[s.cur]; if (winDiscards(p.hand).indexOf(c) < 0) return false;
-    p.hand.splice(p.hand.indexOf(c), 1); p.disc.push(c); var d = s.pl.map(function (x, i) { return i === s.cur ? U_PAY * (s.n - 1) : -U_PAY; });
-    finishRound(s, { type: 'u', winner: s.cur, deltas: d, ranks: [s.cur], pts: s.pl.map(function () { return 0; }), mom: [] }); log(s, p.n + ' Ù!'); return true;
+    p.hand.splice(p.hand.indexOf(c), 1); p.disc.push(c); uFinish(s, s.cur); return true;
   }
   function startGui(s) {
     s.table = []; s.order = []; var i;
@@ -444,7 +488,7 @@ table.t th, table.t td { padding: 5px 7px; text-align: right; border-bottom: 1px
     mom.forEach(function (m) { if (m !== rk[0]) { d[m] -= MOM_PEN; d[rk[0]] += MOM_PEN; } });
     finishRound(s, { type: 'normal', winner: rk[0], deltas: d, ranks: rk, pts: ids.map(function (i) { return deadPts(s.pl[i]); }), mom: mom });
   }
-  function finishRound(s, res) { res.coins = res.deltas.map(function (d) { return d * s.bet; }); s.pl.forEach(function (p, i) { p.coin += res.coins[i]; }); s.pl.forEach(function (p) { if (!p.fin) { var b = arrange(p); p.fin = { melds: b.melds, dead: b.dead.slice() }; } }); s.res = res; s.pl.forEach(function (p, i) { p.score += res.deltas[i]; }); s.hist.push({ round: s.round, deltas: res.deltas.slice(), winner: res.winner, type: res.type }); s.phase = (s.rounds && s.round >= s.rounds) ? 'matchover' : 'roundover'; }
+  function finishRound(s, res) { if (s.chotEat) { res.deltas[s.chotEat.by] += CHOT_PEN; res.deltas[s.chotEat.from] -= CHOT_PEN; res.chot = { by: s.chotEat.by, from: s.chotEat.from, v: CHOT_PEN }; } res.coins = res.deltas.map(function (d) { return d * s.bet; }); s.pl.forEach(function (p, i) { p.coin += res.coins[i]; }); s.pl.forEach(function (p) { if (!p.fin) { var b = arrange(p); p.fin = { melds: b.melds, dead: b.dead.slice() }; } }); s.res = res; s.pl.forEach(function (p, i) { p.score += res.deltas[i]; }); s.hist.push({ round: s.round, deltas: res.deltas.slice(), winner: res.winner, type: res.type }); s.phase = (s.rounds && s.round >= s.rounds) ? 'matchover' : 'roundover'; }
   function nextRound(s) { if (s.phase !== 'roundover') return false; s.round++; s.dealer = s.res.winner; deal(s); return true; }
   function standings(s) { return s.pl.map(function (p, i) { return i; }).sort(function (a, b) { return s.pl[b].score - s.pl[a].score; }); }
 
@@ -482,7 +526,7 @@ table.t th, table.t td { padding: 5px 7px; text-align: right; border-bottom: 1px
     if (s.phase === 'gui') { guiAll(s); return guiDone(s); }
     return false;
   }
-  root.Tala = { PAY: PAY, U_PAY: U_PAY, MOM_PEN: MOM_PEN, setPref: setPref, alts: alts, arrange: arrange, isSet: isSet, isRun: isRun, RN: RN, SN: SN, rank: rank, suit: suit, pts: pts, name: name, isMeld: isMeld, sortCards: sortCards, best: best, eatOptions: eatOptions, winDiscards: winDiscards, newMatch: newMatch, deal: deal, draw: draw, eat: eat, eatOpts: eatOpts, discard: discard, win: win, gui: gui, guiAll: guiAll, guiDone: guiDone, guiOptions: guiOptions, guiCur: guiCur, hasMeld: hasMeld, deadPts: deadPts, nextRound: nextRound, standings: standings, actor: actor, botStep: botStep, attachIdx: attachIdx, eligibleEat: eligibleEat };
+  root.Tala = { pairOK: pairOK, CHOT_PEN: CHOT_PEN, MAX_EAT: MAX_EAT, PAY: PAY, U_PAY: U_PAY, MOM_PEN: MOM_PEN, setPref: setPref, alts: alts, arrange: arrange, isSet: isSet, isRun: isRun, RN: RN, SN: SN, rank: rank, suit: suit, pts: pts, name: name, isMeld: isMeld, sortCards: sortCards, best: best, eatOptions: eatOptions, winDiscards: winDiscards, newMatch: newMatch, deal: deal, draw: draw, eat: eat, eatOpts: eatOpts, discard: discard, win: win, gui: gui, guiAll: guiAll, guiDone: guiDone, guiOptions: guiOptions, guiCur: guiCur, hasMeld: hasMeld, deadPts: deadPts, nextRound: nextRound, standings: standings, actor: actor, botStep: botStep, attachIdx: attachIdx, eligibleEat: eligibleEat };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.Tala;
 })(typeof self !== 'undefined' ? self : this);
 
@@ -497,7 +541,7 @@ table.t th, table.t td { padding: 5px 7px; text-align: right; border-bottom: 1px
   var T = self.Tala, LVN = ['Dễ', 'Vừa', 'Khó'], PCOL = ['#e0584f', '#3b82f6', '#e5a91a', '#2fa866'], BETS = [100, 500, 1000, 5000, 10000, 50000], RANKS = [[0, 'Tập sự'], [3000, 'Tay chơi'], [20000, 'Cao thủ'], [100000, 'Đại gia'], [500000, 'Tỷ phú']];
   var wallet = lsGet('td.wallet', {}); wallet = { coin: wallet.coin == null ? 10000 : wallet.coin, played: wallet.played || 0, won: wallet.won || 0, u: wallet.u || 0, net: wallet.net || 0, peak: wallet.peak || 10000 };
   var opts = { bots: 3, lv: 1, bet: 500, hint: true }, o2 = lsGet('td.opts2', {}); Object.keys(o2).forEach(function (k) { opts[k] = o2[k]; });
-  var mode = 'play', S = null, tm = null, sel = [], multi = false, arr = { mode: 'auto', groups: [], loose: [] }, drag = null, pend = false, port = false, menuTab = 'opt', pendOpts = null, lastLogN = 0;
+  var mode = 'play', S = null, tm = null, sel = [], multi = false, arr = { mode: 'auto', groups: [], loose: [] }, drag = null, pend = false, port = false, menuTab = 'opt', pendOpts = null, lastLogN = 0, chotShown = '', chotEatShown = '';
   var reduce = false; try { reduce = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { }
 
   function fmt(n) { return (n < 0 ? '−' : '') + String(Math.abs(Math.round(n))).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
@@ -547,9 +591,10 @@ table.t th, table.t td { padding: 5px 7px; text-align: right; border-bottom: 1px
   function sortG(g) { return T.sortCards(g); }
   function inArr(c) { var k = -1; arr.groups.forEach(function (g, gi) { if (g.indexOf(c) >= 0) k = gi; }); return k; }
   function removeFromArr(c) { arr.groups.forEach(function (g) { var i = g.indexOf(c); if (i >= 0) g.splice(i, 1); }); var i2 = arr.loose.indexOf(c); if (i2 >= 0) arr.loose.splice(i2, 1); arr.groups = arr.groups.filter(function (g) { return g.length; }); }
+  function removeNF(c) { arr.groups.forEach(function (g) { var i = g.indexOf(c); if (i >= 0) g.splice(i, 1); }); var i2 = arr.loose.indexOf(c); if (i2 >= 0) arr.loose.splice(i2, 1); }
   function reconcile() {
     var hand = S.pl[0].hand;
-    if (arr.mode === 'auto') { var al = T.alts(hand), ak = T.sortCards(hand).join(','); if (arr.altKey !== ak) { arr.altKey = ak; arr.alt = 0; } var b = al[Math.min(arr.alt || 0, al.length - 1)]; arr.groups = b.melds.map(function (m) { return m.slice(); }).sort(function (x, y) { return x[0] - y[0]; }); arr.loose = b.dead.slice(); return; }
+    if (arr.mode === 'auto') { var al = T.alts(hand), ak = T.sortCards(hand).join(','); if (arr.altKey !== ak) { arr.altKey = ak; arr.alt = 0; } var b = al[Math.min(arr.alt || 0, al.length - 1)]; var wc = {}; (b.waits || []).forEach(function (p) { p.forEach(function (c) { wc[c] = 1; }); }); arr.groups = b.melds.concat(b.waits || []).map(function (m) { return m.slice(); }).sort(function (x, y) { return x[0] - y[0]; }); arr.loose = b.dead.filter(function (c) { return !wc[c]; }); return; }
     var inH = {}, have = {}; hand.forEach(function (c) { inH[c] = 1; });
     arr.groups = arr.groups.map(function (g) { return g.filter(function (c) { return inH[c] && !have[c] && (have[c] = 1); }); }).filter(function (g) { return g.length; });
     arr.loose = arr.loose.filter(function (c) { return inH[c] && !have[c] && (have[c] = 1); });
@@ -561,13 +606,13 @@ table.t th, table.t td { padding: 5px 7px; text-align: right; border-bottom: 1px
 
   function tapCard(c) {
     var i = sel.indexOf(c);
-    if (multi) { if (i >= 0) sel.splice(i, 1); else sel.push(c); } else sel = i >= 0 ? [] : [c];
+    if (arr.mode === 'manual') { if (i >= 0) sel.splice(i, 1); else sel.push(c); } else sel = i >= 0 ? [] : [c];
     render();
   }
   function groupSel() { if (sel.length < 2) return; setManual(); sel.forEach(removeFromArr); arr.groups.push(sortG(sel.slice())); sel = []; save(); render(); }
   function splitSel() { if (!sel.length) return; setManual(); var mv = sel.filter(function (c) { return inArr(c) >= 0; }); mv.forEach(function (c) { removeFromArr(c); arr.loose.push(c); }); sel = []; save(); render(); }
-  function nextAlt() { if (!canArrange()) return; var hand = S.pl[0].hand, al = T.alts(hand), ak = T.sortCards(hand).join(','); if (al.length < 2) return; if (arr.altKey !== ak) { arr.altKey = ak; arr.alt = 0; } arr.alt = ((arr.mode === 'auto' ? arr.alt || 0 : arr.alt || 0) + 1) % al.length; arr.mode = 'auto'; sel = []; multi = false; save(); render(); }
-  function setAM(m) { arr.mode = m; if (m === 'auto') { sel = []; multi = false; arr.alt = 0; } save(); render(); }
+  function nextAlt() { if (!canArrange()) return; var hand = S.pl[0].hand, al = T.alts(hand), ak = T.sortCards(hand).join(','); if (al.length < 2) return; if (arr.altKey !== ak) { arr.altKey = ak; arr.alt = 0; } arr.alt = ((arr.mode === 'auto' ? arr.alt || 0 : arr.alt || 0) + 1) % al.length; arr.mode = 'auto'; sel = []; save(); render(); }
+  function setAM(m) { arr.mode = m; if (m === 'auto') { sel = []; arr.alt = 0; } else if (sel.length > 1) sel = []; save(); render(); }
 
   /* kéo thả */
   function onDown(e) {
@@ -576,7 +621,7 @@ table.t th, table.t td { padding: 5px 7px; text-align: right; border-bottom: 1px
     document.addEventListener('pointermove', onMove, { passive: false }); document.addEventListener('pointerup', onUp); document.addEventListener('pointercancel', onCancel);
   }
   function startDrag() {
-    drag.on = true; var b = drag.el, r = b.getBoundingClientRect(), g = b.cloneNode(true); g.className = b.className.replace(/\b(sel|nw|drag|db|da)\b/g, '') + ' ghost'; g.style.width = r.width + 'px'; g.removeAttribute('data-c'); document.body.appendChild(g); drag.ghost = g;
+    drag.on = true; var b = drag.el, r = b.getBoundingClientRect(), g = b.cloneNode(true); g.className = b.className.replace(/\b(sel|nw|drag|db|da)\b/g, '') + ' ghost'; g.style.width = r.width + 'px'; g.removeAttribute('data-c'); if (sel.length > 1 && sel.indexOf(drag.c) >= 0) g.setAttribute('data-n', '×' + sel.length); document.body.appendChild(g); drag.ghost = g;
     b.classList.add('drag'); var h = $('me').querySelector('.hand'); if (h) h.classList.add('dragging');
   }
   function onMove(e) {
@@ -596,23 +641,26 @@ table.t th, table.t td { padding: 5px 7px; text-align: right; border-bottom: 1px
     clearMarks(); var t = drag.tgt = findTarget(x, y);
     if (t.k === 'card') t.el.classList.add(t.after ? 'da' : 'db'); else if (t.k === 'group' || t.k === 'loose' || t.k === 'new') { if (t.el) t.el.classList.add('dropon'); } else if (t.k === 'discard') $('felt').classList.add('dz');
   }
-  function applyDrop(c, t) {
-    var dest = null, idx = -1;
-    if (t.k === 'card') { var A = null; arr.groups.forEach(function (g) { if (g.indexOf(t.c) >= 0) A = g; }); if (!A && arr.loose.indexOf(t.c) >= 0) A = arr.loose; if (!A) return false; dest = A; }
+  function applyDrop(cs, t) {
+    var dest = null;
+    if (t.k === 'card') { if (cs.indexOf(t.c) >= 0) return false; arr.groups.forEach(function (g) { if (g.indexOf(t.c) >= 0) dest = g; }); if (!dest && arr.loose.indexOf(t.c) >= 0) dest = arr.loose; }
     else if (t.k === 'group') dest = arr.groups[t.gi]; else if (t.k === 'loose') dest = arr.loose; else if (t.k === 'new') dest = 'new'; else return false;
-    if (dest === 'new') { removeFromArr(c); arr.groups.push([c]); return true; }
     if (!dest) return false;
-    var cur = dest.indexOf(c); if (cur >= 0) dest.splice(cur, 1); else removeFromArr(c);
-    if (t.k === 'card') { idx = dest.indexOf(t.c) + (t.after ? 1 : 0); dest.splice(idx, 0, c); } else dest.push(c);
+    cs.forEach(removeNF);
+    if (dest === 'new') arr.groups.push(sortG(cs.slice()));
+    else if (t.k === 'card') { var idx = dest.indexOf(t.c) + (t.after ? 1 : 0); Array.prototype.splice.apply(dest, [idx, 0].concat(cs)); }
+    else cs.forEach(function (c) { dest.push(c); });
     arr.groups = arr.groups.filter(function (g) { return g.length; }); return true;
   }
+  /* chuyển phỏm: chuyển các lá đang chọn sang một nhóm khác / bài lẻ / nhóm mới */
+  function moveSel(t) { if (!sel.length || !canArrange()) return; setManual(); if (applyDrop(sortG(sel.slice()), t)) { sel = []; save(); } render(); }
   function endDrag() { document.removeEventListener('pointermove', onMove); document.removeEventListener('pointerup', onUp); document.removeEventListener('pointercancel', onCancel); if (drag && drag.ghost) drag.ghost.remove(); clearMarks(); }
   function onUp(e) {
     if (!drag || e.pointerId !== drag.id) return; var d = drag; endDrag(); drag = null;
     if (!d.on) { tapCard(d.c); return; }
     var t = d.tgt || { k: 'none' };
     if (t.k === 'discard') { sel = [d.c]; pend = false; doDiscard(d.c); return; }
-    if (t.k !== 'none') { setManual(); if (applyDrop(d.c, t)) { sel = sel.filter(function (c) { return c !== d.c; }); save(); } }
+    if (t.k !== 'none') { setManual(); var cs = sel.length > 1 && sel.indexOf(d.c) >= 0 ? sortG(sel.slice()) : [d.c]; if (applyDrop(cs, t)) { sel = sel.filter(function (c) { return cs.indexOf(c) < 0; }); save(); } }
     pend = false; render();
   }
   function onCancel() { if (!drag) return; endDrag(); drag = null; pend = false; render(); }
@@ -654,8 +702,8 @@ table.t th, table.t td { padding: 5px 7px; text-align: right; border-bottom: 1px
   }
   function msgText(a) {
     var me = S.pl[0];
-    if (S.phase === 'draw') return a === 0 ? (T.eligibleEat(S) && T.eatOpts(S).length ? 'Lượt bạn: bốc bài hoặc ăn lá vừa đánh' : 'Lượt bạn: bốc bài') : S.pl[a].n + ' đang bốc…';
-    if (S.phase === 'discard') return a === 0 ? (T.winDiscards(me.hand).length ? 'Bạn có thể Ù!' : 'Chọn một lá để đánh') : S.pl[a].n + ' đang nghĩ…';
+    if (S.phase === 'draw') return a === 0 ? (T.eligibleEat(S) && T.eatOpts(S).length ? (S.last.chot ? 'Ăn chốt được thưởng ' + T.CHOT_PEN + ' điểm, hoặc bốc bài' : 'Lượt bạn: bốc bài hoặc ăn lá vừa đánh') : S.pl[0].ate >= T.MAX_EAT ? 'Bạn đã ăn đủ ' + T.MAX_EAT + ' lá, chỉ được bốc bài' : 'Lượt bạn: bốc bài') : S.pl[a].n + ' đang bốc…';
+    if (S.phase === 'discard') return a === 0 ? (T.winDiscards(me.hand).length ? 'Bạn có thể Ù!' : me.nd === 3 ? 'Lá chốt: đánh xong bạn hạ phỏm. Bị ăn chốt đền ' + T.CHOT_PEN + ' điểm' : 'Chọn một lá để đánh') : S.pl[a].n + ' đang nghĩ…';
     if (S.phase === 'gui') { if (a === 0) return T.guiOptions(S, 0).length ? 'Gửi lá rác vào phỏm trên bàn (lá sáng xanh gửi được)' : 'Không có lá nào gửi được'; return S.pl[a].n + ' đang gửi bài…'; }
     return '';
   }
@@ -668,24 +716,24 @@ table.t th, table.t td { padding: 5px 7px; text-align: right; border-bottom: 1px
     var h = '', me = S.pl[0];
     if (isOver()) return '<div class="wait">Hết ván</div>';
     if (S.phase === 'draw') {
-      if (a === 0) { h += '<button class="btn primary big" data-x="draw" type="button">Bốc bài</button>'; if (T.eligibleEat(S)) T.eatOpts(S).forEach(function (o, k) { h += '<button class="btn gold" data-x="eat" data-k="' + k + '" type="button"><span class="eatb"><span>Ăn</span>' + grpHTML(o.meld, { mini: true }) + '</span></button>'; }); }
+      if (a === 0) { h += '<button class="btn primary big" data-x="draw" type="button">Bốc bài</button>'; if (T.eligibleEat(S)) T.eatOpts(S).forEach(function (o, k) { h += '<button class="btn gold" data-x="eat" data-k="' + k + '" type="button"><span class="eatb"><span>' + (S.last && S.last.chot ? 'Ăn chốt' : 'Ăn') + '</span>' + grpHTML(o.meld, { mini: true }) + '</span></button>'; }); }
       else h = '<div class="wait">Đợi ' + S.pl[a].n + '…</div>';
     } else if (S.phase === 'discard') {
-      if (a === 0) { var wd = T.winDiscards(me.hand); h += '<button class="btn primary big" data-x="disc" type="button"' + (sel.length === 1 ? '' : ' disabled') + '>' + (sel.length === 1 ? 'Đánh ' + T.RN[T.rank(sel[0])] + ' ' + T.SN[T.suit(sel[0])] : 'Đánh bài') + '</button>' + (wd.length ? '<button class="btn gold big" data-x="win" type="button">Ù!</button>' : ''); }
+      if (a === 0) { var wd = T.winDiscards(me.hand); h += '<button class="btn primary big" data-x="disc" type="button"' + (sel.length === 1 ? '' : ' disabled') + '>' + (sel.length === 1 ? (me.nd === 3 ? 'Hạ phỏm & chốt ' : 'Đánh ') + T.RN[T.rank(sel[0])] + ' ' + T.SN[T.suit(sel[0])] : (me.nd === 3 ? 'Chọn lá chốt' : 'Đánh bài')) + '</button>' + (wd.length ? '<button class="btn gold big" data-x="win" type="button">Ù!</button>' : ''); }
       else h = '<div class="wait">Đợi ' + S.pl[a].n + '…</div>';
     } else if (S.phase === 'gui') {
       if (a === 0) { var go = T.guiOptions(S, 0); h = '<button class="btn primary big" data-x="guiall" type="button"' + (go.length ? '' : ' disabled') + '>Gửi hết</button><button class="btn" data-x="guidone" type="button">Xong</button>'; } else h = '<div class="wait">Đợi ' + S.pl[a].n + '…</div>';
     }
     return h;
   }
-  function labelOf(g) { return T.isMeld(g) ? (T.isSet(g) ? 'Bộ' : 'Sảnh') : (g.length < 3 ? 'Chưa đủ' : 'Chưa hợp lệ'); }
+  function labelOf(g) { return T.isMeld(g) ? (T.isSet(g) ? 'Bộ' : 'Sảnh') : (g.length === 2 && T.pairOK(g[0], g[1]) ? 'Chờ ăn' : g.length < 3 ? 'Chưa đủ' : 'Chưa hợp lệ'); }
   function handHTML(a) {
     var me = S.pl[0];
     if (reveal()) { var dead = me.fin ? me.fin.dead : [], go = S.phase === 'gui' && a === 0 ? T.guiOptions(S, 0) : []; return '<div class="hand">' + (dead.length ? dead.map(function (c) { return cardHTML(c, { btn: true, can: go.indexOf(c) >= 0 }); }).join('') : '<span class="small" style="opacity:.9;padding:10px">Không còn lá rác 🎉</span>') + '</div>'; }
-    var h = '<div class="hand' + (drag && drag.on ? ' dragging' : '') + '" id="hand">', di = 0;
+    var h = '<div class="hand' + (drag && drag.on ? ' dragging' : '') + (arr.mode === 'manual' && sel.length ? ' picking' : '') + '" id="hand">', di = 0;
     function cd(c) { return cardHTML(c, { btn: true, sel: sel.indexOf(c) >= 0, nw: S.drawn === c && S.phase === 'discard' }); }
-    arr.groups.forEach(function (g, gi) { var ok = T.isMeld(g); h += '<div class="gb' + (ok ? '' : ' bad') + '" data-g="' + gi + '"><div class="gc">' + g.map(cd).join('') + '</div><div class="gl"></div><span class="gt">' + labelOf(g) + '</span></div>'; });
-    h += '<div class="lb">' + arr.loose.map(cd).join('') + '</div><div class="gnew">+ Nhóm mới</div></div>';
+    arr.groups.forEach(function (g, gi) { var ok = T.isMeld(g), wt = !ok && g.length === 2 && T.pairOK(g[0], g[1]); h += '<div class="gb' + (ok ? '' : wt ? ' wait' : ' bad') + '" data-g="' + gi + '"><div class="gc">' + g.map(cd).join('') + '</div><div class="gl"></div><span class="gt">' + labelOf(g) + '</span></div>'; });
+    h += '<div class="lb">' + arr.loose.map(cd).join('') + '</div><div class="gnew" title="Chuyển các lá đã chọn sang nhóm mới">+ Nhóm</div></div>';
     return h;
   }
   function hbarHTML(a) {
@@ -695,7 +743,7 @@ table.t th, table.t td { padding: 5px 7px; text-align: right; border-bottom: 1px
       h += '<span class="seg" role="group" aria-label="Cách xếp bài"><button type="button" data-am="auto" aria-pressed="' + !m + '">Tự động</button><button type="button" data-am="manual" aria-pressed="' + m + '">Thủ công</button></span>';
       var nAl = T.alts(me.hand).length, ia = Math.min(arr.alt || 0, nAl - 1) + 1;
       h += '<button type="button" class="tl alt" data-t="alt"' + (nAl < 2 ? ' disabled title="Bài này chỉ có một cách xếp"' : '') + '>⟳ Kiểu khác' + (nAl > 1 ? ' ' + (m ? '' : ia + '/') + nAl : '') + '</button>';
-      if (m) { var anyG = sel.some(function (c) { return inArr(c) >= 0; }); h += '<button type="button" class="tl" data-t="multi" aria-pressed="' + multi + '">Chọn nhiều</button><button type="button" class="tl" data-t="group"' + (sel.length >= 2 ? '' : ' disabled') + '>Nhóm</button><button type="button" class="tl" data-t="split"' + (anyG ? '' : ' disabled') + '>Tách</button>'; }
+      if (m) { var anyG = sel.some(function (c) { return inArr(c) >= 0; }); h += '<button type="button" class="tl" data-t="group"' + (sel.length >= 2 ? '' : ' disabled') + '>Nhóm' + (sel.length >= 2 ? ' ' + sel.length + ' lá' : '') + '</button><button type="button" class="tl" data-t="split"' + (anyG ? '' : ' disabled') + '>Tách</button><button type="button" class="tl" data-t="clear"' + (sel.length ? '' : ' disabled') + '>Bỏ chọn</button>'; }
       h += '<span class="rac">Rác: <b>' + rac + '</b> điểm' + (m && opt < rac ? ' · <button type="button" class="tl" data-am="auto" style="min-height:24px;padding:2px 9px">Tự xếp còn ' + opt + '</button>' : '') + '</span>';
     } else if (reveal() && me.fin) h += '<span class="rac">Rác còn lại: <b>' + T.deadPts(me) + '</b> điểm</span>';
     return h + '</div>';
@@ -711,7 +759,7 @@ table.t th, table.t td { padding: 5px 7px; text-align: right; border-bottom: 1px
     var cw, av;
     var nn = S ? S.n : 4; if (!port) { cw = Math.min(80, (W - 24 - 200 - 120) / 6, nn === 4 ? (H - 290) / 5.8 : (H - 270) / 4.1); av = Math.max(40, Math.min(64, H * 0.095)); }
     else { cw = short ? Math.min(46, (H - 150) / 2.4) : Math.min(70, (W - 24) / 6.1, (H - 250) / 3); av = short ? 30 : Math.max(34, Math.min(48, W * 0.09)); }
-    cw = Math.max(34, Math.floor(cw)); f.style.setProperty('--cw', cw + 'px'); f.style.setProperty('--mw', Math.max(26, Math.floor(cw * (port ? .5 : .44))) + 'px'); f.style.setProperty('--av', Math.floor(av) + 'px');
+    cw = Math.max(28, Math.floor(cw)); f.style.setProperty('--cw', cw + 'px'); f.style.setProperty('--mw', Math.max(26, Math.floor(cw * (port ? .5 : .44))) + 'px'); f.style.setProperty('--av', Math.floor(av) + 'px');
     f.className = 'felt n' + (S ? S.n : 4) + (port ? ' port' : '') + (short ? ' short' : '') + (f.classList.contains('dz') ? ' dz' : '');
   }
   function render() {
@@ -723,14 +771,29 @@ table.t th, table.t td { padding: 5px 7px; text-align: right; border-bottom: 1px
     var sh2 = ''; for (var i = 1; i < S.n; i++) sh2 += seatHTML(i, a); $('seats').innerHTML = sh2;
     $('mid').innerHTML = midHTML(a); $('me').innerHTML = meHTML(a); $('me').className = 'me' + (a === 0 && !isOver() ? ' cur' : '');
     $('walN').textContent = fmt(me.coin);
-    bind(); overlay();
+    fitHand(); bind(); overlay(); chotFx();
     var md = $('mid'), fl = $('felt'); fl.classList.remove('tight'); if (md.scrollHeight > md.clientHeight + 2) fl.classList.add('tight');
+  }
+  function fitHand() {
+    var h = $('me').querySelector('.hand'), f = $('felt'); if (!h || !h.children.length) return; var cw = parseFloat(f.style.getPropertyValue('--cw')) || 40, n = 0;
+    function span() { var k = Array.prototype.filter.call(h.children, function (x) { return x.offsetWidth > 0; }); if (!k.length) return 0; var ra = k[0].getBoundingClientRect(), rb = k[k.length - 1].getBoundingClientRect(); return rb.right - ra.left; }
+    var avail = h.clientWidth - 6, sp = span();
+    while (sp > avail && cw > 24 && n++ < 8) { cw = Math.max(24, Math.floor(cw * Math.min(.97, avail / sp))); f.style.setProperty('--cw', cw + 'px'); f.style.setProperty('--mw', Math.max(22, Math.floor(cw * (port ? .5 : .44))) + 'px'); sp = span(); }
+  }
+  function banner(t, sub, neg) { var f = $('felt'), o = f.querySelector('.chotb'); if (o) o.remove(); var d = document.createElement('div'); d.className = 'chotb' + (neg ? ' neg' : ''); d.innerHTML = '<small>' + sub + '</small>' + t; f.appendChild(d); setTimeout(function () { d.remove(); }, 2300); }
+  function chotFx() {
+    if (!S || mode !== 'play') return;
+    if (S.last && S.last.chot && S.phase === 'draw') { var k = S.round + ':' + S.last.from + ':' + S.last.card; if (chotShown !== k) { chotShown = k; var from = S.last.from, mine = from === 0, canE = S.cur === 0 && T.eligibleEat(S) && T.eatOpts(S).length > 0; banner('🔔 ' + (mine ? 'Bạn' : S.pl[from].n) + ' báo chốt!', mine ? 'Lá chốt của bạn: nếu bị ăn, bạn đền ' + T.CHOT_PEN + ' điểm' : (canE ? 'Ăn lá này được thưởng ' + T.CHOT_PEN + ' điểm (ăn chốt)' : 'Lá đánh cuối trước khi hạ phỏm')); } }
+    if (S.chotEat) { var k2 = S.round + ':' + S.chotEat.by + ':' + S.chotEat.from; if (chotEatShown !== k2) { chotEatShown = k2; banner('ĂN CHỐT!', (S.chotEat.by === 0 ? 'Bạn' : S.pl[S.chotEat.by].n) + ' ăn chốt của ' + (S.chotEat.from === 0 ? 'bạn' : S.pl[S.chotEat.from].n) + ' · ±' + T.CHOT_PEN + ' điểm', S.chotEat.from === 0); } }
   }
   function bind() {
     Array.prototype.forEach.call(document.querySelectorAll('#mid [data-x], #me [data-x]'), function (b) { b.onclick = function () { doX(b.dataset.x, b.dataset.k); }; });
     Array.prototype.forEach.call($('me').querySelectorAll('.cd[data-c]'), function (b) { b.onclick = function (e) { var c = +b.dataset.c; if (S.phase === 'gui' && T.actor(S) === 0) { act(function () { return T.gui(S, c); }); return; } if (e.detail === 0 && canArrange()) tapCard(c); }; });
+    Array.prototype.forEach.call($('me').querySelectorAll('.gb'), function (g) { g.onclick = function (e) { if (e.target.closest('.cd')) return; moveSel({ k: 'group', gi: +g.dataset.g }); }; });
+    Array.prototype.forEach.call($('me').querySelectorAll('.lb'), function (g) { g.onclick = function (e) { if (e.target.closest('.cd')) return; moveSel({ k: 'loose' }); }; });
+    Array.prototype.forEach.call($('me').querySelectorAll('.gnew'), function (g) { g.onclick = function () { moveSel({ k: 'new' }); }; });
     Array.prototype.forEach.call($('me').querySelectorAll('[data-am]'), function (b) { b.onclick = function () { setAM(b.dataset.am); }; });
-    Array.prototype.forEach.call($('me').querySelectorAll('[data-t]'), function (b) { b.onclick = function () { var t = b.dataset.t; if (t === 'alt') nextAlt(); else if (t === 'multi') { multi = !multi; if (!multi && sel.length > 1) sel = sel.slice(0, 1); render(); } else if (t === 'group') groupSel(); else if (t === 'split') splitSel(); }; });
+    Array.prototype.forEach.call($('me').querySelectorAll('[data-t]'), function (b) { b.onclick = function () { var t = b.dataset.t; if (t === 'alt') nextAlt(); else if (t === 'clear') { sel = []; render(); } else if (t === 'group') groupSel(); else if (t === 'split') splitSel(); }; });
   }
 
   /* ===== kết quả ván + xu ===== */
@@ -739,6 +802,8 @@ table.t th, table.t td { padding: 5px 7px; text-align: right; border-bottom: 1px
     var ov = $('ov'); if (!isOver()) { ov.hidden = true; return; }
     var R = S.res, me = S.pl[0], win = R.winner, h = '<div class="ovc"><div class="ovt"><span class="big">' + (R.type === 'u' ? '🎉' : win === 0 ? '🏆' : '🃏') + '</span><span>' + (R.type === 'u' ? (win === 0 ? 'Bạn Ù!' : S.pl[win].n + ' Ù!') : (win === 0 ? 'Bạn nhất ván!' : S.pl[win].n + ' nhất ván')) + '</span></div>';
     h += '<div class="small muted">' + (R.type === 'u' ? 'Xếp hết bài thành phỏm, thắng ngay: mỗi người trả ' + T.U_PAY + ' điểm.' : 'Xếp hạng theo điểm rác (ít nhất thắng). Không có phỏm nào là móm.') + '</div>';
+    if (R.chot) h += '<div class="small" style="margin-top:4px">🔔 ' + (R.chot.by === 0 ? 'Bạn' : S.pl[R.chot.by].n) + ' ăn chốt của ' + (R.chot.from === 0 ? 'bạn' : S.pl[R.chot.from].n) + ': ' + T.CHOT_PEN + ' điểm.</div>';
+    if (R.den != null && R.den >= 0) h += '<div class="small" style="margin-top:4px">💸 ' + (R.den === 0 ? 'Bạn' : S.pl[R.den].n) + ' để bị ăn ' + T.MAX_EAT + ' lá nên đền cả làng.</div>';
     var order = R.type === 'u' ? S.pl.map(function (_, i) { return i; }).sort(function (x, y) { return R.deltas[y] - R.deltas[x]; }) : R.ranks;
     order.forEach(function (i) { var d = R.coins[i]; h += '<div class="rrow' + (i === 0 ? ' me' : '') + '">' + avHTML(i, null) + '<div class="nn">' + S.pl[i].n + '<small>' + (R.type === 'u' ? (i === win ? 'Ù' : 'thua') : 'rác ' + R.pts[i] + (R.mom.indexOf(i) >= 0 ? ' · móm' : '')) + ' · ' + sgn(R.deltas[i]) + ' điểm</small></div><div class="dl ' + (d > 0 ? 'good' : d < 0 ? 'bad' : '') + '">' + sgn(d) + '</div><div class="tt">ví ' + fmt(S.pl[i].coin) + '</div></div>'; });
     var mi = maxBetIdx(), bi = BETS.indexOf(S.bet); if (bi < 0) bi = 1;
@@ -777,7 +842,7 @@ table.t th, table.t td { padding: 5px 7px; text-align: right; border-bottom: 1px
     } else if (menuTab === 'log') {
       h += '<div class="logb">' + (S ? S.log.slice(-40).reverse().map(function (x) { return '<div>' + x + '</div>'; }).join('') : '') + '</div>';
     } else {
-      h += '<ol class="small" style="margin:0;padding-left:20px"><li>Mỗi người 9 lá (nhà cái 10 lá và đánh trước). Xếp <b>phỏm</b>: 3–4 lá cùng số, hoặc 3 lá liên tiếp trở lên cùng chất; lá lẻ là <b>rác</b>.</li><li>Đến lượt: <b>bốc</b> nọc hoặc <b>ăn</b> lá người trước vừa đánh (chỉ khi tạo được phỏm), rồi <b>đánh</b> một lá. Kéo lá lên giữa bàn cũng là đánh.</li><li>Mỗi người đánh đủ <b>4 lá</b> thì <b>hạ bài</b> theo nhóm bạn đã xếp (chưa xếp thì máy chọn cách tốt nhất), rồi <b>gửi</b> lá rác vào phỏm trên bàn.</li><li><b>Ù</b>: xếp hết thành phỏm, thắng ngay.</li><li><b>Xếp bài:</b> "Tự động" tự gom phỏm. "Thủ công": kéo lá để gom nhóm, hoặc bật "Chọn nhiều" rồi bấm "Nhóm". Nhóm hợp lệ có vạch vàng, nhóm sai vạch đỏ.</li><li>Thắng thua tính bằng <b>xu</b> = điểm × mức cược.</li></ol>';
+      h += '<ol class="small" style="margin:0;padding-left:20px"><li>Mỗi người 9 lá (nhà cái 10 lá và đánh trước). Xếp <b>phỏm</b>: 3–4 lá cùng số, hoặc 3 lá liên tiếp trở lên cùng chất; lá lẻ là <b>rác</b>.</li><li>Đến lượt: <b>bốc</b> nọc hoặc <b>ăn</b> lá người trước vừa đánh (chỉ khi tạo được phỏm), rồi <b>đánh</b> một lá. Kéo lá lên giữa bàn cũng là đánh.</li><li>Mỗi người đánh đủ <b>4 lá</b> thì <b>hạ bài</b> theo nhóm bạn đã xếp (chưa xếp thì máy chọn cách tốt nhất), rồi <b>gửi</b> lá rác vào phỏm trên bàn.</li><li><b>Ù</b>: xếp hết thành phỏm, thắng ngay. Mỗi người chỉ được <b>ăn tối đa 3 lá</b>; ai để một người ăn đủ 3 lá của mình rồi người đó Ù thì phải <b>đền làng</b> (trả thay cả bàn).</li><li><b>Chốt</b>: lá đánh thứ 4 của mỗi người là lá chốt, được <b>báo chốt</b> và người đó <b>hạ phỏm</b> ngay trước khi đánh. Ai <b>ăn chốt</b> (ăn đúng lá chốt) thì thu thêm 4 điểm từ người đánh.</li><li><b>Xếp bài:</b> "Tự động" tự gom phỏm. "Thủ công": kéo lá để gom nhóm, chạm nhiều lá để chọn cùng lúc rồi bấm "Nhóm", hoặc chạm vào một nhóm khác để <b>chuyển phỏm</b>. Nhóm hợp lệ có vạch vàng, nhóm sai vạch đỏ.</li><li>Thắng thua tính bằng <b>xu</b> = điểm × mức cược.</li></ol>';
     }
     el.innerHTML = h;
     var ob = $('oBots'); if (ob) ob.onchange = function () { pendOpts.bots = +ob.value; }; var ol = $('oLv'); if (ol) ol.onchange = function () { pendOpts.lv = +ol.value; };
@@ -807,7 +872,8 @@ table.t th, table.t td { padding: 5px 7px; text-align: right; border-bottom: 1px
     { t: 'Mục tiêu', h: '<p>Tá lả (còn gọi là <b>Phỏm</b>) chơi với bộ bài tây 52 lá, 2–4 người. Mục tiêu mỗi ván: xếp bài thành các <b>phỏm</b> và còn <b>ít điểm rác</b> nhất, hoặc xếp hết thành phỏm để <b>Ù</b>.</p><ul><li>Mỗi người nhận <b>9 lá</b>, riêng <b>nhà cái</b> nhận 10 lá và đánh trước.</li><li>Các lá còn lại úp thành <b>nọc</b> để bốc.</li><li>Điểm mỗi lá: A = 1, 2 đến 10 là số trên lá, J = 11, Q = 12, K = 13.</li></ul>' },
     { t: 'Phỏm là gì', h: '<p>Phỏm là nhóm từ 3 lá trở lên thuộc một trong hai loại:</p><ul><li><b>Bộ</b>: 3 hoặc 4 lá <b>cùng số</b> (khác chất). Ví dụ 9 tép, 9 rô, 9 cơ.</li><li><b>Sảnh</b>: từ 3 lá <b>liên tiếp cùng chất</b>. Ví dụ 5 bích, 6 bích, 7 bích. A được tính nhỏ nhất: A-2-3 hợp lệ, nhưng Q-K-A thì không.</li></ul><p>Bài không nằm trong phỏm gọi là <b>bài rác</b> (cũng gọi là "ú"), bị tính điểm.</p><p class="small muted">Trong ván, chế độ <b>Tự động</b> tự gom các lá thành phỏm (vạch vàng bên dưới). Muốn tự gom, chuyển sang <b>Thủ công</b>.</p>' },
     { t: 'Một lượt đi', h: '<p>Đến lượt, bạn làm hai việc theo thứ tự:</p><ol><li><b>Lấy một lá</b>: <b>bốc</b> lá trên cùng của nọc, <b>hoặc ăn</b> lá người ngồi trước bạn vừa đánh.</li><li><b>Đánh</b> một lá bất kỳ trong tay.</li></ol><p><b>Luật ăn bài:</b> chỉ được ăn nếu lá đó <b>tạo được phỏm ngay</b> với bài trong tay. Khi ăn, bạn phải <b>hạ phỏm</b> đó ra bàn (ngửa), phỏm này giữ nguyên đến hết ván. Nếu không ăn được thì bốc từ nọc.</p><p>Nhà cái ở ván đầu tiên không bốc, chỉ đánh một lá. Mỗi người đánh đủ <b>4 lá</b> thì hết ván.</p>' },
-    { t: 'Xếp bài', h: '<p>Bài trên tay có hai cách xếp, bấm ở thanh phía trên bài của bạn:</p><ul><li><b>Tự động</b>: máy tự gom phỏm tốt nhất, lá rác nằm riêng bên phải. Bốc hay ăn thêm lá là tự xếp lại.</li><li><b>Thủ công</b>: bạn tự gom. <b>Kéo</b> một lá thả vào nhóm có sẵn, thả vào chỗ trống để thành lá lẻ, hoặc thả vào ô <b>+ Nhóm mới</b>. Bật <b>Chọn nhiều</b>, chạm vài lá rồi bấm <b>Nhóm</b> cũng được. <b>Tách</b> đưa lá ra khỏi nhóm.</li></ul><p>Nhóm hợp lệ có <b>vạch vàng</b> và nhãn Bộ hoặc Sảnh; nhóm sai có vạch đỏ nét đứt. Lá nằm trong nhóm sai vẫn tính là rác khi hạ bài. Dòng <b>Rác</b> cho biết điểm rác hiện tại và so với cách tối ưu.</p><p><b>Đánh bài:</b> chạm một lá rồi bấm Đánh, hoặc kéo lá lên giữa bàn.</p>' },
+    { t: 'Xếp bài', h: '<p>Bài trên tay có hai cách xếp, bấm ở thanh phía trên bài của bạn:</p><ul><li><b>Tự động</b>: máy tự gom phỏm tốt nhất, lá rác nằm riêng bên phải. Bốc hay ăn thêm lá là tự xếp lại.</li><li><b>⟳ Kiểu khác</b>: bấm để chuyển lần lượt giữa các cách gom: giữ bộ hay giữ sảnh, bỏ bớt phỏm để giữ bài chờ, và các cặp <b>chờ ăn</b> (vạch trắng nét đứt) cho lá còn lại. Máy hiện số thứ tự cách xếp và điểm rác.</li><li><b>Thủ công</b>: bạn tự gom. <b>Kéo</b> một lá thả vào nhóm có sẵn, thả vào chỗ trống để thành lá lẻ, hoặc thả vào ô <b>+ Nhóm mới</b>. Ở chế độ này <b>chạm nhiều lá</b> để chọn cùng lúc, rồi bấm <b>Nhóm</b>, hoặc chạm vào một nhóm khác để <b>chuyển phỏm</b> (chuyển cả các lá đã chọn sang đó). Kéo một lá đã chọn là kéo cả cụm. <b>Tách</b> đưa lá ra khỏi nhóm, <b>Bỏ chọn</b> xóa lựa chọn.</li></ul><p>Nhóm hợp lệ có <b>vạch vàng</b> và nhãn Bộ hoặc Sảnh; nhóm sai có vạch đỏ nét đứt. Lá nằm trong nhóm sai vẫn tính là rác khi hạ bài. Dòng <b>Rác</b> cho biết điểm rác hiện tại và so với cách tối ưu.</p><p><b>Đánh bài:</b> chạm một lá rồi bấm Đánh, hoặc kéo lá lên giữa bàn.</p>' },
+    { t: 'Chốt, ăn chốt & đền làng', h: '<p>Mỗi người đánh đủ <b>4 lá</b>. Lá thứ 4 là <b>lá chốt</b>:</p><ul><li>Trước khi đánh lá chốt, bạn <b>hạ phỏm</b>: các phỏm đã xếp được lật lên bàn (nút đổi thành «Hạ phỏm & chốt»).</li><li>Khi có người đánh lá chốt, bàn <b>báo chốt</b>. Người kế tiếp nếu ăn được lá đó là <b>ăn chốt</b>: thu thêm <b>4 điểm</b> từ người đánh chốt.</li><li>Mỗi người <b>ăn tối đa 3 lá</b> trong một ván. Nếu ăn hết bài trên tay thành phỏm thì Ù ngay.</li><li><b>Đền làng</b>: ai bị cùng một người ăn đủ 3 lá, rồi người đó Ù, thì phải trả thay cả bàn.</li></ul>' },
     { t: 'Hạ bài & gửi bài', h: '<p>Khi mọi người đã đánh đủ 4 lá, tất cả <b>hạ bài</b>: bài trong tay hạ xuống theo <b>các nhóm bạn đã xếp</b> (chưa xếp thì máy chọn cách tốt nhất), phần còn lại là bài rác.</p><p>Sau đó đến bước <b>gửi bài</b>: mỗi người, lần lượt từ nhà cái, được đưa lá rác của mình vào các phỏm đang có trên bàn (của mình hoặc người khác) nếu lá đó nối thêm được:</p><ul><li>Vào <b>bộ</b> 3 lá: lá cùng số thứ tư.</li><li>Vào <b>sảnh</b>: lá cùng chất ngay trước đầu hoặc sau đuôi sảnh.</li></ul><p>Gửi được lá nào thì lá đó hết bị tính điểm. Người <b>không có phỏm nào</b> (móm) <b>không được gửi</b>.</p>' },
     { t: 'Ù', h: '<p><b>Ù</b> là khi toàn bộ bài của bạn đều nằm trong phỏm (kể cả phỏm đã ăn và hạ trước đó). Sau khi bốc hoặc ăn, nếu có thể bỏ một lá và xếp hết bài còn lại thành phỏm thì nút <b>Ù!</b> sẽ sáng lên.</p><ul><li>Ù là <b>thắng ngay</b>, ván kết thúc, không cần gửi hay tính điểm rác.</li><li>Mỗi người thua phải trả <b>4 điểm</b> cho người Ù.</li></ul>' },
     { t: 'Tính điểm', h: '<p>Nếu không ai Ù, sau khi gửi bài mọi người cộng điểm bài rác còn lại. <b>Ít điểm nhất là nhất</b>. Bằng điểm thì người đánh sớm hơn (gần nhà cái) xếp trên.</p><table class="t"><tr><th>Số người</th><th>Nhất</th><th>Nhì</th><th>Ba</th><th>Bốn</th></tr><tr><td>4</td><td>+3</td><td>+1</td><td>−1</td><td>−3</td></tr><tr><td>3</td><td>+2</td><td>0</td><td>−2</td><td></td></tr><tr><td>2</td><td>+1</td><td>−1</td><td></td><td></td></tr></table><ul style="margin-top:8px"><li><b>Móm</b> (không có phỏm): luôn xếp cuối và còn trả thêm <b>2 điểm</b> cho người nhất.</li><li>Người nhất ván này làm <b>nhà cái</b> ván sau.</li><li>Thắng thua tính bằng <b>xu</b>: xu = điểm × mức cược (100 đến 50.000 xu mỗi điểm). Ví xu được lưu trên máy, hết xu sẽ được hỗ trợ thêm.</li></ul>' },
