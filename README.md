@@ -77,3 +77,6 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 ## v26
 - Binh xập xám: luật tính tiền – mỗi chi thua = 1 chi; bắt sập 1 nhà 3×2=6 chi, 2 nhà 3×3=9 chi mỗi nhà, 3 nhà 3×4=12 chi mỗi nhà (áp dụng luôn, không phụ thuộc tuỳ chọn xì; xì tính riêng). Thưởng bộ đặc biệt vẫn giữ.
 - Binh xập xám: sau khi chốt, bài của cả 4 nhà xếp chồng nhỏ trên bàn chung để lật từng chi; ba nút đổi chi gộp thành một nút xoay "⟳ Đổi chi".
+
+## v27
+- Binh xập xám: 4 người về 4 cạnh bàn (kể cả iPhone/iPad dọc); lật từng chi của cả 4 nhà, bài của bạn cũng úp rồi lật cùng.

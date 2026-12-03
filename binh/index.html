@@ -401,6 +401,22 @@ nav button, .btn.sm, .wal { white-space: nowrap; }
 .felt:not(.arr) .msh .ctl { display: none; }
 .b3 .rb { position: static; align-self: center; margin-left: 5px; flex: none; }
 .felt.narrow:not(.rbon) .b3 .rb { display: none; } .felt.narrow:not(.rbon) .mstk .rb { display: inline-block; }
+
+/* 4 cạnh bàn trên màn hẹp */
+.felt.around.cx { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 6px; grid-template-rows: auto minmax(70px, 1fr) auto; }
+.felt.around.cx .seat { padding: 5px 3px 6px; gap: 3px; } .felt.around.cx .seat .nm { font-size: .72rem; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .felt.around.cx .seat .coin { font-size: .68rem; }
+.felt.around.cx .seat.sp-T { display: flex; flex-direction: column; max-width: none; width: auto; justify-self: stretch; }
+.felt.around.cx .seat.sp-L, .felt.around.cx .seat.sp-R { grid-row: 1 / 3; }
+.felt.around.cx .mid { align-self: center; padding: 0 2px; } .felt.around.cx .mid .pill { font-size: .66rem; padding: 2px 8px; } .felt.around.cx .mid .al { font-size: .68rem; padding: 3px 6px; line-height: 1.25; }
+.felt.around.cx .st { font-size: .62rem; padding: 1px 6px; }
+.felt.cx:not(.rbon) .seat .rb { display: none; }
+.felt.around.cx .b3 { margin: 2px 0 2px; }
+.felt.around.cx { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr) minmax(0, 1fr); grid-template-areas: "T T T" "L mid R" "me me me"; grid-template-rows: auto minmax(90px, 1fr) auto; }
+.felt.around.cx .seat.sp-T { grid-area: T; justify-self: center; width: 62%; min-width: 150px; }
+.felt.around.cx .seat.sp-L { grid-area: L; grid-row: auto; align-self: center; } .felt.around.cx .seat.sp-R { grid-area: R; grid-row: auto; align-self: center; }
+.felt.cx:not(.arr) .me { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "board board" "id acts"; gap: 4px 10px; justify-items: center; }
+.felt.cx:not(.arr) .me .msh { flex-direction: row; align-items: center; gap: 8px; } .felt.cx:not(.arr) .me .acts { justify-self: end; min-width: 0; flex-direction: row; }
+@media (max-width: 520px) { .felt.around.cx { grid-template-columns: minmax(0, 1fr) minmax(0, .7fr) minmax(0, 1fr); } .felt.around.cx .mid .pill { white-space: nowrap; font-size: .58rem; padding: 2px 6px; gap: 3px; } .felt.around.cx .mid .al { font-size: .62rem; } }
 </style>
 </head>
 <body>
@@ -1036,7 +1052,7 @@ nav button, .btn.sm, .wal { white-space: nowrap; }
     var p = me(), over = S.phase === 'roundover', R = S.res, spR = R && R.sp.some(Boolean), rc = revCount(), h = '<div class="board mstk lock"><div class="b3">';
     CN.forEach(function (n, ci) {
       var now = over && rv && rv.step === ci && rv.step < 3 && !rv.sp, up = !over || ci < rc;
-      h += '<div class="br up' + (now ? ' fresh now' : '') + '">' + miniRow(p.arr[CK[ci]], true);
+      h += '<div class="br' + (up ? ' up' : '') + (now ? ' fresh now' : '') + '">' + (up ? miniRow(p.arr[CK[ci]], true) : new Array(n + 1).join('<i class="cd mini cb"></i>'));
       if (over && ci < rc && !spR) { var nt = R.chiNet[0][ci]; h += '<em class="rb ' + (nt > 0 ? 'good' : nt < 0 ? 'bad' : '') + '">' + (nt > 0 ? '+' : nt < 0 ? '−' : '') + (nt ? fmt(Math.abs(nt) * S.bet) : '0') + '</em>'; }
       h += '</div>';
     });
@@ -1123,12 +1139,15 @@ nav button, .btn.sm, .wal { white-space: nowrap; }
       var availH = H - pad - Math.max(rowsH, topH + 112 + 10) - 12, cwH = (availH - 3 * 29 - 12 - 44) / 5.3, bw = W - pad - 122 - 180 - 30 - 16, cwW = bw / 5.5;
       return { cw: Math.floor(Math.max(24, Math.min(110, cwH, cwW))), mw: Math.round(mw), tight: false, av: av };
     }
-    if (!shortH) {
+    var cx = false;
+    if (!shortH && W < 860) { /* màn hẹp (iPhone/iPad dọc): vẫn xếp 4 người về 4 cạnh bàn */
+      var col = (W - 24 - 20) / 3; r = { cw: 60, mw: Math.round(Math.max(14, Math.min(54, (col - (W >= 600 ? 30 : 14)) / 3.8))), tight: false, av: W >= 600 ? 44 : 34 }; kind = 'around'; cx = true;
+    } else if (!shortH) {
       if (W >= 860) { var a = mkAround(); if (a.cw >= 46) { r = a; kind = 'around'; } }
       if (!r) { var b1 = mkNarrow(false); r = b1; if (b1.cw < 46) { var b2 = mkNarrow(true); if (b2.cw > b1.cw) r = b2; } }
     } else r = mkNarrow(false);
     narrow = kind === 'narrow';
-    f.classList.toggle('around', kind === 'around'); f.classList.toggle('narrow', kind === 'narrow'); f.classList.toggle('short', kind === 'short'); f.classList.toggle('tight', !!r.tight); f.classList.toggle('rbon', r.mw >= 26);
+    f.classList.toggle('around', kind === 'around'); f.classList.toggle('narrow', kind === 'narrow'); f.classList.toggle('short', kind === 'short'); f.classList.toggle('tight', !!r.tight); f.classList.toggle('rbon', r.mw >= 26); f.classList.toggle('cx', cx);
     ['n2', 'n3', 'n4'].forEach(function (c) { f.classList.toggle(c, c === 'n' + n); });
     f.style.setProperty('--cw', r.cw + 'px'); f.style.setProperty('--mw', r.mw + 'px'); f.style.setProperty('--av', (kind === 'around' ? r.av : (shortH ? 30 : 38)) + 'px');
   }
