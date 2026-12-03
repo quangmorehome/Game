@@ -62,3 +62,7 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 - Cờ tướng: thêm Cờ úp (quân úp đi theo vị trí, đi xong thì lật; máy đoán quân úp).
 - Cờ tỷ phú: xúc xắc ở giữa bàn, chạm là tung.
 - Binh xập xám: 13 lá nằm lộn xộn ở hàng dưới để tự xếp lên từng chi (Tự động nếu muốn); "Kiểu khác" chỉ còn tối đa 5 kiểu mạnh; tên gọi ngoài đời (sảnh thủ, chọt chọt, ba đao, ba vịt bắn, tứ phé quỳ, tứ phé bắn, tàng hình).
+
+## v24 — Cờ vua 3D, Cờ tỷ phú
+- Cờ vua: vẽ lại quân (hình dáng Staunton, khối 3D, đổ bóng) và bàn gỗ.
+- Cờ tỷ phú: thêm tùy chọn "Luật xây nhà" trong Menu (Cơ bản hoặc Đứng đất: phải đứng trên ô của bộ mới xây 1 tầng, mỗi lần đứng 1 tầng); giữa bàn có bảng tiền người chơi, nhật ký và nhắc luật, xúc xắc vẫn ở giữa; thẻ người chơi gọn hơn trên iPhone.

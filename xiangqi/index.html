@@ -98,6 +98,11 @@ select { background: var(--panel2); border: 0; border-radius: 10px; padding: 8px
     </nav>
   </div>
 
+  <div class="row" id="varBar" style="justify-content:center;margin:2px 0 10px;gap:10px;align-items:center">
+    <span class="muted small">Kiểu chơi:</span>
+    <div class="seg" id="segVar"><button data-v="std" aria-pressed="true">Cờ thường</button><button data-v="dark" aria-pressed="false">Cờ úp</button></div>
+  </div>
+
   <div class="grid" id="mainGrid">
     <div class="boardwrap" id="boardWrap">
       <svg class="board" id="board" viewBox="0 0 580 640" role="img" aria-label="Bàn cờ tướng"></svg>
@@ -125,10 +130,6 @@ select { background: var(--panel2); border: 0; border-radius: 10px; padding: 8px
             <button class="btn" id="bFlip">Xoay bàn</button>
           </div>
           <div class="small muted" id="hintTxt"></div>
-          <div class="row small">
-            <span class="muted">Kiểu chơi:</span>
-            <div class="seg" id="segVar"><button data-v="std" aria-pressed="true">Cờ thường</button><button data-v="dark" aria-pressed="false">Cờ úp</button></div>
-          </div>
           <div class="small muted" id="darkInfo" hidden></div>
           <div class="row small">
             <span class="muted">Kiểu quân:</span>
@@ -1010,7 +1011,7 @@ select { background: var(--panel2); border: 0; border-radius: 10px; padding: 8px
   function setMode(m) {
     mode = m; lsSet('xq.tab', m);
     Array.prototype.forEach.call(document.querySelectorAll('nav button'), function (b) { b.setAttribute('aria-selected', b.dataset.tab === m ? 'true' : 'false'); });
-    $('p-game').hidden = m === 'learn'; $('p-learn').hidden = m !== 'learn';
+    $('p-game').hidden = m === 'learn'; $('p-learn').hidden = m !== 'learn'; $('varBar').hidden = m === 'learn';
     $('optAI').hidden = m !== 'play'; $('optAuto').hidden = m !== 'two';
     $('bHint').hidden = false;
     cancelThink(); thinking = false; sel = -1; targets = []; hint = null; $('banner').hidden = true;
