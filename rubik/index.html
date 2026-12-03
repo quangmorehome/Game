@@ -428,7 +428,36 @@ nav button[aria-selected="true"] { background-image: linear-gradient(180deg, col
 @media (max-width: 860px) { .stage { border-radius: 20px; } .box { padding: 14px; } h1 { font-size: 1.4rem; } }
 </style>
 
-<style>[hidden]{display:none!important} img{max-width:100%}</style>
+<style>[hidden]{display:none!important} img{max-width:100%}
+.trwrap { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+@media (max-width: 860px) { .trwrap { grid-template-columns: minmax(0, 1fr); } }
+.trmain { display: flex; flex-direction: column; gap: 10px; }
+.trtop { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.trtop select { min-height: 34px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); padding: 4px 8px; }
+.trnetwrap { position: relative; background: var(--stage); border-radius: 12px; padding: 10px; }
+.trnetwrap svg { display: block; width: 100%; max-width: 440px; margin: 0 auto; height: auto; }
+.trblind { position: absolute; inset: 0; background: #0b0c10; color: #cfd4e6; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-align: center; font-size: 1.1rem; padding: 12px; }
+.trblind span { font-size: .9rem; color: #8d95ad; }
+.trstat { display: flex; flex-wrap: wrap; gap: 6px; }
+.trstat .tg { border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; font-size: .86rem; font-weight: 600; color: var(--muted); }
+.trstat .tg.ok { background: color-mix(in srgb, var(--good) 18%, transparent); border-color: var(--good); color: var(--good); }
+.trstat .tg.bad { border-color: var(--bad); color: var(--bad); }
+.trclock { font-family: var(--font-mono); font-size: 2rem; font-weight: 600; letter-spacing: .02em; }
+.trclock.done { color: var(--good); }
+.trsol, .trmemo { border: 1px dashed var(--line); border-radius: 10px; padding: 10px; font-size: .93rem; }
+.trsol .alg { font-family: var(--font-mono); font-size: 1.05rem; font-weight: 600; word-spacing: .3em; }
+.trmemo table { border-collapse: collapse; width: 100%; }
+.trmemo td, .trmemo th { padding: 3px 6px; text-align: left; vertical-align: top; }
+.trmemo .ltr { font-family: var(--font-mono); font-weight: 700; letter-spacing: .08em; }
+.trpad { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+.trpad button { min-height: 42px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); font-family: var(--font-mono); font-weight: 600; font-size: 1rem; padding: 0; touch-action: manipulation; }
+.trpad button:active { background: var(--accent-soft); border-color: var(--accent); }
+.trinfo h3 { margin: 0 0 6px; font-size: 1.05rem; }
+.trinfo p, .trinfo li { font-size: .93rem; line-height: 1.5; }
+.trinfo ul, .trinfo ol { padding-left: 1.2em; margin: 6px 0; }
+.trinfo details { margin-top: 8px; }
+.trinfo summary { font-weight: 700; cursor: pointer; }
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -441,6 +470,7 @@ nav button[aria-selected="true"] { background-image: linear-gradient(180deg, col
       <button role="tab" id="t-plan" data-tab="lo-trinh" aria-selected="false">Lộ trình</button>
       <button role="tab" id="t-algs" data-tab="cong-thuc" aria-selected="true">Công thức</button>
       <button role="tab" id="t-tech" data-tab="ky-thuat" aria-selected="false">Kỹ thuật</button>
+      <button role="tab" id="t-train" data-tab="luyen" aria-selected="false">Luyện giải</button>
       <button role="tab" id="t-timer" data-tab="bam-gio" aria-selected="false">Bấm giờ</button>
     </nav>
     <div class="tools">
@@ -1010,6 +1040,47 @@ nav button[aria-selected="true"] { background-image: linear-gradient(180deg, col
   </section>
 
   <!-- ============ LỘ TRÌNH ============ -->
+  <section class="panel" id="p-train" role="tabpanel" aria-labelledby="t-train" hidden>
+    <div class="trwrap">
+      <div class="box trmain">
+        <div class="row trtop">
+          <div class="seg" id="trMode" role="group" aria-label="Chọn bài tập">
+            <button type="button" data-m="cross" aria-pressed="true">Cross đáy</button>
+            <button type="button" data-m="xcross" aria-pressed="false">XCross</button>
+            <button type="button" data-m="bld" aria-pressed="false">Bịt mắt</button>
+          </div>
+          <label class="small" id="trSlotL" hidden>Khe <select id="trSlot"><option value="R">Ngẫu nhiên</option><option value="FR">Trước phải</option><option value="FL">Trước trái</option><option value="BR">Sau phải</option><option value="BL">Sau trái</option></select></label>
+          <label class="small" id="trLvL" hidden>Độ khó <select id="trLv"><option value="8">Dễ (8 nước trộn)</option><option value="14">Vừa (14 nước)</option><option value="22" selected>Khó (22 nước)</option></select></label>
+        </div>
+        <div class="muted small" id="trDesc"></div>
+        <div class="trnetwrap" id="trNetWrap">
+          <svg id="trNet" viewBox="0 0 330 250" role="img" aria-label="Hình trải khối Rubik"></svg>
+          <div class="trblind" id="trBlind" hidden><b>Đang bịt mắt</b><span id="trBlindInfo"></span></div>
+        </div>
+        <div class="trstat" id="trStat" aria-live="polite"></div>
+        <div class="scr small" id="trScr"></div>
+        <div class="trclock" id="trClock">0.00</div>
+        <div class="row" id="trBtns">
+          <button class="btn primary" id="trNew" type="button">Trộn mới</button>
+          <button class="btn" id="trReset" type="button">Về lại thế trộn</button>
+          <button class="btn" id="trUndo" type="button">Hoàn tác</button>
+          <button class="btn" id="trHint" type="button">Lời giải gợi ý</button>
+          <button class="btn" id="trCopy" type="button">Sao chép trộn</button>
+        </div>
+        <div class="row" id="trBldBtns" hidden>
+          <button class="btn primary" id="trBlindGo" type="button">Đã nhớ, bịt mắt</button>
+          <button class="btn" id="trPeek" type="button" hidden>Mở mắt kiểm tra</button>
+          <label class="small"><input type="checkbox" id="trMemoOn" checked> Hiện gợi ý ghi nhớ (chữ Speffz)</label>
+        </div>
+        <div class="trsol" id="trSol" hidden></div>
+        <div class="trmemo" id="trMemo" hidden></div>
+        <div class="trpad" id="trPad" role="group" aria-label="Bàn phím xoay khối"></div>
+        <div class="muted small">Phím tắt: U D L R F B xoay thuận kim đồng hồ, giữ Shift để xoay ngược, Backspace hoàn tác, phím 2 rồi chữ để xoay nửa vòng (ví dụ 2 R).</div>
+      </div>
+      <div class="box trinfo" id="trInfo"></div>
+    </div>
+  </section>
+
   <section class="panel" id="p-plan" role="tabpanel" aria-labelledby="t-plan" hidden>
     <div class="stack">
       <div class="fold2">
@@ -2722,7 +2793,7 @@ var DATA = {"trig":[{"n":"Sexy move","a":"R U R' U'","cont":1,"reps":6,"tip":"N�
   /* ---------------- Tab ---------------- */
   var TABS = {
     'nhap-mon': ['t-intro', 'p-intro'], 'cong-thuc': ['t-algs', 'p-algs'], 'bam-gio': ['t-timer', 'p-timer'],
-    'ky-thuat': ['t-tech', 'p-tech'], 'lo-trinh': ['t-plan', 'p-plan'], 'phuong-phap': ['t-meth', 'p-meth']
+    'ky-thuat': ['t-tech', 'p-tech'], 'luyen': ['t-train', 'p-train'], 'lo-trinh': ['t-plan', 'p-plan'], 'phuong-phap': ['t-meth', 'p-meth']
   };
   var curTab = 'cong-thuc';
   function showTab(name) {
@@ -4076,5 +4147,434 @@ var DATA = {"trig":[{"n":"Sexy move","a":"R U R' U'","cont":1,"reps":6,"tip":"N�
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) { window.addEventListener('load', function () { navigator.serviceWorker.register('../sw.js').catch(function () {}); }); }
 </script>
 
+<script>
+function makeCore() {
+  'use strict';
+  var FACE = 'URFDLB', OFF = [0, 9, 18, 27, 36, 45];
+  /* mỗi nhãn dán: vị trí 3D + pháp tuyến. Hệ trục: x phải, y lên, z ra trước. */
+  function stickerGeom(f, i) {
+    var r = (i / 3) | 0, c = i % 3;
+    switch (f) {
+      case 0: return [[c - 1, 1, r - 1], [0, 1, 0]];
+      case 3: return [[c - 1, -1, 1 - r], [0, -1, 0]];
+      case 2: return [[c - 1, 1 - r, 1], [0, 0, 1]];
+      case 5: return [[1 - c, 1 - r, -1], [0, 0, -1]];
+      case 1: return [[1, 1 - r, 1 - c], [1, 0, 0]];
+      default: return [[-1, 1 - r, c - 1], [-1, 0, 0]];
+    }
+  }
+  var GEO = [], key = {}, i, f;
+  for (f = 0; f < 6; f++) for (i = 0; i < 9; i++) { var g = stickerGeom(f, i); GEO.push(g); key[g[0].join() + '|' + g[1].join()] = OFF[f] + i; }
+  var AX = [[0, 1, 0], [1, 0, 0], [0, 0, 1], [0, -1, 0], [-1, 0, 0], [0, 0, -1]]; // pháp tuyến ngoài từng mặt (U R F D L B)
+  function crs(a, b) { return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; }
+  function dot(a, b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
+  function rotCW(n, v) { var c = crs(n, v), d = dot(n, v); return [-c[0] + n[0] * d, -c[1] + n[1] * d, -c[2] + n[2] * d]; }
+  /* DEST[m][s] = vị trí mới của nhãn dán đang ở s sau nước m. m = mặt*3 + (0: quay thuận, 1: nửa vòng, 2: ngược) */
+  var DEST = [], TOK = [], m, k, s;
+  for (f = 0; f < 6; f++) {
+    var cw = [];
+    for (s = 0; s < 54; s++) {
+      var p = GEO[s][0], nn = GEO[s][1];
+      if (dot(p, AX[f]) === 1) { var np = rotCW(AX[f], p), nm = rotCW(AX[f], nn); cw.push(key[np.join() + '|' + nm.join()]); } else cw.push(s);
+    }
+    var half = cw.map(function (x) { return cw[x]; }), ccw = half.map(function (x) { return cw[x]; });
+    DEST.push(cw, half, ccw); TOK.push(FACE[f], FACE[f] + '2', FACE[f] + "'");
+  }
+  var TIDX = {}; TOK.forEach(function (t, j) { TIDX[t] = j; });
+  function applyIdx(lab, mi) { var d = DEST[mi], o = new Array(54); for (var j = 0; j < 54; j++) o[d[j]] = lab[j]; return o; }
+  function solvedState() { var a = []; for (var j = 0; j < 54; j++) a.push(j); return a; }
+  function parse(str) {
+    var out = [], parts = String(str).trim().split(/\s+/);
+    parts.forEach(function (t) { if (!t) return; t = t.replace('’', "'"); if (TIDX[t] === undefined) throw new Error('Nước không hợp lệ: ' + t); out.push(TIDX[t]); });
+    return out;
+  }
+  function applySeq(lab, seq) { seq.forEach(function (mi) { lab = applyIdx(lab, mi); }); return lab; }
+  function invIdx(mi) { var f2 = (mi / 3) | 0, k2 = mi % 3; return f2 * 3 + (k2 === 0 ? 2 : k2 === 2 ? 0 : 1); }
+  function invSeq(seq) { return seq.slice().reverse().map(invIdx); }
+  function toks(seq) { return seq.map(function (x) { return TOK[x]; }).join(' '); }
+  function randScramble(n) {
+    var seq = [], lastF = -1, prevF = -1;
+    while (seq.length < n) {
+      var ff = (Math.random() * 6) | 0;
+      if (ff === lastF) continue;
+      if (prevF >= 0 && ff === prevF && (ff + 3) % 6 === lastF) continue; // U D U
+      seq.push(ff * 3 + ((Math.random() * 3) | 0)); prevF = lastF; lastF = ff;
+    }
+    return seq;
+  }
+  /* ---- mục tiêu ---- */
+  var CROSS = [28, 30, 32, 34]; // cạnh dưới (mảnh D) : DF, DL, DR, DB
+  var SLOT = { FR: [29, 23], FL: [27, 21], BR: [35, 14], BL: [33, 41] }; // [góc: nhãn D, cạnh: nhãn bên]
+  /* kiểm tra D idx: D0=27 DFL, D1=28 DF, D2=29 DFR, D3=30 DL, D5=32 DR, D6=33 DBL, D7=34 DB, D8=35 DBR */
+  function crossN(lab) { var n = 0; CROSS.forEach(function (c) { if (lab[c] === c) n++; }); return n; }
+  function pairOK(lab, sl) { var a = SLOT[sl]; return lab[a[0]] === a[0] && lab[a[1]] === a[1]; }
+  function isSolved(lab) { for (var j = 0; j < 54; j++) if (lab[j] !== j) return false; return true; }
+  /* ---- trình giải (IDA* + bảng mẫu) ---- */
+  var isEdge = [], isCorner = [], EC = [], CC = [], j2;
+  for (j2 = 0; j2 < 54; j2++) {
+    var pz = GEO[j2][0], zeros = (pz[0] === 0) + (pz[1] === 0) + (pz[2] === 0);
+    isEdge.push(zeros === 1); isCorner.push(zeros === 0);
+  }
+  var EIDX = new Array(54), CIDX = new Array(54), nE = 0, nC = 0;
+  for (j2 = 0; j2 < 54; j2++) { EIDX[j2] = isEdge[j2] ? nE++ : -1; CIDX[j2] = isCorner[j2] ? nC++ : -1; }
+  function cidx(loc) { return isEdge[loc] ? EIDX[loc] : CIDX[loc]; }
+  var CDEST = []; // theo chỉ số gọn
+  (function () {
+    for (var mi = 0; mi < 18; mi++) {
+      var e = new Array(24), c = new Array(24);
+      for (var q = 0; q < 54; q++) { if (isEdge[q]) e[EIDX[q]] = EIDX[DEST[mi][q]]; else if (isCorner[q]) c[CIDX[q]] = CIDX[DEST[mi][q]]; }
+      CDEST.push({ e: e, c: c });
+    }
+  })();
+  var DBS = {};
+  function buildDB(name, goalLocs) { // goalLocs: 4 vị trí nhãn dán
+    if (DBS[name]) return DBS[name];
+    var cl = goalLocs.map(function (l) { return isEdge[l] ? 0 : 1; }), n = goalLocs.length, size = Math.pow(24, n);
+    var dist = new Uint8Array(size).fill(255), q = new Int32Array(size), qh = 0, qt = 0, mult = [], t;
+    for (t = 0; t < n; t++) mult.push(Math.pow(24, t));
+    var g0 = 0; for (t = 0; t < n; t++) g0 += cidx(goalLocs[t]) * mult[t];
+    dist[g0] = 0; q[qt++] = g0;
+    var cur = new Array(n);
+    while (qh < qt) {
+      var code = q[qh++], d = dist[code], x = code;
+      for (t = 0; t < n; t++) { cur[t] = x % 24; x = (x / 24) | 0; }
+      for (var mi = 0; mi < 18; mi++) {
+        var nc = 0;
+        for (t = 0; t < n; t++) nc += (cl[t] ? CDEST[mi].c[cur[t]] : CDEST[mi].e[cur[t]]) * mult[t];
+        if (dist[nc] === 255) { dist[nc] = d + 1; q[qt++] = nc; }
+      }
+    }
+    return (DBS[name] = { dist: dist, mult: mult, n: n });
+  }
+  function dbLook(db, locs) { var c = 0; for (var t = 0; t < db.n; t++) c += cidx(locs[t]) * db.mult[t]; return db.dist[c]; }
+  /* items: danh sách nhãn gốc cần đưa về chỗ cũ. kind: 'cross' (4 cạnh) hoặc 'xcross' (+ cặp). */
+  function solve(lab, kind, slot, maxMs, maxDepth) {
+    var items, hs = [], t;
+    var where = new Array(54); for (t = 0; t < 54; t++) where[lab[t]] = t; // nhãn gốc -> vị trí hiện tại
+    if (kind === 'cross') items = CROSS.slice();
+    else { var sl = SLOT[slot]; items = CROSS.concat([sl[1], sl[0]]); }
+    var cr = buildDB('cross', CROSS); hs.push([cr, [0, 1, 2, 3]]);
+    if (kind !== 'cross') {
+      hs.push([buildDB('xa' + slot, [CROSS[0], CROSS[1], items[4], items[5]]), [0, 1, 4, 5]]);
+      hs.push([buildDB('xb' + slot, [CROSS[2], CROSS[3], items[4], items[5]]), [2, 3, 4, 5]]);
+    }
+    // bảng xa phụ thuộc khe, đặt tên theo khe
+    var n = items.length, loc0 = items.map(function (it) { return where[it]; });
+    var tmp = new Array(4);
+    function h(locs) {
+      var best = 0;
+      for (var a = 0; a < hs.length; a++) { var ix = hs[a][1]; for (var z = 0; z < ix.length; z++) tmp[z] = locs[ix[z]]; var v = dbLook(hs[a][0], tmp); if (v > best) best = v; }
+      return best;
+    }
+    var lastMs = Date.now() + (maxMs || 12000), nodes = 0, path = [], timeout = false, found = null;
+    function dfs(locs, depth, bound, lastF) {
+      var hv = h(locs); if (hv === 0) { found = path.slice(); return true; }
+      if (depth + hv > bound) return false;
+      if ((++nodes & 4095) === 0 && Date.now() > lastMs) { timeout = true; return false; }
+      for (var mi = 0; mi < 18; mi++) {
+        var ff = (mi / 3) | 0;
+        if (ff === lastF) continue;
+        if (lastF >= 0 && ff === (lastF + 3) % 6 && ff < lastF) continue;
+        var nl = new Array(n); for (var z = 0; z < n; z++) nl[z] = DEST[mi][locs[z]];
+        path.push(mi);
+        if (dfs(nl, depth + 1, bound, ff)) return true;
+        path.pop();
+        if (timeout) return false;
+      }
+      return false;
+    }
+    var h0 = h(loc0);
+    for (var bound = h0; bound <= (maxDepth || 12); bound++) {
+      if (dfs(loc0, 0, bound, -1)) return { seq: found, nodes: nodes };
+      if (timeout) return { seq: null, timeout: true };
+    }
+    return { seq: null };
+  }
+  /* ---- ghi nhớ Speffz ---- */
+  var LET = 'ABCDEFGHIJKLMNOPQRSTUVWX';
+  var LFACE = [0, 4, 2, 1, 5, 3]; // thứ tự mặt: U L F R B D
+  var COR_IDX = [0, 2, 8, 6], EDG_IDX = [1, 5, 7, 3];
+  var CLOC = [], ELOC = []; // chữ -> nhãn dán
+  for (var fi = 0; fi < 6; fi++) for (var q2 = 0; q2 < 4; q2++) { CLOC.push(OFF[LFACE[fi]] + COR_IDX[q2]); ELOC.push(OFF[LFACE[fi]] + EDG_IDX[q2]); }
+  var cubieKey = function (s2) { return GEO[s2][0].join(); };
+  function memoClass(lab, LOCS, buf) {
+    // buf: chữ của nhãn đệm; các nhãn cùng mảnh = cùng toạ độ 3D
+    var loc2let = {}, j; LOCS.forEach(function (l, ix) { loc2let[l] = ix; });
+    var cub = {}; LOCS.forEach(function (l) { (cub[cubieKey(l)] = cub[cubieKey(l)] || []).push(l); });
+    var bufLoc = LOCS[buf], bufKey = cubieKey(bufLoc), visited = {}, out = [], notes = [];
+    visited[bufKey] = 1;
+    // chu trình chứa đệm
+    var s2 = bufLoc, tgt = lab[s2], seq = [];
+    var guard = 0;
+    while (guard++ < 60) {
+      var tk = cubieKey(tgt);
+      if (tk === bufKey) { if (tgt !== bufLoc) notes.push('đệm bị lật/xoay'); break; }
+      seq.push(loc2let[tgt]); visited[tk] = 1; s2 = tgt; tgt = lab[s2];
+    }
+    if (seq.length) out.push(seq);
+    // các chu trình khác
+    var keys = Object.keys(cub).sort(function (a, b) { return Math.min.apply(null, cub[a].map(function (l) { return loc2let[l]; })) - Math.min.apply(null, cub[b].map(function (l) { return loc2let[l]; })); });
+    keys.forEach(function (ck) {
+      if (visited[ck]) return;
+      var stk = cub[ck].slice().sort(function (a, b) { return loc2let[a] - loc2let[b]; });
+      var ok = stk.every(function (l) { return lab[l] === l; });
+      if (ok) { visited[ck] = 1; return; }
+      var start = stk[0], cyc = [loc2let[start]], cur = start, g2 = 0;
+      visited[ck] = 1;
+      while (g2++ < 60) {
+        var t2 = lab[cur]; cyc.push(loc2let[t2]);
+        if (cubieKey(t2) === ck) break;
+        visited[cubieKey(t2)] = 1; cur = t2;
+      }
+      out.push(cyc);
+    });
+    return { cycles: out, notes: notes };
+  }
+  function memo(lab) {
+    var e = memoClass(lab, ELOC, 2), c = memoClass(lab, CLOC, 2);
+    function cnt(r) { return r.cycles.reduce(function (a, x) { return a + x.length; }, 0); }
+    return { edges: e, corners: c, edgeN: cnt(e), cornerN: cnt(c), letters: LET };
+  }
+  function countWrong(lab) {
+    var ed = {}, co = {}, n = { e: 0, c: 0 };
+    for (var j = 0; j < 54; j++) if (lab[j] !== j) { var key2 = cubieKey(j); if (isEdge[j]) ed[key2] = 1; else if (isCorner[j]) co[key2] = 1; }
+    return { e: Object.keys(ed).length, c: Object.keys(co).length };
+  }
+  return { FACE: FACE, OFF: OFF, TOK: TOK, DEST: DEST, applyIdx: applyIdx, applySeq: applySeq, solvedState: solvedState, parse: parse, invSeq: invSeq, toks: toks, randScramble: randScramble, crossN: crossN, pairOK: pairOK, isSolved: isSolved, solve: solve, memo: memo, countWrong: countWrong, SLOT: SLOT, CROSS: CROSS };
+}
+
+
+(function () {
+  'use strict';
+  var C = makeCore();
+  function $(id) { return document.getElementById(id); }
+  function lsGet(k, d) { try { var v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } }
+  var COL = ['#f2d21b', '#d9342b', '#1f9d55', '#f4f4f0', '#f08a1c', '#2a62d6']; // U R F D L B
+  var FACEX = [[3, 0], [6, 3], [3, 3], [3, 6], [0, 3], [9, 3]];
+  var mode = lsGet('rb.tr.mode', 'cross'); if (['cross', 'xcross', 'bld'].indexOf(mode) < 0) mode = 'cross';
+  var st = { start: null, scr: [], cur: null, base: null, moves: [], t0: 0, running: false, done: false, slot: 'FR', blind: false, blindMoves: 0, sol: null, solIdx: 0, timer: 0, elapsed: 0, memoT0: 0 };
+  var worker = null, jobId = 0;
+
+  /* ---------- hình trải ---------- */
+  function drawNet(lab, hl) {
+    var s = '', S = 24, f, i;
+    for (f = 0; f < 6; f++) {
+      var fx = FACEX[f][0] * S + 4, fy = FACEX[f][1] * S + 4;
+      for (i = 0; i < 9; i++) {
+        var loc = f * 9 + i, c = COL[(lab[loc] / 9) | 0], x = fx + (i % 3) * S, y = fy + ((i / 3) | 0) * S;
+        var wrong = hl && hl[loc];
+        s += '<rect x="' + (x + 1) + '" y="' + (y + 1) + '" width="' + (S - 2) + '" height="' + (S - 2) + '" rx="4" fill="' + c + '" stroke="' + (wrong ? '#e0245e' : 'rgba(0,0,0,.45)') + '" stroke-width="' + (wrong ? 2.4 : 1) + '"/>';
+      }
+    }
+    var names = ['U', 'R', 'F', 'D', 'L', 'B'];
+    for (f = 0; f < 6; f++) s += '<text x="' + (FACEX[f][0] * S + 4 + 1.5 * S) + '" y="' + (FACEX[f][1] * S + 4 + 1.5 * S + 5) + '" text-anchor="middle" font-size="13" font-weight="700" fill="rgba(0,0,0,.55)" font-family="Space Grotesk,Inter,sans-serif">' + names[f] + '</text>';
+    $('trNet').innerHTML = s;
+  }
+
+  /* ---------- trạng thái ---------- */
+  function fmt(ms) { return (ms / 1000).toFixed(2); }
+  function stat() {
+    var lab = st.cur, tg = [];
+    if (mode === 'cross' || mode === 'xcross') {
+      var n = C.crossN(lab); tg.push('<span class="tg ' + (n === 4 ? 'ok' : '') + '">Cross đáy: ' + n + '/4 cạnh</span>');
+      if (mode === 'xcross') { var ok = C.pairOK(lab, st.slot); tg.push('<span class="tg ' + (ok ? 'ok' : '') + '">Cặp ' + slotName(st.slot) + (ok ? ': xong' : ': chưa') + '</span>'); }
+      tg.push('<span class="tg">' + st.moves.length + ' nước</span>');
+    } else {
+      var w = C.countWrong(lab);
+      if (!st.blind) tg.push('<span class="tg">' + st.moves.length + ' nước đã xoay</span>');
+    }
+    $('trStat').innerHTML = tg.join('');
+  }
+  function slotName(s) { return { FR: 'trước phải', FL: 'trước trái', BR: 'sau phải', BL: 'sau trái' }[s]; }
+  function goalMet() {
+    if (mode === 'cross') return C.crossN(st.cur) === 4;
+    if (mode === 'xcross') return C.crossN(st.cur) === 4 && C.pairOK(st.cur, st.slot);
+    return false;
+  }
+  function render() {
+    if (mode === 'bld' && st.blind) { $('trBlind').hidden = false; $('trBlindInfo').textContent = st.blindMoves + ' nước đã xoay. Bấm "Mở mắt kiểm tra" khi xong.'; }
+    else { $('trBlind').hidden = true; drawNet(st.cur); }
+    stat(); $('trUndo').disabled = !st.moves.length; renderClock();
+  }
+  function renderClock() {
+    var ms = st.running ? performance.now() - st.t0 : st.elapsed;
+    $('trClock').textContent = fmt(ms); $('trClock').classList.toggle('done', st.done);
+  }
+  function tick() {
+    renderClock();
+    if (st.running) st.timer = requestAnimationFrame(tick);
+  }
+  function startClock() { if (st.running || st.done) return; st.running = true; st.t0 = performance.now() - st.elapsed; cancelAnimationFrame(st.timer); st.timer = requestAnimationFrame(tick); }
+  function stopClock() { if (!st.running) return; st.elapsed = performance.now() - st.t0; st.running = false; cancelAnimationFrame(st.timer); renderClock(); }
+
+  /* ---------- tạo bài ---------- */
+  function newPuzzle() {
+    st.done = false; stopClock(); st.elapsed = 0; st.moves = []; st.sol = null; st.solIdx = 0; st.blind = false; st.blindMoves = 0;
+    $('trSol').hidden = true; $('trPeek').hidden = true; $('trBlindGo').hidden = false;
+    var seq, lab, tries = 0;
+    if (mode === 'bld') seq = C.randScramble(+$('trLv').value);
+    else {
+      do { seq = C.randScramble(20); lab = C.applySeq(C.solvedState(), seq); tries++; } while (tries < 30 && (C.crossN(lab) === 4 || (mode === 'xcross' && false)));
+    }
+    var sl = $('trSlot').value; st.slot = sl === 'R' ? ['FR', 'FL', 'BR', 'BL'][(Math.random() * 4) | 0] : sl;
+    if (mode === 'xcross') { // bảo đảm chưa xong
+      var guard = 0; lab = C.applySeq(C.solvedState(), seq);
+      while (guard++ < 30 && C.crossN(lab) === 4 && C.pairOK(lab, st.slot)) { seq = C.randScramble(20); lab = C.applySeq(C.solvedState(), seq); }
+    }
+    st.scr = seq; st.base = C.applySeq(C.solvedState(), seq); st.cur = st.base.slice();
+    $('trScr').textContent = 'Trộn (đáy trắng, mặt trước xanh lá): ' + C.toks(seq);
+    st.memoT0 = performance.now(); renderMemo(); render();
+  }
+  function reset() {
+    st.cur = st.base.slice(); st.moves = []; st.done = false; stopClock(); st.elapsed = 0; st.solIdx = 0; st.blind = false; st.blindMoves = 0;
+    $('trPeek').hidden = true; $('trBlindGo').hidden = false; renderMemo(); renderSol(); render();
+  }
+  function doMove(mi) {
+    if (st.done) return;
+    st.cur = C.applyIdx(st.cur, mi); st.moves.push(mi);
+    if (mode === 'bld') { if (st.blind) st.blindMoves++; }
+    else {
+      startClock();
+      if (goalMet()) { st.done = true; stopClock(); record(); }
+    }
+    render();
+  }
+  function undo() {
+    if (!st.moves.length || (mode !== 'bld' && st.done)) return;
+    var mi = st.moves.pop(); st.cur = C.applyIdx(st.cur, C.invSeq([mi])[0]);
+    if (mode === 'bld' && st.blind && st.blindMoves) st.blindMoves--;
+    render();
+  }
+  function record() {
+    var key = 'rb.tr.best.' + mode, d = lsGet(key, { n: 0, best: 0, last: [] });
+    d.n++; var ms = st.elapsed; if (!d.best || ms < d.best) d.best = ms; d.last.push(ms); d.last = d.last.slice(-5); lsSet(key, d); renderInfo();
+  }
+
+  /* ---------- lời giải gợi ý ---------- */
+  function startWorker() {
+    try {
+      var src = '(function(){var C=(' + makeCore.toString() + ')();onmessage=function(e){var d=e.data,r;try{r=C.solve(d.lab,d.kind,d.slot,d.ms,d.depth);}catch(x){r={seq:null,err:String(x)};}postMessage({id:d.id,r:r});};})();';
+      worker = new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' })));
+      worker.onmessage = function (e) { if (e.data.id === jobId) gotSol(e.data.r); };
+      worker.onerror = function () { worker = null; };
+    } catch (e) { worker = null; }
+  }
+  function solveJob() {
+    var id = ++jobId, job = { id: id, lab: st.cur.slice(), kind: mode, slot: st.slot, ms: 15000, depth: 12 };
+    $('trSol').hidden = false; $('trSol').innerHTML = 'Đang tìm lời giải ngắn nhất…';
+    if (!worker) startWorker();
+    if (worker) worker.postMessage(job);
+    else setTimeout(function () { gotSol(C.solve(job.lab, job.kind, job.slot, job.ms, job.depth)); }, 30);
+  }
+  function gotSol(r) {
+    if (!r || !r.seq) { $('trSol').innerHTML = r && r.timeout ? 'Chưa tìm ra lời giải trong thời gian cho phép. Hãy xoay thêm vài nước rồi thử lại.' : 'Không tìm được lời giải.'; return; }
+    st.sol = r.seq; st.solIdx = 0; renderSol();
+  }
+  function renderSol() {
+    var el = $('trSol');
+    if (!st.sol) { if (!el.innerHTML || el.textContent.indexOf('Đang') < 0) el.hidden = true; return; }
+    el.hidden = false;
+    var toks = st.sol.map(function (x) { return C.TOK[x]; });
+    el.innerHTML = '<div><b>' + (mode === 'cross' ? 'Cross đáy' : 'XCross khe ' + slotName(st.slot)) + ' ngắn nhất: ' + toks.length + ' nước</b> (tính từ thế đang hiện)</div><div class="alg">' + toks.join(' ') + '</div><div class="muted small">Gợi ý không phải đường duy nhất. Hãy tự tìm đường khác bằng cùng số nước hoặc ít hơn.</div><div class="row"><button class="btn sm" id="trApply" type="button">Áp dụng cả lời giải</button><button class="btn sm" id="trHide" type="button">Ẩn</button></div>';
+    $('trApply').onclick = function () { var sol = st.sol; st.sol = null; sol.forEach(doMove); el.hidden = true; };
+    $('trHide').onclick = function () { st.sol = null; el.hidden = true; };
+  }
+
+  /* ---------- bịt mắt ---------- */
+  function renderMemo() {
+    var el = $('trMemo');
+    if (mode !== 'bld' || st.blind || !$('trMemoOn').checked) { el.hidden = true; return; }
+    var m = C.memo(st.cur);
+    function fmtCyc(r) {
+      var parts = r.cycles.map(function (c) { return '<span class="ltr">' + c.map(function (x) { return C.memo && 'ABCDEFGHIJKLMNOPQRSTUVWX'[x]; }).join('') + '</span>'; });
+      return (parts.join(' &nbsp; ') || '<i>đã xong</i>') + (r.notes.length ? ' <span class="muted">(' + r.notes.join(', ') + ')</span>' : '');
+    }
+    function pairs(r) {
+      var all = []; r.cycles.forEach(function (c) { c.forEach(function (x) { all.push('ABCDEFGHIJKLMNOPQRSTUVWX'[x]); }); });
+      var o = []; for (var i = 0; i < all.length; i += 2) o.push(all.slice(i, i + 2).join(''));
+      return o.join(' ');
+    }
+    el.hidden = false;
+    el.innerHTML = '<b>Ghi nhớ theo bảng chữ Speffz</b> (cạnh đệm UF, góc đệm UFR, mỗi chữ là một lần đổi chỗ với đệm)<table><tr><th>Cạnh</th><td>' + fmtCyc(m.edges) + '<div class="muted small">Cặp chữ: <span class="ltr">' + pairs(m.edges) + '</span> · ' + m.edgeN + ' chữ</div></td></tr><tr><th>Góc</th><td>' + fmtCyc(m.corners) + '<div class="muted small">Cặp chữ: <span class="ltr">' + pairs(m.corners) + '</span> · ' + m.cornerN + ' chữ</div></td></tr></table><div class="muted small">Các nhóm cách nhau là các chu trình. Chu trình thứ hai trở đi bắt đầu bằng chữ "mở chu trình" và kết thúc bằng chữ cùng mảnh với chữ mở.</div>';
+  }
+  function blindGo() {
+    st.blind = true; st.blindMoves = 0; st.elapsed = 0; st.t0 = performance.now(); st.running = true; st.done = false; cancelAnimationFrame(st.timer); st.timer = requestAnimationFrame(tick);
+    st.memoMs = performance.now() - st.memoT0;
+    $('trBlindGo').hidden = true; $('trPeek').hidden = false; renderMemo(); render();
+  }
+  function peek() {
+    stopClock(); st.blind = false; $('trPeek').hidden = true;
+    var hl = {}, w = C.countWrong(st.cur);
+    for (var j = 0; j < 54; j++) if (st.cur[j] !== j) hl[j] = 1;
+    drawNet(st.cur, hl);
+    var ok = C.isSolved(st.cur);
+    $('trStat').innerHTML = ok ? '<span class="tg ok">Đúng rồi! Khối đã giải xong</span><span class="tg">Giải: ' + fmt(st.elapsed) + ' giây</span><span class="tg">Ghi nhớ: ' + fmt(st.memoMs || 0) + ' giây</span>' : '<span class="tg bad">Chưa xong: ' + w.e + ' cạnh và ' + w.c + ' góc còn sai (viền đỏ)</span><span class="tg">Giải: ' + fmt(st.elapsed) + ' giây</span>';
+    st.done = ok; $('trBlindGo').hidden = false; $('trBlindGo').textContent = 'Bịt mắt lại';
+    if (ok) { var key = 'rb.tr.best.bld', d = lsGet(key, { n: 0, best: 0, last: [] }); d.n++; var ms = st.elapsed + (st.memoMs || 0); if (!d.best || ms < d.best) d.best = ms; d.last.push(ms); d.last = d.last.slice(-5); lsSet(key, d); renderInfo(); }
+    $('trClock').classList.toggle('done', ok);
+  }
+
+  /* ---------- giao diện ---------- */
+  function buildPad() {
+    var h = '', f, k;
+    for (k = 0; k < 3; k++) for (f = 0; f < 6; f++) { var mi = f * 3 + [0, 2, 1][k]; h += '<button type="button" data-mi="' + mi + '" aria-label="Xoay ' + C.TOK[mi] + '">' + C.TOK[mi] + '</button>'; }
+    $('trPad').innerHTML = h;
+  }
+  $('trPad') && $('trPad').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) doMove(+b.dataset.mi); });
+  var pendingHalf = false;
+  document.addEventListener('keydown', function (e) {
+    if ($('p-train').hidden) return;
+    var tg = e.target && e.target.tagName; if (tg === 'INPUT' || tg === 'TEXTAREA' || tg === 'SELECT') return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === 'Backspace') { e.preventDefault(); undo(); return; }
+    if (e.key === '2') { pendingHalf = true; e.preventDefault(); return; }
+    var f = 'URFDLB'.indexOf(e.key.toUpperCase());
+    if (e.key.length === 1 && f >= 0) {
+      e.preventDefault();
+      var k = pendingHalf ? 1 : (e.shiftKey ? 2 : 0); pendingHalf = false; doMove(f * 3 + k);
+    }
+  });
+  function descText() {
+    return {
+      cross: 'Giải 4 cạnh quanh tâm trắng ở mặt đáy (D), cạnh nào cũng phải đúng màu cạnh bên. Trộn xong, bạn tự xoay bằng bàn phím bên dưới hoặc trên khối thật. Trang tự bấm giờ từ nước đầu và dừng khi cross xong.',
+      xcross: 'Giải cross đáy và cùng lúc ghép luôn một cặp góc cạnh F2L vào khe đã chọn. Đây là bước nâng cao giúp bỏ một cặp F2L. Trang tự dừng khi cross và cặp đều đúng.',
+      bld: 'Nhìn thế trộn, ghi nhớ, rồi bấm "Đã nhớ, bịt mắt": hình khối bị che và đồng hồ chạy. Bạn xoay bằng bàn phím mà không thấy gì, xong bấm "Mở mắt kiểm tra". Có gợi ý chữ Speffz để tập ghi nhớ.'
+    }[mode];
+  }
+  function renderInfo() {
+    var d = lsGet('rb.tr.best.' + mode, null), s = '';
+    if (d && d.n) { var avg = d.last.reduce(function (a, b) { return a + b; }, 0) / d.last.length; s = '<p class="small muted">Thành tích: ' + d.n + ' lượt xong, tốt nhất ' + fmt(d.best) + ' giây, trung bình 5 lượt gần nhất ' + fmt(avg) + ' giây.</p>'; }
+    var T = {
+      cross: '<h3>Cross đáy (cross ở mặt dưới)</h3>' + s + '<ul><li>Giữ tâm trắng ở <b>dưới</b> từ đầu. Nhờ vậy giải xong cross là vào thẳng F2L, không phải lật khối.</li><li>Dùng <b>15 giây ngắm</b> để lên kế hoạch cả 4 cạnh, rồi mới xoay. Đây là kỹ năng quyết định tốc độ.</li><li>Mục tiêu cho người mới: dưới <b>8 nước</b> và không cần nhìn lại. Nút "Lời giải gợi ý" cho biết cách ngắn nhất.</li><li>Tập thói quen <b>chọn cạnh gần nhất</b> trước, giải vài cạnh liền một mạch thay vì từng cạnh.</li></ul><details><summary>Ghi chú vị trí</summary><p class="small">Mặt trước xanh lá, mặt trên vàng. Hình trải ở trên đặt U ở trên cùng, D ở dưới cùng, L F R B ở hàng giữa. Cạnh ở mặt D chỉ đúng khi cả mảnh trắng và màu bên cạnh đều khớp.</p></details>',
+      xcross: '<h3>XCross</h3>' + s + '<ul><li>XCross là <b>cross + một cặp F2L</b> làm xong cùng lúc. Người giỏi tìm được xcross 7 đến 9 nước ngay lúc ngắm.</li><li>Cách tập: chọn một khe cố định (ví dụ trước phải) rồi lặp, chỉ để ý xem <b>góc và cạnh của khe đó</b> nằm ở đâu.</li><li>Bắt đầu bằng cách ghép cặp góc cạnh trước ở tầng trên, rồi dùng chính các nước đó đẩy cặp xuống khe, khi cross còn ít cạnh chưa xong.</li><li>Nút "Lời giải gợi ý" tìm đường ngắn nhất (thường 7 đến 9 nước). Xem để học cách nghĩ, đừng chép nguyên.</li></ul>',
+      bld: '<h3>Bịt mắt</h3>' + s + '<ol><li><b>Ghi nhớ</b>: khối chia thành cạnh và góc. Mỗi nhãn dán có một chữ trong bảng Speffz (A đến X). Mỗi chữ là một lần đổi chỗ so với mảnh "đệm".</li><li><b>Đệm</b> dùng ở đây: cạnh UF và góc UFR. Cạnh và góc chạy riêng, mỗi chu trình xong thì mở chu trình khác.</li><li>Ghép chữ thành <b>cặp</b> (ví dụ "KO"), rồi gắn mỗi cặp với một hình ảnh hay từ để nhớ lâu hơn.</li><li><b>Thực hiện</b>: xoay thật bằng phương pháp bạn học (Old Pochmann cho người mới, 3-style cho người đã giỏi). Trang này giúp luyện bước nhớ và kiểm chứng khả năng xoay không nhìn.</li><li>Bắt đầu với độ khó <b>Dễ</b> (8 nước trộn) để chỉ có vài chu trình ngắn.</li></ol><p class="small muted">Nếu cạnh đệm UF hoặc góc đệm UFR bị lật hay xoay, trang ghi chú "đệm bị lật/xoay": khi đó bạn xử lý riêng theo phương pháp của mình, vì bảng chữ cho chu trình có đệm tự nó không nói hết.</p>'
+    };
+    $('trInfo').innerHTML = T[mode];
+  }
+  function setMode(m) {
+    mode = m; lsSet('rb.tr.mode', m);
+    Array.prototype.forEach.call($('trMode').children, function (b) { b.setAttribute('aria-pressed', b.dataset.m === m ? 'true' : 'false'); });
+    $('trSlotL').hidden = m !== 'xcross'; $('trLvL').hidden = m !== 'bld';
+    $('trBtns').hidden = false; $('trBldBtns').hidden = m !== 'bld'; $('trHint').hidden = m === 'bld';
+    $('trDesc').textContent = descText(); $('trBlindGo').textContent = 'Đã nhớ, bịt mắt';
+    renderInfo(); newPuzzle();
+  }
+  $('trMode').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) setMode(b.dataset.m); });
+  $('trNew').onclick = newPuzzle; $('trReset').onclick = reset; $('trUndo').onclick = undo; $('trHint').onclick = solveJob;
+  $('trSlot').onchange = newPuzzle; $('trLv').onchange = newPuzzle;
+  $('trCopy').onclick = function () { var t = C.toks(st.scr); try { navigator.clipboard.writeText(t); this.textContent = 'Đã chép'; var b = this; setTimeout(function () { b.textContent = 'Sao chép trộn'; }, 1200); } catch (e) { } };
+  $('trBlindGo').onclick = blindGo; $('trPeek').onclick = peek; $('trMemoOn').onchange = renderMemo;
+  buildPad();
+  window.__train = { C: C, get st() { return st; }, setMode: setMode, doMove: doMove, newPuzzle: newPuzzle, solveJob: solveJob, blindGo: blindGo, peek: peek };
+  // khởi tạo muộn: khi mở tab lần đầu hoặc hash luyen
+  var inited = false;
+  function init() { if (inited) return; inited = true; setMode(mode); }
+  window.__trainInit = init;
+  new MutationObserver(function () { if (!$('p-train').hidden) init(); }).observe($('p-train'), { attributes: true, attributeFilter: ['hidden'] });
+  if (!$('p-train').hidden) init();
+})();
+
+</script>
 </body>
 </html>

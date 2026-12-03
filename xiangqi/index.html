@@ -126,6 +126,11 @@ select { background: var(--panel2); border: 0; border-radius: 10px; padding: 8px
           </div>
           <div class="small muted" id="hintTxt"></div>
           <div class="row small">
+            <span class="muted">Kiểu chơi:</span>
+            <div class="seg" id="segVar"><button data-v="std" aria-pressed="true">Cờ thường</button><button data-v="dark" aria-pressed="false">Cờ úp</button></div>
+          </div>
+          <div class="small muted" id="darkInfo" hidden></div>
+          <div class="row small">
             <span class="muted">Kiểu quân:</span>
             <div class="seg" id="segPiece"><button data-v="han" aria-pressed="true">Chữ Hán</button><button data-v="vi" aria-pressed="false">Chữ Việt</button></div>
             <label class="row" style="gap:6px"><input type="checkbox" id="optSound"> Âm thanh</label>
@@ -307,10 +312,11 @@ select { background: var(--panel2); border: 0; border-radius: 10px; padding: 8px
   /* quân side có bị chiếu không (kể cả tướng đối mặt) */
   function inCheck(p, side) {
     var b = p.b, k = p.kp[side > 0 ? 1 : 2], r = (k / 9) | 0, c = k - r * 9, i, j, nr, nc, v, scr, ev = -side;
+    function g(q) { var x = b[q]; return x >= 10 ? HT[q] : x <= -10 ? -HT[q] : x; } /* quân úp chiếu theo loại của vị trí */
     for (i = 0; i < 4; i++) {
       nr = r + DIRS[i][0]; nc = c + DIRS[i][1]; scr = false;
       while (nr >= 0 && nr <= 9 && nc >= 0 && nc <= 8) {
-        v = b[nr * 9 + nc];
+        v = g(nr * 9 + nc);
         if (v) {
           if (!scr) {
             if (v === ev * R || v === ev * K) return true;
@@ -324,14 +330,14 @@ select { background: var(--panel2); border: 0; border-radius: 10px; padding: 8px
       var d = DIRS[i], e = d[0] ? [0, j] : [j, 0];
       var hr = r - 2 * d[0] - e[0], hc = c - 2 * d[1] - e[1];
       if (hr < 0 || hr > 9 || hc < 0 || hc > 8) continue;
-      if (b[hr * 9 + hc] !== ev * H) continue;
+      if (g(hr * 9 + hc) !== ev * H) continue;
       if (b[(hr + d[0]) * 9 + hc + d[1]] === 0) return true;
     }
     var pv = ev * P;
     var fr = side > 0 ? r - 1 : r + 1; // tốt địch phía trước tướng ta
     var br2 = side > 0 ? r - 1 : r + 1;
-    if (fr >= 0 && fr <= 9 && b[fr * 9 + c] === pv) return true;
-    for (j = -1; j <= 1; j += 2) { nc = c + j; if (nc >= 0 && nc <= 8 && b[r * 9 + nc] === pv) return true; }
+    if (fr >= 0 && fr <= 9 && g(fr * 9 + c) === pv) return true;
+    for (j = -1; j <= 1; j += 2) { nc = c + j; if (nc >= 0 && nc <= 8 && g(r * 9 + nc) === pv) return true; }
     return false;
   }
 
@@ -614,7 +620,9 @@ select { background: var(--panel2); border: 0; border-radius: 10px; padding: 8px
     var bd = pos.b;
     for (sq = 0; sq < 90; sq++) {
       v = bd[sq]; if (!v) continue; xy = this.xy(sq);
-      var t = v > 0 ? v : -v, red = v > 0, ch = pieceStyle === 'han' ? HAN[t][red ? 0 : 1] : VIE[t][red ? 0 : 1];
+      var t = v > 0 ? v : -v, red = v > 0;
+      if (t >= 10) { var bk = red ? '#9b2c30' : '#2c2c2c', cl2 = red ? '#e8b7ba' : '#bdbdbd'; s += '<g filter="url(#ps)"><circle cx="' + xy[0] + '" cy="' + xy[1] + '" r="26" fill="' + bk + '" stroke="#d9b36a" stroke-width="2.4"/><circle cx="' + xy[0] + '" cy="' + xy[1] + '" r="20" fill="none" stroke="' + cl2 + '" stroke-width="1.3" stroke-dasharray="3 3"/><text x="' + xy[0] + '" y="' + (xy[1] + 1) + '" text-anchor="middle" dominant-baseline="central" fill="#f6ead0" font-size="26" font-weight="700" font-family="\'Space Grotesk\',\'Inter\',sans-serif">?</text></g>'; continue; }
+      var ch = pieceStyle === 'han' ? HAN[t][red ? 0 : 1] : VIE[t][red ? 0 : 1];
       var col = red ? '#c4262e' : '#1a1a1a', fs = pieceStyle === 'han' ? 30 : (ch.length > 4 ? 14 : 16);
       s += '<g filter="url(#ps)"><circle cx="' + xy[0] + '" cy="' + xy[1] + '" r="26" fill="#f6ead0" stroke="' + col + '" stroke-width="2.2"/><circle cx="' + xy[0] + '" cy="' + xy[1] + '" r="21.5" fill="none" stroke="' + col + '" stroke-width="1.4"/>';
       s += '<text x="' + xy[0] + '" y="' + (xy[1] + (pieceStyle === 'han' ? 1.5 : 1)) + '" text-anchor="middle" dominant-baseline="central" fill="' + col + '" font-size="' + fs + '" font-weight="700" font-family="' + (pieceStyle === 'han' ? "'Noto Serif TC','Kaiti TC',KaiTi,STKaiti,'Songti SC',serif" : "'Space Grotesk','Inter',sans-serif") + '">' + ch + '</text></g>';
@@ -642,7 +650,7 @@ select { background: var(--panel2); border: 0; border-radius: 10px; padding: 8px
   var worker = null, jobId = 0, pending = {};
   function startWorker() {
     try {
-      var src = $('xqsrc').textContent + '\nself.onmessage=function(e){var d=e.data,p=XQ.fromFEN(d.fen),r=XQ.search(p,{depth:d.depth,ms:d.ms,noise:d.noise});self.postMessage({id:d.id,move:r?r.move:-1,score:r?r.score:0,depth:r?r.depth:0});};';
+      var src = $('xqsrc').textContent + '\nself.onmessage=function(e){var d=e.data,p,r;if(d.dark){p=new XQ.Pos();p.b.set(d.b);p.side=d.side;p.kp=d.kp;r=XQ.searchHidden(p,d.rem,{depth:d.depth,ms:d.ms,noise:d.noise,samples:d.samples});}else{p=XQ.fromFEN(d.fen);r=XQ.search(p,{depth:d.depth,ms:d.ms,noise:d.noise});}self.postMessage({id:d.id,move:r?r.move:-1,score:r?r.score:0,depth:r?r.depth:0});};';
       var url = URL.createObjectURL(new Blob([src], { type: 'text/javascript' }));
       worker = new Worker(url);
       worker.onmessage = function (e) { var cb = pending[e.data.id]; if (cb) { delete pending[e.data.id]; cb(e.data); } };
@@ -650,16 +658,26 @@ select { background: var(--panel2); border: 0; border-radius: 10px; padding: 8px
     } catch (e) { worker = null; }
   }
   startWorker();
-  function think(fen, opts, cb) {
-    var id = ++jobId;
-    if (worker) { pending[id] = cb; worker.postMessage({ id: id, fen: fen, depth: opts.depth, ms: opts.ms, noise: opts.noise }); }
-    else { setTimeout(function () { var r = XQ.search(XQ.fromFEN(fen), opts); cb({ id: id, move: r ? r.move : -1, score: r ? r.score : 0, depth: r ? r.depth : 0 }); }, 30); }
+  function think(g, opts, cb) {
+    var id = ++jobId, pos = g.pos, job;
+    if (g.dark) job = { id: id, dark: 1, b: Array.prototype.slice.call(pos.b), side: pos.side, kp: pos.kp.slice(), rem: XQ.remaining(pos), depth: opts.hdepth, ms: opts.ms, noise: opts.noise, samples: opts.samples };
+    else job = { id: id, fen: XQ.toFEN(pos), depth: opts.depth, ms: opts.ms, noise: opts.noise };
+    if (worker) { pending[id] = cb; worker.postMessage(job); }
+    else {
+      setTimeout(function () {
+        var r;
+        if (g.dark) { var q = new XQ.Pos(); q.b.set(job.b); q.side = job.side; q.kp = job.kp; r = XQ.searchHidden(q, job.rem, { depth: job.depth, ms: job.ms, noise: job.noise, samples: job.samples }); }
+        else r = XQ.search(XQ.fromFEN(job.fen), opts);
+        cb({ id: id, move: r ? r.move : -1, score: r ? r.score : 0, depth: r ? r.depth : 0 });
+      }, 30);
+    }
     return id;
   }
   function cancelThink() { jobId++; pending = {}; }
 
   /* ============ ván cờ ============ */
   var view = new BoardView($('board'), onSquare);
+  var variant = lsGet('xq.var', 'std'); if (variant !== 'dark') variant = 'std';
   var mode = 'play';              // play | two | learn
   var G = null;                   // trạng thái ván
   var sel = -1, targets = [], hint = null, thinking = false;
@@ -669,8 +687,8 @@ select { background: var(--panel2); border: 0; border-radius: 10px; padding: 8px
 
   function newGame(save) {
     cancelThink(); thinking = false; sel = -1; targets = []; hint = null; $('hintTxt').textContent = '';
-    var pos = XQ.fromFEN(XQ.START_FEN);
-    G = { pos: pos, moves: [], notes: [], fens: [], counts: {}, noCap: 0, result: null, caps: [], mode: mode };
+    var dark = variant === 'dark', hv = dark ? XQ.newHidden() : null, pos = dark ? hv.pos : XQ.fromFEN(XQ.START_FEN);
+    G = { pos: pos, moves: [], notes: [], fens: [], counts: {}, noCap: 0, result: null, caps: [], mode: mode, dark: dark, init: hv ? hv.init : null };
     G.counts[XQ.toFEN(pos)] = 1;
     view.flip = mode === 'play' ? (+$('mySide').value === -1) : false;
     $('banner').hidden = true;
@@ -680,13 +698,29 @@ select { background: var(--panel2); border: 0; border-radius: 10px; padding: 8px
   function aiSide() { return mode === 'play' ? -(+$('mySide').value) : 0; }
   function curLevel() { return XQ.LEVELS[+levelSel.value]; }
 
-  function applyMove(m) {
-    var pos = G.pos, note = XQ.notation(pos, m), cap = pos.b[m >> 7];
-    G.fens.push(XQ.toFEN(pos));
-    G.notes.push(note); G.moves.push(m); G.caps.push(cap);
+  /* thực hiện một nước trên ván g; trả về quân bị ăn (loại thật) */
+  function step(g, m) {
+    var pos = g.pos, t = m >> 7, tv = pos.b[t], hidMove = Math.abs(pos.b[m & 127]) >= 10, note = XQ.notation(pos, m);
+    var cap = Math.abs(tv) >= 10 ? (tv > 0 ? 1 : -1) * pos.hid[t] : tv;
+    g.fens.push(XQ.toFEN(pos));
     XQ.make(pos, m);
-    G.noCap = cap ? 0 : G.noCap + 1;
-    var f = XQ.toFEN(pos); G.counts[f] = (G.counts[f] || 0) + 1;
+    if (hidMove) { var nv = pos.b[t], red = nv > 0; note += ' · lật ' + VIE[Math.abs(nv)][red ? 0 : 1]; }
+    if (cap && Math.abs(tv) >= 10) note += ' (ăn ' + VIE[Math.abs(cap)][cap > 0 ? 0 : 1] + ')';
+    g.notes.push(note); g.moves.push(m); g.caps.push(cap);
+    g.noCap = cap ? 0 : g.noCap + 1;
+    var f = XQ.toFEN(pos); g.counts[f] = (g.counts[f] || 0) + 1;
+    return cap;
+  }
+  function buildGame(dark, init, moves, md) {
+    var hv = dark ? XQ.hiddenFromInit(init) : null, pos = dark ? hv.pos : XQ.fromFEN(XQ.START_FEN);
+    var g = { pos: pos, moves: [], notes: [], fens: [], counts: {}, noCap: 0, result: null, caps: [], mode: md, dark: dark, init: hv ? hv.init : null };
+    g.counts[XQ.toFEN(pos)] = 1;
+    moves.forEach(function (mv) { step(g, mv); });
+    var st = XQ.status(g.pos); if (st.over) g.result = { type: st.mate ? 'mate' : 'stale', loser: st.loser };
+    return g;
+  }
+  function applyMove(m) {
+    var pos = G.pos, cap = step(G, m), f = XQ.toFEN(pos);
     beep(cap ? 330 : 520, 0.12);
     var st = XQ.status(pos);
     if (st.over) G.result = { type: st.mate ? 'mate' : 'stale', loser: st.loser };
@@ -722,8 +756,8 @@ select { background: var(--panel2); border: 0; border-radius: 10px; padding: 8px
   function maybeAI() {
     if (G.result || mode !== 'play' || G.pos.side !== aiSide()) { thinking = false; setStatus(); return; }
     thinking = true; setStatus();
-    var L = curLevel(), fen = XQ.toFEN(G.pos), g = G, start = Date.now();
-    think(fen, { depth: L.depth, ms: L.ms, noise: L.noise }, function (r) {
+    var L = curLevel(), g = G, start = Date.now();
+    think(g, L, function (r) {
       var wait = Math.max(0, 350 - (Date.now() - start));
       setTimeout(function () { if (g !== G || G.result || r.move < 0) { thinking = false; setStatus(); return; } thinking = false; applyMove(r.move); }, wait);
     });
@@ -742,7 +776,8 @@ select { background: var(--panel2); border: 0; border-radius: 10px; padding: 8px
     view.render(pos, { sel: sel, targets: targets, last: last, check: chk, hint: hint });
     setStatus(); renderMoves(); renderCaps(); renderStat();
     $('bUndo').disabled = !G.moves.length || thinking && false;
-    lsSet('xq.save.' + mode, { fens: G.fens, moves: G.moves, side: $('mySide').value });
+    lsSet('xq.save.' + mode, { moves: G.moves, side: $('mySide').value, dark: G.dark, init: G.init });
+    renderDark();
   }
   function renderMoves() {
     var h = '<table>', i;
@@ -777,24 +812,35 @@ select { background: var(--panel2); border: 0; border-radius: 10px; padding: 8px
     cancelThink(); thinking = false; $('banner').hidden = true;
     var n = (mode === 'play') ? (G.pos.side === aiSide() ? 1 : (G.moves.length >= 2 ? 2 : 1)) : 1;
     if (mode === 'play' && G.result) n = (G.pos.side === aiSide()) ? 1 : 2;
-    for (var i = 0; i < n && G.moves.length; i++) {
-      var fen = G.fens.pop(); G.moves.pop(); G.notes.pop(); G.caps.pop();
-      var f = XQ.toFEN(G.pos); G.counts[f] = Math.max(0, (G.counts[f] || 1) - 1);
-      G.pos = XQ.fromFEN(fen);
-    }
-    G.result = null; G.noCap = 0; sel = -1; targets = []; hint = null; $('hintTxt').textContent = '';
+    G = buildGame(G.dark, G.init, G.moves.slice(0, Math.max(0, G.moves.length - n)), mode);
+    sel = -1; targets = []; hint = null; $('hintTxt').textContent = '';
     refresh(); maybeAI();
   };
   $('bHint').onclick = function () {
     if (!G || G.result || thinking) return;
     $('hintTxt').textContent = 'Đang tìm gợi ý…'; var g = G, pos0 = G.pos;
-    think(XQ.toFEN(G.pos), { depth: 4, ms: 2500, noise: 0 }, function (r) {
+    think(G, { depth: 4, hdepth: 3, samples: 6, ms: 3000, noise: 0 }, function (r) {
       if (g !== G || r.move < 0) return;
       hint = [r.move & 127, r.move >> 7]; $('hintTxt').textContent = 'Gợi ý: ' + XQ.notation(pos0, r.move) + '.'; refresh();
     });
   };
   levelSel.onchange = function () { lsSet('xq.level', +levelSel.value); renderStat(); };
   $('mySide').onchange = function () { lsSet('xq.side', +$('mySide').value); newGame(); };
+  function syncVar() { Array.prototype.forEach.call($('segVar').children, function (x) { x.setAttribute('aria-pressed', x.dataset.v === variant ? 'true' : 'false'); }); }
+  $('segVar').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b || b.dataset.v === variant) return;
+    variant = b.dataset.v; lsSet('xq.var', variant); syncVar(); newGame();
+  });
+  syncVar();
+  function renderDark() {
+    var el = $('darkInfo'); if (!G || !G.dark) { el.hidden = true; return; }
+    var rem = XQ.remaining(G.pos), nm = ['', '', 'Sĩ', 'Tượng', 'Mã', 'Xe', 'Pháo', 'Tốt'], out = [];
+    [0, 1].forEach(function (k) {
+      var parts = [], t, tot = 0; for (t = 2; t <= 7; t++) if (rem[k][t]) { tot += rem[k][t]; parts.push(rem[k][t] + ' ' + (k === 0 && t === 7 ? 'Binh' : nm[t])); }
+      out.push('<b style="color:' + (k ? 'inherit' : '#c4262e') + '">' + (k ? 'Đen' : 'Đỏ') + '</b> còn ' + tot + ' quân úp' + (tot ? ': ' + parts.join(', ') : ''));
+    });
+    el.innerHTML = 'Cờ úp: quân úp đi theo vị trí đang đứng, đi xong thì lật. Tướng luôn ngửa.<br>' + out.join('<br>'); el.hidden = false;
+  }
   $('autoFlip').onchange = function () { if (G) refresh(); };
   $('optSound').checked = sound; $('optSound').onchange = function () { sound = this.checked; lsSet('xq.sound', sound); beep(600, .1); };
   $('segPiece').addEventListener('click', function (e) {
@@ -973,12 +1019,10 @@ select { background: var(--panel2); border: 0; border-radius: 10px; padding: 8px
       var sv = lsGet('xq.save.' + m, null), ok = false;
       if (sv && sv.moves && sv.moves.length) { // khôi phục ván dang dở
         try {
-          var p = XQ.fromFEN(XQ.START_FEN);
-          G = { pos: p, moves: [], notes: [], fens: [], counts: {}, noCap: 0, result: null, caps: [], mode: m }; G.counts[XQ.toFEN(p)] = 1;
-          sv.moves.forEach(function (mv) { G.notes.push(XQ.notation(G.pos, mv)); G.fens.push(XQ.toFEN(G.pos)); G.moves.push(mv); G.caps.push(G.pos.b[mv >> 7]); XQ.make(G.pos, mv); var f = XQ.toFEN(G.pos); G.counts[f] = (G.counts[f] || 0) + 1; });
+          var dk = !!sv.dark; if (dk && !XQ.validInit(sv.init)) throw 0;
+          G = buildGame(dk, dk ? sv.init : null, sv.moves, m); variant = dk ? 'dark' : 'std'; syncVar();
           if (m === 'play' && sv.side) $('mySide').value = sv.side;
           view.flip = m === 'play' ? (+$('mySide').value === -1) : false;
-          var st = XQ.status(G.pos); if (st.over) G.result = { type: st.mate ? 'mate' : 'stale', loser: st.loser };
           ok = true; refresh(); if (G.result) showResult(); else maybeAI();
         } catch (e) { ok = false; }
       }

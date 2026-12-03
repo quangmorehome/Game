@@ -55,3 +55,10 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 ## v21 — Tá lả, Binh xập xám
 - Tá lả: "Kiểu khác" luôn có nhiều cách (đổi tổ hợp phỏm và các cặp bài chờ ăn); điện thoại không còn tràn (bài tự co vừa hàng, ghế gọn); thủ công chọn nhiều lá, chuyển phỏm sang nhóm khác; hạ phỏm ở lá chốt, báo chốt, ăn chốt (+4 điểm), ăn tối đa 3 lá, đền làng.
 - Binh xập xám: tính xì (mỗi Át 4 chi, so từng cặp), nhân sập 2/3/4 theo số nhà bị sập; bật/tắt ở Tùy chọn.
+
+## v22 — Caro, Rubik, Cờ tướng, Cờ tỷ phú, Binh xập xám
+- Caro: bàn 15, 19, 25, 35 hoặc vô hạn (tự mở rộng khi đánh gần mép, kéo và thu phóng bàn).
+- Rubik, tab "Luyện giải": Cross đáy, XCross (chọn khe), Bịt mắt (che khối, ghi nhớ chữ Speffz, kiểm tra); có lời giải ngắn nhất cho Cross và XCross.
+- Cờ tướng: thêm Cờ úp (quân úp đi theo vị trí, đi xong thì lật; máy đoán quân úp).
+- Cờ tỷ phú: xúc xắc ở giữa bàn, chạm là tung.
+- Binh xập xám: 13 lá nằm lộn xộn ở hàng dưới để tự xếp lên từng chi (Tự động nếu muốn); "Kiểu khác" chỉ còn tối đa 5 kiểu mạnh; tên gọi ngoài đời (sảnh thủ, chọt chọt, ba đao, ba vịt bắn, tứ phé quỳ, tứ phé bắn, tàng hình).
