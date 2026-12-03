@@ -499,7 +499,7 @@ nav button, .btn.sm, .wal { white-space: nowrap; }
   function name(c) { return RN[rank(c)] + SN[suit(c)]; }
   function isRed(c) { return suit(c) >= 2; }
 
-  var CATN = ['Mậu thầu', 'Đôi', 'Thú', 'Xám chi', 'Sảnh', 'Thùng', 'Cù lũ', 'Tứ quý', 'Thùng phá sảnh'];
+  var CATN = ['Mậu thầu', 'Đôi', 'Thú', 'Sám chi', 'Sảnh', 'Thùng', 'Cù lũ', 'Tứ quý', 'Thùng phá sảnh'];
   var VN = { 14: 'A', 13: 'K', 12: 'Q', 11: 'J' };
   function vn(v) { return VN[v] || String(v); }
 
@@ -531,11 +531,11 @@ nav button, .btn.sm, .wal { white-space: nowrap; }
   }
   function handName(cards) {
     var e = evalHand(cards), k = e.key;
-    if (e.n === 3 && e.cat === 3) return 'Xám cô ' + vn(k[0]);
+    if (e.n === 3 && e.cat === 3) return 'Sám cô ' + vn(k[0]);
     if (e.cat === 0) return 'Mậu thầu ' + vn(k[0]);
     if (e.cat === 1) return 'Đôi ' + vn(k[0]);
     if (e.cat === 2) return 'Thú ' + vn(k[0]) + '-' + vn(k[1]);
-    if (e.cat === 3) return 'Xám chi ' + vn(k[0]);
+    if (e.cat === 3) return 'Sám chi ' + vn(k[0]);
     if (e.cat === 4) return 'Sảnh ' + (k[0] === 5 ? 'A-5' : vn(k[0]));
     if (e.cat === 5) return 'Thùng ' + vn(k[0]);
     if (e.cat === 6) return 'Cù lũ ' + vn(k[0]);
@@ -1325,7 +1325,7 @@ nav button, .btn.sm, .wal { white-space: nowrap; }
     ['Cù lũ', 'Một bộ ba và một đôi.', [cid(12, 0), cid(12, 1), cid(12, 2), cid(4, 0), cid(4, 1)]],
     ['Thùng', 'Năm lá cùng chất, không liên tiếp.', [cid(1, 1), cid(4, 1), cid(6, 1), cid(10, 1), cid(12, 1)]],
     ['Sảnh', 'Năm lá liên tiếp khác chất (A-2-3-4-5 là sảnh nhỏ nhất, 10-J-Q-K-A lớn nhất).', [cid(5, 0), cid(6, 3), cid(7, 2), cid(8, 1), cid(9, 0)]],
-    ['Xám chi (sám)', 'Ba lá cùng số.', [cid(8, 0), cid(8, 1), cid(8, 2), cid(1, 3), cid(12, 0)]],
+    ['Sám chi (sám)', 'Ba lá cùng số.', [cid(8, 0), cid(8, 1), cid(8, 2), cid(1, 3), cid(12, 0)]],
     ['Thú (hai đôi)', 'Hai đôi khác số.', [cid(11, 0), cid(11, 2), cid(5, 1), cid(5, 3), cid(2, 0)]],
     ['Đôi', 'Một đôi.', [cid(9, 0), cid(9, 3), cid(0, 1), cid(6, 2), cid(3, 0)]],
     ['Mậu thầu', 'Không có gì: so lá lớn nhất.', [cid(0, 0), cid(12, 3), cid(8, 1), cid(5, 2), cid(2, 0)]]
@@ -1334,9 +1334,9 @@ nav button, .btn.sm, .wal { white-space: nowrap; }
     { t: 'Mục tiêu', h: '<p>Binh xập xám (còn gọi là <b>Mậu binh</b>) chơi với bộ bài tây 52 lá, 2–4 người. Mỗi người nhận <b>13 lá</b> và phải xếp thành <b>3 chi</b>:</p><ul><li><b>Chi đầu</b>: 3 lá (yếu nhất).</li><li><b>Chi giữa</b>: 5 lá.</li><li><b>Chi cuối</b>: 5 lá (mạnh nhất).</li></ul><p>Sau khi mọi người xếp xong, các chi được lật ra và so từng chi với từng đối thủ. Thắng chi nào được điểm chi đó; thua bị trừ. Điểm chi nhân với mức cược ra số xu thắng thua.</p><div class="note">Quy tắc vàng: <b>chi cuối ≥ chi giữa ≥ chi đầu</b>. Xếp ngược lại là <b>binh lủng</b>.</div>' },
     { t: 'Xếp bài', h: '<p>Khi chia bài, máy đã <b>tự xếp</b> sẵn cho bạn cách tốt nhất. Bạn có thể:</p><ul><li><b>Đổi chỗ hai lá</b>: chạm một lá rồi chạm lá khác, hoặc kéo lá này thả lên lá kia. Các chi luôn đủ 3 + 5 + 5 lá.</li><li>Nút <b>Tự động</b> xếp lại theo gợi ý của máy; <b>Thủ công</b> là khi bạn tự chỉnh.</li><li>Nút <b>⟳ Kiểu khác</b> chuyển lần lượt giữa các cách xếp hợp lệ khác nhau (ví dụ dồn sức vào chi cuối, hay giữ cù lũ ở chi giữa); số hiển thị cho biết bạn đang xem kiểu thứ mấy trên tổng số.</li><li>Nút <b>Bài gốc</b> trải bài theo số từ lớn đến nhỏ để bạn tự xếp từ đầu.</li><li>Mỗi chi hiện tên bài ngay phía trên, chi có thưởng hiện nhãn vàng (ví dụ ×3). Chi nào làm bạn lủng sẽ viền đỏ.</li></ul><p>Xếp xong bấm <b>So bài</b>. Các máy sẽ xếp trong vài giây rồi cùng lật bài.</p>' },
     { t: 'Thứ hạng bài', tool: 'rank' },
-    { t: 'Tính điểm', h: '<p>Mỗi chi thắng một đối thủ được <b>1 chi</b>, thua thì mất <b>1 chi</b>, bằng nhau thì hòa. Một số chi có thưởng khi thắng:</p><table class="t"><tr><th>Chi</th><th>Bài</th><th>Thắng được</th></tr><tr><td>Chi đầu</td><td>Xám cô (3 lá cùng số)</td><td>3 chi</td></tr><tr><td>Chi giữa</td><td>Cù lũ</td><td>2 chi</td></tr><tr><td>Chi giữa</td><td>Tứ quý</td><td>8 chi</td></tr><tr><td>Chi giữa</td><td>Thùng phá sảnh</td><td>10 chi</td></tr><tr><td>Chi cuối</td><td>Tứ quý</td><td>4 chi</td></tr><tr><td>Chi cuối</td><td>Thùng phá sảnh</td><td>5 chi</td></tr></table><ul><li><b>Sập hầm</b>: thắng cả 3 chi của một đối thủ thì tổng điểm với người đó <b>nhân đôi</b>.</li><li><b>Sập làng</b>: sập hầm cả 3 đối thủ thì nhân đôi thêm một lần nữa.</li><li><b>Binh lủng</b>: người xếp sai thứ tự thua cả 3 chi với từng người (chưa tính nhân đôi), còn các chi thắng vẫn được thưởng nếu có.</li></ul>' },
+    { t: 'Tính điểm', h: '<p>Mỗi chi thắng một đối thủ được <b>1 chi</b>, thua thì mất <b>1 chi</b>, bằng nhau thì hòa. Một số chi có thưởng khi thắng:</p><table class="t"><tr><th>Chi</th><th>Bài</th><th>Thắng được</th></tr><tr><td>Chi đầu</td><td>Sám cô (3 lá cùng số)</td><td>3 chi</td></tr><tr><td>Chi giữa</td><td>Cù lũ</td><td>2 chi</td></tr><tr><td>Chi giữa</td><td>Tứ quý</td><td>8 chi</td></tr><tr><td>Chi giữa</td><td>Thùng phá sảnh</td><td>10 chi</td></tr><tr><td>Chi cuối</td><td>Tứ quý</td><td>4 chi</td></tr><tr><td>Chi cuối</td><td>Thùng phá sảnh</td><td>5 chi</td></tr></table><ul><li><b>Sập hầm</b>: thắng cả 3 chi của một đối thủ thì tổng điểm với người đó <b>nhân đôi</b>.</li><li><b>Sập làng</b>: sập hầm cả 3 đối thủ thì nhân đôi thêm một lần nữa.</li><li><b>Binh lủng</b>: người xếp sai thứ tự thua cả 3 chi với từng người (chưa tính nhân đôi), còn các chi thắng vẫn được thưởng nếu có.</li></ul>' },
     { t: 'Mậu binh', h: '<p><b>Mậu binh</b> là bài đặc biệt ngay khi chia. Có mậu binh thì bấm <b>Báo binh</b> để thắng ngay mọi người đang chơi bài thường, không cần so chi:</p><table class="t"><tr><th>Mậu binh</th><th>Điều kiện</th><th>Thắng</th></tr><tr><td>Rồng cuốn</td><td>13 lá A–K cùng chất</td><td>36 chi</td></tr><tr><td>Sảnh rồng</td><td>13 lá từ A đến K</td><td>24 chi</td></tr><tr><td>13 lá cùng màu</td><td>cùng đỏ hoặc cùng đen</td><td>18 chi</td></tr><tr><td>12 lá cùng màu</td><td>12 lá cùng màu</td><td>12 chi</td></tr><tr><td>Lục phé bôn</td><td>6 đôi</td><td>6 chi</td></tr><tr><td>3 sảnh</td><td>cả 3 chi đều là sảnh</td><td>6 chi</td></tr><tr><td>3 thùng</td><td>cả 3 chi đều là thùng</td><td>6 chi</td></tr></table><p class="small muted">Hai người cùng có mậu binh thì mậu binh lớn hơn thắng, bằng nhau thì hòa. Bạn cũng có thể chọn "Xếp thường" nếu muốn so chi.</p>' },
-    { t: 'Mẹo xếp', h: '<ul><li><b>Chi cuối</b> nên là bài mạnh nhất của cả ván: tứ quý, cù lũ, thùng hoặc sảnh.</li><li><b>Chi đầu</b> chỉ có 3 lá nên một đôi lớn (Q, K, A) đã khá mạnh; xám cô ở chi đầu được thưởng 3 chi.</li><li>Đừng dồn hết vào chi cuối: chi giữa quá yếu sẽ khiến bạn thua chi giữa với hầu hết mọi người.</li><li>Có hai đôi: thường đặt đôi lớn ở chi giữa, đôi nhỏ ở chi đầu (nếu vẫn đúng thứ tự).</li><li>Muốn tránh binh lủng, cứ để chi cuối ≥ chi giữa ≥ chi đầu; viền đỏ báo bạn đang sai.</li><li>Cần ý tưởng? Bấm <b>Tự động</b> để xem gợi ý rồi chỉnh tiếp.</li></ul>' },
+    { t: 'Mẹo xếp', h: '<ul><li><b>Chi cuối</b> nên là bài mạnh nhất của cả ván: tứ quý, cù lũ, thùng hoặc sảnh.</li><li><b>Chi đầu</b> chỉ có 3 lá nên một đôi lớn (Q, K, A) đã khá mạnh; sám cô ở chi đầu được thưởng 3 chi.</li><li>Đừng dồn hết vào chi cuối: chi giữa quá yếu sẽ khiến bạn thua chi giữa với hầu hết mọi người.</li><li>Có hai đôi: thường đặt đôi lớn ở chi giữa, đôi nhỏ ở chi đầu (nếu vẫn đúng thứ tự).</li><li>Muốn tránh binh lủng, cứ để chi cuối ≥ chi giữa ≥ chi đầu; viền đỏ báo bạn đang sai.</li><li>Cần ý tưởng? Bấm <b>Tự động</b> để xem gợi ý rồi chỉnh tiếp.</li></ul>' },
     { t: 'Xếp thử', tool: 'pick' }
   ];
   var lessonIdx = 0, picked = [], chipsBox = $('lessonChips');
@@ -1346,7 +1346,7 @@ nav button, .btn.sm, .wal { white-space: nowrap; }
     var L = LESSONS[lessonIdx], h = '<h2>' + L.t + '</h2>';
     if (!L.tool) { $('lessonBox').innerHTML = h + L.h; return; }
     if (L.tool === 'rank') {
-      h += '<p>Từ mạnh đến yếu (chi đầu chỉ có ba hạng: xám cô, đôi, mậu thầu):</p>';
+      h += '<p>Từ mạnh đến yếu (chi đầu chỉ có ba hạng: sám cô, đôi, mậu thầu):</p>';
       EX.forEach(function (x, i) { h += '<div style="padding:6px 0;border-bottom:1px solid var(--line)"><b>' + (i + 1) + '. ' + x[0] + '</b> <span class="small muted">— ' + x[1] + '</span>' + ex(x[2]) + '</div>'; });
       $('lessonBox').innerHTML = h + '<p class="small muted">Cùng loại thì so lá lớn nhất; chất không phân biệt hơn kém (bằng nhau thì hòa chi).</p>'; return;
     }
