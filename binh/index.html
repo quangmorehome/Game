@@ -417,6 +417,30 @@ nav button, .btn.sm, .wal { white-space: nowrap; }
 .felt.cx:not(.arr) .me { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "board board" "id acts"; gap: 4px 10px; justify-items: center; }
 .felt.cx:not(.arr) .me .msh { flex-direction: row; align-items: center; gap: 8px; } .felt.cx:not(.arr) .me .acts { justify-self: end; min-width: 0; flex-direction: row; }
 @media (max-width: 520px) { .felt.around.cx { grid-template-columns: minmax(0, 1fr) minmax(0, .7fr) minmax(0, 1fr); } .felt.around.cx .mid .pill { white-space: nowrap; font-size: .58rem; padding: 2px 6px; gap: 3px; } .felt.around.cx .mid .al { font-size: .62rem; } }
+
+/* nút đổi chỗ giữa các chi (kiểu Zing) */
+.swb { align-self: flex-start; margin: -14px 0 -14px 6px; position: relative; z-index: 4; width: 36px; height: 36px; border-radius: 10px; border: 2px solid #9fd0ff; background: linear-gradient(#3b8ee8, #1d5fb8); color: #fff; display: grid; place-items: center; cursor: pointer; box-shadow: 0 3px 8px rgba(0,0,0,.45); padding: 0; }
+.swb:active { transform: scale(.94); } .swb:disabled { opacity: .35; cursor: default; }
+.felt.arr .swb { margin: -15px 0 -15px 4px; }
+.swb, .felt.arr .swb { align-self: flex-end; margin-left: 0; margin-right: 12px; }
+
+.rvarrows { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 38; animation: rva 2.1s ease both; } .rvarrows path { stroke-dasharray: 600; animation: rvd .7s ease-out both; }
+@keyframes rva { 0%,88% { opacity: 1; } 100% { opacity: 0; } } @keyframes rvd { from { stroke-dashoffset: 600; } to { stroke-dashoffset: 0; } }
+
+/* điện thoại nằm ngang: 4 cạnh bàn */
+.felt.around.ls { grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr) minmax(0, 1fr); grid-template-areas: "L T R" "L mid R" "L me R"; grid-template-rows: auto minmax(20px, 1fr) auto; column-gap: 6px; }
+.felt.around.ls .b3, .felt.short.ls .b3 { display: flex; }
+.felt.around.ls .seat { padding: 3px 3px 4px; gap: 2px; align-self: center; } .felt.around.ls .seat.sp-T { grid-area: T; align-self: start; display: flex; flex-direction: column; width: auto; max-width: none; justify-self: center; min-width: 150px; }
+.felt.around.ls .seat.sp-L { grid-area: L; } .felt.around.ls .seat.sp-R { grid-area: R; }
+.felt.around.ls .seat .sh { flex-direction: row; gap: 5px; } .felt.around.ls .seat .nm { font-size: .68rem; } .felt.around.ls .seat .coin { font-size: .62rem; }
+.felt.short.ls .st { display: none; }
+.felt.around.ls .mid { align-self: center; } .felt.around.ls .mid .pill { font-size: .62rem; padding: 1px 8px; } .felt.around.ls .mid .al { display: none; }
+.felt.around.ls:not(.arr) .me { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "board board" "id acts"; gap: 2px 8px; justify-items: center; align-self: end; }
+.felt.around.ls:not(.arr) .me .msh { flex-direction: row; align-items: center; gap: 6px; } .felt.around.ls:not(.arr) .me .acts { justify-self: end; flex-direction: row; } .felt.around.ls .ctl { display: none; }
+.felt.ls:not(.rbon) .seat .rb { display: none; }
+.felt.around.ls .mstk { --mw2: calc(var(--mw) * 1.2); }
+.felt.ls .rvnote { transform: translate(-50%,-50%) scale(.6); }
+.felt.around.cx:not(.ls) .mstk { --mw2: calc(var(--mw) * 2.3); }
 </style>
 </head>
 <body>
@@ -546,13 +570,12 @@ nav button, .btn.sm, .wal { white-space: nowrap; }
   (function () { var m; for (m = 0; m < 8192; m++) { var c = 0, x = m; while (x) { c += x & 1; x >>= 1; } POP[m] = c; if (c === 5) mask5.push(m); } })();
   function pickMask(h, m) { var r = []; for (var i = 0; i < 13; i++) if (m & (1 << i)) r.push(h[i]); return r; }
   function clamp(x, a, b) { return x < a ? a : x > b ? b : x; }
-  function p3(e) { var b = [.04, .2, .48, .7, .8, .87, .93, .985, .998][e.cat], hi = (e.key[0] - 8) / 12; return clamp(b + hi * (e.cat <= 1 ? .12 : e.cat <= 3 ? .06 : .03), .01, .999); }
-  function p2(e) { var b = [.1, .4, .72, .84, .9, .94, .98, .995, .999][e.cat], hi = (e.key[0] - 8) / 12; return clamp(b + hi * (e.cat <= 1 ? .1 : e.cat <= 3 ? .06 : .02), .01, .999); }
-  function p1(e) {
-    if (e.cat === 3) return clamp(.96 + (e.key[0] - 8) / 12 * .03, .9, .999);
-    if (e.cat === 1) return clamp(.3 + (e.key[0] - 2) / 12 * .56, .2, .95);
-    return clamp(.07 + (e.key[0] - 6) / 8 * .22 + (e.key[1] - 4) / 10 * .04, .03, .4);
-  }
+  /* xác suất thắng một đối thủ ở từng chi: lấy từ phân bố thật của 10.000 chi do máy xếp (mẫu offline) */
+  var Q3 = [1510980, 1730700, 1784700, 1834875, 1841625, 1885950, 1889775, 1896075, 1936800, 1940400, 1943775, 1949850, 1987425, 1991025, 1994400, 1997775, 2034450, 2041200, 2045025, 2048400, 2054475, 2088450, 2094750, 2098800, 2103750, 2112300, 2142900, 2148975, 2155725, 2189475, 2199600, 2212200, 2411325, 2421450, 2425950, 2461950, 2469375, 2476350, 2480175, 2519100, 2523600, 2530575, 2566800, 2570625, 2577825, 2606625, 2623500, 2628225, 2632050, 2671650, 2675475, 2682450, 2718450, 2725650, 2729475, 2762100, 2772675, 2779875, 2805525, 2822625, 2829600, 2833650, 2866500, 2877525, 2884050, 2914200, 2921175, 2931975, 2935800, 2968425, 2975400, 2985300, 2986200, 3022200, 3026025, 3029850, 3033225, 3290625, 3290625, 3290625, 3290625, 3290625, 3290625, 3290625, 3290625, 3341250, 3341250, 3341250, 3341250, 3341250, 3341250, 3341250, 3391875, 3391875, 3391875, 3391875, 3391875, 3391875, 3391875, 3391875, 3442500, 3442500, 3442500, 3442500, 3442500, 3442500, 3442500, 3442500, 3493125, 3493125, 3493125, 3493125, 3493125, 3493125, 3493125, 3493125, 3493125, 3543750, 3543750, 3543750, 3543750, 3543750, 3543750, 3543750, 3543750, 3543750, 3594375, 3594375, 3594375, 3594375, 3594375, 3594375, 3594375, 3594375, 3645000, 3645000, 3645000, 3645000, 3645000, 3645000, 3645000, 3645000, 3645000, 3695625, 3695625, 3695625, 3695625, 3695625, 3695625, 3695625, 3695625, 3695625, 3695625, 3695625, 3746250, 3746250, 3746250, 3746250, 3746250, 3746250, 3746250, 3746250, 3746250, 3746250, 4219697, 4226913, 4277313, 4280688, 4281167, 4328163, 4331552, 4334687, 4335168, 4371572, 4378802, 4382387, 4385313, 4385779, 4386032, 4388929, 4389378, 4389587, 4389650, 4429188, 4432787, 4433045, 4436402, 4436629, 4439312, 4439793, 4440033, 4440243, 4442927, 4443378, 4443602, 4443636, 4443860, 4479572, 4483187, 4483654, 4486787, 4487043, 4487284, 4490388, 4490629, 4490868, 4493072, 4493762, 4494003, 4494197, 4494274, 4494485, 4496913, 4497347, 4497409, 4497617, 4497797, 4497860, 4498022, 4498085, 4498127, 4530437, 4534038, 4537172, 4537652, 4537877, 4540563, 4541042, 4541282, 4541492, 4541523, 4544372, 4544597, 4544660, 4544882, 4545077, 4545124, 4547312, 4547747, 4548002, 4548213, 4548273, 4548469, 4548500, 4548707, 4548753, 4550897, 4551153, 4551393, 4551604, 4551652, 4551857, 4551891, 4552083, 4552116, 4552277, 4552311, 4552339, 4552367, 4671000, 4681125, 4714875, 4731750, 4768875, 4795875, 4829625, 4866750, 4883625, 4917375, 4927500, 4947750, 4981500, 5018625, 5032125, 5072625, 5092875, 5126625, 5146875, 5180625, 5197500, 5227875, 5241375, 5275125, 5292000, 5454000, 5501250, 5562000, 5643000, 5700375, 5754375, 5815125, 5882625, 5946750, 6004125, 6061500, 6378750, 6480000, 6581250, 6682500, 6783750], Q2 = [682937, 737147, 882060, 892395, 932655, 942780, 986655, 1026705, 1040430, 1087455, 1098045, 1141680, 1178580, 1185555, 1189410, 1229205, 1235955, 1240020, 1283205, 1290180, 1297395, 1333830, 1337430, 1340805, 1344405, 1348500, 1381080, 1384680, 1388055, 1388295, 1391655, 1394820, 1395495, 1398870, 1431705, 1435080, 1435305, 1438680, 1438920, 1442055, 1442505, 1445205, 1445685, 1448580, 1449705, 1453350, 1459860, 1485705, 1485930, 1485945, 1489305, 1489545, 1492455, 1492920, 1493145, 1496070, 1496520, 1499205, 1499880, 1500390, 1503975, 1510470, 1678500, 1678725, 1728675, 1728675, 1729350, 1729800, 1731825, 1732500, 1733175, 1779300, 1779525, 1780200, 1781100, 1782450, 1783350, 1784250, 1785825, 1786050, 1829925, 1829925, 1830150, 1830375, 1831050, 1833075, 1833075, 1833525, 1834425, 1836450, 1837125, 1839825, 1840050, 1840950, 1880550, 1880775, 1881000, 1882350, 1883700, 1884150, 1884600, 1887075, 1887300, 1887975, 1890450, 1890900, 1893825, 1894050, 1894500, 1931175, 1931400, 1931850, 1934325, 1934775, 1935000, 1937700, 1937925, 1938600, 1941075, 1941525, 1944450, 1944675, 1947825, 1948050, 1948500, 1981800, 1982025, 1982475, 1983375, 1984950, 1985400, 1986750, 1988325, 1988550, 1991700, 1991925, 1992825, 1995075, 1996425, 1998450, 2000475, 2002275, 2032425, 2032650, 2033100, 2034450, 2036025, 2036700, 2039175, 2040075, 2042550, 2043450, 2045925, 2049075, 2049975, 2052900, 2055825, 2083050, 2083500, 2086200, 2086650, 2087100, 2089575, 2090700, 2093175, 2096325, 2097000, 2100150, 2103300, 2106450, 2108250, 2110725, 2133675, 2134800, 2136825, 2138400, 2140425, 2141775, 2144700, 2148075, 2151675, 2154825, 2160450, 2184300, 2184750, 2187450, 2190825, 2194200, 2194650, 2198025, 2202300, 2211075, 2235150, 2238525, 2241675, 2245725, 2251575, 2393550, 2400300, 2407050, 2421000, 2447325, 2451375, 2458575, 2491200, 2501325, 2505600, 2529900, 2545425, 2559150, 2595825, 2606400, 2613150, 2646450, 2653200, 2670750, 2697300, 2704275, 2718900, 2744325, 2751300, 2762100, 2798325, 2805525, 2826000, 2852325, 2859300, 2869650, 2899575, 2910150, 2919825, 2950200, 2956950, 2967525, 3000825, 3007575, 3015225, 3290625, 3290625, 3290625, 3290625, 3290625, 3290625, 3341250, 3341250, 3341250, 3341250, 3341250, 3341250, 3341250, 3391875, 3391875, 3391875, 3391875, 3442500, 3442500, 3442500, 3442500, 3442500, 3493125, 3493125, 3493125, 3493125, 3543750, 3543750, 3543750, 3543750, 3594375, 3594375, 3594375, 3645000, 3645000, 3645000, 3695625, 3695625, 3695625, 3746250, 3746250, 4219697, 4280928, 4335137, 4382419, 4389138, 4432547, 4436645, 4440274, 4476197, 4487283, 4490899, 4497378, 4530437, 4544657, 4551572, 4687875, 4731750, 4785750, 4866750, 4937625, 5076000, 5187375], Q1 = [314325, 375075, 426150, 476325, 483300, 527175, 531000, 534600, 537750, 571050, 578250, 581850, 585225, 588150, 589050, 591300, 591975, 592200, 592650, 625050, 628650, 632475, 635400, 636075, 638775, 639675, 642150, 642375, 642825, 643275, 645075, 645750, 645975, 646200, 646425, 646650, 646875, 646875, 675675, 679275, 682650, 683100, 686250, 686700, 689625, 690075, 692325, 693000, 693225, 693450, 693675, 693900, 695925, 696375, 696600, 696825, 697050, 697275, 697275, 697500, 699075, 699525, 699750, 699975, 699975, 700200, 700425, 700425, 700650, 700650, 700875, 700875, 701100, 701100, 719325, 726075, 729675, 732825, 733500, 736425, 737325, 739800, 740475, 740925, 743175, 743625, 743850, 744075, 744525, 744525, 746550, 747000, 747225, 747225, 747450, 747675, 747900, 748125, 748125, 749700, 750150, 750375, 750375, 750600, 750825, 751050, 751050, 751275, 751275, 751500, 751500, 751500, 751725, 751725, 753075, 753300, 753525, 753750, 753975, 753975, 754200, 754200, 754425, 754425, 754425, 754650, 754650, 754650, 754875, 754875, 754875, 755100, 755100, 755100, 755325, 755325, 755325, 755325, 877500, 918000, 958500, 988875, 1009125, 1042875, 1073250, 1090125, 1100250, 1120500, 1134000, 1140750, 1147500, 1150875, 1157625, 1161000, 1181250, 1184625, 1188000, 1194750, 1198125, 1198125, 1201500, 1204875, 1208250, 1228500, 1235250, 1238625, 1242000, 1242000, 1248750, 1252125, 1252125, 1255500, 1255500, 1258875, 1258875, 1262250, 1275750, 1282500, 1285875, 1289250, 1292625, 1292625, 1296000, 1302750, 1302750, 1302750, 1306125, 1306125, 1306125, 1309500, 1309500, 1312875, 1312875, 1326375, 1329750, 1333125, 1336500, 1336500, 1339875, 1339875, 1343250, 1343250, 1346625, 1346625, 1350000, 1350000, 1350000, 1356750, 1356750, 1360125, 1360125, 1360125, 1363500, 1363500, 1377000, 1380375, 1383750, 1387125, 1387125, 1390500, 1390500, 1393875, 1393875, 1393875, 1397250, 1397250, 1397250, 1400625, 1400625, 1400625, 1404000, 1404000, 1410750, 1410750, 1410750, 1410750, 1414125, 1414125, 1424250, 1427625, 1431000, 1434375, 1434375, 1434375, 1437750, 1437750, 1441125, 1441125, 1441125, 1444500, 1444500, 1447875, 1447875, 1447875, 1451250, 1451250, 1451250, 1454625, 1454625, 1454625, 1454625, 1458000, 1458000, 1458000, 1464750, 1464750, 1464750, 1478250, 1478250, 1481625, 1481625, 1485000, 1485000, 1488375, 1488375, 1488375, 1491750, 1491750, 1491750, 1495125, 1495125, 1495125, 1498500, 1498500, 1498500, 1501875, 1501875, 1501875, 1505250, 1505250, 1508625, 1508625, 1508625, 1512000, 1512000, 1512000, 1512000, 2430000, 2581875, 2835000];
+  function cdf(Q, x) { var lo = 0, hi = Q.length; while (lo < hi) { var m = (lo + hi) >> 1; if (Q[m] < x) lo = m + 1; else hi = m; } var a = lo; hi = Q.length; while (lo < hi) { var m2 = (lo + hi) >> 1; if (Q[m2] <= x) lo = m2 + 1; else hi = m2; } return clamp(((a + lo) / 2 + .5) / (Q.length + 1), .005, .995); }
+  function p3(e) { return cdf(Q3, e.pow); }
+  function p2(e) { return cdf(Q2, e.pow); }
+  function p1(e) { return cdf(Q1, e.pow); }
   function EV(p, v) { return p * v - (1 - p); }
   var rnd = function (n) { return Math.floor(Math.random() * n); };
   function search(h) {
@@ -595,14 +618,22 @@ nav button, .btn.sm, .wal { white-space: nowrap; }
     return out;
   }
   /* tên gọi ngoài đời theo cách đếm chi của người chơi: chi 1 = chi cuối (mạnh nhất), chi 2 = giữa, chi 3 = chi đầu (3 lá) */
-  var PRE = { 3: 'Xám', 4: 'Sảnh', 5: 'Thùng', 6: 'Cù', 7: 'Tứ quý', 8: 'Thùng phá sảnh' };
+  var PRE = { 3: 'Sám', 4: 'Sảnh', 5: 'Thùng', 6: 'Cù', 7: 'Tứ quý', 8: 'Thùng phá sảnh' };
+  var TN = { 1: 'đôi', 2: 'thú', 3: 'sám', 4: 'sảnh', 5: 'thùng', 6: 'cù', 7: 'tứ quý', 8: 'thùng phá sảnh' };
+  /* thứ tự gọi: chi cuối (chi 3) → giữa (chi 2) → đầu (chi 1) */
   function slang(a) {
     var c3 = evalHand(a.c3).cat, c2 = evalHand(a.c2).cat, c1 = evalHand(a.c1).cat;
-    if (c3 === 1 && c2 === 1) return c1 === 1 ? 'Ba vịt bắn' : '';
-    if (c3 === 2) return c2 === 2 && c1 === 0 ? 'Tứ phé quỳ' : c2 === 1 && c1 === 1 ? 'Tứ phé bắn' : c2 === 1 && c1 === 0 ? 'Ba phé quỳ' : '';
-    if (c3 < 3) return '';
-    var base = c2 === 0 && c1 === 0 ? 'tàng hình' : c2 === 2 && c1 === 0 ? 'thủ' : c2 === 2 && c1 === 1 ? 'ba đao' : c2 === 1 && c1 === 1 ? 'chọt chọt' : '';
-    return base ? PRE[c3] + ' ' + base : '';
+    if (c3 === 1 && c2 === 1) return c1 === 1 ? 'Ba vịt bắn' : c1 === 0 ? 'Hai phé bắn' : '';
+    if (c3 === 2) { var q = c2 === 2 && c1 === 0 ? 'Tứ phé quỳ' : c2 === 1 && c1 === 1 ? 'Tứ phé bắn' : c2 === 1 && c1 === 0 ? 'Ba phé quỳ' : c2 === 0 && c1 === 0 ? 'Hai phé quỳ' : ''; if (q) return q; }
+    var base = c2 === 0 && c1 === 0 ? 'tàng hình' : c2 === 2 && c1 === 0 ? 'thủ' : c2 === 2 && c1 === 1 ? 'ba đao' : c2 === 1 && c1 === 1 ? 'chọt chọt' : c2 === 1 && c1 === 0 ? 'một chọt' : '';
+    if (c3 >= 3 && base) return PRE[c3] + ' ' + base;
+    /* các bộ còn lại: gọi lần lượt từng bộ theo thứ tự chi 3 → 2 → 1 (chi đầu: đôi → "đôi đầu") */
+    var parts = [];
+    if (c3 >= 2) parts.push(TN[c3]); else if (c3 === 1 && (c2 >= 3 || c1 >= 1)) parts.push(TN[1]);
+    if (c2 >= 1) parts.push(TN[c2]);
+    if (c1 === 1) parts.push('đôi đầu'); else if (c1 === 3) parts.push('sám');
+    if (c3 < 3 && c2 < 3) return '';
+    var nm = parts.join(' '); return nm ? nm.charAt(0).toUpperCase() + nm.slice(1) : '';
   }
   /* ===== mậu binh (bài đặc biệt) ===== */
   var SPECIALS = {
@@ -708,8 +739,8 @@ nav button, .btn.sm, .wal { white-space: nowrap; }
       for (i = 0; i < n; i++) for (j = i + 1; j < n; j++) {
         var A2 = info[i], B2 = info[j]; if (A2.sp || B2.sp) continue;
         var base = plain[i][j][0] + plain[i][j][1] + plain[i][j][2], aD = (s.xi ? 4 : 0) * (ac[i] - ac[j]), sw = hamD[i][j] ? i : hamD[j][i] ? j : -1, tot, mu = 1;
-        if (sw < 0) tot = base + aD;
-        else { mu = nsw[sw] + 1; var sg = sw === i ? 1 : -1, aW = aD * sg; tot = (base * sg * mu + (aW > 0 ? aW * mu : aW)) * sg; }
+        if (sw >= 0) mu = nsw[sw] + 1;
+        tot = base * mu + aD;   /* sập nhân vào tiền chi; xì cộng riêng, không nhân */
         d[i][j] = tot; d[j][i] = -tot; aceNet[i] += aD; aceNet[j] -= aD;
       }
     }
@@ -864,6 +895,7 @@ nav button, .btn.sm, .wal { white-space: nowrap; }
     hand.forEach(function (c) { if (c === c0) return; var f = fl[c], t = stt[B.rank(c)]; if (f && t) g[c] = 'fs'; else if (f) g[c] = 'f'; else if (t) g[c] = 's'; });
     return g;
   }
+  function swBtn(a, b) { var ed = canEdit(); return '<button type="button" class="swb" data-sw="' + a + ',' + b + '"' + (ed ? '' : ' disabled') + ' title="Đổi chỗ ' + ['chi đầu', 'chi giữa', 'chi cuối'][a] + ' và ' + ['chi đầu', 'chi giữa', 'chi cuối'][b] + '" aria-label="Đổi chỗ ' + ['chi đầu', 'chi giữa', 'chi cuối'][a] + ' và ' + ['chi đầu', 'chi giữa', 'chi cuối'][b] + '"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v14M7 18l-3-3M7 18l3-3M17 20V6M17 6l-3 3M17 6l3 3"/></svg></button>'; }
   var CIR = [[0, 3], [3, 8], [8, 13]], ROT = [[1, 2, 'Giữa↔Cuối'], [0, 1, 'Đầu↔Giữa'], [0, 2, 'Đầu↔Cuối']], rotI = 0;
   function swapChi(a, b) {
     if (!canEdit()) return;
@@ -980,7 +1012,7 @@ nav button, .btn.sm, .wal { white-space: nowrap; }
     else {
       after(gap, function () { rv.step = 1; render(); }); after(gap * 2, function () { rv.step = 2; render(); });
       var t = gap * 3, ng = reduce ? 250 : 2100; revNotes().forEach(function (o) { after(t, function () { showNote(o); }); t += ng; });
-      after(t, function () { var o = $('felt').querySelector('.rvnote'); if (o) o.remove(); rv.step = 3; revealDone(); });
+      after(t, function () { var o = $('felt').querySelector('.rvnote'); if (o) o.remove(); o = $('felt').querySelector('.rvarrows'); if (o) o.remove(); rv.step = 3; revealDone(); });
     }
   }
   /* thông báo sập / sập liên đới / xì sau khi so đủ ba chi */
@@ -990,7 +1022,7 @@ nav button, .btn.sm, .wal { white-space: nowrap; }
     for (w = 0; w < S.n; w++) {
       var vic = []; for (j = 0; j < S.n; j++) if (j !== w && R.ham && R.ham[w][j]) vic.push(j); if (!vic.length) continue;
       var lang = R.lang[w], hc = vic.length;
-      out.push({ k: 'sap', t: lang ? 'SẬP LÀNG' : hc > 1 ? 'SẬP LIÊN ĐỚI' : 'BẮT SẬP', s: nmOf(w) + ' bắt sập ' + vic.map(nmOf).join(', '), x: 'Tính ×' + (hc + 1) + ': 3 chi thành ' + 3 * (hc + 1) + ' chi mỗi nhà' });
+      out.push({ k: 'sap', ar: vic.map(function (v) { return [w, v]; }), t: lang ? 'SẬP LÀNG' : hc > 1 ? 'SẬP LIÊN ĐỚI' : 'BẮT SẬP', s: nmOf(w) + ' bắt sập ' + vic.map(nmOf).join(', '), x: 'Tính ×' + (hc + 1) + ': 3 chi thành ' + 3 * (hc + 1) + ' chi mỗi nhà' });
     }
     if (S.xi && R.aceNet && R.aceNet.some(function (x) { return x; })) out.push({ k: 'xi', t: 'TÍNH XÌ', s: S.pl.map(function (p, i) { return nmOf(i) + ' ' + R.ace[i] + ' xì'; }).join(' · '), x: S.pl.map(function (p, i) { return R.aceNet[i] ? nmOf(i) + ' ' + (R.aceNet[i] > 0 ? '+' : '') + R.aceNet[i] + ' chi' : ''; }).filter(Boolean).join(' · ') });
     return out;
@@ -998,6 +1030,21 @@ nav button, .btn.sm, .wal { white-space: nowrap; }
   function showNote(o) {
     var f = $('felt'), old = f.querySelector('.rvnote'); if (old) old.remove(); var d = document.createElement('div'); d.className = 'rvnote ' + o.k;
     d.innerHTML = '<small>' + o.t + '</small><b>' + o.s + '</b><em>' + o.x + '</em>'; f.appendChild(d);
+    var oa = f.querySelector('.rvarrows'); if (oa) oa.remove(); if (o.ar) drawArrows(o.ar);
+  }
+  function seatEl(i) { return i === 0 ? (document.querySelector('#me .mstk') || $('me')) : document.querySelector('#felt .seat[data-i="' + i + '"]'); }
+  /* mũi tên chỉ ai sập ai: từ người thắng sập → người bị sập */
+  function drawArrows(list) {
+    var f = $('felt'), fr = f.getBoundingClientRect(), W = fr.width, H = fr.height, svg = '<svg class="rvarrows" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '"><defs><marker id="rva" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ffd666"/></marker></defs>';
+    list.forEach(function (pr, k) {
+      var a = seatEl(pr[0]), b = seatEl(pr[1]); if (!a || !b) return; var ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect();
+      var ax = ra.left + ra.width / 2 - fr.left, ay = ra.top + ra.height / 2 - fr.top, bx = rb.left + rb.width / 2 - fr.left, by = rb.top + rb.height / 2 - fr.top, dx = bx - ax, dy = by - ay, L = Math.hypot(dx, dy) || 1;
+      /* cắt đầu mũi tên ở mép ô của từng người */
+      function trim(r, ux, uy) { var tx = ux ? (r.width / 2 + 6) / Math.abs(ux) : 1e9, ty = uy ? (r.height / 2 + 6) / Math.abs(uy) : 1e9; return Math.min(tx, ty); }
+      var ux = dx / L, uy = dy / L, t0 = Math.min(trim(ra, ux, uy), L * .4), t1 = Math.min(trim(rb, ux, uy), L * .4), x1 = ax + ux * t0, y1 = ay + uy * t0, x2 = bx - ux * t1, y2 = by - uy * t1, off = (k % 2 ? -1 : 1) * Math.min(26, L * .12), cxp = (x1 + x2) / 2 - uy * off, cyp = (y1 + y2) / 2 + ux * off;
+      svg += '<path d="M' + x1 + ' ' + y1 + ' Q' + cxp + ' ' + cyp + ' ' + x2 + ' ' + y2 + '" fill="none" stroke="#ffd666" stroke-width="5" stroke-linecap="round" marker-end="url(#rva)" style="filter:drop-shadow(0 2px 4px rgba(0,0,0,.6))"/>';
+    });
+    f.insertAdjacentHTML('beforeend', svg + '</svg>');
   }
   function revealDone() { render(); countResult(); }
   function showBanner() {
@@ -1097,9 +1144,9 @@ nav button, .btn.sm, .wal { white-space: nowrap; }
     h += '<div class="ctl"><div class="seg" role="group" aria-label="Cách xếp"><button type="button" data-am="auto" aria-pressed="' + (am === 'auto') + '"' + (ed ? '' : ' disabled') + '>Tự động</button><button type="button" data-am="manual" aria-pressed="' + (am === 'manual') + '"' + (ed ? '' : ' disabled') + '>Thủ công</button></div><button class="tl" type="button" id="bRaw"' + (ed ? '' : ' disabled') + '>Bài gốc</button></div></div>';
     normTray(); glowMap = calcGlow();
     var tr = '';
-    if (S.phase === 'arrange' && !p.ready) { tr = '<div class="tray' + (tray.length ? '' : ' done') + '"><div class="th"><span class="tt">' + (tray.length ? tray.length + ' lá chưa xếp · chạm lá rồi chạm chi' : 'Đã xếp đủ 13 lá') + '</span>' + '<span class="swp"><button class="tl rot" type="button" id="bRot"' + (ed ? '' : ' disabled') + ' title="Xoay đổi chỗ các chi (bấm liên tục để đi hết các kiểu)">⟳ Đổi chi · ' + ROT[rotI % 3][2] + '</button><button class="tl' + (opts.glow ? ' on' : '') + '" type="button" id="bGlow" aria-pressed="' + (!!opts.glow) + '" title="Sáng các lá cùng thùng hoặc sảnh với lá đang chạm">✨ Sáng bài</button></span>' + (tray.length > 1 ? '<button type="button" class="tl" id="bSort">Sắp lá</button>' : '') + '</div><div class="ts">'; tray.forEach(function (c, k) { tr += cardHTML(c, { i: 13 + k, sel: sel === 13 + k }); }); tr += '</div></div>'; }
+    if (S.phase === 'arrange' && !p.ready) { tr = '<div class="tray' + (tray.length ? '' : ' done') + '"><div class="th"><span class="tt">' + (tray.length ? tray.length + ' lá chưa xếp · chạm lá rồi chạm chi' : 'Đã xếp đủ 13 lá') + '</span>' + '<span class="swp"><button class="tl' + (opts.glow ? ' on' : '') + '" type="button" id="bGlow" aria-pressed="' + (!!opts.glow) + '" title="Sáng các lá cùng thùng hoặc sảnh với lá đang chạm">✨ Sáng bài</button></span>' + (tray.length > 1 ? '<button type="button" class="tl" id="bSort">Sắp lá</button>' : '') + '</div><div class="ts">'; tray.forEach(function (c, k) { tr += cardHTML(c, { i: 13 + k, sel: sel === 13 + k }); }); tr += '</div></div>'; }
     var sl = full() && S.phase === 'arrange' && !p.ready ? B.slang(arrOf()) : '', tagH = sl ? '<div class="slang" title="Tên gọi ngoài đời">' + sl + '</div>' : '';
-    if (!arrOn()) h += meStack(); else h += '<div class="board' + (ed ? '' : ' lock') + (Object.keys(glowMap).length ? ' glowing' : '') + '">' + chiHTML(0) + chiHTML(1) + chiHTML(2) + tagH + tr + '</div>';
+    if (!arrOn()) h += meStack(); else h += '<div class="board' + (ed ? '' : ' lock') + (Object.keys(glowMap).length ? ' glowing' : '') + '">' + chiHTML(0) + swBtn(0, 1) + chiHTML(1) + swBtn(1, 2) + chiHTML(2) + tagH + tr + '</div>';
     h += '<div class="acts">';
     if (S.phase === 'roundover') {
       if (!rv || rv.step < 3) h += '<div class="wait">Đang so bài…</div>';
@@ -1139,15 +1186,17 @@ nav button, .btn.sm, .wal { white-space: nowrap; }
       var availH = H - pad - Math.max(rowsH, topH + 112 + 10) - 12, cwH = (availH - 3 * 29 - 12 - 44) / 5.3, bw = W - pad - 122 - 180 - 30 - 16, cwW = bw / 5.5;
       return { cw: Math.floor(Math.max(24, Math.min(110, cwH, cwW))), mw: Math.round(mw), tight: false, av: av };
     }
-    var cx = false;
-    if (!shortH && W < 860) { /* màn hẹp (iPhone/iPad dọc): vẫn xếp 4 người về 4 cạnh bàn */
+    var cx = false, ls = false;
+    if (shortH && W >= 560) { /* điện thoại nằm ngang: bốn người vẫn về bốn cạnh, bài xếp chồng nhỏ nhưng đủ lớn để đọc */
+      var colS = (W - 24 - 20) / 3.7; r = { cw: 40, mw: Math.round(Math.max(12, Math.min(46, (H - 24 - 70 - 34) / 5.6, (colS - 14) / 3.8))), tight: false, av: 28 }; kind = 'around'; ls = true;
+    } else if (!shortH && W < 860) { /* màn hẹp (iPhone/iPad dọc): vẫn xếp 4 người về 4 cạnh bàn */
       var col = (W - 24 - 20) / 3; r = { cw: 60, mw: Math.round(Math.max(14, Math.min(54, (col - (W >= 600 ? 30 : 14)) / 3.8))), tight: false, av: W >= 600 ? 44 : 34 }; kind = 'around'; cx = true;
     } else if (!shortH) {
-      if (W >= 860) { var a = mkAround(); if (a.cw >= 46) { r = a; kind = 'around'; } }
+      if (W >= 860) { var col2 = (W - 24 - 20) / 3.5; r = { cw: 60, mw: Math.round(Math.max(14, Math.min(54, (col2 - 30) / 3.8, (H - 24 - 30 - 80) / 6.4))), tight: false, av: 52 }; kind = 'around'; }
       if (!r) { var b1 = mkNarrow(false); r = b1; if (b1.cw < 46) { var b2 = mkNarrow(true); if (b2.cw > b1.cw) r = b2; } }
     } else r = mkNarrow(false);
     narrow = kind === 'narrow';
-    f.classList.toggle('around', kind === 'around'); f.classList.toggle('narrow', kind === 'narrow'); f.classList.toggle('short', kind === 'short'); f.classList.toggle('tight', !!r.tight); f.classList.toggle('rbon', r.mw >= 26); f.classList.toggle('cx', cx);
+    f.classList.toggle('around', kind === 'around'); f.classList.toggle('narrow', kind === 'narrow'); f.classList.toggle('short', kind === 'short'); f.classList.toggle('tight', !!r.tight); f.classList.toggle('rbon', r.mw >= 26); f.classList.toggle('cx', cx); f.classList.toggle('ls', ls);
     ['n2', 'n3', 'n4'].forEach(function (c) { f.classList.toggle(c, c === 'n' + n); });
     f.style.setProperty('--cw', r.cw + 'px'); f.style.setProperty('--mw', r.mw + 'px'); f.style.setProperty('--av', (kind === 'around' ? r.av : (shortH ? 30 : 38)) + 'px');
   }
@@ -1166,7 +1215,7 @@ nav button, .btn.sm, .wal { white-space: nowrap; }
     Array.prototype.forEach.call(m.querySelectorAll('.board .chi[data-ci]'), function (c) { c.addEventListener('click', function (e) { var em = e.target.closest('.cd.empty'); if ((e.target.closest('.cd') && !em) || sel < 0) return; moveCard(sel, em ? +em.dataset.i : 200 + (+c.dataset.ci)); }); });
     var tz = m.querySelector('.board .tray'); if (tz) tz.addEventListener('click', function (e) { if (e.target.closest('.cd') || sel < 0 || sel >= 13) return; moveCard(sel, 99); });
     if ((x = $('bSort'))) x.onclick = sortTray;
-    if ((x = $('bRot'))) x.onclick = function () { var r = ROT[rotI % 3]; rotI++; swapChi(r[0], r[1]); }; if ((x = $('bGlow'))) x.onclick = function () { opts.glow = opts.glow ? 0 : 1; lsSet('bx.opts', opts); render(); };
+    Array.prototype.forEach.call(document.querySelectorAll('#me .swb'), function (b) { b.onclick = function () { var p = b.dataset.sw.split(','); swapChi(+p[0], +p[1]); }; }); if ((x = $('bGlow'))) x.onclick = function () { opts.glow = opts.glow ? 0 : 1; lsSet('bx.opts', opts); render(); };
     if ((x = $('bRaw'))) x.onclick = resetRaw; if ((x = $('bAlt'))) x.onclick = nextAlt; if ((x = $('bSo'))) x.onclick = function () { doSubmit(false); }; if ((x = $('bBao'))) x.onclick = function () { doSubmit(true); };
     if ((x = $('bNext'))) x.onclick = nextRound; if ((x = $('bDet'))) x.onclick = function () { detOn = true; render(); }; if ((x = $('bRefill'))) x.onclick = refill;
   }
@@ -1338,7 +1387,7 @@ nav button, .btn.sm, .wal { white-space: nowrap; }
   avDefs(); dot();
   var start = lsGet('bx.tab', 'play'); if (['play', 'learn'].indexOf(start) < 0) start = 'play'; var hh = (location.hash || '').replace('#', ''); if (['play', 'learn'].indexOf(hh) >= 0) start = hh;
   setMode(start);
-  window.__bx = { B: B, get S() { return S; }, get board() { return board; }, get wallet() { return wallet; }, get rv() { return rv; }, get lobby() { return lobbyOn; }, opts: opts, render: render, setMode: setMode, newMatch: newMatch, tapCard: tapCard, nextAlt: nextAlt, moveCard: moveCard, setAM: setAM, doSubmit: doSubmit, nextRound: nextRound, toLobby: toLobby, claim: claim, mprog: mprog, autoSubmit: autoSubmit, get am() { return am; } };
+  window.__bx = { showNote: function (o) { showNote(o); }, B: B, get S() { return S; }, get board() { return board; }, get wallet() { return wallet; }, get rv() { return rv; }, get lobby() { return lobbyOn; }, opts: opts, render: render, setMode: setMode, newMatch: newMatch, tapCard: tapCard, nextAlt: nextAlt, moveCard: moveCard, setAM: setAM, doSubmit: doSubmit, nextRound: nextRound, toLobby: toLobby, claim: claim, mprog: mprog, autoSubmit: autoSubmit, get am() { return am; } };
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) { window.addEventListener('load', function () { navigator.serviceWorker.register('../sw.js').catch(function () { }); }); }
 })();
 </script>

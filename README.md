@@ -80,3 +80,10 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 
 ## v27
 - Binh xập xám: 4 người về 4 cạnh bàn (kể cả iPhone/iPad dọc); lật từng chi của cả 4 nhà, bài của bạn cũng úp rồi lật cùng.
+
+## v28
+- Binh xập xám: xoay ngang (iPad/iPhone) đủ 4 cạnh bàn, hiện bài xếp chồng của cả 4 nhà; bài to hơn trên iPhone.
+- Icon đổi chỗ nằm giữa chi đầu–giữa và giữa–cuối; mũi tên chỉ hướng bắt sập.
+- Xì tính riêng (không nhân sập): nhà không xì thua 4 chi, dư xì +4 chi mỗi xì.
+- Đổi tên "Sám ba đao", thêm cách gọi thùng một chọt, hai phé quỳ, hai phé bắn, sảnh sám, cù sám sám…
+- Xếp tự động mạnh hơn (+0,36 chi/ván so với bản trước).
