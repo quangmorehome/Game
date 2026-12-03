@@ -66,3 +66,10 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 ## v24 — Cờ vua 3D, Cờ tỷ phú
 - Cờ vua: vẽ lại quân (hình dáng Staunton, khối 3D, đổ bóng) và bàn gỗ.
 - Cờ tỷ phú: thêm tùy chọn "Luật xây nhà" trong Menu (Cơ bản hoặc Đứng đất: phải đứng trên ô của bộ mới xây 1 tầng, mỗi lần đứng 1 tầng); giữa bàn có bảng tiền người chơi, nhật ký và nhắc luật, xúc xắc vẫn ở giữa; thẻ người chơi gọn hơn trên iPhone.
+
+## v25
+- Binh xập xám: nút ⇅ Giữa↔Cuối / ⇅ Đầu↔Giữa để đổi hàng chi khi xếp thủ công; nút ✨ Sáng bài (bật/tắt) làm sáng các lá tạo được thùng (vàng) hoặc sảnh (xanh dương), cả hai (xanh lá) với lá đang chạm.
+- Cờ tỷ phú: trao đổi hiển thị rõ "máy đồng ý khi bạn đưa/nhận ... tr" (sửa lỗi nút bù tiền ra số âm ở chế độ khó); bàn cờ lấp đầy khung hơn trên màn hình dọc.
+- Binh xập xám: bảng xếp bài nổi cỡ lớn (iPad/iPhone/ngang), chốt xong lá bay về bàn chính; khay xếp sẵn bộ mạnh nhất trước; thông báo mậu binh; so từng chi kèm tiền từng chi, thông báo bắt sập/sập liên đới rồi tính xì; chạm ô trống để đặt lá.
+- Tá lả: lá bài bay về vị trí khi bốc, đánh, ăn, xếp.
+- Cờ vua & Cờ tướng: nhấc–kéo–thả quân (vẫn bấm hai lần được). Logo thẻ Cờ vua ngoài trang chủ vẽ lại 3D.

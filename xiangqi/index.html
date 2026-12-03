@@ -56,7 +56,9 @@ nav button[aria-selected="true"] { background: linear-gradient(180deg, color-mix
 .boardwrap { position: relative; }
 svg.board { display: block; width: 100%; height: auto; max-height: calc(100vh - 150px); border-radius: 18px; box-shadow: var(--shadow-hi, 0 20px 50px rgba(0,0,0,.55)); touch-action: manipulation; user-select: none; -webkit-user-select: none; background: #d8b574; }
 svg.board text { pointer-events: none; }
-.sq { cursor: pointer; }
+.sq { cursor: grab; }
+.pghost { position: fixed; z-index: 500; pointer-events: none; transform: translate(-50%, -50%) scale(1.12); filter: drop-shadow(0 14px 10px rgba(0,0,0,.45)); }
+#board { touch-action: none; -webkit-user-select: none; user-select: none; }
 .banner { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); background: rgba(10,12,22,.92); color: #fff; border: 2px solid var(--accent2); border-radius: 18px; padding: 16px 22px; text-align: center; box-shadow: 0 16px 40px rgba(0,0,0,.6); z-index: 5; max-width: 86%; }
 .banner b { display: block; font-family: var(--font-display); font-size: 1.5rem; }
 .status { font-weight: 700; font-size: 1.05rem; min-height: 1.6em; }
@@ -605,11 +607,36 @@ select { background: var(--panel2); border: 0; border-radius: 10px; padding: 8px
   function BoardView(svg, onSq) {
     this.svg = svg; this.flip = false; this.onSq = onSq;
     var self = this;
-    svg.addEventListener('click', function (e) { var t = e.target.closest ? e.target.closest('[data-sq]') : null; if (t && self.onSq) self.onSq(+t.getAttribute('data-sq')); });
+    svg.addEventListener('click', function (e) { var t = e.target.closest ? e.target.closest('[data-sq]') : null; if (!t || !self.onSq) return; var q = +t.getAttribute('data-sq'); if (self.skip && self.skip.q === q && Date.now() - self.skip.t < 700) { self.skip = null; return; } self.onSq(q); });
+    /* nhấc–kéo–thả: bấm giữ quân → quân được chọn và nhấc lên, kéo tới ô đích rồi thả */
+    var dr = null;
+    function sqAt(x, y) { var el = document.elementFromPoint(x, y), t = el && el.closest ? el.closest('#' + svg.id + ' [data-sq]') : null; return t ? +t.getAttribute('data-sq') : -1; }
+    function end(e, ok) {
+      document.removeEventListener('pointermove', mv); document.removeEventListener('pointerup', up); document.removeEventListener('pointercancel', cc);
+      if (!dr) return; var d = dr; dr = null; if (d.g) d.g.remove(); var og = svg.querySelector('[data-pc="' + d.sq + '"]'); if (og) og.style.visibility = '';
+      if (d.on) { self.skip = { q: d.sq, t: Date.now() }; var to = ok ? sqAt(e.clientX, e.clientY) : -1; if (to >= 0 && to !== d.sq && (self.lastT || []).indexOf(to) >= 0) { self.skip = { q: to, t: Date.now() }; self.onSq(to); } }
+    }
+    function mv(e) {
+      if (!dr || e.pointerId !== dr.id) return;
+      if (!dr.on) {
+        if (Math.hypot(e.clientX - dr.x, e.clientY - dr.y) < 7) return; var og = svg.querySelector('[data-pc="' + dr.sq + '"]'); if (!og) return; dr.on = true;
+        var r = svg.getBoundingClientRect(), vb = svg.viewBox.baseVal, k = r.width / vb.width, px2 = 76 * k, xy = self.xy(dr.sq), g = document.createElement('div'); g.className = 'pghost'; g.style.width = g.style.height = px2 + 'px';
+        g.innerHTML = '<svg viewBox="' + (xy[0] - 38) + ' ' + (xy[1] - 38) + ' 76 76" width="' + px2 + '" height="' + px2 + '" style="overflow:visible">' + og.outerHTML.replace('data-pc', 'data-x') + '</svg>'; document.body.appendChild(g); dr.g = g; og.style.visibility = 'hidden';
+      }
+      e.preventDefault(); dr.g.style.left = e.clientX + 'px'; dr.g.style.top = (e.clientY - 14) + 'px';
+    }
+    function up(e) { if (dr && e.pointerId === dr.id) end(e, true); } function cc(e) { if (dr && e.pointerId === dr.id) end(e, false); }
+    svg.addEventListener('pointerdown', function (e) {
+      if ((e.button != null && e.button > 0) || !self.onSq || !self.pos) return; var t = e.target.closest ? e.target.closest('[data-sq]') : null; if (!t) return;
+      var q = +t.getAttribute('data-sq'), v = self.pos.b[q]; if (!v || (v > 0) !== (self.pos.side > 0)) return;
+      if (self.lastSel !== q) { self.onSq(q); self.skip = { q: q, t: Date.now() }; } if (self.lastSel !== q) return;
+      dr = { sq: q, id: e.pointerId, x: e.clientX, y: e.clientY, on: false, g: null };
+      document.addEventListener('pointermove', mv, { passive: false }); document.addEventListener('pointerup', up); document.addEventListener('pointercancel', cc);
+    });
   }
   BoardView.prototype.xy = function (sq) { var r = (sq / 9) | 0, c = sq - r * 9; if (this.flip) { r = 9 - r; c = 8 - c; } return [px(c), M + r * S]; };
   BoardView.prototype.render = function (pos, o) {
-    o = o || {};
+    o = o || {}; this.pos = pos; this.lastSel = o.sel !== undefined ? o.sel : -1; this.lastT = o.targets || [];
     var s = STATIC, sq, v, xy, self = this, i;
     // nhãn cột
     var lab = '<g font-size="13" fill="#5a3a18" text-anchor="middle" font-weight="700" opacity=".85">';
@@ -622,10 +649,10 @@ select { background: var(--panel2); border: 0; border-radius: 10px; padding: 8px
     for (sq = 0; sq < 90; sq++) {
       v = bd[sq]; if (!v) continue; xy = this.xy(sq);
       var t = v > 0 ? v : -v, red = v > 0;
-      if (t >= 10) { var bk = red ? '#9b2c30' : '#2c2c2c', cl2 = red ? '#e8b7ba' : '#bdbdbd'; s += '<g filter="url(#ps)"><circle cx="' + xy[0] + '" cy="' + xy[1] + '" r="26" fill="' + bk + '" stroke="#d9b36a" stroke-width="2.4"/><circle cx="' + xy[0] + '" cy="' + xy[1] + '" r="20" fill="none" stroke="' + cl2 + '" stroke-width="1.3" stroke-dasharray="3 3"/><text x="' + xy[0] + '" y="' + (xy[1] + 1) + '" text-anchor="middle" dominant-baseline="central" fill="#f6ead0" font-size="26" font-weight="700" font-family="\'Space Grotesk\',\'Inter\',sans-serif">?</text></g>'; continue; }
+      if (t >= 10) { var bk = red ? '#9b2c30' : '#2c2c2c', cl2 = red ? '#e8b7ba' : '#bdbdbd'; s += '<g filter="url(#ps)" data-pc="' + sq + '"><circle cx="' + xy[0] + '" cy="' + xy[1] + '" r="26" fill="' + bk + '" stroke="#d9b36a" stroke-width="2.4"/><circle cx="' + xy[0] + '" cy="' + xy[1] + '" r="20" fill="none" stroke="' + cl2 + '" stroke-width="1.3" stroke-dasharray="3 3"/><text x="' + xy[0] + '" y="' + (xy[1] + 1) + '" text-anchor="middle" dominant-baseline="central" fill="#f6ead0" font-size="26" font-weight="700" font-family="\'Space Grotesk\',\'Inter\',sans-serif">?</text></g>'; continue; }
       var ch = pieceStyle === 'han' ? HAN[t][red ? 0 : 1] : VIE[t][red ? 0 : 1];
       var col = red ? '#c4262e' : '#1a1a1a', fs = pieceStyle === 'han' ? 30 : (ch.length > 4 ? 14 : 16);
-      s += '<g filter="url(#ps)"><circle cx="' + xy[0] + '" cy="' + xy[1] + '" r="26" fill="#f6ead0" stroke="' + col + '" stroke-width="2.2"/><circle cx="' + xy[0] + '" cy="' + xy[1] + '" r="21.5" fill="none" stroke="' + col + '" stroke-width="1.4"/>';
+      s += '<g filter="url(#ps)" data-pc="' + sq + '"><circle cx="' + xy[0] + '" cy="' + xy[1] + '" r="26" fill="#f6ead0" stroke="' + col + '" stroke-width="2.2"/><circle cx="' + xy[0] + '" cy="' + xy[1] + '" r="21.5" fill="none" stroke="' + col + '" stroke-width="1.4"/>';
       s += '<text x="' + xy[0] + '" y="' + (xy[1] + (pieceStyle === 'han' ? 1.5 : 1)) + '" text-anchor="middle" dominant-baseline="central" fill="' + col + '" font-size="' + fs + '" font-weight="700" font-family="' + (pieceStyle === 'han' ? "'Noto Serif TC','Kaiti TC',KaiTi,STKaiti,'Songti SC',serif" : "'Space Grotesk','Inter',sans-serif") + '">' + ch + '</text></g>';
     }
     if (o.targets) o.targets.forEach(function (q) {

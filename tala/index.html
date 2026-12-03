@@ -578,7 +578,24 @@ table.t th, table.t td { padding: 5px 7px; text-align: right; border-bottom: 1px
   function cardHTML(c, o) {
     o = o || {}; var su = T.suit(c), red = su >= 2, cls = 'cd' + (red ? ' red' : '') + (o.mini ? ' mini' : '') + (o.sel ? ' sel' : '') + (o.nw ? ' nw' : '') + (o.can ? ' can' : '') + (o.dim ? ' dim' : '') + (o.last ? ' last' : '') + (o.pop ? ' pop' : '') + (o.deal != null ? ' deal' : '');
     var inner = '<span class="rk">' + T.RN[T.rank(c)] + '</span><svg class="su"><use href="#s' + su + '"/></svg><svg class="bg"><use href="#s' + su + '"/></svg>', st = o.deal != null ? ' style="animation-delay:' + (o.deal * 45) + 'ms"' : '';
-    return o.btn ? '<button type="button" class="' + cls + '" data-c="' + c + '"' + st + ' aria-label="' + T.name(c) + '">' + inner + '</button>' : '<div class="' + cls + '"' + st + ' title="' + T.name(c) + '">' + inner + '</div>';
+    return o.btn ? '<button type="button" class="' + cls + '" data-c="' + c + '"' + st + ' aria-label="' + T.name(c) + '">' + inner + '</button>' : '<div class="' + cls + '" data-c="' + c + '"' + st + ' title="' + T.name(c) + '">' + inner + '</div>';
+  }
+  /* chuyển động: mỗi lá đổi vị trí thì bay từ chỗ cũ sang chỗ mới (lá mới bốc bay từ nọc, lá mới đánh bay từ ghế người đánh) */
+  var fxSize = '', reduceFx = false; try { reduceFx = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { }
+  function fxCapture() {
+    var r = {}, f = document.getElementById('felt'); if (!f) return null; Array.prototype.forEach.call(f.querySelectorAll('.cd[data-c]'), function (e) { var b = e.getBoundingClientRect(); if (b.width) r[e.dataset.c] = { l: b.left, t: b.top, w: b.width }; });
+    var st = f.querySelector('.stock'), sb = st && st.getBoundingClientRect();
+    return { r: r, stock: sb ? { l: sb.left, t: sb.top, w: sb.width } : null, size: window.innerWidth + 'x' + window.innerHeight + ':' + f.style.getPropertyValue('--cw'), n: Object.keys(r).length };
+  }
+  function fxPlay(prev) {
+    if (!prev || reduceFx || !Element.prototype.animate || !prev.n) return; var f = document.getElementById('felt'); if (prev.size !== window.innerWidth + 'x' + window.innerHeight + ':' + f.style.getPropertyValue('--cw')) return;
+    var k = 0, from = S && S.last ? S.last.from : -1, seat = from > 0 ? f.querySelector('.seat[data-i="' + from + '"] .av, .seat[data-i="' + from + '"]') : null, sb = seat && seat.getBoundingClientRect();
+    Array.prototype.forEach.call(f.querySelectorAll('.cd[data-c]'), function (e) {
+      if (k > 18 || e.classList.contains('deal')) return; var n = e.getBoundingClientRect(); if (!n.width) return; var o = prev.r[e.dataset.c];
+      if (!o) { if (e.closest('#me') && e.closest('.hand') && prev.stock) o = prev.stock; else if (sb && !e.closest('#me .hand')) o = { l: sb.left + sb.width / 2 - n.width / 2, t: sb.top + sb.height / 2 - n.height / 2, w: n.width }; else return; }
+      var dx = o.l - n.left, dy = o.t - n.top; if (Math.abs(dx) < 4 && Math.abs(dy) < 4) return;
+      e.animate([{ transform: 'translate(' + dx + 'px,' + dy + 'px) scale(' + (o.w / n.width) + ')', zIndex: 40 }, { transform: 'none', zIndex: 40 }], { duration: 430, delay: k++ * 22, easing: 'cubic-bezier(.22,.9,.3,1)', fill: 'backwards' });
+    });
   }
   function backs(n) { var h = '<div class="backs">'; for (var i = 0; i < n; i++) h += '<div class="cd mini back bk"></div>'; return h + '</div>'; }
   function grpHTML(cs, o) { o = o || {}; return '<div class="grp' + (o.eat ? ' eat' : '') + '">' + cs.map(function (c) { return cardHTML(c, o); }).join('') + '</div>'; }
@@ -767,11 +784,11 @@ table.t th, table.t td { padding: 5px 7px; text-align: right; border-bottom: 1px
     var me = S.pl[0], a = T.actor(S);
     sel = sel.filter(function (c) { return me.hand.indexOf(c) >= 0; }); if (!sel.length) { /* giữ chế độ chọn nhiều */ }
     if (!reveal()) { reconcile(); T.setPref(S, 0, arr.groups); }
-    fit();
+    var fxP = fxCapture(); fit();
     var sh2 = ''; for (var i = 1; i < S.n; i++) sh2 += seatHTML(i, a); $('seats').innerHTML = sh2;
     $('mid').innerHTML = midHTML(a); $('me').innerHTML = meHTML(a); $('me').className = 'me' + (a === 0 && !isOver() ? ' cur' : '');
     $('walN').textContent = fmt(me.coin);
-    fitHand(); bind(); overlay(); chotFx();
+    fitHand(); bind(); overlay(); chotFx(); fxPlay(fxP);
     var md = $('mid'), fl = $('felt'); fl.classList.remove('tight'); if (md.scrollHeight > md.clientHeight + 2) fl.classList.add('tight');
   }
   function fitHand() {

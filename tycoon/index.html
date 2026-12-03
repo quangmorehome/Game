@@ -299,6 +299,7 @@ body.app:not(.land):not(.learn) .hud .sfeed, body.app:not(.land):not(.learn) .hu
 .tqs { display: flex; flex-wrap: wrap; gap: 6px; }
 .tq { min-width: 46px; min-height: 42px; padding: 4px 10px; border-radius: 10px; border: 0; background: var(--panel); color: var(--ink); font-weight: 700; font-size: .95rem; cursor: pointer; } .tq.on { background: var(--accent); color: #fff; } .tq[disabled] { opacity: .35; }
 .tev { border-radius: 14px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; } .tev.ok { background: color-mix(in srgb, var(--good) 20%, var(--panel2)); } .tev.no { background: color-mix(in srgb, #d64545 20%, var(--panel2)); } .tev.wait { background: var(--panel2); }
+.tneed { font-size: .9rem; line-height: 1.4; padding: 8px 10px; border-radius: 10px; background: rgba(255,255,255,.06); border-left: 4px solid var(--good); } .tneed.no { border-left-color: #d64545; } .tneed b { font-size: 1rem; }
 .tevh { font-weight: 800; font-size: 1.05rem; } .tact { display: flex; gap: 8px; flex-wrap: wrap; } .tact .btn { min-height: 44px; }
 .trsend { min-height: 52px; font-size: 1.05rem; flex: 1; }
 /* ---- xúc xắc giữa bàn ---- */
@@ -1001,9 +1002,11 @@ var Art = (function () {
     if (!S) return; var bd = $('bd'), sc = $('scene'), wrap = $('bdw'), zoom = wrap.classList.contains('zoom'), v = VW[view] || VW.tilt, i; if (document.body.classList.contains('app') && !document.body.classList.contains('land') && mode !== 'learn' && view !== 'flat') v = view === 'dia' ? { rx: 46, rz: 45, d: 2.0 } : { rx: 38, rz: 0, d: 1.9 };
     var isApp = document.body.classList.contains('app'), isLand = document.body.classList.contains('land'), learnM = mode === 'learn', fw = wrap.clientWidth || 640, sideRes = (isApp && isLand && !learnM) ? Math.max(118, Math.min(170, fw * 0.12)) : 0;
     var avail = Math.max(300, fw - 2 * sideRes), Sw = zoom ? Math.max(avail, 760) : avail; if (isApp && wrap.clientHeight < 50 && (lrTry = (lrTry || 0) + 1) < 25) { setTimeout(layout3d, 150); return; } lrTry = 0;
-    var u = mkProj(v, 1, 0, 0), th = v.d ? 0.03 : 0, xs = [], ys = [];
-    [[-0.5, -0.5], [0.5, -0.5], [0.5, 0.5], [-0.5, 0.5]].forEach(function (c) { [0, -th].forEach(function (z) { var q = u.p(c[0], c[1], z); xs.push(q.X); ys.push(q.Y); }); });
-    var minX = Math.min.apply(0, xs), maxX = Math.max.apply(0, xs), minY = Math.min.apply(0, ys), maxY = Math.max.apply(0, ys), head = v.d ? 0.1 : 0.02;
+    var th = v.d ? 0.03 : 0, xs = [], ys = [], u, minX, maxX, minY, maxY, head = v.d ? 0.1 : 0.02;
+    function measure() { u = mkProj(v, 1, 0, 0); xs = []; ys = []; [[-0.5, -0.5], [0.5, -0.5], [0.5, 0.5], [-0.5, 0.5]].forEach(function (c) { [0, -th].forEach(function (z) { var q = u.p(c[0], c[1], z); xs.push(q.X); ys.push(q.Y); }); }); minX = Math.min.apply(0, xs); maxX = Math.max.apply(0, xs); minY = Math.min.apply(0, ys); maxY = Math.max.apply(0, ys); }
+    measure();
+    /* khung dọc (iPad/điện thoại đứng): giảm độ nghiêng để bàn cờ lấp đầy khung thay vì chừa khoảng trống */
+    if (isApp && !isLand && !learnM && view !== 'flat' && v.d && !zoom) { var aH = Math.max(180, wrap.clientHeight - 6), rx0 = v.rx; while (v.rx > 14) { var Wt = (Sw - 16) / (maxX - minX); if ((maxY - minY + head) * Wt >= aH * 0.96) break; v = { rx: v.rx - 2, rz: v.rz, d: v.d }; measure(); } if (v.rx < 14) v.rx = 14; }
     var W = (Sw - 16) / (maxX - minX), H = (maxY - minY + head) * W;
     if (document.body.classList.contains('app')) { var availH = Math.max(180, wrap.clientHeight - 6); if (H > availH) W *= availH / H; } else if (!zoom && window.innerWidth > 900) { var maxH = Math.max(460, window.innerHeight - 190); if (H > maxH) { W *= maxH / H; } }
     H = (maxY - minY + head) * W;
@@ -1218,13 +1221,16 @@ var Art = (function () {
     var ev = T.botEval(S, o), c = o.give.m - o.get.m, vals = function (a) { return a.map(function (z) { return B[z.q].n + ' ≈ ' + z.v + 'tr'; }).join(', ') || 'không gì'; };
     var h = '<div class="tev ' + (ev.ok ? 'ok' : 'no') + '"><div class="tevh">' + (ev.ok ? '✅ ' + to.n + ' sẽ ĐỒNG Ý' : '❌ ' + to.n + ' sẽ TỪ CHỐI') + '</div>';
     h += '<div class="small">Máy nhận: ' + vals(ev.gi) + (o.give.m > o.get.m ? ' + ' + (o.give.m - o.get.m) + 'tr' : '') + ' = <b>' + ev.recv + 'tr</b>. Máy đưa: ' + vals(ev.ge) + (o.get.m > o.give.m ? ' + ' + (o.get.m - o.give.m) + 'tr' : '') + ' = <b>' + ev.give + 'tr</b>' + (ev.lv >= 1 && ev.ge.some(function (z) { return z.v > B[z.q].p * 1.6; }) ? ' (máy coi ô giúp bạn đủ bộ là rất quý)' : '') + '.</div><div class="tact">';
+    var need = ev.need, thr = need > 0 ? 'Máy đồng ý khi bạn <b>đưa thêm tối thiểu ' + need + 'tr</b> tiền mặt' : need < 0 ? 'Máy đồng ý kể cả khi bạn <b>nhận thêm tối đa ' + (-need) + 'tr</b> tiền mặt' : 'Máy đồng ý khi hai bên <b>không cần bù tiền</b>';
+    h += '<div class="tneed ' + (ev.ok ? 'ok' : 'no') + '"><div>' + thr + (ev.lv === 2 ? ' <span class="muted">(chế độ khó: máy đòi lời ≥ 8%)</span>' : ev.lv === 0 ? '' : '') + '.</div><div>Bạn đang đề nghị: <b>' + (c > 0 ? 'đưa thêm ' + c + 'tr' : c < 0 ? 'nhận thêm ' + (-c) + 'tr' : 'không bù tiền') + '</b>.</div></div>';
     if (!ev.ok) {
       var me = S.pl[o.from], fixed = false;
-      if (ev.need > c && ev.need <= me.m && ev.botCash + 0 >= 0) { h += '<button type="button" class="btn primary" data-fix="cash" data-v="' + ev.need + '">Bù thêm: đưa ' + ev.need + 'tr</button>'; fixed = true; }
+      if (need > c && need <= me.m && need > 0) { h += '<button type="button" class="btn primary" data-fix="ask" data-v="' + need + '">Sửa thành: đưa thêm ' + need + 'tr</button>'; fixed = true; }
+      else if (need <= 0 && c < need && -need <= to.m) { h += '<button type="button" class="btn primary" data-fix="ask" data-v="' + need + '">Sửa thành: chỉ nhận ' + (-need) + 'tr</button>'; fixed = true; }
       var best = null, i; for (i = 0; i < 40; i++) if (T.tradable(S, o.from, i) && o.give.p.indexOf(i) < 0) { var o2 = { from: o.from, to: o.to, give: { p: o.give.p.concat([i]), m: o.give.m }, get: { p: o.get.p, m: o.get.m } }; if (T.tradeOK(S, o2) && T.botEval(S, o2).ok && (!best || B[i].p < B[best].p)) best = i; }
       if (best !== null) { h += '<button type="button" class="btn" data-fix="prop" data-v="' + best + '">Thêm ' + B[best].n + ' (' + B[best].p + 'tr) thì máy đồng ý</button>'; fixed = true; }
       if (!fixed) h += '<div class="small">Máy đánh giá thấp đề nghị này và bạn không bù nổi. Thử bớt ô bạn muốn nhận, hoặc thêm ô khác từ bạn.</div>';
-    } else if (c - Math.max(ev.need, -to.m) >= 10) { var ask = Math.max(ev.need, -to.m); h += '<button type="button" class="btn" data-fix="ask" data-v="' + ask + '">Đòi thêm ' + (c - ask) + 'tr (máy vẫn đồng ý)</button>'; }
+    } else if (c - Math.max(ev.need, -to.m) >= 10) { var ask = Math.max(ev.need, -to.m); h += '<button type="button" class="btn" data-fix="ask" data-v="' + ask + '">Bớt cho đủ: ' + (ask > 0 ? 'đưa ' + ask + 'tr' : ask < 0 ? 'nhận ' + (-ask) + 'tr' : 'không bù tiền') + ' (máy vẫn đồng ý)</button>'; }
     return h + '</div></div>';
   }
   function renderTrade() {
