@@ -73,3 +73,7 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 - Binh xập xám: bảng xếp bài nổi cỡ lớn (iPad/iPhone/ngang), chốt xong lá bay về bàn chính; khay xếp sẵn bộ mạnh nhất trước; thông báo mậu binh; so từng chi kèm tiền từng chi, thông báo bắt sập/sập liên đới rồi tính xì; chạm ô trống để đặt lá.
 - Tá lả: lá bài bay về vị trí khi bốc, đánh, ăn, xếp.
 - Cờ vua & Cờ tướng: nhấc–kéo–thả quân (vẫn bấm hai lần được). Logo thẻ Cờ vua ngoài trang chủ vẽ lại 3D.
+
+## v26
+- Binh xập xám: luật tính tiền – mỗi chi thua = 1 chi; bắt sập 1 nhà 3×2=6 chi, 2 nhà 3×3=9 chi mỗi nhà, 3 nhà 3×4=12 chi mỗi nhà (áp dụng luôn, không phụ thuộc tuỳ chọn xì; xì tính riêng). Thưởng bộ đặc biệt vẫn giữ.
+- Binh xập xám: sau khi chốt, bài của cả 4 nhà xếp chồng nhỏ trên bàn chung để lật từng chi; ba nút đổi chi gộp thành một nút xoay "⟳ Đổi chi".

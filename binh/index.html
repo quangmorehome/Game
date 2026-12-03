@@ -172,7 +172,7 @@ table.t th, table.t td { padding: 5px 7px; text-align: right; border-bottom: 1px
 .seat:not(.rd) .st { animation: pls 1.3s ease-in-out infinite; } @keyframes pls { 50% { opacity: .55; } }
 .seat.rd .st { background: #ffd666; color: #2a1d00; }
 .seat.rd { border-color: rgba(255,214,102,.5); }
-.felt.tight .b3, .felt.short .b3 { display: none; }
+.felt.short .b3 { display: none; } .felt.short .mstk .b3 { display: flex; }
 
 .mid { grid-area: mid; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-align: center; min-height: 0; padding: 0 8px; }
 .pill { display: inline-flex; align-items: center; gap: 8px; background: rgba(0,0,0,.34); border-radius: 999px; padding: 4px 14px; font-weight: 800; font-size: .86rem; box-shadow: 0 4px 12px rgba(0,0,0,.3); }
@@ -386,6 +386,21 @@ nav button, .btn.sm, .wal { white-space: nowrap; }
 .felt.arr .me.arrL { grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: "amid id acts" "board board board"; align-items: center; }
 .felt.arr .me.arrL .acts { flex-direction: row; } .felt.arr .me.arrL .acts .btn { min-height: 44px; max-width: 200px; padding: 6px 14px; font-size: .95rem; }
 .felt.arr .me.arrL .amid { justify-content: flex-start; } .felt.arr .me.arrL .amid .al { flex: 1 1 200px; }
+
+/* bài xếp chồng nhỏ như Zing: các lá và các hàng chồng lên nhau */
+.b3 .br .cd.mini + .cd.mini { margin-left: calc(var(--mw) * -.3); }
+.b3 .br + .br { margin-top: calc(var(--mw) * -.6); }
+.b3 .br { position: relative; align-items: center; }
+.b3 .br.up { z-index: 1; } .b3 .br + .br { z-index: 2; } .b3 .br + .br + .br { z-index: 3; }
+.b3 { gap: 0; }
+.mstk { align-self: center; justify-self: center; display: flex; justify-content: center; background: none; --mw2: calc(var(--mw) * 1.5); }
+.mstk .cd.mini { width: var(--mw2); } .mstk .br .cd.mini + .cd.mini { margin-left: calc(var(--mw2) * -.3); } .mstk .br + .br { margin-top: calc(var(--mw2) * -.6); }
+.mstk .br.now .cd { box-shadow: 0 0 0 2px #ffd666, 0 2px 8px rgba(0,0,0,.5); }
+.felt.short .mstk { --mw2: calc(var(--mw) * 1.1); }
+
+.felt:not(.arr) .msh .ctl { display: none; }
+.b3 .rb { position: static; align-self: center; margin-left: 5px; flex: none; }
+.felt.narrow:not(.rbon) .b3 .rb { display: none; } .felt.narrow:not(.rbon) .mstk .rb { display: inline-block; }
 </style>
 </head>
 <body>
@@ -669,14 +684,14 @@ nav button, .btn.sm, .wal { white-space: nowrap; }
       for (k = 0; k < 3; k++) { if (A.e[k].pow > B.e[k].pow) { ch[k] = A.v[k]; wins++; } else if (A.e[k].pow < B.e[k].pow) { ch[k] = -B.v[k]; loses++; } }
       if (wins === 3) setPair(i, j, ch, 2, true, true); else if (loses === 3) setPair(j, i, ch.map(function (x) { return -x; }), 2, true, true); else setPair(i, j, ch, 1, false, false);
     }
-    /* luật ngoài đời (s.xi): mỗi con xì (Át) = 4 chi, so số xì từng cặp; nhân sập theo số nhà bị sập (1 nhà ×2, 2 nhà ×3, 3 nhà ×4) */
+    /* mỗi chi thua = 1 chi; bắt sập N nhà thì nhân (N+1): 1 nhà 3×2=6 chi, 2 nhà 3×3=9 chi/nhà, 3 nhà 3×4=12 chi/nhà. Xì (tuỳ chọn s.xi): mỗi con xì = 4 chi, so số xì từng cặp */
     var ac = s.pl.map(function (p) { return p.hand.filter(function (c) { return c % 13 === 0; }).length; }), aceNet = ac.map(function () { return 0; });
-    if (s.xi) {
+    {
       var nsw = [], q;
       for (i = 0; i < n; i++) { var c0 = 0; for (j = 0; j < n; j++) if (hamD[i][j]) c0++; nsw.push(c0); }
       for (i = 0; i < n; i++) for (j = i + 1; j < n; j++) {
         var A2 = info[i], B2 = info[j]; if (A2.sp || B2.sp) continue;
-        var base = plain[i][j][0] + plain[i][j][1] + plain[i][j][2], aD = 4 * (ac[i] - ac[j]), sw = hamD[i][j] ? i : hamD[j][i] ? j : -1, tot, mu = 1;
+        var base = plain[i][j][0] + plain[i][j][1] + plain[i][j][2], aD = (s.xi ? 4 : 0) * (ac[i] - ac[j]), sw = hamD[i][j] ? i : hamD[j][i] ? j : -1, tot, mu = 1;
         if (sw < 0) tot = base + aD;
         else { mu = nsw[sw] + 1; var sg = sw === i ? 1 : -1, aW = aD * sg; tot = (base * sg * mu + (aW > 0 ? aW * mu : aW)) * sg; }
         d[i][j] = tot; d[j][i] = -tot; aceNet[i] += aD; aceNet[j] -= aD;
@@ -685,7 +700,6 @@ nav button, .btn.sm, .wal { white-space: nowrap; }
     /* sập làng: thắng sạch (ba chi) cả ba đối thủ */
     var lang = [];
     for (i = 0; i < n; i++) { var all = n >= 3 && !info[i].sp; for (j = 0; j < n && all; j++) if (j !== i && !ham[i][j]) all = false; lang.push(all); }
-    if (!s.xi) for (i = 0; i < n; i++) if (lang[i]) for (j = 0; j < n; j++) if (j !== i) { d[i][j] *= 2; d[j][i] *= 2; }
     var chi = [], chiNet = [], tags = [];
     for (i = 0; i < n; i++) {
       var tot = 0, cn = [0, 0, 0], tg = [];
@@ -793,9 +807,9 @@ nav button, .btn.sm, .wal { white-space: nowrap; }
     o = o || {}; var su = B.suit(c), red = su >= 2, cls = 'cd' + (red ? ' red' : '') + (o.mini ? ' mini' : '') + (o.sel ? ' sel' : '') + (o.dim ? ' dim' : '') + (o.i != null && glowMap[c] ? ' gl g' + glowMap[c] : '') + (o.deal != null ? ' deal' : '');
     var inner = '<span class="rk">' + B.RN[B.rank(c)] + '</span><svg class="su"><use href="#s' + su + '"/></svg><svg class="bg"><use href="#s' + su + '"/></svg>', st = o.deal != null ? ' style="animation-delay:' + (o.deal * 40) + 'ms"' : '';
     if (o.i != null) return '<button type="button" class="' + cls + '" data-i="' + o.i + '" data-c="' + c + '"' + st + ' aria-label="' + B.name(c) + '">' + inner + '</button>';
-    return '<div class="' + cls + '"' + st + ' title="' + B.name(c) + '">' + inner + '</div>';
+    return '<div class="' + cls + '"' + (o.dc ? ' data-c="' + c + '"' : '') + st + ' title="' + B.name(c) + '">' + inner + '</div>';
   }
-  function miniRow(cs) { return cs.map(function (c) { return cardHTML(c, { mini: true }); }).join(''); }
+  function miniRow(cs, dc) { return cs.map(function (c) { return cardHTML(c, { mini: true, dc: dc }); }).join(''); }
   function wsave() { lsSet('bx.wallet', wallet); }
 
   /* ===== trạng thái bàn của người chơi ===== */
@@ -834,7 +848,7 @@ nav button, .btn.sm, .wal { white-space: nowrap; }
     hand.forEach(function (c) { if (c === c0) return; var f = fl[c], t = stt[B.rank(c)]; if (f && t) g[c] = 'fs'; else if (f) g[c] = 'f'; else if (t) g[c] = 's'; });
     return g;
   }
-  var CIR = [[0, 3], [3, 8], [8, 13]];
+  var CIR = [[0, 3], [3, 8], [8, 13]], ROT = [[1, 2, 'Giữa↔Cuối'], [0, 1, 'Đầu↔Giữa'], [0, 2, 'Đầu↔Cuối']], rotI = 0;
   function swapChi(a, b) {
     if (!canEdit()) return;
     var A = CIR[a], Bb = CIR[b], n = Math.min(A[1] - A[0], Bb[1] - Bb[0]), k, t;
@@ -960,7 +974,7 @@ nav button, .btn.sm, .wal { white-space: nowrap; }
     for (w = 0; w < S.n; w++) {
       var vic = []; for (j = 0; j < S.n; j++) if (j !== w && R.ham && R.ham[w][j]) vic.push(j); if (!vic.length) continue;
       var lang = R.lang[w], hc = vic.length;
-      out.push({ k: 'sap', t: lang ? 'SẬP LÀNG' : hc > 1 ? 'SẬP LIÊN ĐỚI' : 'BẮT SẬP', s: nmOf(w) + ' bắt sập ' + vic.map(nmOf).join(', '), x: S.xi ? 'Tiền sập nhân ×' + (hc + 1) : 'Mỗi nhà bị sập tính gấp đôi' + (lang ? ', sập làng gấp đôi nữa' : '') });
+      out.push({ k: 'sap', t: lang ? 'SẬP LÀNG' : hc > 1 ? 'SẬP LIÊN ĐỚI' : 'BẮT SẬP', s: nmOf(w) + ' bắt sập ' + vic.map(nmOf).join(', '), x: 'Tính ×' + (hc + 1) + ': 3 chi thành ' + 3 * (hc + 1) + ' chi mỗi nhà' });
     }
     if (S.xi && R.aceNet && R.aceNet.some(function (x) { return x; })) out.push({ k: 'xi', t: 'TÍNH XÌ', s: S.pl.map(function (p, i) { return nmOf(i) + ' ' + R.ace[i] + ' xì'; }).join(' · '), x: S.pl.map(function (p, i) { return R.aceNet[i] ? nmOf(i) + ' ' + (R.aceNet[i] > 0 ? '+' : '') + R.aceNet[i] + ' chi' : ''; }).filter(Boolean).join(' · ') });
     return out;
@@ -1017,6 +1031,17 @@ nav button, .btn.sm, .wal { white-space: nowrap; }
     });
     return h + '</div>';
   }
+  /* bàn chính: bài của mình cũng xếp chồng nhỏ lại như các nhà khác */
+  function meStack() {
+    var p = me(), over = S.phase === 'roundover', R = S.res, spR = R && R.sp.some(Boolean), rc = revCount(), h = '<div class="board mstk lock"><div class="b3">';
+    CN.forEach(function (n, ci) {
+      var now = over && rv && rv.step === ci && rv.step < 3 && !rv.sp, up = !over || ci < rc;
+      h += '<div class="br up' + (now ? ' fresh now' : '') + '">' + miniRow(p.arr[CK[ci]], true);
+      if (over && ci < rc && !spR) { var nt = R.chiNet[0][ci]; h += '<em class="rb ' + (nt > 0 ? 'good' : nt < 0 ? 'bad' : '') + '">' + (nt > 0 ? '+' : nt < 0 ? '−' : '') + (nt ? fmt(Math.abs(nt) * S.bet) : '0') + '</em>'; }
+      h += '</div>';
+    });
+    return h + '</div></div>';
+  }
   function statusChip(i) {
     var p = S.pl[i], over = S.phase === 'roundover', R = S.res;
     if (over) { if (rv && rv.step >= 3) { var c = R.chi[i]; return '<div class="st res ' + (c > 0 ? 'win' : c < 0 ? 'lose' : '') + '">' + (c > 0 ? '+' : '') + c + ' chi' + (R.tags[i].length ? ' · ' + R.tags[i][0].replace('Mậu binh: ', '') : '') + '</div>'; } return '<div class="st">Đang so…</div>'; }
@@ -1056,9 +1081,9 @@ nav button, .btn.sm, .wal { white-space: nowrap; }
     h += '<div class="ctl"><div class="seg" role="group" aria-label="Cách xếp"><button type="button" data-am="auto" aria-pressed="' + (am === 'auto') + '"' + (ed ? '' : ' disabled') + '>Tự động</button><button type="button" data-am="manual" aria-pressed="' + (am === 'manual') + '"' + (ed ? '' : ' disabled') + '>Thủ công</button></div><button class="tl" type="button" id="bRaw"' + (ed ? '' : ' disabled') + '>Bài gốc</button></div></div>';
     normTray(); glowMap = calcGlow();
     var tr = '';
-    if (S.phase === 'arrange' && !p.ready) { tr = '<div class="tray' + (tray.length ? '' : ' done') + '"><div class="th"><span class="tt">' + (tray.length ? tray.length + ' lá chưa xếp · chạm lá rồi chạm chi' : 'Đã xếp đủ 13 lá') + '</span>' + '<span class="swp"><button class="tl" type="button" id="bSw12"' + (ed ? '' : ' disabled') + ' title="Đổi chỗ chi giữa và chi cuối">⇅ Giữa↔Cuối</button><button class="tl" type="button" id="bSw01"' + (ed ? '' : ' disabled') + ' title="Đổi 3 lá chi đầu với 3 lá đầu của chi giữa">⇅ Đầu↔Giữa</button><button class="tl' + (opts.glow ? ' on' : '') + '" type="button" id="bGlow" aria-pressed="' + (!!opts.glow) + '" title="Sáng các lá cùng thùng hoặc sảnh với lá đang chạm">✨ Sáng bài</button></span>' + (tray.length > 1 ? '<button type="button" class="tl" id="bSort">Sắp lá</button>' : '') + '</div><div class="ts">'; tray.forEach(function (c, k) { tr += cardHTML(c, { i: 13 + k, sel: sel === 13 + k }); }); tr += '</div></div>'; }
+    if (S.phase === 'arrange' && !p.ready) { tr = '<div class="tray' + (tray.length ? '' : ' done') + '"><div class="th"><span class="tt">' + (tray.length ? tray.length + ' lá chưa xếp · chạm lá rồi chạm chi' : 'Đã xếp đủ 13 lá') + '</span>' + '<span class="swp"><button class="tl rot" type="button" id="bRot"' + (ed ? '' : ' disabled') + ' title="Xoay đổi chỗ các chi (bấm liên tục để đi hết các kiểu)">⟳ Đổi chi · ' + ROT[rotI % 3][2] + '</button><button class="tl' + (opts.glow ? ' on' : '') + '" type="button" id="bGlow" aria-pressed="' + (!!opts.glow) + '" title="Sáng các lá cùng thùng hoặc sảnh với lá đang chạm">✨ Sáng bài</button></span>' + (tray.length > 1 ? '<button type="button" class="tl" id="bSort">Sắp lá</button>' : '') + '</div><div class="ts">'; tray.forEach(function (c, k) { tr += cardHTML(c, { i: 13 + k, sel: sel === 13 + k }); }); tr += '</div></div>'; }
     var sl = full() && S.phase === 'arrange' && !p.ready ? B.slang(arrOf()) : '', tagH = sl ? '<div class="slang" title="Tên gọi ngoài đời">' + sl + '</div>' : '';
-    h += '<div class="board' + (ed ? '' : ' lock') + (Object.keys(glowMap).length ? ' glowing' : '') + '">' + chiHTML(0) + chiHTML(1) + chiHTML(2) + tagH + tr + '</div>';
+    if (!arrOn()) h += meStack(); else h += '<div class="board' + (ed ? '' : ' lock') + (Object.keys(glowMap).length ? ' glowing' : '') + '">' + chiHTML(0) + chiHTML(1) + chiHTML(2) + tagH + tr + '</div>';
     h += '<div class="acts">';
     if (S.phase === 'roundover') {
       if (!rv || rv.step < 3) h += '<div class="wait">Đang so bài…</div>';
@@ -1087,7 +1112,7 @@ nav button, .btn.sm, .wal { white-space: nowrap; }
     var f = $('felt'), W = f.clientWidth, H = f.clientHeight, n = S ? S.n : 4, nb = n - 1, pad = 24;
     shortH = H < 430; var kind = shortH ? 'short' : 'narrow', r = null;
     function mkNarrow(tight) {
-      var av = shortH ? 30 : 38, mw = Math.max(12, Math.min(!shortH && H >= 700 ? 40 : 22, ((W - 24) / nb - (W >= 600 && H >= 700 ? 78 : 30)) / (W >= 600 && H >= 700 ? 5.4 : 5.6))), seatsH;
+      var av = shortH ? 30 : 38, mw = Math.max(12, Math.min(!shortH && H >= 700 ? 54 : 26, ((W - 24) / nb - (W >= 600 && H >= 700 ? 70 : 26)) / 4.3)), seatsH;
       if (shortH) seatsH = 16 + av + 10; else seatsH = 12 + av + 38 + 6 + 24 + (tight ? 0 : 3 * (mw * 1.4 + 3) + 8);
       var mid = shortH ? 26 : 56, extra = shortH ? 0 : 40 + 58 + 8, availH = H - pad - seatsH - mid - extra - 12, oh = shortH ? 18 : 29, cwH = (availH - 3 * oh - 12 - (shortH ? 0 : 44)) / (shortH ? 4.2 : 5.3);
       var sideL = shortH ? 0 : 0, sideR = shortH ? 130 : 0, bw = W - pad - sideL - sideR - 30 - 16, cwW = bw / 5.5;
@@ -1122,7 +1147,7 @@ nav button, .btn.sm, .wal { white-space: nowrap; }
     Array.prototype.forEach.call(m.querySelectorAll('.board .chi[data-ci]'), function (c) { c.addEventListener('click', function (e) { var em = e.target.closest('.cd.empty'); if ((e.target.closest('.cd') && !em) || sel < 0) return; moveCard(sel, em ? +em.dataset.i : 200 + (+c.dataset.ci)); }); });
     var tz = m.querySelector('.board .tray'); if (tz) tz.addEventListener('click', function (e) { if (e.target.closest('.cd') || sel < 0 || sel >= 13) return; moveCard(sel, 99); });
     if ((x = $('bSort'))) x.onclick = sortTray;
-    if ((x = $('bSw12'))) x.onclick = function () { swapChi(1, 2); }; if ((x = $('bSw01'))) x.onclick = function () { swapChi(0, 1); }; if ((x = $('bGlow'))) x.onclick = function () { opts.glow = opts.glow ? 0 : 1; lsSet('bx.opts', opts); render(); };
+    if ((x = $('bRot'))) x.onclick = function () { var r = ROT[rotI % 3]; rotI++; swapChi(r[0], r[1]); }; if ((x = $('bGlow'))) x.onclick = function () { opts.glow = opts.glow ? 0 : 1; lsSet('bx.opts', opts); render(); };
     if ((x = $('bRaw'))) x.onclick = resetRaw; if ((x = $('bAlt'))) x.onclick = nextAlt; if ((x = $('bSo'))) x.onclick = function () { doSubmit(false); }; if ((x = $('bBao'))) x.onclick = function () { doSubmit(true); };
     if ((x = $('bNext'))) x.onclick = nextRound; if ((x = $('bDet'))) x.onclick = function () { detOn = true; render(); }; if ((x = $('bRefill'))) x.onclick = refill;
   }
@@ -1205,7 +1230,7 @@ nav button, .btn.sm, .wal { white-space: nowrap; }
     } else if (menuTab === 'log') {
       h += '<div class="logb">' + (S ? S.log.slice(0, 40).map(function (x) { return '<div>' + x + '</div>'; }).join('') : '') + '</div>';
     } else {
-      h += '<ol class="small" style="margin:0;padding-left:20px"><li>Mỗi người nhận <b>13 lá</b>, xếp thành 3 chi: <b>chi đầu 3 lá</b>, <b>chi giữa 5 lá</b>, <b>chi cuối 5 lá</b>. Có đồng hồ đếm ngược (hết giờ máy tự xếp).</li><li>Chi cuối phải mạnh nhất, rồi đến chi giữa, chi đầu yếu nhất. Xếp sai thứ tự là <b>binh lủng</b>: thua cả 3 chi với mọi người.</li><li>Sau khi mọi người xếp xong, bài được lật <b>từng chi</b>: chi đầu, chi giữa, chi cuối. Mỗi chi thắng được cộng 1 chi (hoặc nhiều hơn nếu có thưởng), thua bị trừ tương ứng.</li><li>Thưởng: chi đầu xám cô ×3; chi giữa cù lũ ×2, tứ quý ×8, thùng phá sảnh ×10; chi cuối tứ quý ×4, thùng phá sảnh ×5.</li><li><b>Sập hầm</b>: thắng cả 3 chi một đối thủ thì tính gấp đôi. <b>Sập làng</b>: sập hầm cả 3 đối thủ thì nhân đôi lần nữa.</li><li><b>Mậu binh</b> (bài đặc biệt) thắng ngay mọi bài thường: Rồng cuốn ×36, Sảnh rồng ×24, 13 lá cùng màu ×18, 12 lá cùng màu ×12, Lục phé bôn / 3 sảnh / 3 thùng ×6.</li><li><b>Tính xì (luật ngoài đời)</b>: mỗi con xì (Át) trên tay đáng 4 chi. Hai người so số xì: ai ít xì hơn trả 4 chi cho mỗi con xì chênh lệch (4 người mỗi người 1 xì thì hòa). Nhân sập: sập 1 nhà ×2, sập 2 nhà ×3, sập 3 nhà ×4 (cộng cả tiền xì và thưởng trước khi nhân). Ví dụ cầm đủ 4 xì, xếp tứ quý Át chi cuối, sập một nhà: (16 xì + 4 tứ quý + 1 + 1) × 2 = 44 chi. Tắt ở phần Tùy chọn để chơi cách cơ bản.</li><li>Xu thắng thua = số chi × mức cược.</li><li><b>Tên gọi ngoài đời</b> (đếm chi 1 là chi cuối, chi 2 giữa, chi 3 đầu): <b>Tàng hình</b> = chi 2 và 3 đều mậu thầu; <b>Thủ</b> = chi 2 thú, chi 3 mậu thầu; <b>Ba đao</b> = chi 2 thú, chi 3 đôi; <b>Chọt chọt</b> = chi 2 và chi 3 đều đôi; <b>Ba vịt bắn</b> = đôi cả ba chi; <b>Tứ phé quỳ</b> = thú chi 1, thú chi 2, mậu thầu chi 3; <b>Tứ phé bắn</b> = thú chi 1, đôi chi 2, đôi chi 3; <b>Ba phé quỳ</b> = thú chi 1, đôi chi 2, mậu thầu chi 3. Nếu chi 1 là sảnh, cù, thùng… thì gọi kèm tên đó, ví dụ <b>sảnh thủ</b>, <b>cù ba đao</b>, <b>thùng tàng hình</b>.</li></ol>';
+      h += '<ol class="small" style="margin:0;padding-left:20px"><li>Mỗi người nhận <b>13 lá</b>, xếp thành 3 chi: <b>chi đầu 3 lá</b>, <b>chi giữa 5 lá</b>, <b>chi cuối 5 lá</b>. Có đồng hồ đếm ngược (hết giờ máy tự xếp).</li><li>Chi cuối phải mạnh nhất, rồi đến chi giữa, chi đầu yếu nhất. Xếp sai thứ tự là <b>binh lủng</b>: thua cả 3 chi với mọi người.</li><li>Sau khi mọi người xếp xong, bài được lật <b>từng chi</b>: chi đầu, chi giữa, chi cuối. Mỗi chi thắng được cộng 1 chi (hoặc nhiều hơn nếu có thưởng), thua bị trừ tương ứng.</li><li>Thưởng: chi đầu xám cô ×3; chi giữa cù lũ ×2, tứ quý ×8, thùng phá sảnh ×10; chi cuối tứ quý ×4, thùng phá sảnh ×5.</li><li><b>Sập hầm</b>: thắng cả 3 chi một đối thủ. Mỗi chi thua tính 1 chi (chưa tính thưởng), nên sập một nhà thua 3 chi × 2 = 6 chi. Sập 2 nhà thì nhân 3: mỗi nhà thua 9 chi. Sập cả 3 nhà (<b>sập làng</b>) thì nhân 4: mỗi nhà thua 12 chi. Xì tính riêng theo Tùy chọn.</li><li><b>Mậu binh</b> (bài đặc biệt) thắng ngay mọi bài thường: Rồng cuốn ×36, Sảnh rồng ×24, 13 lá cùng màu ×18, 12 lá cùng màu ×12, Lục phé bôn / 3 sảnh / 3 thùng ×6.</li><li><b>Tính xì (luật ngoài đời)</b>: mỗi con xì (Át) trên tay đáng 4 chi. Hai người so số xì: ai ít xì hơn trả 4 chi cho mỗi con xì chênh lệch (4 người mỗi người 1 xì thì hòa). Nhân sập: sập 1 nhà ×2, sập 2 nhà ×3, sập 3 nhà ×4 (áp dụng cho chi thắng; tiền xì của bên sập cũng nhân). Ví dụ cầm đủ 4 xì, xếp tứ quý Át chi cuối, sập một nhà: (16 xì + 4 tứ quý + 1 + 1) × 2 = 44 chi. Tắt ở phần Tùy chọn để chơi cách cơ bản.</li><li>Xu thắng thua = số chi × mức cược.</li><li><b>Tên gọi ngoài đời</b> (đếm chi 1 là chi cuối, chi 2 giữa, chi 3 đầu): <b>Tàng hình</b> = chi 2 và 3 đều mậu thầu; <b>Thủ</b> = chi 2 thú, chi 3 mậu thầu; <b>Ba đao</b> = chi 2 thú, chi 3 đôi; <b>Chọt chọt</b> = chi 2 và chi 3 đều đôi; <b>Ba vịt bắn</b> = đôi cả ba chi; <b>Tứ phé quỳ</b> = thú chi 1, thú chi 2, mậu thầu chi 3; <b>Tứ phé bắn</b> = thú chi 1, đôi chi 2, đôi chi 3; <b>Ba phé quỳ</b> = thú chi 1, đôi chi 2, mậu thầu chi 3. Nếu chi 1 là sảnh, cù, thùng… thì gọi kèm tên đó, ví dụ <b>sảnh thủ</b>, <b>cù ba đao</b>, <b>thùng tàng hình</b>.</li></ol>';
     }
     el.innerHTML = h;
     var ob = $('oBots'); if (ob) ob.onchange = function () { pendOpts.bots = +ob.value; }; var ol = $('oLv'); if (ol) ol.onchange = function () { pendOpts.lv = +ol.value; };
