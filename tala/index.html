@@ -453,7 +453,7 @@ table.t th, table.t td { padding: 5px 7px; text-align: right; border-bottom: 1px
     log(s, 'Ván ' + s.round + ': ' + s.pl[s.dealer].n + ' làm nhà cái, đánh trước.');
   }
   function prev(s, i) { return (i + s.n - 1) % s.n; }
-  function eligibleEat(s) { return s.phase === 'draw' && s.pl[s.cur].ate < MAX_EAT && s.last && s.last.from === prev(s, s.cur) && s.pl[s.last.from].eaten.indexOf(s.last.card) < 0; }
+  function eligibleEat(s) { return s.phase === 'draw' && (s.pl[s.cur].ate || 0) < MAX_EAT && s.last && s.last.from === prev(s, s.cur) && s.pl[s.last.from].eaten.indexOf(s.last.card) < 0; }
   function eatOpts(s) { return eligibleEat(s) ? eatOptions(s.pl[s.cur].hand, s.last.card) : []; }
   function draw(s) {
     if (s.phase !== 'draw') return false; var p = s.pl[s.cur];
@@ -462,7 +462,7 @@ table.t th, table.t td { padding: 5px 7px; text-align: right; border-bottom: 1px
   }
   function eat(s, k) {
     var opts = eatOpts(s), o = opts[k || 0]; if (!o) return false; var p = s.pl[s.cur], c = s.last.card;
-    s.pl[s.last.from].eaten.push(c); p.ate++; p.ateFrom[s.last.from] = (p.ateFrom[s.last.from] || 0) + 1; if (s.last.chot) { s.chotEat = { by: s.cur, from: s.last.from }; log(s, '🔔 ' + p.n + ' ĂN CHỐT của ' + s.pl[s.last.from].n + '!'); } p.hand = sortCards(o.rest); p.melds.push(o.meld); s.drawn = c; s.phase = 'discard'; log(s, p.n + ' ăn ' + name(c) + ' tạo phỏm: ' + o.meld.map(name).join(', ') + '.'); if (!p.hand.length) uFinish(s, s.cur); return true;
+    s.pl[s.last.from].eaten.push(c); p.ate = (p.ate || 0) + 1; p.ateFrom = p.ateFrom || {}; p.ateFrom[s.last.from] = (p.ateFrom[s.last.from] || 0) + 1; if (s.last.chot) { s.chotEat = { by: s.cur, from: s.last.from }; log(s, '🔔 ' + p.n + ' ĂN CHỐT của ' + s.pl[s.last.from].n + '!'); } p.hand = sortCards(o.rest); p.melds.push(o.meld); s.drawn = c; s.phase = 'discard'; log(s, p.n + ' ăn ' + name(c) + ' tạo phỏm: ' + o.meld.map(name).join(', ') + '.'); if (!p.hand.length) uFinish(s, s.cur); return true;
   }
   function discard(s, c) {
     if (s.phase !== 'discard') return false; var p = s.pl[s.cur], i = p.hand.indexOf(c); if (i < 0) return false;
@@ -950,7 +950,7 @@ table.t th, table.t td { padding: 5px 7px; text-align: right; border-bottom: 1px
     document.body.classList.toggle('app', m === 'play'); $('play').hidden = m === 'learn'; $('p-learn').hidden = m !== 'learn'; $('wal').hidden = $('bMenu').hidden = m === 'learn';
     if (m === 'learn') { loadLesson(); return; }
     var sv = lsGet('td.save2', null);
-    if (sv && sv.v === 2 && sv.s && sv.s.pl && sv.opts && sv.s.phase !== 'matchover' && sv.s.pl.length === sv.opts.bots + 1) { S = sv.s; Object.keys(sv.opts).forEach(function (k) { opts[k] = sv.opts[k]; }); if (sv.arr) arr = sv.arr; requestAnimationFrame(function () { render(); next(); }); }
+    if (sv && sv.v === 2 && sv.s && sv.s.pl && sv.opts && sv.s.phase !== 'matchover' && sv.s.pl.length === sv.opts.bots + 1) { S = sv.s; S.pl.forEach(function (q) { q.ate = q.ate || 0; q.ateFrom = q.ateFrom || {}; q.eaten = q.eaten || []; q.disc = q.disc || []; q.melds = q.melds || []; }); Object.keys(sv.opts).forEach(function (k) { opts[k] = sv.opts[k]; }); if (sv.arr) arr = sv.arr; requestAnimationFrame(function () { render(); next(); }); }
     else requestAnimationFrame(newMatch);
   }
   Array.prototype.forEach.call(document.querySelectorAll('nav button'), function (b) { b.onclick = function () { setMode(b.dataset.tab); }; });
