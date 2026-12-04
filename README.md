@@ -100,3 +100,6 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 
 ## v32
 - Game mới: Line 98 (bàn 9×9, 7 màu, ăn từ 5 bóng, xem trước 3 bóng, đi lại, kỷ lục, lưu ván dở).
+
+## v33
+- Game mới: Poker Texas Hold'em đấu 1–3 máy (3 mức khó), mù, theo/tố/tất tay, pot phụ, tiền đồng, 5 mức cược.
