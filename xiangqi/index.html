@@ -96,6 +96,7 @@ select { background: var(--panel2); border: 0; border-radius: 10px; padding: 8px
     <nav role="tablist" aria-label="Chọn chế độ">
       <button role="tab" data-tab="play" aria-selected="true">Đấu máy</button>
       <button role="tab" data-tab="two" aria-selected="false">2 người</button>
+      <button role="tab" data-tab="online" aria-selected="false">🌐 Online</button>
       <button role="tab" data-tab="learn" aria-selected="false">Học cờ</button>
     </nav>
   </div>
@@ -566,6 +567,8 @@ select { background: var(--panel2); border: 0; border-radius: 10px; padding: 8px
 })(typeof self !== 'undefined' ? self : this);
 
 </script>
+<script src="../net/net.js"></script>
+<script src="../net/room.js"></script>
 <script>
 (function () {
   'use strict';
@@ -706,7 +709,8 @@ select { background: var(--panel2); border: 0; border-radius: 10px; padding: 8px
   /* ============ ván cờ ============ */
   var view = new BoardView($('board'), onSquare);
   var variant = lsGet('xq.var', 'std'); if (variant !== 'dark') variant = 'std';
-  var mode = 'play';              // play | two | learn
+  var mode = 'play';              // play | two | learn | online
+  var onSide = 0, onNames = ['', ''];
   var G = null;                   // trạng thái ván
   var sel = -1, targets = [], hint = null, thinking = false;
   var levelSel = $('level');
@@ -718,7 +722,7 @@ select { background: var(--panel2); border: 0; border-radius: 10px; padding: 8px
     var dark = variant === 'dark', hv = dark ? XQ.newHidden() : null, pos = dark ? hv.pos : XQ.fromFEN(XQ.START_FEN);
     G = { pos: pos, moves: [], notes: [], fens: [], counts: {}, noCap: 0, result: null, caps: [], mode: mode, dark: dark, init: hv ? hv.init : null };
     G.counts[XQ.toFEN(pos)] = 1;
-    view.flip = mode === 'play' ? (+$('mySide').value === -1) : false;
+    view.flip = mode === 'online' ? onSide < 0 : mode === 'play' ? (+$('mySide').value === -1) : false;
     $('banner').hidden = true;
     refresh();
     maybeAI();
@@ -775,11 +779,11 @@ select { background: var(--panel2); border: 0; border-radius: 10px; padding: 8px
     else if (r.type === 'nocap') { t = 'Hòa'; sub = '120 nước không ăn quân.'; }
     else {
       var winner = -r.loser, wn = winner > 0 ? 'Đỏ' : 'Đen';
-      t = mode === 'play' ? (winner === me ? 'Bạn thắng!' : 'Máy thắng') : wn + ' thắng!';
+      t = mode === 'online' ? (winner === onSide ? 'Bạn thắng!' : 'Đối thủ thắng') : mode === 'play' ? (winner === me ? 'Bạn thắng!' : 'Máy thắng') : wn + ' thắng!';
       sub = r.type === 'mate' ? 'Chiếu bí.' : 'Hết nước đi (bị vây).';
     }
-    b.innerHTML = '<b>' + t + '</b><div class="small" style="margin:4px 0 10px;opacity:.85">' + sub + '</div><button class="btn primary sm" id="bnNew">Ván mới</button>';
-    b.hidden = false; $('bnNew').onclick = function () { newGame(); };
+    b.innerHTML = '<b>' + t + '</b><div class="small" style="margin:4px 0 10px;opacity:.85">' + sub + '</div>' + (mode === 'online' && !Room.host() ? '<div class="small">Chờ chủ phòng mở ván mới…</div>' : '<button class="btn primary sm" id="bnNew">Ván mới</button>') + '';
+    b.hidden = false; if ($('bnNew')) $('bnNew').onclick = function () { if (mode === 'online') Room.restart(); else newGame(); };
   }
   function maybeAI() {
     if (G.result || mode !== 'play' || G.pos.side !== aiSide()) { thinking = false; setStatus(); return; }
@@ -794,7 +798,7 @@ select { background: var(--panel2); border: 0; border-radius: 10px; padding: 8px
     var st = $('status'), pos = G.pos, side = pos.side, nm = side > 0 ? 'Đỏ' : 'Đen', chk = !G.result && XQ.inCheck(pos, side);
     st.className = 'status' + (chk ? ' chk' : '');
     if (G.result) { st.textContent = 'Ván cờ đã kết thúc'; return; }
-    var who = mode === 'play' ? (side === aiSide() ? 'Máy (' + nm + ')' : 'Bạn (' + nm + ')') : 'Lượt ' + nm;
+    var who = mode === 'online' ? (side === onSide ? 'Bạn (' + nm + ')' : (onNames[side > 0 ? 0 : 1] || 'Đối thủ') + ' (' + nm + ')') : mode === 'play' ? (side === aiSide() ? 'Máy (' + nm + ')' : 'Bạn (' + nm + ')') : 'Lượt ' + nm;
     st.innerHTML = '<span class="dot" style="background:' + (side > 0 ? '#c4262e' : '#222;border:1px solid #888') + '"></span>' + who + (thinking ? ' đang nghĩ…' : ' đi') + (chk ? ' · CHIẾU TƯỚNG!' : '');
   }
   function refresh() {
@@ -826,14 +830,15 @@ select { background: var(--panel2); border: 0; border-radius: 10px; padding: 8px
     if (!G || G.result || thinking) return;
     var pos = G.pos, side = pos.side;
     if (mode === 'play' && side === aiSide()) return;
+    if (mode === 'online' && side !== onSide) return;
     var v = pos.b[sq];
-    if (sel >= 0 && targets.indexOf(sq) >= 0) { applyMove(sel | (sq << 7)); return; }
+    if (sel >= 0 && targets.indexOf(sq) >= 0) { var mo = sel | (sq << 7); applyMove(mo); if (mode === 'online') Room.send({ t: 'mv', m: mo }); return; }
     if (v && (v > 0) === (side > 0)) { sel = sq; targets = XQ.legalFrom(pos, sq).map(function (m) { return m >> 7; }); hint = null; beep(700, 0.05); }
     else { sel = -1; targets = []; }
     refresh();
   }
 
-  $('bNew').onclick = function () { newGame(); };
+  $('bNew').onclick = function () { if (mode === 'online') { if (Room.host()) Room.restart(); } else newGame(); };
   $('bFlip').onclick = function () { view.flip = !view.flip; refresh(); };
   $('bUndo').onclick = function () {
     if (!G || !G.moves.length) return;
@@ -1040,9 +1045,10 @@ select { background: var(--panel2); border: 0; border-radius: 10px; padding: 8px
     Array.prototype.forEach.call(document.querySelectorAll('nav button'), function (b) { b.setAttribute('aria-selected', b.dataset.tab === m ? 'true' : 'false'); });
     $('p-game').hidden = m === 'learn'; $('p-learn').hidden = m !== 'learn'; $('varBar').hidden = m === 'learn';
     $('optAI').hidden = m !== 'play'; $('optAuto').hidden = m !== 'two';
-    $('bHint').hidden = false;
+    $('bHint').hidden = m === 'online'; $('bUndo').hidden = m === 'online'; $('bNew').hidden = m === 'online' && !Room.host(); if (m === 'online') $('varBar').hidden = true;
     cancelThink(); thinking = false; sel = -1; targets = []; hint = null; $('banner').hidden = true;
     if (m === 'learn') { openLesson(lessonIdx); }
+    else if (m === 'online') { }
     else {
       var sv = lsGet('xq.save.' + m, null), ok = false;
       if (sv && sv.moves && sv.moves.length) { // khôi phục ván dang dở
@@ -1057,8 +1063,14 @@ select { background: var(--panel2); border: 0; border-radius: 10px; padding: 8px
       if (!ok) newGame();
     }
   }
-  Array.prototype.forEach.call(document.querySelectorAll('nav button'), function (b) { b.onclick = function () { setMode(b.dataset.tab); }; });
+  Array.prototype.forEach.call(document.querySelectorAll('nav button'), function (b) { b.onclick = function () { if (b.dataset.tab === 'online') { Room.show(); return; } if (mode === 'online' && Room.ol) Room.leave(); setMode(b.dataset.tab); }; });
   var start = lsGet('xq.tab', 'play'); if (['play', 'two', 'learn'].indexOf(start) < 0) start = 'play';
+  Room.init({
+    app: 'xiangqi', title: 'Cờ tướng',
+    onStart: function (i) { onSide = i.first ? 1 : -1; onNames = [i.names[i.first ? i.seat : 1 - i.seat], i.names[i.first ? 1 - i.seat : i.seat]]; variant = 'std'; syncVar(); setMode('online'); newGame(); $('bNew').hidden = !Room.host(); $('varBar').hidden = true; },
+    onMsg: function (m) { if (m.t === 'mv' && mode === 'online' && G && !G.result && G.pos.side !== onSide && XQ.legalFrom(G.pos, m.m & 127).indexOf(m.m) >= 0) applyMove(m.m); },
+    onLeave: function () { if (mode === 'online') setMode('play'); }
+  });
   var hh = (location.hash || '').replace('#', ''); if (['play', 'two', 'learn'].indexOf(hh) >= 0) start = hh;
   setMode(start);
   window.__xq = { XQ: XQ, get G() { return G; }, setMode: setMode, view: view, onSquare: onSquare, get puz() { return puz; }, LESSONS: LESSONS, OPENINGS: OPENINGS };

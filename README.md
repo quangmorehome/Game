@@ -107,3 +107,7 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 ## v34 – Chơi online (Cờ tỷ phú)
 - Tab "🌐 Online": tạo phòng → gửi link `?room=MÃ`; chủ phòng giữ ván, người vào gửi thao tác; chỗ trống do máy chơi; rớt mạng → máy chơi thay, vào lại cùng tên sẽ nhận lại ghế.
 - Mạng: `net/net.js` + Trystero (WebRTC, `net/trystero.min.js`, giấy phép trong `net/TRYSTERO-LICENSE.txt`), signaling qua Nostr/MQTT công cộng, không cần máy chủ riêng. Thử cục bộ: thêm `?net=bc`.
+
+## v35 – Chơi online: Cờ caro, Cờ vua, Cờ tướng
+- Tab "🌐 Online" ở mỗi game: tạo phòng, gửi link `?room=MÃ`, 2 người (chủ phòng + người vào). Chủ phòng chọn đi trước/sau/ngẫu nhiên; ván mới đổi bên. Lớp phòng dùng chung: `net/room.js` (trên `net/net.js`).
+- Cờ tướng online chỉ có biến thể chuẩn (không có cờ úp). Không có đi lại/gợi ý trong ván online.

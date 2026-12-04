@@ -108,6 +108,7 @@ select { background: var(--panel2); border: 0; border-radius: 10px; padding: 8px
     <nav role="tablist" aria-label="Chọn chế độ">
       <button role="tab" data-tab="play" aria-selected="true">Đấu máy</button>
       <button role="tab" data-tab="two" aria-selected="false">2 người</button>
+      <button role="tab" data-tab="online" aria-selected="false">🌐 Online</button>
       <button role="tab" data-tab="learn" aria-selected="false">Học cờ</button>
     </nav>
   </div>
@@ -420,6 +421,8 @@ select { background: var(--panel2); border: 0; border-radius: 10px; padding: 8px
 })(typeof self !== 'undefined' ? self : this);
 
 </script>
+<script src="../net/net.js"></script>
+<script src="../net/room.js"></script>
 <script>
 (function () {
   'use strict';
@@ -510,7 +513,7 @@ select { background: var(--panel2); border: 0; border-radius: 10px; padding: 8px
   function cancelThink() { jobId++; pending = {}; }
 
   /* ---- ván cờ ---- */
-  var mode = 'play', G = null, thinking = false;
+  var mode = 'play', G = null, thinking = false, onSide = 0, onNames = ['', ''];
   var levelSel = $('level'); X.LEVELS.forEach(function (L) { var o = document.createElement('option'); o.value = L.id; o.textContent = L.name; levelSel.appendChild(o); });
   levelSel.value = lsGet('ch.level', 2); $('mySide').value = lsGet('ch.side', 1);
   function aiSide() { return mode === 'play' ? -(+$('mySide').value) : 0; }
@@ -528,14 +531,14 @@ select { background: var(--panel2); border: 0; border-radius: 10px; padding: 8px
     else if (g.keys[k] >= 3) g.result = { type: 'rep', winner: 0 };
   }
   function setView() {
-    V.pos = G.pos; V.canSelect = function () { return !G.result && !thinking && !(mode === 'play' && G.pos.side === aiSide()); };
-    V.onMove = function (m) { play(m); };
+    V.pos = G.pos; V.canSelect = function () { return !G.result && !thinking && !(mode === 'play' && G.pos.side === aiSide()) && !(mode === 'online' && G.pos.side !== onSide); };
+    V.onMove = function (m) { play(m); if (mode === 'online') Room.send({ t: 'mv', s: G.moves[G.moves.length - 1] }); };
     var n = G.moves.length; V.last = n ? (function () { var m = G.pos.stack[n - 1].m; return [X.mf(m), X.mt(m)]; })() : null;
   }
   function newGame(moves) {
     cancelThink(); thinking = false; V.hint = null; V.sel = -1; V.moves = []; $('hintTxt').textContent = ''; $('banner').hidden = true;
     G = build(moves || []);
-    if (!moves) V.flip = mode === 'play' && +$('mySide').value < 0;
+    if (!moves) V.flip = mode === 'online' ? onSide < 0 : mode === 'play' && +$('mySide').value < 0;
     refresh(); if (G.result) showResult(); else maybeAI();
   }
   function play(m) {
@@ -551,9 +554,9 @@ select { background: var(--panel2); border: 0; border-radius: 10px; padding: 8px
   var REASON = { mate: 'Chiếu bí.', stalemate: 'Hết nước đi nhưng không bị chiếu (pat).', insufficient: 'Không đủ quân để chiếu bí.', fifty: 'Luật 50 nước: 50 nước không bắt quân, không đi tốt.', rep: 'Lặp lại thế cờ 3 lần.' };
   function showResult() {
     var r = G.result, me = +$('mySide').value, t, b = $('banner');
-    if (!r.winner) t = 'Hòa'; else t = mode === 'play' ? (r.winner === me ? 'Bạn thắng!' : 'Máy thắng') : (r.winner === 1 ? 'Trắng' : 'Đen') + ' thắng!';
-    b.innerHTML = '<b>' + t + '</b><div class="small" style="margin:4px 0 10px;opacity:.85">' + REASON[r.type] + '</div><button class="btn primary sm" id="bnNew">Ván mới</button>';
-    b.hidden = false; $('bnNew').onclick = function () { newGame(); };
+    if (!r.winner) t = 'Hòa'; else t = mode === 'online' ? (r.winner === onSide ? 'Bạn thắng!' : 'Đối thủ thắng') : mode === 'play' ? (r.winner === me ? 'Bạn thắng!' : 'Máy thắng') : (r.winner === 1 ? 'Trắng' : 'Đen') + ' thắng!';
+    b.innerHTML = '<b>' + t + '</b><div class="small" style="margin:4px 0 10px;opacity:.85">' + REASON[r.type] + '</div>' + (mode === 'online' && !Room.host() ? '<div class="small">Chờ chủ phòng mở ván mới…</div>' : '<button class="btn primary sm" id="bnNew">Ván mới</button>') + '';
+    b.hidden = false; if ($('bnNew')) $('bnNew').onclick = function () { if (mode === 'online') Room.restart(); else newGame(); };
   }
   function maybeAI() {
     if (G.result || mode !== 'play' || G.pos.side !== aiSide()) { thinking = false; setStatus(); return; }
@@ -565,7 +568,7 @@ select { background: var(--panel2); border: 0; border-radius: 10px; padding: 8px
   function setStatus() {
     var st = $('status'); if (!G) return;
     if (G.result) { st.textContent = 'Ván cờ đã kết thúc'; return; }
-    var side = G.pos.side, nm = side > 0 ? 'Trắng' : 'Đen', who = mode === 'play' ? (side === aiSide() ? 'Máy (' + nm + ')' : 'Bạn (' + nm + ')') : 'Lượt ' + nm;
+    var side = G.pos.side, nm = side > 0 ? 'Trắng' : 'Đen', who = mode === 'online' ? (side === onSide ? 'Bạn (' + nm + ')' : (onNames[side > 0 ? 0 : 1] || 'Đối thủ') + ' (' + nm + ')') : mode === 'play' ? (side === aiSide() ? 'Máy (' + nm + ')' : 'Bạn (' + nm + ')') : 'Lượt ' + nm;
     st.innerHTML = '<span class="dot" style="background:' + (side > 0 ? '#f8f4e6' : '#2b2b30') + '"></span>' + who + (thinking ? ' đang nghĩ…' : ' đi') + (X.inCheck(G.pos, side) ? ' <span class="bad">· Đang bị chiếu!</span>' : '');
   }
   function material() {
@@ -585,7 +588,7 @@ select { background: var(--panel2); border: 0; border-radius: 10px; padding: 8px
     $('statLine').textContent = mode === 'play' ? 'Thành tích mức "' + X.LEVELS[+levelSel.value].name + '": thắng ' + x.w + ', thua ' + x.l + ', hòa ' + x.d + '.' : '';
     lsSet('ch.save.' + mode, { moves: G.moves, side: $('mySide').value, level: levelSel.value });
   }
-  $('bNew').onclick = function () { newGame(); };
+  $('bNew').onclick = function () { if (mode === 'online') { if (Room.host()) Room.restart(); } else newGame(); };
   $('bUndo').onclick = function () {
     if (!G || !G.moves.length) return; cancelThink(); thinking = false; $('banner').hidden = true; V.hint = null;
     var mv = G.moves.slice(); do { mv.pop(); } while (mv.length && mode === 'play' && ((mv.length % 2 === 0) ? 1 : -1) === aiSide());
@@ -710,9 +713,10 @@ select { background: var(--panel2); border: 0; border-radius: 10px; padding: 8px
     mode = m; lsSet('ch.tab', m);
     Array.prototype.forEach.call(document.querySelectorAll('nav button'), function (b) { b.setAttribute('aria-selected', b.dataset.tab === m ? 'true' : 'false'); });
     $('p-game').hidden = m === 'learn'; $('p-learn').hidden = m !== 'learn';
-    $('optAI').hidden = m !== 'play'; $('bHint').hidden = false;
+    $('optAI').hidden = m !== 'play'; $('bHint').hidden = m === 'online'; $('bUndo').hidden = m === 'online'; $('bNew').hidden = m === 'online' && !Room.host();
     cancelThink(); thinking = false; V.hint = null; V.marks = []; V.locked = false; $('banner').hidden = true;
     if (m === 'learn') { loadLesson(); return; }
+    if (m === 'online') return;
     var sv = lsGet('ch.save.' + m, null), ok = false;
     if (sv && sv.moves && sv.moves.length) {
       try {
@@ -723,8 +727,14 @@ select { background: var(--panel2); border: 0; border-radius: 10px; padding: 8px
     }
     if (!ok) newGame();
   }
-  Array.prototype.forEach.call(document.querySelectorAll('nav button'), function (b) { b.onclick = function () { setMode(b.dataset.tab); }; });
+  Array.prototype.forEach.call(document.querySelectorAll('nav button'), function (b) { b.onclick = function () { if (b.dataset.tab === 'online') { Room.show(); return; } if (mode === 'online' && Room.ol) Room.leave(); setMode(b.dataset.tab); }; });
   var start = lsGet('ch.tab', 'play'); if (['play', 'two', 'learn'].indexOf(start) < 0) start = 'play';
+  Room.init({
+    app: 'chess', title: 'Cờ vua',
+    onStart: function (i) { onSide = i.first ? 1 : -1; onNames = [i.names[i.first ? i.seat : 1 - i.seat], i.names[i.first ? 1 - i.seat : i.seat]]; setMode('online'); newGame(); $('bNew').hidden = !Room.host(); },
+    onMsg: function (m) { if (m.t === 'mv' && mode === 'online' && G && !G.result && G.pos.side !== onSide) { var mm = X.parseMove(G.pos, m.s); if (mm >= 0) play(mm); } },
+    onLeave: function () { if (mode === 'online') setMode('play'); }
+  });
   var hh = (location.hash || '').replace('#', ''); if (['play', 'two', 'learn'].indexOf(hh) >= 0) start = hh;
   setMode(start);
   window.__ch = { X: X, get G() { return G; }, get V() { return V; }, setMode: setMode, clickSq: clickSq, get puz() { return puz; }, LESSONS: LESSONS, OPENINGS: OPENINGS, PUZ: PUZ, newGame: newGame };

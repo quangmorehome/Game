@@ -118,6 +118,7 @@ body { padding-block: max(8px, env(safe-area-inset-top, 0px)) max(8px, env(safe-
     <nav role="tablist" aria-label="Chọn chế độ">
       <button role="tab" data-tab="play" aria-selected="true">Đấu máy</button>
       <button role="tab" data-tab="two" aria-selected="false">2 người</button>
+      <button role="tab" data-tab="online" aria-selected="false">🌐 Online</button>
       <button role="tab" data-tab="learn" aria-selected="false">Học cờ</button>
     </nav>
   </div>
@@ -387,6 +388,8 @@ body { padding-block: max(8px, env(safe-area-inset-top, 0px)) max(8px, env(safe-
 })(typeof self !== 'undefined' ? self : this);
 
 </script>
+<script src="../net/net.js"></script>
+<script src="../net/room.js"></script>
 <script>
 (function () {
   'use strict';
@@ -612,7 +615,7 @@ body { padding-block: max(8px, env(safe-area-inset-top, 0px)) max(8px, env(safe-
   function cancelThink() { jobId++; pending = {}; }
 
   /* ---- ván cờ ---- */
-  var mode = 'play', G = null, thinking = false, hintCell = -1;
+  var mode = 'play', G = null, thinking = false, hintCell = -1, onSide = 0, onNames = ['', ''];
   var levelSel = $('level'); C.LEVELS.forEach(function (L) { var o = document.createElement('option'); o.value = L.id; o.textContent = L.name; levelSel.appendChild(o); });
   levelSel.value = lsGet('cr.level', 2); $('mySide').value = lsGet('cr.side', 1); $('rule').value = lsGet('cr.rule', 'vn');
   function rule() { return $('rule').value; }
@@ -638,9 +641,9 @@ body { padding-block: max(8px, env(safe-area-inset-top, 0px)) max(8px, env(safe-
   }
   function showResult() {
     var r = G.result, me = +$('mySide').value, t, b = $('banner');
-    if (!r.winner) t = 'Hòa (bàn đã kín)'; else t = mode === 'play' ? (r.winner === me ? 'Bạn thắng!' : 'Máy thắng') : (r.winner === 1 ? 'X' : 'O') + ' thắng!';
-    b.innerHTML = '<b>' + t + '</b><div class="small" style="margin:4px 0 10px;opacity:.85">' + (r.winner ? '5 quân liền hàng.' : '') + '</div><button class="btn primary sm" id="bnNew">Ván mới</button>';
-    b.hidden = false; $('bnNew').onclick = newGame;
+    if (!r.winner) t = 'Hòa (bàn đã kín)'; else t = mode === 'online' ? (r.winner === onSide ? 'Bạn thắng!' : 'Đối thủ thắng') : mode === 'play' ? (r.winner === me ? 'Bạn thắng!' : 'Máy thắng') : (r.winner === 1 ? 'X' : 'O') + ' thắng!';
+    b.innerHTML = '<b>' + t + '</b><div class="small" style="margin:4px 0 10px;opacity:.85">' + (r.winner ? '5 quân liền hàng.' : '') + '</div>' + (mode === 'online' && !Room.host() ? '<div class="small">Chờ chủ phòng mở ván mới…</div>' : '<button class="btn primary sm" id="bnNew">Ván mới</button>') + '';
+    b.hidden = false; if ($('bnNew')) $('bnNew').onclick = function () { if (mode === 'online') Room.restart(); else newGame(); };
   }
   function maybeAI() {
     if (G.result || mode !== 'play' || G.p !== aiSide()) { thinking = false; setStatus(); return; }
@@ -652,7 +655,7 @@ body { padding-block: max(8px, env(safe-area-inset-top, 0px)) max(8px, env(safe-
   function setStatus() {
     var st = $('status'); if (!G) return;
     if (G.result) { st.textContent = 'Ván cờ đã kết thúc'; return; }
-    var nm = G.p === 1 ? 'X' : 'O', who = mode === 'play' ? (G.p === aiSide() ? 'Máy (' + nm + ')' : 'Bạn (' + nm + ')') : 'Lượt ' + nm;
+    var nm = G.p === 1 ? 'X' : 'O', who = mode === 'online' ? (G.p === onSide ? 'Bạn (' + nm + ')' : (onNames[onSide === 1 ? 1 : 0] || 'Đối thủ') + ' (' + nm + ')') : mode === 'play' ? (G.p === aiSide() ? 'Máy (' + nm + ')' : 'Bạn (' + nm + ')') : 'Lượt ' + nm;
     st.innerHTML = '<span class="dot" style="background:' + (G.p === 1 ? '#d6403a' : '#2b6cdf') + '"></span>' + who + (thinking ? ' đang nghĩ…' : ' đi');
   }
   function refresh() {
@@ -667,10 +670,11 @@ body { padding-block: max(8px, env(safe-area-inset-top, 0px)) max(8px, env(safe-
     if (mode === 'learn') return learnCell(i);
     if (!G || G.result || thinking || G.b[i]) return;
     if (mode === 'play' && G.p === aiSide()) return;
+    if (mode === 'online') { if (G.p !== onSide) return; place(i); Room.send({ t: 'mv', i: i }); return; }
     place(i);
   }
   view.onCell = onCell;
-  $('bNew').onclick = newGame;
+  $('bNew').onclick = function () { if (mode === 'online') { if (Room.host()) Room.restart(); } else newGame(); };
   $('bUndo').onclick = function () {
     if (!G || !G.moves.length) return; cancelThink(); thinking = false; $('banner').hidden = true;
     do { var i = G.moves.pop(); G.b[i] = 0; G.p = -G.p; } while (G.moves.length && mode === 'play' && G.p === aiSide());
@@ -682,10 +686,10 @@ body { padding-block: max(8px, env(safe-area-inset-top, 0px)) max(8px, env(safe-
     think(G.b, G.p, rule(), C.LEVELS[4], function (r) { if (g !== G || r.move == null) return; hintCell = r.move; $('hintTxt').textContent = 'Gợi ý: đặt ở cột ' + lab(r.move % N) + ', hàng ' + lab((r.move / N) | 0) + '.'; refresh(); ensureVisible(r.move); });
   };
   var sz0 = String(lsGet('cr.size', '15')); $('size').value = SIZES.indexOf(sz0) >= 0 ? sz0 : '15';
-  $('size').onchange = function () { lsSet('cr.size', $('size').value); newGame(); };
+  $('size').onchange = function () { if (mode === 'online') return; lsSet('cr.size', $('size').value); newGame(); };
   levelSel.onchange = function () { lsSet('cr.level', +levelSel.value); refresh(); };
   $('mySide').onchange = function () { lsSet('cr.side', +$('mySide').value); newGame(); };
-  $('rule').onchange = function () { lsSet('cr.rule', rule()); if (mode === 'learn') loadLesson(); else newGame(); };
+  $('rule').onchange = function () { if (mode === 'online') return; lsSet('cr.rule', rule()); if (mode === 'learn') loadLesson(); else newGame(); };
   $('segStyle').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; style = b.dataset.v; lsSet('cr.style', style); mark(); if (mode === 'learn') loadLesson(true); else refresh(); });
   function mark() { Array.prototype.forEach.call($('segStyle').children, function (x) { x.setAttribute('aria-pressed', x.dataset.v === style ? 'true' : 'false'); }); } mark();
 
@@ -795,9 +799,10 @@ body { padding-block: max(8px, env(safe-area-inset-top, 0px)) max(8px, env(safe-
     mode = m; lsSet('cr.tab', m);
     Array.prototype.forEach.call(document.querySelectorAll('nav button'), function (b) { b.setAttribute('aria-selected', b.dataset.tab === m ? 'true' : 'false'); });
     $('p-game').hidden = m === 'learn'; $('p-learn').hidden = m !== 'learn';
-    $('optAI').hidden = m !== 'play'; $('bHint').hidden = false;
+    $('optAI').hidden = m !== 'play'; $('bHint').hidden = m === 'online'; $('bUndo').hidden = m === 'online'; $('bNew').hidden = m === 'online' && !Room.host();
     cancelThink(); thinking = false; hintCell = -1; $('banner').hidden = true;
     if (m === 'learn') { applySize('15'); G = null; loadLesson(); resetView(false); return; }
+    if (m === 'online') { return; }
     var sz1 = String(lsGet('cr.size', '15')); $('size').value = SIZES.indexOf(sz1) >= 0 ? sz1 : '15';
     var sv = lsGet('cr.save.' + m, null), ok = false;
     if (sv && sv.moves && sv.moves.length) {
@@ -811,8 +816,16 @@ body { padding-block: max(8px, env(safe-area-inset-top, 0px)) max(8px, env(safe-
     }
     if (!ok) newGame();
   }
-  Array.prototype.forEach.call(document.querySelectorAll('nav button'), function (b) { b.onclick = function () { setMode(b.dataset.tab); }; });
+  Array.prototype.forEach.call(document.querySelectorAll('nav button'), function (b) { b.onclick = function () { if (b.dataset.tab === 'online') { Room.show(); return; } if (mode === 'online' && Room.ol) Room.leave(); setMode(b.dataset.tab); }; });
   var start = lsGet('cr.tab', 'play'); if (['play', 'two', 'learn'].indexOf(start) < 0) start = 'play';
+  Room.init({
+    app: 'caro', title: 'Cờ caro',
+    getSettings: function () { return { size: $('size').value, rule: rule() }; },
+    onStart: function (i) { if (i.settings.size) $('size').value = i.settings.size; if (i.settings.rule) $('rule').value = i.settings.rule; onSide = i.first ? 1 : -1; onNames = i.seat === 0 ? i.names : i.names; onNames = [i.names[i.first ? i.seat : 1 - i.seat], i.names[i.first ? 1 - i.seat : i.seat]]; setMode('online'); newGame(); $('bNew').hidden = !Room.host(); },
+    onMsg: function (m) { if (m.t === 'mv' && mode === 'online' && G && !G.result && G.p !== onSide && m.i >= 0 && m.i < N * N && !G.b[m.i]) place(m.i); },
+    onLeave: function (was) { if (mode === 'online') setMode('play'); },
+    onGone: function () { thinking = false; }
+  });
   var hh = (location.hash || '').replace('#', ''); if (['play', 'two', 'learn'].indexOf(hh) >= 0) start = hh;
   setMode(start);
   window.__cr = { cam: cam, get VW() { return VW; }, get N() { return N; }, get size() { return curSize; }, cellAt: cellAt, resetView: resetView, C: C, get G() { return G; }, setMode: setMode, onCell: onCell, get puz() { return puz; }, LESSONS: LESSONS, parse: parse, get lb() { return lb; } };
