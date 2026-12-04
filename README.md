@@ -103,3 +103,7 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 
 ## v33
 - Game mới: Poker Texas Hold'em đấu 1–3 máy (3 mức khó), mù, theo/tố/tất tay, pot phụ, tiền đồng, 5 mức cược.
+
+## v34 – Chơi online (Cờ tỷ phú)
+- Tab "🌐 Online": tạo phòng → gửi link `?room=MÃ`; chủ phòng giữ ván, người vào gửi thao tác; chỗ trống do máy chơi; rớt mạng → máy chơi thay, vào lại cùng tên sẽ nhận lại ghế.
+- Mạng: `net/net.js` + Trystero (WebRTC, `net/trystero.min.js`, giấy phép trong `net/TRYSTERO-LICENSE.txt`), signaling qua Nostr/MQTT công cộng, không cần máy chủ riêng. Thử cục bộ: thêm `?net=bc`.

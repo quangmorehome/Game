@@ -362,8 +362,9 @@ body.app .actbar.cdempty { display: none !important; }
   body.app { padding-block: max(4px, env(safe-area-inset-top, 0px)) max(4px, env(safe-area-inset-bottom, 0px)); }
   body.app .top { flex-wrap: nowrap; gap: 6px; margin-bottom: 4px; align-items: center; }
   body.app .back, body.app .tbtns .btn { padding: 0; width: 38px; height: 38px; min-height: 38px; justify-content: center; font-size: 1.05rem; } body.app .back .bt, body.app .tbtns .bt { display: none; }
-  body.app nav { padding: 3px; border-radius: 14px; flex: 1 1 auto; justify-content: center; min-width: 0; } body.app nav button { padding: 7px 8px; font-size: .84rem; flex: 1 1 auto; }
+  body.app nav { padding: 3px; border-radius: 14px; flex: 1 1 auto; justify-content: center; min-width: 0; } body.app nav button { padding: 7px 5px; font-size: .78rem; flex: 1 1 auto; white-space: nowrap; }
   body.app .tbtns { flex-wrap: nowrap; flex: none; }
+  @media (max-width: 480px) { body.app .top { flex-wrap: wrap; } body.app nav { order: 9; flex: 1 0 100%; } body.app .tbtns { margin-left: auto; } }
   body.app .actbar .small { display: none; }
   body.app .actbar.below:not(:has(.btn)) { display: none; }
 }
@@ -390,7 +391,8 @@ body.app .actbar.cdempty { display: none !important; }
     <div class="brand"><a class="back" href="../" aria-label="Phòng game">←<span class="bt"> Phòng game</span></a><h1><span>Cờ tỷ phú</span></h1></div>
     <nav role="tablist" aria-label="Chọn chế độ">
       <button role="tab" data-tab="play" aria-selected="true">Đấu máy</button>
-      <button role="tab" data-tab="two" aria-selected="false">Nhiều người</button>
+      <button role="tab" data-tab="two" aria-selected="false">Cùng máy</button>
+      <button role="tab" data-tab="online" aria-selected="false">🌐 Online</button>
       <button role="tab" data-tab="learn" aria-selected="false">Học chơi</button>
     </nav>
     <div class="tbtns" id="tbtns"><button class="btn sm" id="bAssets" type="button" aria-label="Tài sản">🏠<span class="bt"> Tài sản</span></button><button class="btn sm" id="bTrade" type="button" aria-label="Trao đổi">⇄<span class="bt"> Trao đổi</span></button><button class="btn sm" id="bMenu" type="button" aria-label="Menu">☰<span class="bt"> Menu</span></button></div>
@@ -415,6 +417,7 @@ body.app .actbar.cdempty { display: none !important; }
 <div class="fw" id="sheet" hidden><div class="fwh"><span>🏠 Tài sản và nhật ký</span><button class="btn sm" id="sheetX" type="button">✕</button></div><div class="fwb"><div class="box stack" id="detail"></div><div class="box stack" id="logBox"><h3>Nhật ký</h3><div class="logb" id="logb"></div><div class="small muted" id="statLine"></div></div></div></div>
 <div class="box stack tr fw" id="trBox" hidden></div>
 <div class="fw" id="tileCard" hidden></div>
+<div class="ovl" id="olBox" hidden><div class="ovlc box stack" role="dialog" aria-label="Chơi online" id="olIn"></div></div>
 <div class="ovl" id="menu" hidden><div class="ovlc box stack" role="dialog" aria-label="Menu">
   <div class="row" style="justify-content:space-between"><h2>Menu</h2><button class="btn sm" id="menuX" type="button">Đóng</button></div>
   <div class="box stack"><h3>Giao diện</h3><div class="row"><div class="seg" id="viewSeg" role="group" aria-label="Góc nhìn bàn cờ"><button type="button" data-v="tilt">3D nghiêng</button><button type="button" data-v="dia">3D kim cương</button><button type="button" data-v="flat">Phẳng</button></div><label class="chk" id="lHint"><input type="checkbox" id="optHint"> Gợi ý ô sắp đến</label></div></div>
@@ -441,6 +444,7 @@ body.app .actbar.cdempty { display: none !important; }
   <details class="box" id="quick"><summary style="font-weight:700;cursor:pointer">Luật tóm tắt cho người mới</summary><ol class="small" style="margin:8px 0 0;padding-left:20px"><li>Chạm <b>xúc xắc giữa bàn</b> (hoặc phím Cách) để tung, quân của bạn đi theo tổng hai xúc xắc (theo chiều kim đồng hồ).</li><li>Đáp xuống đất chưa có chủ: <b>Mua</b> hoặc <b>Đấu giá</b>. Đất có chủ: bạn <b>trả tiền thuê</b> cho họ.</li><li>Gom đủ <b>cả bộ cùng màu</b> thì xây được nhà, tiền thuê tăng rất mạnh.</li><li>Hết tiền: <b>bán nhà / thế chấp</b> (chạm ô trong "Tài sản"). Không cứu được thì phá sản.</li><li>Tung <b>đôi</b> được tung tiếp; vào <b>tù</b> thì trả 50tr, dùng thẻ hoặc tung đôi để ra.</li><li>Chạm vào bất kỳ ô nào trên bàn để xem giá và bảng thuê. Xem thêm ở tab <b>Học chơi</b>.</li><li><b>Luật xây nhà</b> (chọn trong Menu trước khi bấm Ván mới): <i>Cơ bản</i> là đủ bộ màu thì xây tùy ý; <i>Đứng đất</i> là gom đủ bộ rồi phải đi tới và đứng trên một ô của bộ đó mới được xây 1 tầng ở ô ấy, mỗi lần đứng chỉ xây 1 tầng.</li></ol></details>
 
 </div></div>
+<script src="../net/net.js"></script>
 <script>
 /* Engine Cờ tỷ phú (bản đồ Việt Nam). Trạng thái là JSON thuần để lưu/khôi phục. Tiền tính bằng "triệu". */
 (function (root) {
@@ -753,9 +757,20 @@ body.app .actbar.cdempty { display: none !important; }
   function die(v, roll) { var map = { 0: [], 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] }[v], h = '<div class="die' + (roll ? ' roll' : '') + '">', k; for (k = 0; k < 9; k++) h += '<i class="' + (map.indexOf(k) >= 0 ? 'on' : '') + '"></i>'; return h + '</div>'; }
 
   /* ---- hành động ---- */
-  function humanActor() { return S && S.phase !== 'over' && S.pl[T.actor(S)].h && !busy; }
+  var ol = null, myI = 0, olPending = null, olTry = 0;
+  function isMe(p) { return mode !== 'online' ? !!p.h : S.pl.indexOf(p) === myI; }
+  function isGuest() { return mode === 'online' && ol && ol.role === 'guest'; }
+  function locked() { return mode === 'learn' || (mode === 'online' && !(ol && ol.started)); }
+  function recordIntent(fn) {
+    var real = T, rec = null;
+    T = new Proxy({}, { get: function (_, k) { return function () { rec = { f: k, a: [].slice.call(arguments, 1) }; return k === 'proposeTrade' ? 'ask' : true; }; } });
+    try { fn(); } finally { T = real; } return rec;
+  }
+  function humanActor() { return S && S.phase !== 'over' && isMe(S.pl[T.actor(S)]) && !busy; }
   function afterAct() { sync(); }
-  function act(fn, allowTr) { if (!S || busy || mode === 'learn') return; if (S.tr && !allowTr) return; var ln = S.logN || 0; var r = fn(); if (r === false) { render(); return; } if (rolled && rolledSince(ln)) startFx(sync); else afterAct(); }
+  function act(fn, allowTr) { if (!S || busy || locked()) return; if (S.tr && !allowTr) return;
+    if (isGuest()) { var rc = recordIntent(fn); rolled = false; if (rc) olSend({ t: 'act', f: rc.f, a: rc.a }); render(); return; }
+    var ln = S.logN || 0; var r = fn(); if (r === false) { render(); return; } if (mode === 'online') olPush(rolled); if (rolled && rolledSince(ln)) startFx(sync); else afterAct(); }
   function sync() { // hoạt ảnh quân cờ theo vị trí mới
     var moved = -1, i; for (i = 0; i < S.pl.length; i++) if (shown[i] !== S.pl[i].pos) moved = i;
     if (moved < 0) { finishRender(); return; }
@@ -764,21 +779,21 @@ body.app .actbar.cdempty { display: none !important; }
     busy = true; movingP = moved; render(true);
     (function stepAnim() { shown[moved] = (shown[moved] + 1) % 40; render(true); if (shown[moved] !== to) setTimeout(stepAnim, [150, 110, 60][opts.sp == null ? 1 : opts.sp]); else { busy = false; movingP = -1; finishRender(); } })();
   }
-  function finishRender() { render(); save(); if (S.phase === 'over') onOver(); next(); }
+  function finishRender() { render(); save(); if (S.phase === 'over') onOver(); if (olPending) { var pp = olPending; olPending = null; olApply(pp); return; } next(); }
   function next() {
-    clearTimeout(tm); if (!S || busy || S.phase === 'over' || mode === 'learn') return;
+    clearTimeout(tm); if (!S || busy || S.phase === 'over' || locked() || isGuest()) return;
     var a = T.actor(S); if (a < 0 || S.pl[a].h) return;
     tm = setTimeout(function () {
       if (busy || !S || S.phase === 'over') return;
       var ln = S.logN || 0, isRoll = S.phase === 'roll', ok = T.botStep(S); rolled = isRoll;
-      if (!ok) { render(); return; } if (isRoll && rolledSince(ln)) startFx(sync); else sync();
+      if (!ok) { render(); return; } if (mode === 'online') olPush(rolled); if (isRoll && rolledSince(ln)) startFx(sync); else sync();
     }, botDelay());
   }
   function onOver() {
     var b = $('banner'), w = S.winner, name = S.pl[w].n;
     if (!S.counted) { S.counted = true; if (mode === 'play') { var st = lsGet('ct.stats', {}), k = 'L' + opts.lv; st[k] = st[k] || { w: 0, l: 0 }; if (w === 0) st[k].w++; else st[k].l++; lsSet('ct.stats', st); } save(); }
-    b.innerHTML = '<b>' + (mode === 'play' ? (w === 0 ? 'Bạn thắng!' : name + ' thắng') : name + ' thắng!') + '</b><div class="small" style="margin:4px 0 10px;opacity:.85">Tài sản ròng: ' + fmt(T.netWorth(S, w)) + '</div><button class="btn primary sm" id="bnNew">Ván mới</button>';
-    b.hidden = false; $('bnNew').onclick = newGame; render();
+    b.innerHTML = '<b>' + (mode === 'play' || mode === 'online' ? (w === (mode === 'online' ? myI : 0) ? 'Bạn thắng!' : name + ' thắng') : name + ' thắng!') + '</b><div class="small" style="margin:4px 0 10px;opacity:.85">Tài sản ròng: ' + fmt(T.netWorth(S, w)) + '</div>' + (isGuest() ? '<div class="small">Chờ chủ phòng mở ván mới…</div>' : '<button class="btn primary sm" id="bnNew">Ván mới</button>');
+    b.hidden = false; if ($('bnNew')) $('bnNew').onclick = mode === 'online' ? olStart : newGame; render();
   }
 
   /* ---- vẽ ---- */
@@ -794,23 +809,23 @@ body.app .actbar.cdempty { display: none !important; }
     var st = lsGet('ct.stats', {}), x = st['L' + opts.lv] || { w: 0, l: 0 }; $('statLine').textContent = mode === 'play' ? 'Thành tích mức "' + LVN[opts.lv] + '": thắng ' + x.w + ', thua ' + x.l + '.' : '';
     if (S.phase !== 'over') $('banner').hidden = true;
   }
-  function viewer() { var a = S.pl[S.cur]; if (a.h) return S.cur; for (var i = 0; i < S.pl.length; i++) if (S.pl[i].h && !S.pl[i].out) return i; return S.cur; }
+  function viewer() { if (mode === 'online') return myI; var a = S.pl[S.cur]; if (a.h) return S.cur; for (var i = 0; i < S.pl.length; i++) if (S.pl[i].h && !S.pl[i].out) return i; return S.cur; }
   function centerHTML(bar) {
     var h = (bar ? '' : '<div class="ttl">Cờ tỷ phú</div>') + (bar && S.phase === 'roll' && !S.tr ? '' : '<div class="dice">' + die(S.dice[0], rolled) + die(S.dice[1], rolled) + '</div>'), p = S.pl[S.cur], a = T.actor(S), ap = S.pl[a], btn = '', msg = '';
     if (S.tr) { var tro = S.tr; msg = tradeText(tro) + ' ' + S.pl[tro.to].n + ' trả lời:'; btn = '<button class="btn primary" data-a="tra">Đồng ý</button><button class="btn" data-a="trd">Từ chối</button>'; }
     else if (S.phase === 'over') msg = S.pl[S.winner].n + ' thắng!';
     else if (S.phase === 'auction') {
-      var A = S.auc; msg = 'Đấu giá ' + B[A.sq].n + ' (giá ' + B[A.sq].p + 'tr). Giá hiện tại: ' + (A.bid ? fmt(A.bid) + ' (' + S.pl[A.lead].n + ')' : 'chưa có') + '. Lượt: ' + ap.n + (ap.h ? '' : ' đang nghĩ…');
-      if (ap.h && !busy) btn = '<button class="btn" data-a="bid" data-v="' + (A.bid + 10) + '">' + fmt(A.bid + 10) + '</button><button class="btn" data-a="bid" data-v="' + (A.bid + 50) + '">' + fmt(A.bid + 50) + '</button><button class="btn" data-a="bid" data-v="' + (A.bid + 100) + '">' + fmt(A.bid + 100) + '</button><button class="btn primary" data-a="pass">Bỏ</button>';
+      var A = S.auc; msg = 'Đấu giá ' + B[A.sq].n + ' (giá ' + B[A.sq].p + 'tr). Giá hiện tại: ' + (A.bid ? fmt(A.bid) + ' (' + S.pl[A.lead].n + ')' : 'chưa có') + '. Lượt: ' + ap.n + (isMe(ap) ? '' : ' đang nghĩ…');
+      if (isMe(ap) && !busy) btn = '<button class="btn" data-a="bid" data-v="' + (A.bid + 10) + '">' + fmt(A.bid + 10) + '</button><button class="btn" data-a="bid" data-v="' + (A.bid + 50) + '">' + fmt(A.bid + 50) + '</button><button class="btn" data-a="bid" data-v="' + (A.bid + 100) + '">' + fmt(A.bid + 100) + '</button><button class="btn primary" data-a="pass">Bỏ</button>';
     } else {
       var cardTxt = S.card ? '<div class="small" style="opacity:.85">' + (S.card.k === 'ch' ? 'Cơ hội: ' : 'Khí vận: ') + S.card.x + '</div>' : '';
-      if (S.phase === 'roll') { msg = p.n + (p.h ? ' tung xúc xắc (chạm xúc xắc giữa bàn)' : ' đang nghĩ…') + (p.jail ? ' (đang trong tù, lần ' + (p.jt + 1) + '/3)' : ''); }
-      else if (S.phase === 'buy') { var sq = S.pend; msg = p.n + ' đến ' + B[sq].n + ' (giá ' + B[sq].p + 'tr).'; if (p.h && !busy) btn = '<button class="btn primary" data-a="buy"' + (p.m < B[sq].p ? ' disabled' : '') + '>Mua ' + fmt(B[sq].p) + '</button><button class="btn" data-a="decl">Đấu giá</button>'; }
-      else if (S.phase === 'debt') { msg = p.n + ' đang nợ ' + fmt(-p.m) + '. Hãy bán nhà hoặc thế chấp để trả nợ.'; if (p.h && !busy) btn = '<button class="btn primary" data-a="bank">Tuyên bố phá sản</button>'; }
-      else if (S.phase === 'post') { msg = p.n + (S.again ? ' được tung tiếp (đôi)' : ' xong lượt'); if (p.h && !busy) btn = '<button class="btn primary" data-a="end">' + (S.again ? 'Tung tiếp' : 'Kết thúc lượt') + '</button>'; }
+      if (S.phase === 'roll') { msg = p.n + (isMe(p) ? ' tung xúc xắc (chạm xúc xắc giữa bàn)' : ' đang nghĩ…') + (p.jail ? ' (đang trong tù, lần ' + (p.jt + 1) + '/3)' : ''); }
+      else if (S.phase === 'buy') { var sq = S.pend; msg = p.n + ' đến ' + B[sq].n + ' (giá ' + B[sq].p + 'tr).'; if (isMe(p) && !busy) btn = '<button class="btn primary" data-a="buy"' + (p.m < B[sq].p ? ' disabled' : '') + '>Mua ' + fmt(B[sq].p) + '</button><button class="btn" data-a="decl">Đấu giá</button>'; }
+      else if (S.phase === 'debt') { msg = p.n + ' đang nợ ' + fmt(-p.m) + '. Hãy bán nhà hoặc thế chấp để trả nợ.'; if (isMe(p) && !busy) btn = '<button class="btn primary" data-a="bank">Tuyên bố phá sản</button>'; }
+      else if (S.phase === 'post') { msg = p.n + (S.again ? ' được tung tiếp (đôi)' : ' xong lượt'); if (isMe(p) && !busy) btn = '<button class="btn primary" data-a="end">' + (S.again ? 'Tung tiếp' : 'Kết thúc lượt') + '</button>'; }
       msg = msg + cardTxt;
     }
-    return h + '<div class="msg">' + msg + '</div><div class="btns">' + btn + '</div>' + (S.phase === 'buy' && ap.h && !busy ? '<div class="small">' + advShort(S.pend) + '</div>' : '') + (bopts.length && ap.h && !busy && !S.tr && (S.phase === 'roll' || S.phase === 'post') ? buildLine() : '') + (S.phase === 'roll' && ap.h && !busy && hint && !S.tr ? '<div class="small">' + riskLine() + '</div>' : '');
+    return h + '<div class="msg">' + msg + '</div><div class="btns">' + btn + '</div>' + (S.phase === 'buy' && isMe(ap) && !busy ? '<div class="small">' + advShort(S.pend) + '</div>' : '') + (bopts.length && isMe(ap) && !busy && !S.tr && (S.phase === 'roll' || S.phase === 'post') ? buildLine() : '') + (S.phase === 'roll' && isMe(ap) && !busy && hint && !S.tr ? '<div class="small">' + riskLine() + '</div>' : '');
   }
   /* ---- hiệu ứng, HUD, thông báo ---- */
   var hudKey = '', lastM = null, seenN = null, ownEls = {}, ownReady = false;
@@ -822,7 +837,7 @@ body.app .actbar.cdempty { display: none !important; }
       var el = hud.querySelectorAll('.hc')[pi], np = 0, k; if (!el) return; for (k = 0; k < 40; k++) if (S.own[k] === pi) np++;
       el.className = 'hc' + (pi === S.cur && S.phase !== 'over' ? ' cur' : '') + (p.out ? ' out' : '');
       el.querySelector('.hn').textContent = p.n;
-      el.querySelector('.hs2').textContent = np + ' ô' + (p.h ? '' : ' · máy ' + LVN[p.lv]) + (p.jail ? ' · trong tù' : '') + (p.fc ? ' · thẻ ra tù ' + p.fc : '') + (p.out ? ' · đã phá sản' : '');
+      el.querySelector('.hs2').textContent = np + ' ô' + (p.h || p.hu ? '' : ' · máy ' + LVN[p.lv]) + (p.jail ? ' · trong tù' : '') + (p.fc ? ' · thẻ ra tù ' + p.fc : '') + (p.out ? ' · đã phá sản' : '');
       el.querySelector('.cash').innerHTML = '<span>Tiền mặt</span> <b class="' + (p.m < 0 ? 'bad' : '') + '">' + fmt(p.m) + '</b>';
       el.querySelector('.nw').innerHTML = '<span>Tài sản</span> <b>' + fmt(T.netWorth(S, pi)) + '</b>';
       el.querySelector('.hdots').innerHTML = dotsHTML(pi);
@@ -849,7 +864,7 @@ body.app .actbar.cdempty { display: none !important; }
   var bopts = [], bmap = {};
   function buildOpts(v) {
     var r = [], i; if (!S || mode === 'learn' || busy) return r; var p = S.pl[v];
-    if (S.cur !== v || !p.h || S.tr || (S.phase !== 'roll' && S.phase !== 'post')) return r;
+    if (S.cur !== v || !isMe(p) || S.tr || (S.phase !== 'roll' && S.phase !== 'post')) return r;
     for (i = 0; i < 40; i++) if (S.own[i] === v && B[i].t === 'prop' && T.canBuild(S, v, i)) { var hs = S.hs[i], cur = hs > 0 ? B[i].r[hs] : B[i].r[0] * 2; r.push({ i: i, cost: B[i].h, gain: B[i].r[hs + 1] - cur, to: hs + 1 }); }
     r.sort(function (a, b) { return b.gain / b.cost - a.gain / a.cost; }); return r;
   }
@@ -871,12 +886,12 @@ body.app .actbar.cdempty { display: none !important; }
     if (mode === 'learn') return '<div class="ttl">Cờ tỷ phú</div><div class="msg">Chạm vào một ô để xem giá và tiền thuê.</div>';
     var chips = S.pl.map(function (p, pi) { return '<span class="cc' + (pi === S.cur && S.phase !== 'over' ? ' cur' : '') + (p.out ? ' out' : '') + '"><i style="background:' + PCOL[pi] + '"></i><em>' + p.n + '</em><b class="' + (p.m < 0 ? 'bad' : '') + '">' + fmt(p.m) + '</b></span>'; }).join('');
     var lg = S.log.slice(-3).map(function (t) { return '<div>' + t + '</div>'; }).join('');
-    var rule = S.rule === 'land' ? (S.elig >= 0 && S.pl[S.cur].h ? '<div class="crule on">🏗 Đang đứng ' + B[S.elig].n + ': được xây 1 tầng</div>' : '<div class="crule">Luật xây: phải đứng trên đất của bộ</div>') : '';
+    var rule = S.rule === 'land' ? (S.elig >= 0 && isMe(S.pl[S.cur]) ? '<div class="crule on">🏗 Đang đứng ' + B[S.elig].n + ': được xây 1 tầng</div>' : '<div class="crule">Luật xây: phải đứng trên đất của bộ</div>') : '';
     return '<div class="ttl">Cờ tỷ phú</div><div class="cturn">Lượt ' + S.turn + '</div><div class="cpl">' + chips + '</div>' + rule + '<div class="clog">' + lg + '</div>';
   }
   function computeHint() {
     if (!opts.hint || mode === 'learn' || !S || S.phase !== 'roll' || busy || S.tr) return null;
-    var p = S.pl[S.cur]; if (!p.h || p.jail) return null;
+    var p = S.pl[S.cur]; if (!isMe(p) || p.jail) return null;
     var r = [], k;
     for (k = 2; k <= 12; k++) {
       var w = 6 - Math.abs(k - 7), sq = (p.pos + k) % 40, b = B[sq], o = S.own[sq], c = { w: w, p: Math.round(w / 36 * 100), kind: 'none', rent: 0 };
@@ -1117,14 +1132,14 @@ var Art = (function () {
   var cdFx = null, cdSt = '', cdReady = -1, DMAP = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
   function rolledSince(n) { var k = (S.logN || 0) - n; return k > 0 && S.log.slice(-k).some(function (x) { return / tung \d \+ \d/.test(x); }); }
   function cdState() {
-    if (!S || mode === 'learn' || S.phase === 'over') return '';
+    if (!S || locked() || S.phase === 'over') return '';
     if (cdFx) return 'fx'; if (S.tr) return '';
-    if (S.phase === 'roll') return S.pl[S.cur].h && !busy ? 'ready' : 'wait';
+    if (S.phase === 'roll') return isMe(S.pl[S.cur]) && !busy ? 'ready' : 'wait';
     return busy ? 'show' : '';
   }
   function cdHTML(st, faces, thr) {
     var p = S.pl[S.cur], dv = faces || (S.dice[0] ? S.dice : [4, 3]), lab, ex = '', tag = st === 'ready' ? 'button' : 'div', sum = S.dice[0] ? S.dice[0] + ' + ' + S.dice[1] + (S.dice[0] === S.dice[1] ? ' (đôi)' : '') : '';
-    if (st === 'ready') lab = 'Chạm để tung'; else if (st === 'wait') lab = p.h ? 'Đang chờ…' : 'Máy đang nghĩ…'; else if (st === 'fx') lab = 'Đang tung…'; else lab = 'Xúc xắc: ' + sum;
+    if (st === 'ready') lab = 'Chạm để tung'; else if (st === 'wait') lab = p.h || p.hu ? 'Đang chờ…' : 'Máy đang nghĩ…'; else if (st === 'fx') lab = 'Đang tung…'; else lab = 'Xúc xắc: ' + sum;
     if (st === 'ready' && p.jail) ex = '<div class="cdx">' + (p.m >= 50 ? '<button class="btn" data-a="payjail" type="button">Trả 50tr ra tù</button>' : '') + (p.fc ? '<button class="btn" data-a="card" type="button">Dùng thẻ ra tù</button>' : '') + '</div>';
     return '<' + tag + ' class="cdpad ' + (st === 'ready' ? 'go' : st) + '"' + (st === 'ready' ? ' data-a="roll" type="button" aria-label="Tung xúc xắc"' : ' role="status"') + '><div class="cdn"><i style="background:' + PCOL[S.cur] + '"></i>' + p.n + (p.jail ? ' · trong tù ' + (p.jt + 1) + '/3' : '') + '</div><div class="dice' + (thr ? ' throw' : '') + '">' + die(dv[0]) + die(dv[1]) + '</div><div class="cdl">' + lab + '</div></' + tag + '>' + ex;
   }
@@ -1182,7 +1197,7 @@ var Art = (function () {
     return '<div class="box" style="background:var(--panel2);padding:10px 12px">' + h + '</div>';
   }
   function assetsHTML(v) {
-    var p = S.pl[v], canAct = !busy && S.phase !== 'auction' && S.phase !== 'over' && S.cur === v && p.h && !S.tr, i, best = null, out = '', any = false;
+    var p = S.pl[v], canAct = !busy && S.phase !== 'auction' && S.phase !== 'over' && S.cur === v && isMe(p) && !S.tr, i, best = null, out = '', any = false;
     var groups = GORD.map(function (g) { return { key: g, name: T.GNAME[g], col: T.GCOL[g], tiles: T.GROUPS[g], set: true }; });
     groups.push({ key: 'st', name: 'Sân bay', col: '#7c8aa5', tiles: T.STATIONS, set: false }, { key: 'ut', name: 'Tiện ích', col: '#9aa2b6', tiles: T.UTILS, set: false });
     if (canAct) for (i = 0; i < 40; i++) if (S.own[i] === v && B[i].t === 'prop' && T.canBuild(S, v, i) && p.m - B[i].h >= 50) { var hs0 = S.hs[i], cur = hs0 > 0 ? B[i].r[hs0] : B[i].r[0] * 2, gain = B[i].r[hs0 + 1] - cur, sc = gain / B[i].h; if (!best || sc > best.sc) best = { i: i, gain: gain, sc: sc }; }
@@ -1245,7 +1260,7 @@ var Art = (function () {
   function tradeEvalHTML(o, okk) {
     var to = S.pl[o.to];
     if (!okk) return '<div class="tev wait"><div class="tevh">Chưa gửi được</div><div class="small">' + tradeWhyBad(o) + '</div></div>';
-    if (to.h) return '<div class="tev wait"><div class="tevh">' + to.n + ' sẽ tự quyết định</div><div class="small">' + tradeText(o) + '</div></div>';
+    if (to.h || to.hu) return '<div class="tev wait"><div class="tevh">' + to.n + ' sẽ tự quyết định</div><div class="small">' + tradeText(o) + '</div></div>';
     var ev = T.botEval(S, o), c = o.give.m - o.get.m, vals = function (a) { return a.map(function (z) { return B[z.q].n + ' ≈ ' + z.v + 'tr'; }).join(', ') || 'không gì'; };
     var h = '<div class="tev ' + (ev.ok ? 'ok' : 'no') + '"><div class="tevh">' + (ev.ok ? '✅ ' + to.n + ' sẽ ĐỒNG Ý' : '❌ ' + to.n + ' sẽ TỪ CHỐI') + '</div>';
     h += '<div class="small">Máy nhận: ' + vals(ev.gi) + (o.give.m > o.get.m ? ' + ' + (o.give.m - o.get.m) + 'tr' : '') + ' = <b>' + ev.recv + 'tr</b>. Máy đưa: ' + vals(ev.ge) + (o.get.m > o.give.m ? ' + ' + (o.get.m - o.give.m) + 'tr' : '') + ' = <b>' + ev.give + 'tr</b>' + (ev.lv >= 1 && ev.ge.some(function (z) { return z.v > B[z.q].p * 1.6; }) ? ' (máy coi ô giúp bạn đủ bộ là rất quý)' : '') + '.</div><div class="tact">';
@@ -1318,7 +1333,7 @@ var Art = (function () {
       });
     };
   }
-  $('bTrade').onclick = function () { if (!S || S.tr || busy || mode === 'learn' || !S.pl[S.cur].h || (S.phase !== 'roll' && S.phase !== 'post')) return; trUI.open = !trUI.open; trUI.res = ''; renderTrade(); if (trUI.open) $('trBox').scrollIntoView({ block: 'nearest' }); };
+  $('bTrade').onclick = function () { if (!S || S.tr || busy || mode === 'learn' || !isMe(S.pl[S.cur]) || (S.phase !== 'roll' && S.phase !== 'post')) return; trUI.open = !trUI.open; trUI.res = ''; renderTrade(); if (trUI.open) $('trBox').scrollIntoView({ block: 'nearest' }); };
 
   /* ---- ván mới / lưu ---- */
   function newGame() {
@@ -1331,7 +1346,7 @@ var Art = (function () {
     var pl = S.pl.map(function (p, pi) { var np = 0, k; for (k = 0; k < 40; k++) if (S.own[k] === pi) np++; return { n: p.n, h: !!p.h, m: Math.round(p.m), nw: Math.round(T.netWorth(S, pi)), np: np, out: !!p.out, g: groupsOf(pi).map(function (x) { return { c: x.c, k: x.k, t: x.t, n: x.n }; }) }; });
     lsSet('ct.sum', { mode: mode, turn: S.turn, over: S.phase === 'over', pl: pl, ts: Date.now() });
   }
-  function save() { if (S && mode !== 'learn') { lsSet('ct.save.' + mode, { s: S, opts: opts }); saveSum(); } }
+  function save() { if (S && mode !== 'learn' && mode !== 'online') { lsSet('ct.save.' + mode, { s: S, opts: opts }); saveSum(); } }
   $('bZoom').onclick = function () { var w = $('bdw'), z = w.classList.toggle('zoom'); $('bZoom').textContent = z ? 'Thu nhỏ bàn' : 'Phóng to bàn (kéo ngang để xem)'; layout3d(); };
   if (window.innerWidth <= 900) { $('bdw').classList.add('zoom'); $('bZoom').textContent = 'Thu nhỏ bàn'; }
   applyMode();
@@ -1390,13 +1405,153 @@ var Art = (function () {
     $('lessonBox').innerHTML = h;
   }
 
+  /* ---- online (chơi qua link): chủ phòng giữ ván, người vào gửi thao tác ---- */
+  var NETVIA = (location.search.match(/[?&]net=(\w+)/) || [])[1] || 'auto', OLOK = ['roll', 'buy', 'declineBuy', 'endTurn', 'bankrupt', 'payJail', 'useCard', 'aucBid', 'aucPass', 'answerTrade', 'build', 'sell', 'mortgage', 'unmortgage', 'proposeTrade'];
+  function olCode() { var c = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', r = '', i; for (i = 0; i < 5; i++) r += c[Math.random() * c.length | 0]; return r; }
+  function olLink() { return location.origin + location.pathname + '?room=' + ol.room; }
+  function olSend(m, pid) { if (ol && ol.net) ol.net.send(m, pid || ol.hostPid); }
+  function olShow(on) { var b = $('olBox'); if (!b) return; b.hidden = !on; if (on) { closeMenu(); olRender(); } }
+  function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function olView() {
+    if (!ol) return null;
+    if (ol.role === 'host') return { humans: ol.humans.map(function (h) { return h.n; }), total: Math.max(ol.total, ol.humans.length), lv: ol.lv, rule: ol.rule, started: ol.started };
+    return ol.lobby || { humans: [], total: 0, lv: 1, rule: 'free', started: false };
+  }
+  function olOpen(role, room, name) {
+    olLeave(true); name = (name || '').trim().slice(0, 14) || (role === 'host' ? 'Chủ phòng' : 'Khách'); lsSet('ct.name', name);
+    ol = { role: role, room: room, name: name, started: false, humans: [], total: 3, lv: 1, rule: 'free', seatPid: [], status: 'Đang kết nối…', hostPid: null, lobby: null };
+    if (role === 'host') ol.humans.push({ n: name, pid: null });
+    try { sessionStorage.setItem('ct.ol', JSON.stringify({ room: room, name: name, role: role })); } catch (e) { }
+    ol.net = Net.open({
+      room: 'ct-' + room, role: role, via: NETVIA,
+      onStatus: function (t) { if (ol && !ol.lobby && ol.role === 'guest') ol.status = t; else if (ol && ol.role === 'host') ol.status = t; olRefresh(); },
+      onPeer: function (pid) { if (ol && ol.role === 'guest') { olSend({ t: 'hello', name: ol.name }, pid); } },
+      onLeave: olOnLeave, onMsg: olOnMsg
+    });
+    if (role === 'guest') { ol.hello = setInterval(function () { if (ol && !ol.lobby) ol.net.send({ t: 'hello', name: ol.name }); }, 3000); }
+    olRender();
+  }
+  function olLeave(silent) {
+    if (!ol) return; try { if (ol.role === 'guest') olSend({ t: 'bye' }); else olBcast({ t: 'closed' }); } catch (e) { }
+    clearInterval(ol.hello); try { ol.net.close(); } catch (e) { } ol = null; olPending = null; try { sessionStorage.removeItem('ct.ol'); } catch (e) { }
+    if (!silent) setMode('online');
+  }
+  function olBcast(m) { if (ol && ol.net) ol.net.send(m, null); }
+  function olLobbyPush() {
+    if (!ol || ol.role !== 'host') return; var v = olView(), k;
+    for (k = 1; k < ol.humans.length || (ol.started && k < ol.seatPid.length); k++) { var pid = ol.started ? ol.seatPid[k] : ol.humans[k].pid; if (pid) ol.net.send({ t: 'lobby', humans: v.humans, total: v.total, lv: v.lv, rule: v.rule, started: v.started }, pid); }
+  }
+  function snapFor(i) { var c = JSON.parse(JSON.stringify(S)); c.pl.forEach(function (p, j) { p.h = j === i; }); return c; }
+  function olPush(r, init) {
+    if (!ol || ol.role !== 'host' || !ol.started || !S) return;
+    ol.seatPid.forEach(function (pid, i) { if (pid) ol.net.send({ t: 'snap', s: snapFor(i), r: r ? 1 : 0, you: i, init: init ? 1 : 0 }, pid); });
+  }
+  function olOnMsg(m, pid) {
+    if (!ol || !m) return;
+    if (ol.role === 'host') {
+      if (m.t === 'hello') olHostHello(pid, m);
+      else if (m.t === 'bye') olOnLeave(pid);
+      else if (m.t === 'act') olHostAct(pid, m, 0);
+    } else {
+      if (m.t === 'lobby') { ol.hostPid = pid; ol.lobby = m; ol.status = ''; clearInterval(ol.hello); olRefresh(); }
+      else if (m.t === 'snap' && m.s) { if (pid === ol.hostPid || !ol.hostPid) { ol.hostPid = pid; ol.lobby = ol.lobby || { humans: [], total: m.s.pl.length, lv: 1, rule: 'free', started: true }; clearInterval(ol.hello); olApply(m); } }
+      else if (m.t === 'full') { ol.status = 'Phòng đã đủ người hoặc ván đã bắt đầu.'; olRefresh(); }
+      else if (m.t === 'closed' && pid === ol.hostPid) { ol.status = 'Chủ phòng đã đóng phòng.'; ol.dead = true; olShow(true); }
+    }
+  }
+  function olOnLeave(pid) {
+    if (!ol) return;
+    if (ol.role === 'guest') { if (pid === ol.hostPid) { ol.status = 'Mất kết nối với chủ phòng. Nếu chủ phòng chỉ bị rớt mạng, hãy đợi hoặc tải lại trang.'; ol.dead = true; olShow(true); } return; }
+    var k = -1, seat;
+    if (!ol.started) { ol.humans.forEach(function (h, i) { if (h.pid === pid) k = i; }); if (k > 0) { ol.humans.splice(k, 1); olLobbyPush(); olRefresh(); } return; }
+    seat = ol.seatPid.indexOf(pid); if (seat < 1) return; ol.seatPid[seat] = null;
+    var p = S.pl[seat]; p.h = false; if (p.lv == null) p.lv = 1; p.n = (p.nm0 || p.n) + ' (máy)';
+    if (S.tr && S.tr.to === seat) T.answerTrade(S, false);
+    olPush(false); olLobbyPush(); if (!busy) { render(); next(); }
+  }
+  function olHostHello(pid, m) {
+    var nm = String(m.name || 'Khách').trim().slice(0, 14) || 'Khách', seat = -1, i, ex = -1;
+    if (!ol.started) {
+      ol.humans.forEach(function (h, k) { if (h.pid === pid) ex = k; });
+      if (ex < 0) { if (ol.humans.length >= 4) { ol.net.send({ t: 'full' }, pid); return; } var base = nm, n = 2; while (ol.humans.some(function (h) { return h.n === nm; })) nm = base + ' ' + n++; ol.humans.push({ n: nm, pid: pid }); if (ol.total < ol.humans.length) ol.total = ol.humans.length; }
+      olLobbyPush(); olRefresh(); return;
+    }
+    if (ol.seatPid.indexOf(pid) >= 0) { olLobbyPush(); olPush(false, true); return; }
+    for (i = 1; i < S.pl.length; i++) if (S.pl[i].hu && !S.pl[i].h && S.pl[i].nm0 === nm) { seat = i; break; }
+    if (seat < 0) for (i = 1; i < S.pl.length; i++) if (S.pl[i].hu && !S.pl[i].h) { seat = i; break; }
+    if (seat < 0) { ol.net.send({ t: 'full' }, pid); return; }
+    var p = S.pl[seat]; p.h = true; p.n = p.nm0 || nm; ol.seatPid[seat] = pid;
+    olLobbyPush(); olPush(false, true); if (!busy) render();
+  }
+  function olHostAct(pid, m, tries) {
+    var seat = ol.seatPid.indexOf(pid); if (seat < 0 || !S || S.phase === 'over' || OLOK.indexOf(m.f) < 0) return;
+    if (busy || (ol.started && locked())) { if (tries < 40) setTimeout(function () { if (ol) olHostAct(pid, m, tries + 1); }, 150); return; }
+    if (T.actor(S) !== seat) return;
+    var a = Array.isArray(m.a) ? m.a : [], f = m.f, own = f === 'build' || f === 'sell' || f === 'mortgage' || f === 'unmortgage' || f === 'proposeTrade' || f === 'bankrupt';
+    if (own && S.cur !== seat) return;
+    if (f === 'aucBid') a = [Math.round(+a[0])]; else if (own && f !== 'proposeTrade' && f !== 'bankrupt') a = [a[0] | 0]; else if (f === 'proposeTrade') { var o = a[0]; if (!o || typeof o !== 'object') return; o.from = seat; a = [o]; } else a = [];
+    act(function () { rolled = f === 'roll'; return f === 'roll' ? !!T.roll(S) : T[f].apply(T, [S].concat(a)); }, f === 'answerTrade');
+  }
+  function olApply(m) {
+    if (busy) { olPending = m; return; }
+    var first = m.init || !ol.started, ln = (S && S.logN) || 0; S = m.s; myI = m.you;
+    if (!ol.started) { ol.started = true; mode = 'online'; olShow(false); }
+    if (first || !shown || shown.length !== S.pl.length) { resetFx(); shown = S.pl.map(function (p) { return p.pos; }); rolled = false; $('banner').hidden = true; render(); if (S.phase === 'over') onOver(); return; }
+    rolled = !!m.r; if (rolled && rolledSince(ln)) startFx(sync); else sync();
+  }
+  function olStart() {
+    if (!ol || ol.role !== 'host') return; var hs = ol.humans, tot = Math.max(ol.total, hs.length, 2), pls = [], i;
+    hs.forEach(function (h) { pls.push({ n: h.n, h: true }); }); for (i = hs.length; i < tot; i++) pls.push({ n: 'Máy ' + (i - hs.length + 1), h: false, lv: ol.lv });
+    clearTimeout(tm); busy = false; rolled = false; sel = -1; resetFx(); closeMenu(); trUI.open = false; trUI.give = {}; trUI.get = {}; trUI.gm = trUI.rm = 0; trUI.res = ''; $('banner').hidden = true;
+    S = T.newGame(pls); S.rule = ol.rule === 'land' ? 'land' : 'free'; S.pl.forEach(function (p, k) { if (k < hs.length) { p.hu = true; p.nm0 = p.n; } }); shown = S.pl.map(function () { return 0; });
+    ol.seatPid = hs.map(function (h) { return h.pid; }); ol.started = true; myI = 0; mode = 'online';
+    olShow(false); olLobbyPush(); olPush(false, true); render(); next();
+  }
+  function olRefresh() { if (!$('olBox').hidden) olRender(); }
+  function olRender() {
+    var h = '', b = $('olIn'), v = olView(), q = (location.search.match(/[?&]room=([A-Za-z0-9]+)/) || [])[1] || '';
+    if (!ol) {
+      h = '<div class="row" style="justify-content:space-between"><h2>🌐 Chơi online</h2><button class="btn sm" id="olX" type="button">Đóng</button></div><p class="small">Tạo phòng rồi gửi link cho bạn bè — không cần tài khoản. Chỗ trống sẽ do máy chơi thay.</p>' +
+        '<label class="f">Tên của bạn <input id="olName" maxlength="14" value="' + esc(lsGet('ct.name', '')) + '" placeholder="Tên hiển thị"></label>' +
+        '<button class="btn primary" id="olCreate" type="button">Tạo phòng mới</button>' +
+        '<div class="row"><input id="olCode" maxlength="5" placeholder="Mã phòng" value="' + esc(q.toUpperCase()) + '" style="text-transform:uppercase;width:8em"><button class="btn' + (q ? ' primary' : '') + '" id="olJoin" type="button">Vào phòng</button></div>' +
+        '<div class="small muted">Kết nối trực tiếp giữa các máy (WebRTC). Phần lớn mạng nhà/4G chơi được; một số mạng công ty/trường chặn thì không vào được.</div>';
+      b.innerHTML = h;
+      $('olX').onclick = function () { olShow(false); setMode('play'); };
+      $('olCreate').onclick = function () { olOpen('host', olCode(), $('olName').value); };
+      $('olJoin').onclick = function () { var c = $('olCode').value.trim().toUpperCase(); if (c.length < 3) { $('olCode').focus(); return; } olOpen('guest', c, $('olName').value); };
+      return;
+    }
+    var host = ol.role === 'host', tot = v.total || 0, rows = '', k;
+    for (k = 0; k < Math.max(tot, v.humans.length); k++) rows += '<div class="row" style="gap:8px;align-items:center"><i style="width:12px;height:12px;border-radius:50%;background:' + PCOL[k] + ';display:inline-block"></i><b>' + (v.humans[k] ? esc(v.humans[k]) : '<span class="muted">Máy (' + LVN[v.lv] + ')</span>') + '</b>' + (k === 0 ? '<span class="small muted">chủ phòng</span>' : '') + (v.humans[k] && (host ? k === 0 : v.humans[k] === ol.name) ? '<span class="small muted">· bạn</span>' : '') + '</div>';
+    h = '<div class="row" style="justify-content:space-between"><h2>Phòng ' + ol.room + '</h2><button class="btn sm" id="olX" type="button">' + (ol.started ? 'Về bàn chơi' : 'Đóng') + '</button></div>' +
+      '<div class="small">Gửi link này cho bạn bè:</div><div class="row"><input id="olLink" readonly value="' + esc(olLink()) + '" style="flex:1;min-width:0"><button class="btn sm" id="olCopy" type="button">Sao chép</button>' + (navigator.share ? '<button class="btn sm" id="olShare" type="button">Chia sẻ</button>' : '') + '</div>' +
+      (ol.status ? '<div class="small muted" id="olSt">' + esc(ol.status) + '</div>' : '') +
+      '<div class="box stack"><h3>Người chơi (' + v.humans.length + '/' + tot + ')</h3>' + (rows || '<div class="small muted">Đang vào phòng…</div>') + '</div>';
+    if (host && !ol.started) h += '<div class="row"><label class="f">Số ghế <select id="olTot"><option>2</option><option>3</option><option>4</option></select></label><label class="f">Độ khó máy <select id="olLv"><option value="0">Dễ</option><option value="1">Vừa</option><option value="2">Khó</option></select></label><label class="f">Luật xây <select id="olRule"><option value="free">Cơ bản</option><option value="land">Đứng đất</option></select></label></div>';
+    if (host) h += '<button class="btn primary" id="olGo" type="button">' + (ol.started ? 'Mở ván mới (giữ phòng)' : 'Bắt đầu ván') + '</button>';
+    else h += '<div class="small">' + (v.started ? 'Ván đang chơi.' : 'Chờ chủ phòng bắt đầu…') + '</div>';
+    h += '<button class="btn" id="olLeave" type="button">Rời phòng</button>';
+    b.innerHTML = h;
+    $('olX').onclick = function () { if (ol.started) olShow(false); else { olLeave(); } };
+    $('olCopy').onclick = function () { var el = $('olLink'); el.select(); try { navigator.clipboard.writeText(el.value); } catch (e) { document.execCommand('copy'); } $('olCopy').textContent = 'Đã chép'; };
+    if ($('olShare')) $('olShare').onclick = function () { navigator.share({ title: 'Cờ tỷ phú', text: 'Vào chơi Cờ tỷ phú cùng mình', url: olLink() }).catch(function () { }); };
+    $('olLeave').onclick = function () { olLeave(); };
+    if (host) {
+      if ($('olTot')) { $('olTot').value = String(tot); $('olLv').value = String(ol.lv); $('olRule').value = ol.rule; $('olTot').onchange = function () { ol.total = +this.value; olLobbyPush(); olRender(); }; $('olLv').onchange = function () { ol.lv = +this.value; olLobbyPush(); olRender(); }; $('olRule').onchange = function () { ol.rule = this.value; }; }
+      $('olGo').onclick = olStart;
+    }
+  }
+
   /* ---- chế độ ---- */
   function setMode(m) {
-    mode = m; lsSet('ct.tab', m); clearTimeout(tm); busy = false; resetFx(); $('banner').hidden = true;
+    mode = m; lsSet('ct.tab', m === 'online' ? 'play' : m); clearTimeout(tm); busy = false; resetFx(); $('banner').hidden = true;
     Array.prototype.forEach.call(document.querySelectorAll('nav button'), function (b) { b.setAttribute('aria-selected', b.dataset.tab === m ? 'true' : 'false'); });
     $('p-game').hidden = m === 'learn'; $('p-learn').hidden = m !== 'learn';
-    $('fBots').hidden = $('fLv').hidden = $('fSp').hidden = m !== 'play'; $('lHint').hidden = $('tbtns').hidden = m === 'learn'; document.body.classList.toggle('learn', m === 'learn'); $('fHum').hidden = m !== 'two';
+    $('fBots').hidden = $('fLv').hidden = $('fSp').hidden = m !== 'play'; $('bNew').parentNode.hidden = m === 'online'; $('lHint').hidden = $('tbtns').hidden = m === 'learn'; document.body.classList.toggle('learn', m === 'learn'); $('fHum').hidden = m !== 'two';
     if (m === 'learn') { S = T.newGame([{ n: 'Xem', h: true }, { n: 'Xem2', h: true }]); S.pl.forEach(function (p) { p.out = true; }); shown = [0, 0]; sel = -1; loadLesson(); render(); return; }
+    if (m === 'online') { sel = -1; if (!(ol && ol.started)) { S = T.newGame([{ n: '-', h: true }, { n: '-', h: true }]); shown = [0, 0]; render(); } else { shown = S.pl.map(function (p) { return p.pos; }); render(); if (S.phase === 'over') onOver(); next(); } olShow(!(ol && ol.started)); return; }
+    olShow(false);
     var sv = lsGet('ct.save.' + m, null); sel = -1;
     if (sv && sv.s && sv.s.pl && sv.s.pl.length && sv.s.phase !== 'over' && sv.s.own && sv.s.own.length === 40) { S = sv.s; if (sv.opts) opts = sv.opts; shown = S.pl.map(function (p) { return p.pos; }); }
     else { newGame(); syncOpts(); return; }
@@ -1404,11 +1559,12 @@ var Art = (function () {
   }
   function syncOpts() { if (opts.sp == null) opts.sp = 1; if (opts.hint == null) opts.hint = true; $('nBots').value = opts.bots; $('lvSel').value = opts.lv; $('nHum').value = opts.hum; $('spSel').value = opts.sp; if (opts.rule !== 'land') opts.rule = 'free'; $('ruleSel').value = opts.rule; $('optHint').checked = !!opts.hint; }
   opts = lsGet('ct.opts', opts); syncOpts();
-  Array.prototype.forEach.call(document.querySelectorAll('nav button'), function (b) { b.onclick = function () { setMode(b.dataset.tab); }; });
-  var start = lsGet('ct.tab', 'play'); if (['play', 'two', 'learn'].indexOf(start) < 0) start = 'play';
-  var hh = (location.hash || '').replace('#', ''); if (['play', 'two', 'learn'].indexOf(hh) >= 0) start = hh;
+  Array.prototype.forEach.call(document.querySelectorAll('nav button'), function (b) { b.onclick = function () { if (b.dataset.tab === 'online' && mode === 'online' && ol && ol.started) { olShow($('olBox').hidden); return; } setMode(b.dataset.tab); }; });
+  var start = lsGet('ct.tab', 'play'); if (['play', 'two', 'learn', 'online'].indexOf(start) < 0) start = 'play';
+  var hh = (location.hash || '').replace('#', ''); if (['play', 'two', 'learn', 'online'].indexOf(hh) >= 0) start = hh; if (/[?&]room=/.test(location.search)) start = 'online';
   setMode(start);
-  window.__ct = { layout3d: layout3d, setView: setView, T: T, get S() { return S; }, get busy() { return busy; }, setMode: setMode, newGame: newGame, act: act, render: render };
+  try { var sv0 = JSON.parse(sessionStorage.getItem('ct.ol') || 'null'), qr = (location.search.match(/[?&]room=([A-Za-z0-9]+)/) || [])[1]; if (sv0 && sv0.role === 'guest' && qr && qr.toUpperCase() === sv0.room) olOpen('guest', sv0.room, sv0.name); } catch (e) { }
+  window.__ct = { olOpen: olOpen, get ol() { return ol; }, olStart: olStart, layout3d: layout3d, setView: setView, T: T, get S() { return S; }, get busy() { return busy; }, setMode: setMode, newGame: newGame, act: act, render: render };
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) { window.addEventListener('load', function () { navigator.serviceWorker.register('../sw.js').catch(function () { }); }); }
 })();
 </script>
