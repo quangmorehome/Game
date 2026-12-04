@@ -97,3 +97,6 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 ## v31
 - Binh xập xám: tiền tính bằng đồng, mức thấp nhất 1.000đ (phòng 1.000 / 2.000 / 5.000 / 10.000 / 50.000 / 100.000 mỗi chi); ví cũ tự nhân 10 khi mở lại.
 - Thêm cách gọi "Năm vịt" (chi cuối thú, chi giữa thú, chi đầu đôi).
+
+## v32
+- Game mới: Line 98 (bàn 9×9, 7 màu, ăn từ 5 bóng, xem trước 3 bóng, đi lại, kỷ lục, lưu ván dở).
