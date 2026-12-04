@@ -93,3 +93,7 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 - Cờ caro: full màn hình (bàn chiếm toàn bộ, tùy chọn thành ngăn kéo lên), bàn vô hạn không viền, kéo tay tự do.
 - Tá lả: 4 người ở 4 cạnh, bài đánh ra và phỏm nằm giữa bàn chung, chạm lá sáng để ăn.
 - Cờ tỷ phú: điện thoại dùng bố cục toàn màn hình, nút hành động giữa bàn, thông báo không đè ô cờ, bàn phẳng chữ nhật lấp đầy khung dọc.
+
+## v31
+- Binh xập xám: tiền tính bằng đồng, mức thấp nhất 1.000đ (phòng 1.000 / 2.000 / 5.000 / 10.000 / 50.000 / 100.000 mỗi chi); ví cũ tự nhân 10 khi mở lại.
+- Thêm cách gọi "Năm vịt" (chi cuối thú, chi giữa thú, chi đầu đôi).

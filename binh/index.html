@@ -457,7 +457,7 @@ nav button, .btn.sm, .wal { white-space: nowrap; }
       <button role="tab" data-tab="play" aria-selected="true">Đấu máy</button>
       <button role="tab" data-tab="learn" aria-selected="false">Học chơi</button>
     </nav>
-    <div class="tools"><span class="wal" id="wal" title="Ví xu của bạn"><span class="coin"><i></i><span id="walN">0</span></span></span><button class="btn sm" id="bMenu" type="button">☰ Menu</button></div>
+    <div class="tools"><span class="wal" id="wal" title="Ví tiền của bạn"><span class="coin"><i></i><span id="walN">0</span></span></span><button class="btn sm" id="bMenu" type="button">☰ Menu</button></div>
   </div>
   <div id="play">
     <div class="felt" id="felt">
@@ -480,7 +480,7 @@ nav button, .btn.sm, .wal { white-space: nowrap; }
       <button class="chip" type="button" data-m="opt" aria-pressed="true">Tùy chọn</button>
       <button class="chip" type="button" data-m="task" aria-pressed="false">Nhiệm vụ</button>
       <button class="chip" type="button" data-m="ach" aria-pressed="false">Thành tích</button>
-      <button class="chip" type="button" data-m="xu" aria-pressed="false">Bảng xu</button>
+      <button class="chip" type="button" data-m="xu" aria-pressed="false">Ví tiền</button>
       <button class="chip" type="button" data-m="log" aria-pressed="false">Nhật ký</button>
       <button class="chip" type="button" data-m="rule" aria-pressed="false">Luật tóm tắt</button>
     </div>
@@ -624,6 +624,7 @@ nav button, .btn.sm, .wal { white-space: nowrap; }
   function slang(a) {
     var c3 = evalHand(a.c3).cat, c2 = evalHand(a.c2).cat, c1 = evalHand(a.c1).cat;
     if (c3 === 1 && c2 === 1) return c1 === 1 ? 'Ba vịt bắn' : c1 === 0 ? 'Hai phé bắn' : '';
+    if (c3 === 2 && c2 === 2 && c1 === 1) return 'Năm vịt';
     if (c3 === 2) { var q = c2 === 2 && c1 === 0 ? 'Tứ phé quỳ' : c2 === 1 && c1 === 1 ? 'Tứ phé bắn' : c2 === 1 && c1 === 0 ? 'Ba phé quỳ' : c2 === 0 && c1 === 0 ? 'Hai phé quỳ' : ''; if (q) return q; }
     var base = c2 === 0 && c1 === 0 ? 'tàng hình' : c2 === 2 && c1 === 0 ? 'thủ' : c2 === 2 && c1 === 1 ? 'ba đao' : c2 === 1 && c1 === 1 ? 'chọt chọt' : c2 === 1 && c1 === 0 ? 'một chọt' : '';
     if (c3 >= 3 && base) return PRE[c3] + ' ' + base;
@@ -777,19 +778,19 @@ nav button, .btn.sm, .wal { white-space: nowrap; }
   var $ = function (id) { return document.getElementById(id); };
   function lsGet(k, d) { try { var v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }
   function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } }
-  var B = self.Bx, LVN = ['Dễ', 'Vừa', 'Khó'], PCOL = ['#e0584f', '#3b82f6', '#e5a91a', '#2fa866'], START = 20000;
-  var ROOMS = [{ n: 'Tân thủ', bet: 100, c: '#2fa866' }, { n: 'Phổ thông', bet: 200, c: '#3b82f6' }, { n: 'Bình dân', bet: 500, c: '#8b5cf6' }, { n: 'Đại gia', bet: 1000, c: '#e5a91a' }, { n: 'Tỷ phú', bet: 5000, c: '#e0584f' }, { n: 'Thần bài', bet: 10000, c: '#334155' }];
+  var B = self.Bx, LVN = ['Dễ', 'Vừa', 'Khó'], PCOL = ['#e0584f', '#3b82f6', '#e5a91a', '#2fa866'], START = 200000;
+  var ROOMS = [{ n: 'Tân thủ', bet: 1000, c: '#2fa866' }, { n: 'Phổ thông', bet: 2000, c: '#3b82f6' }, { n: 'Bình dân', bet: 5000, c: '#8b5cf6' }, { n: 'Đại gia', bet: 10000, c: '#e5a91a' }, { n: 'Tỷ phú', bet: 50000, c: '#e0584f' }, { n: 'Thần bài', bet: 100000, c: '#334155' }];
   var BETS = ROOMS.map(function (r) { return r.bet; });
-  var RANKS = [[0, 'Tập sự'], [8000, 'Tay chơi'], [40000, 'Cao thủ'], [200000, 'Đại gia'], [1000000, 'Tỷ phú']];
+  var RANKS = [[0, 'Tập sự'], [80000, 'Tay chơi'], [400000, 'Cao thủ'], [2000000, 'Đại gia'], [10000000, 'Tỷ phú']];
   var MISSIONS = [
-    { id: 'play', t: 'Chơi 10 ván', n: 10, r: 2000, ic: '🃏' },
-    { id: 'win', t: 'Thắng 5 ván', n: 5, r: 3000, ic: '🏆' },
-    { id: 'ham', t: 'Sập hầm 3 lần', n: 3, r: 4000, ic: '💥' },
-    { id: 'streak', t: 'Thắng liên tiếp 3 ván', n: 3, r: 5000, ic: '🔥' },
-    { id: 'quad', t: 'Xếp được Tứ quý', n: 1, r: 5000, ic: '4️⃣' },
-    { id: 'lang', t: 'Sập làng', n: 1, r: 8000, ic: '👑' },
-    { id: 'sf', t: 'Xếp được Thùng phá sảnh', n: 1, r: 10000, ic: '🌈' },
-    { id: 'bao', t: 'Báo mậu binh (Sảnh rồng, Lục phé bôn…)', n: 1, r: 12000, ic: '🐉' }
+    { id: 'play', t: 'Chơi 10 ván', n: 10, r: 20000, ic: '🃏' },
+    { id: 'win', t: 'Thắng 5 ván', n: 5, r: 30000, ic: '🏆' },
+    { id: 'ham', t: 'Sập hầm 3 lần', n: 3, r: 40000, ic: '💥' },
+    { id: 'streak', t: 'Thắng liên tiếp 3 ván', n: 3, r: 50000, ic: '🔥' },
+    { id: 'quad', t: 'Xếp được Tứ quý', n: 1, r: 50000, ic: '4️⃣' },
+    { id: 'lang', t: 'Sập làng', n: 1, r: 80000, ic: '👑' },
+    { id: 'sf', t: 'Xếp được Thùng phá sảnh', n: 1, r: 100000, ic: '🌈' },
+    { id: 'bao', t: 'Báo mậu binh (Sảnh rồng, Lục phé bôn…)', n: 1, r: 120000, ic: '🐉' }
   ];
   var ACH = [
     { id: 'a1', n: 'Làm quen', d: 'Chơi 10 ván', f: function (w) { return w.played >= 10; } },
@@ -802,18 +803,19 @@ nav button, .btn.sm, .wal { white-space: nowrap; }
     { id: 'a8', n: 'Rồng thiêng', d: 'Báo Sảnh rồng hoặc Rồng cuốn', f: function (w) { return w.rong >= 1; } },
     { id: 'a9', n: 'Lục phé bôn', d: 'Báo 6 đôi', f: function (w) { return w.luc >= 1; } },
     { id: 'a10', n: 'Chuỗi thắng 5', d: 'Thắng liên tiếp 5 ván', f: function (w) { return w.best >= 5; } },
-    { id: 'a11', n: 'Đại gia', d: 'Ví đạt 200.000 xu', f: function (w) { return w.peak >= 200000; } },
-    { id: 'a12', n: 'Ván để đời', d: 'Thắng hơn 50.000 xu trong một ván', f: function (w) { return w.maxWin >= 50000; } }
+    { id: 'a11', n: 'Đại gia', d: 'Ví đạt 2.000.000đ', f: function (w) { return w.peak >= 2000000; } },
+    { id: 'a12', n: 'Ván để đời', d: 'Thắng hơn 500.000đ trong một ván', f: function (w) { return w.maxWin >= 500000; } }
   ];
   function dayKey() { var d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
   function normW(w) {
-    var d = { coin: START, played: 0, won: 0, bao: 0, ham: 0, lung: 0, lang: 0, quad: 0, sf: 0, rong: 0, luc: 0, net: 0, peak: START, streak: 0, best: 0, maxWin: 0, q: null, ach: {} };
+    var d = { coin: START, played: 0, won: 0, bao: 0, ham: 0, lung: 0, lang: 0, quad: 0, sf: 0, rong: 0, luc: 0, net: 0, peak: START, streak: 0, best: 0, maxWin: 0, q: null, ach: {}, ver: 2 };
     Object.keys(d).forEach(function (k) { if (w && w[k] != null) d[k] = w[k]; });
+    if (w && w.coin != null && w.ver !== 2) { ['coin', 'peak', 'net', 'maxWin'].forEach(function (k) { d[k] = d[k] * 10; }); d.ver = 2; try { localStorage.removeItem('bx.save'); var oo = JSON.parse(localStorage.getItem('bx.opts') || '{}'); oo.bet = 2000; localStorage.setItem('bx.opts', JSON.stringify(oo)); } catch (e) { } }
     if (!d.q || d.q.d !== dayKey()) d.q = { d: dayKey(), p: {}, c: {} };
     return d;
   }
   var wallet = normW(lsGet('bx.wallet', {}));
-  var glowMap = {}, opts = { bots: 3, lv: 1, bet: 200, timer: 60, xi: 1, glow: 1 }, o2 = lsGet('bx.opts', {}); Object.keys(o2).forEach(function (k) { opts[k] = o2[k]; });
+  var glowMap = {}, opts = { bots: 3, lv: 1, bet: 2000, timer: 60, xi: 1, glow: 1 }, o2 = lsGet('bx.opts', {}); Object.keys(o2).forEach(function (k) { opts[k] = o2[k]; });
   var mode = 'play', S = null, timers = [], board = [], tray = [], am = 'manual', alts = null, altI = 0, sel = -1, drag = null, menuTab = 'opt', pendOpts = null, warnAt = 0, narrow = false, shortH = false, fin = false;
   var lobbyOn = false, rv = null, detOn = false, tickI = 0;
   var reduce = false; try { reduce = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { }
@@ -873,7 +875,7 @@ nav button, .btn.sm, .wal { white-space: nowrap; }
     tray = t;
   }
   function canEdit() { return S && mode === 'play' && !lobbyOn && S.phase === 'arrange' && !me().ready; }
-  function save() { if (S && mode === 'play') lsSet('bx.save', { v: 1, s: S, opts: opts, board: board, tray: tray, am: am, ai: altI }); }
+  function save() { if (S && mode === 'play') lsSet('bx.save', { v: 2, s: S, opts: opts, board: board, tray: tray, am: am, ai: altI }); }
   /* ván mới: 13 lá nằm lộn xộn ở hàng dưới, ba chi còn trống để tự xếp */
   function initBoard() {
     alts = null; altI = 0; board = []; for (var i = 0; i < 13; i++) board.push(null);
@@ -987,7 +989,7 @@ nav button, .btn.sm, .wal { white-space: nowrap; }
   function newMatch() {
     clearTimers(); stopTick(); fin = false; rv = null; detOn = false; lobbyOn = false;
     if (wallet.coin < BETS[0] * 40) { wallet.coin += START; wsave(); }
-    var bet = opts.bet; if (BETS.indexOf(bet) < 0) bet = 200; if (wallet.coin < bet * 40) { bet = BETS[0]; BETS.forEach(function (b) { if (wallet.coin >= b * 40) bet = b; }); } opts.bet = bet; lsSet('bx.opts', opts);
+    var bet = opts.bet; if (BETS.indexOf(bet) < 0) bet = 2000; if (wallet.coin < bet * 40) { bet = BETS[0]; BETS.forEach(function (b) { if (wallet.coin >= b * 40) bet = b; }); } opts.bet = bet; lsSet('bx.opts', opts);
     var pls = [{ n: 'Bạn', h: true, coin: wallet.coin }], i; for (i = 1; i <= opts.bots; i++) pls.push({ n: 'Máy ' + i, h: false, lv: opts.lv, coin: bet * (100 + Math.floor(Math.random() * 150)) });
     S = B.newMatch(pls, bet); S.xi = opts.xi ? 1 : 0; S.dl = 0; initBoard(); save(); render(); startBots(); armTimer(); dealAnim();
   }
@@ -999,7 +1001,7 @@ nav button, .btn.sm, .wal { white-space: nowrap; }
   function dealAnim() { setTimeout(spFlash, 500); var cs = $('me').querySelectorAll('.board .cd'); Array.prototype.forEach.call(cs, function (c, i) { c.classList.add('deal'); c.style.animationDelay = (i * 40) + 'ms'; }); setTimeout(function () { Array.prototype.forEach.call($('me').querySelectorAll('.board .cd.deal'), function (c) { c.classList.remove('deal'); c.style.animationDelay = ''; }); }, 900); }
   function toLobby() { clearTimers(); stopTick(); fin = false; if (drag) onCancel(); lobbyOn = true; closeMenu(); render(); }
   function resume() { lobbyOn = false; render(); startBots(); armTimer(); if (S.phase === 'roundover' && !rv) startReveal(true); }
-  function validSave(sv) { return sv && sv.v === 1 && sv.s && sv.s.pl && sv.opts && sv.board && sv.board.length === 13 && sv.s.pl.length === sv.opts.bots + 1 && sv.s.pl[0].hand.length === 13; }
+  function validSave(sv) { return sv && sv.v === 2 && sv.s && sv.s.pl && sv.opts && sv.board && sv.board.length === 13 && sv.s.pl.length === sv.opts.bots + 1 && sv.s.pl[0].hand.length === 13; }
 
   /* ===== lật bài từng chi ===== */
   function revCount() { if (!S || S.phase !== 'roundover' || !rv) return 0; return rv.step >= 3 ? 3 : (rv.sp ? 3 : rv.step + 1); }
@@ -1119,7 +1121,7 @@ nav button, .btn.sm, .wal { white-space: nowrap; }
     if (S.phase === 'roundover') {
       var R = S.res, d0 = R.chi[0];
       if (!rv || rv.step < 3) { t = rv && rv.sp ? '🐉 Có người báo mậu binh — lật bài!' : 'Đang so ' + ['chi đầu', 'chi giữa', 'chi cuối'][rv ? rv.step : 0] + '…'; cls = 'gold'; }
-      else { t = d0 > 0 ? '🏆 Bạn thắng ' + d0 + ' chi · +' + fmt(R.coins[0]) + ' xu' : d0 < 0 ? '😵 Bạn thua ' + (-d0) + ' chi · −' + fmt(-R.coins[0]) + ' xu' : '🤝 Hòa vốn'; cls = d0 > 0 ? 'ok' : d0 < 0 ? 'bad' : ''; if (R.tags[0].length) t += ' · ' + R.tags[0].join(' · '); }
+      else { t = d0 > 0 ? '🏆 Bạn thắng ' + d0 + ' chi · +' + fmt(R.coins[0]) + 'đ' : d0 < 0 ? '😵 Bạn thua ' + (-d0) + ' chi · −' + fmt(-R.coins[0]) + 'đ' : '🤝 Hòa vốn'; cls = d0 > 0 ? 'ok' : d0 < 0 ? 'bad' : ''; if (R.tags[0].length) t += ' · ' + R.tags[0].join(' · '); }
     }
     else if (p.ready) { t = S.pl.every(function (x) { return x.ready; }) ? 'Mọi người đã xếp xong, chuẩn bị lật bài…' : 'Bạn đã chốt bài. Đợi các máy xếp xong…'; cls = 'ok'; }
     else if (full() && B.lung(a)) { t = '⚠ Binh lủng: chi cuối phải mạnh hơn chi giữa, chi giữa phải mạnh hơn chi đầu.'; cls = 'bad'; }
@@ -1150,7 +1152,7 @@ nav button, .btn.sm, .wal { white-space: nowrap; }
     h += '<div class="acts">';
     if (S.phase === 'roundover') {
       if (!rv || rv.step < 3) h += '<div class="wait">Đang so bài…</div>';
-      else { var mi = maxBetIdx(); h += (mi < 0 ? '<button class="btn gold big" type="button" id="bRefill">Nhận ' + fmt(START) + ' xu</button>' : '<button class="btn primary big" type="button" id="bNext">Ván tiếp theo</button>') + '<button class="btn" type="button" id="bDet">Chi tiết</button>'; }
+      else { var mi = maxBetIdx(); h += (mi < 0 ? '<button class="btn gold big" type="button" id="bRefill">Nhận ' + fmt(START) + 'đ</button>' : '<button class="btn primary big" type="button" id="bNext">Ván tiếp theo</button>') + '<button class="btn" type="button" id="bDet">Chi tiết</button>'; }
     }
     else if (p.ready) h += '<div class="wait">Đợi các máy…</div>';
     else { var na = getAlts().length; if (p.sp) h += '<button class="btn gold big" type="button" id="bBao">Báo binh ×' + p.sp.v + '</button>'; h += '<button class="btn" type="button" id="bAlt"' + (na < 2 ? ' disabled' : '') + '>⟳ Kiểu khác' + (na > 1 ? ' ' + (am === 'auto' ? (altI + 1) + '/' : '') + na : '') + '</button><button class="btn primary' + (p.sp ? '' : ' big') + '" type="button" id="bSo">' + (p.sp ? 'Xếp thường' : !full() ? 'Xếp nốt ' + tray.length + ' lá' : B.lung(arrOf()) ? 'So bài (lủng!)' : 'So bài') + '</button>'; }
@@ -1225,7 +1227,7 @@ nav button, .btn.sm, .wal { white-space: nowrap; }
   function maxBetIdx() { var k = -1; BETS.forEach(function (b, i) { if (me().coin >= b * 40) k = i; }); return k; }
   function overlay() {
     var ov = $('ov'); if (!S || S.phase !== 'roundover' || !detOn || !rv || rv.step < 3) { ov.hidden = true; return; }
-    var R = S.res, d0 = R.chi[0], spR = R.sp.some(Boolean), h = '<div class="ovc"><div class="ovt"><span class="big">' + (d0 > 0 ? '🏆' : d0 < 0 ? '😵' : '🤝') + '</span><span>' + (d0 > 0 ? 'Bạn thắng ' + d0 + ' chi!' : d0 < 0 ? 'Bạn thua ' + (-d0) + ' chi' : 'Hòa vốn') + '<span class="sub">' + (d0 === 0 ? 'Không thắng thua xu nào' : (d0 > 0 ? '+' : '−') + fmt(Math.abs(R.coins[0])) + ' xu · ' + (R.tags[0].join(' · ') || 'cược ' + fmt(S.bet) + ' xu/chi')) + '</span></span><button class="btn sm" id="ovX" type="button" style="margin-left:auto" aria-label="Đóng chi tiết">Đóng ✕</button></div><div class="pbs">';
+    var R = S.res, d0 = R.chi[0], spR = R.sp.some(Boolean), h = '<div class="ovc"><div class="ovt"><span class="big">' + (d0 > 0 ? '🏆' : d0 < 0 ? '😵' : '🤝') + '</span><span>' + (d0 > 0 ? 'Bạn thắng ' + d0 + ' chi!' : d0 < 0 ? 'Bạn thua ' + (-d0) + ' chi' : 'Hòa vốn') + '<span class="sub">' + (d0 === 0 ? 'Không thắng thua đồng nào' : (d0 > 0 ? '+' : '−') + fmt(Math.abs(R.coins[0])) + 'đ · ' + (R.tags[0].join(' · ') || 'cược ' + fmt(S.bet) + 'đ/chi')) + '</span></span><button class="btn sm" id="ovX" type="button" style="margin-left:auto" aria-label="Đóng chi tiết">Đóng ✕</button></div><div class="pbs">';
     R.order.forEach(function (i) {
       var p = S.pl[i], a = p.arr, rows = [a.c1, a.c2, a.c3], c = R.coins[i], h2 = '<div class="pb' + (i === 0 ? ' mine' : '') + '"><div class="pbh">' + avHTML(i) + '<div class="nn">' + p.n + '<small class="tg2">' + (R.tags[i].length ? R.tags[i].map(function (t) { return '<span class="' + (/lủng/.test(t) ? 'neg' : '') + '">' + t + '</span>'; }).join('') : (R.sp[i] ? '' : '&nbsp;')) + '</small></div><div class="dl ' + (c > 0 ? 'good' : c < 0 ? 'bad' : '') + '">' + (c > 0 ? '+' : c < 0 ? '−' : '') + fmt(Math.abs(c)) + '<small>' + (R.chi[i] > 0 ? '+' : '') + R.chi[i] + ' chi</small></div></div>';
       var sum = 0;
@@ -1238,7 +1240,7 @@ nav button, .btn.sm, .wal { white-space: nowrap; }
     });
     h += '</div><div class="ovf">';
     var mi = maxBetIdx(), bi = BETS.indexOf(S.bet); if (bi < 0) bi = 1;
-    if (mi < 0) h += '<div class="note">Ví của bạn không đủ để chơi tiếp. Nhận hỗ trợ nhé.</div><div class="betrow"><button class="btn gold" id="ovRefill" type="button">Nhận ' + fmt(START) + ' xu hỗ trợ</button></div>';
+    if (mi < 0) h += '<div class="note">Ví của bạn không đủ để chơi tiếp. Nhận hỗ trợ nhé.</div><div class="betrow"><button class="btn gold" id="ovRefill" type="button">Nhận ' + fmt(START) + 'đ hỗ trợ</button></div>';
     else { if (bi > mi) { S.bet = BETS[mi]; bi = mi; } h += '<div class="betrow"><span class="muted small">Mức cược ván sau</span><button class="btn sm" id="betD" type="button"' + (bi <= 0 ? ' disabled' : '') + ' aria-label="Giảm mức cược">−</button><span class="v coin"><i></i>' + fmt(S.bet) + '</span><button class="btn sm" id="betU" type="button"' + (bi >= mi ? ' disabled' : '') + ' aria-label="Tăng mức cược">+</button></div>'; }
     h += '<div class="row" style="justify-content:center"><button class="btn primary big" id="ovNext" type="button"' + (mi < 0 ? ' disabled' : '') + '>Ván tiếp theo</button></div></div>';
     ov.innerHTML = h + '</div>'; ov.hidden = false;
@@ -1259,9 +1261,9 @@ nav button, .btn.sm, .wal { white-space: nowrap; }
     var el = $('lobby'), sv = lsGet('bx.save', null), okSave = validSave(sv) && sv.s.phase !== 'matchover', q = qnow(), done = MISSIONS.filter(function (m) { return (q.p[m.id] || 0) >= m.n; }).length, cl = claimable();
     var h = '<div class="lbw"><div class="lbh"><div><h2>Phòng cược</h2><div class="small muted">Chọn mức cược rồi vào bàn. Cần ví ít nhất 40 lần mức cược.</div></div><div class="lbs"><span class="coin big"><i></i>' + fmt(wallet.coin) + '</span><span class="small muted">Danh hiệu: <b>' + rankName(wallet.coin) + '</b></span></div></div>';
     h += '<div class="lbo"><label class="f">Số người<select id="lbN">' + [1, 2, 3].map(function (n) { return '<option value="' + n + '"' + (opts.bots === n ? ' selected' : '') + '>' + (n + 1) + ' người (' + n + ' máy)</option>'; }).join('') + '</select></label><label class="f">Độ khó máy<select id="lbL">' + LVN.map(function (n, i) { return '<option value="' + i + '"' + (opts.lv === i ? ' selected' : '') + '>' + n + '</option>'; }).join('') + '</select></label><label class="f">Cách tính<select id="lbX"><option value="1"' + (opts.xi ? ' selected' : '') + '>Ngoài đời (tính xì)</option><option value="0"' + (opts.xi ? '' : ' selected') + '>Cơ bản</option></select></label><label class="f">Đồng hồ xếp bài<select id="lbT">' + [[0, 'Tắt'], [30, '30 giây'], [60, '60 giây'], [90, '90 giây']].map(function (t) { return '<option value="' + t[0] + '"' + (opts.timer === t[0] ? ' selected' : '') + '>' + t[1] + '</option>'; }).join('') + '</select></label></div>';
-    if (wallet.coin < BETS[0] * 40) h += '<div class="note">Ví của bạn chưa đủ để vào phòng nào. <button class="btn gold sm" id="lbRef" type="button">Nhận ' + fmt(START) + ' xu hỗ trợ</button></div>';
-    if (okSave) h += '<div class="resume"><div><b>Ván đang dở</b><div class="small muted">Ván ' + sv.s.round + ' · cược ' + fmt(sv.s.bet) + ' xu/chi · ' + (sv.s.pl.length) + ' người</div></div><button class="btn primary" id="lbRes" type="button">Tiếp tục</button></div>';
-    h += '<div class="rooms">' + ROOMS.map(function (r) { var min = r.bet * 40, lock = wallet.coin < min; return '<button type="button" class="room' + (lock ? ' lock' : '') + '" data-bet="' + r.bet + '" style="--rc:' + r.c + '"' + (lock ? ' disabled' : '') + '><span class="rn">' + r.n + '</span><span class="rbt coin"><i></i>' + fmt(r.bet) + '</span><span class="rs">xu mỗi chi</span><span class="rm">' + (lock ? '🔒 Cần ' + fmt(min) + ' xu' : 'Vào từ ' + fmt(min) + ' xu') + '</span><span class="rg">' + (lock ? 'Chưa đủ xu' : 'Vào bàn →') + '</span></button>'; }).join('') + '</div>';
+    if (wallet.coin < BETS[0] * 40) h += '<div class="note">Ví của bạn chưa đủ để vào phòng nào. <button class="btn gold sm" id="lbRef" type="button">Nhận ' + fmt(START) + 'đ hỗ trợ</button></div>';
+    if (okSave) h += '<div class="resume"><div><b>Ván đang dở</b><div class="small muted">Ván ' + sv.s.round + ' · cược ' + fmt(sv.s.bet) + 'đ/chi · ' + (sv.s.pl.length) + ' người</div></div><button class="btn primary" id="lbRes" type="button">Tiếp tục</button></div>';
+    h += '<div class="rooms">' + ROOMS.map(function (r) { var min = r.bet * 40, lock = wallet.coin < min; return '<button type="button" class="room' + (lock ? ' lock' : '') + '" data-bet="' + r.bet + '" style="--rc:' + r.c + '"' + (lock ? ' disabled' : '') + '><span class="rn">' + r.n + '</span><span class="rbt coin"><i></i>' + fmt(r.bet) + '</span><span class="rs">đồng mỗi chi</span><span class="rm">' + (lock ? '🔒 Cần ' + fmt(min) + 'đ' : 'Vào từ ' + fmt(min) + 'đ') + '</span><span class="rg">' + (lock ? 'Chưa đủ tiền' : 'Vào bàn →') + '</span></button>'; }).join('') + '</div>';
     h += '<div class="lbq"><div><b>Nhiệm vụ Idol hôm nay</b><div class="small muted">Hoàn thành ' + done + '/' + MISSIONS.length + (cl ? ' · có ' + cl + ' phần thưởng chờ nhận' : '') + '</div></div><button class="btn' + (cl ? ' gold' : '') + '" id="lbQ" type="button">Xem nhiệm vụ</button></div></div>';
     el.innerHTML = h;
     var x;
@@ -1277,24 +1279,24 @@ nav button, .btn.sm, .wal { white-space: nowrap; }
     Array.prototype.forEach.call($('mTabs').children, function (b) { b.setAttribute('aria-pressed', b.dataset.m === menuTab ? 'true' : 'false'); });
     if (menuTab === 'opt') {
       var po = pendOpts || { bots: opts.bots, lv: opts.lv }; pendOpts = po; var cur = S ? S.bet : opts.bet, mi = S ? maxBetIdx() : BETS.length - 1;
-      h += '<div class="opts"><label class="f">Số máy<select id="oBots">' + [1, 2, 3].map(function (n) { return '<option value="' + n + '"' + (po.bots === n ? ' selected' : '') + '>' + n + ' máy (' + (n + 1) + ' người)</option>'; }).join('') + '</select></label><label class="f">Độ khó<select id="oLv">' + LVN.map(function (n, i) { return '<option value="' + i + '"' + (po.lv === i ? ' selected' : '') + '>' + n + '</option>'; }).join('') + '</select></label><label class="f">Mức cược / chi<select id="oBet">' + BETS.map(function (b, i) { return '<option value="' + b + '"' + (cur === b ? ' selected' : '') + (mi >= 0 && i > mi ? ' disabled' : '') + '>' + fmt(b) + ' xu</option>'; }).join('') + '</select></label><label class="f">Cách tính<select id="oXi"><option value="1"' + (opts.xi ? ' selected' : '') + '>Ngoài đời (tính xì)</option><option value="0"' + (opts.xi ? '' : ' selected') + '>Cơ bản</option></select></label><label class="f">Đồng hồ xếp bài<select id="oTm">' + [[0, 'Tắt'], [30, '30 giây'], [60, '60 giây'], [90, '90 giây']].map(function (t) { return '<option value="' + t[0] + '"' + (opts.timer === t[0] ? ' selected' : '') + '>' + t[1] + '</option>'; }).join('') + '</select></label></div>';
-      h += '<div class="small muted">Mức cược áp dụng từ ván sau (cần ví ít nhất 40 lần mức cược). Đồng hồ áp dụng từ ván sau. Đổi số máy hoặc độ khó thì bắt đầu bàn mới, ví xu của bạn được giữ nguyên.</div><div class="row"><button class="btn primary" id="oNew" type="button">Bàn mới</button><button class="btn" id="oLobby" type="button">Phòng cược</button><button class="btn" id="oReset" type="button">Đặt lại ví ' + fmt(START) + ' xu</button></div>';
+      h += '<div class="opts"><label class="f">Số máy<select id="oBots">' + [1, 2, 3].map(function (n) { return '<option value="' + n + '"' + (po.bots === n ? ' selected' : '') + '>' + n + ' máy (' + (n + 1) + ' người)</option>'; }).join('') + '</select></label><label class="f">Độ khó<select id="oLv">' + LVN.map(function (n, i) { return '<option value="' + i + '"' + (po.lv === i ? ' selected' : '') + '>' + n + '</option>'; }).join('') + '</select></label><label class="f">Mức cược / chi<select id="oBet">' + BETS.map(function (b, i) { return '<option value="' + b + '"' + (cur === b ? ' selected' : '') + (mi >= 0 && i > mi ? ' disabled' : '') + '>' + fmt(b) + 'đ</option>'; }).join('') + '</select></label><label class="f">Cách tính<select id="oXi"><option value="1"' + (opts.xi ? ' selected' : '') + '>Ngoài đời (tính xì)</option><option value="0"' + (opts.xi ? '' : ' selected') + '>Cơ bản</option></select></label><label class="f">Đồng hồ xếp bài<select id="oTm">' + [[0, 'Tắt'], [30, '30 giây'], [60, '60 giây'], [90, '90 giây']].map(function (t) { return '<option value="' + t[0] + '"' + (opts.timer === t[0] ? ' selected' : '') + '>' + t[1] + '</option>'; }).join('') + '</select></label></div>';
+      h += '<div class="small muted">Mức cược áp dụng từ ván sau (cần ví ít nhất 40 lần mức cược). Đồng hồ áp dụng từ ván sau. Đổi số máy hoặc độ khó thì bắt đầu bàn mới, ví tiền của bạn được giữ nguyên.</div><div class="row"><button class="btn primary" id="oNew" type="button">Bàn mới</button><button class="btn" id="oLobby" type="button">Phòng cược</button><button class="btn" id="oReset" type="button">Đặt lại ví ' + fmt(START) + ' xu</button></div>';
     } else if (menuTab === 'task') {
       var q = qnow();
-      h += '<div class="small muted" style="margin-bottom:8px">Nhiệm vụ Idol làm mới mỗi ngày. Hoàn thành rồi bấm Nhận để lấy xu thưởng.</div><div class="tasks">' + MISSIONS.map(function (m) {
+      h += '<div class="small muted" style="margin-bottom:8px">Nhiệm vụ Idol làm mới mỗi ngày. Hoàn thành rồi bấm Nhận để lấy tiền thưởng.</div><div class="tasks">' + MISSIONS.map(function (m) {
         var pg = Math.min(m.n, q.p[m.id] || 0), ok = pg >= m.n, cd = !!q.c[m.id];
         return '<div class="task' + (ok ? ' ok' : '') + (cd ? ' dn' : '') + '"><span class="ti">' + m.ic + '</span><div class="tb"><b>' + m.t + '</b><div class="bar"><i style="width:' + Math.round(pg * 100 / m.n) + '%"></i></div><span class="small muted">' + pg + '/' + m.n + '</span></div><div class="tr"><span class="coin"><i></i>' + fmt(m.r) + '</span>' + (cd ? '<span class="small good">Đã nhận ✓</span>' : '<button class="btn sm' + (ok ? ' gold' : '') + '" type="button" data-claim="' + m.id + '"' + (ok ? '' : ' disabled') + '>Nhận</button>') + '</div></div>';
       }).join('') + '</div>';
     } else if (menuTab === 'ach') {
       var nx = null; RANKS.forEach(function (r) { if (!nx && wallet.coin < r[0]) nx = r; });
       var wr = wallet.played ? Math.round(wallet.won * 100 / wallet.played) + '%' : '—';
-      h += '<div class="box" style="background:var(--panel2);box-shadow:none"><h3>Danh hiệu: ' + rankName(wallet.coin) + '</h3><div class="small">Ví: <b>' + fmt(wallet.coin) + ' xu</b>' + (nx ? ' · còn ' + fmt(nx[0] - wallet.coin) + ' xu để lên <b>' + nx[1] + '</b>' : ' · cao nhất rồi!') + '<br>Đỉnh cao: ' + fmt(wallet.peak) + ' xu · Lãi/lỗ cộng dồn: <b class="' + (wallet.net >= 0 ? 'good' : 'bad') + '">' + sgn(wallet.net) + ' xu</b></div></div>';
-      h += '<div class="stats">' + [['Ván chơi', wallet.played], ['Thắng', wallet.won + ' (' + wr + ')'], ['Chuỗi thắng dài nhất', wallet.best], ['Sập hầm', wallet.ham], ['Sập làng', wallet.lang], ['Binh lủng', wallet.lung], ['Tứ quý', wallet.quad], ['Thùng phá sảnh', wallet.sf], ['Báo mậu binh', wallet.bao], ['Ván thắng lớn nhất', fmt(wallet.maxWin) + ' xu']].map(function (s) { return '<div><span class="muted small">' + s[0] + '</span><b>' + s[1] + '</b></div>'; }).join('') + '</div>';
+      h += '<div class="box" style="background:var(--panel2);box-shadow:none"><h3>Danh hiệu: ' + rankName(wallet.coin) + '</h3><div class="small">Ví: <b>' + fmt(wallet.coin) + 'đ</b>' + (nx ? ' · còn ' + fmt(nx[0] - wallet.coin) + 'đ để lên <b>' + nx[1] + '</b>' : ' · cao nhất rồi!') + '<br>Đỉnh cao: ' + fmt(wallet.peak) + 'đ · Lãi/lỗ cộng dồn: <b class="' + (wallet.net >= 0 ? 'good' : 'bad') + '">' + sgn(wallet.net) + 'đ</b></div></div>';
+      h += '<div class="stats">' + [['Ván chơi', wallet.played], ['Thắng', wallet.won + ' (' + wr + ')'], ['Chuỗi thắng dài nhất', wallet.best], ['Sập hầm', wallet.ham], ['Sập làng', wallet.lang], ['Binh lủng', wallet.lung], ['Tứ quý', wallet.quad], ['Thùng phá sảnh', wallet.sf], ['Báo mậu binh', wallet.bao], ['Ván thắng lớn nhất', fmt(wallet.maxWin) + 'đ']].map(function (s) { return '<div><span class="muted small">' + s[0] + '</span><b>' + s[1] + '</b></div>'; }).join('') + '</div>';
       h += '<h3 style="margin:12px 0 6px">Thành tích (' + ACH.filter(function (x) { return wallet.ach[x.id]; }).length + '/' + ACH.length + ')</h3><div class="achs">' + ACH.map(function (x) { var u = !!wallet.ach[x.id]; return '<div class="ach' + (u ? ' on' : '') + '"><span class="ai">' + (u ? '🏅' : '🔒') + '</span><b>' + x.n + '</b><span class="small muted">' + x.d + '</span></div>'; }).join('') + '</div>';
     } else if (menuTab === 'xu') {
       var ps = S ? S.pl.map(function (p, i) { return { i: i, n: p.n, c: dispCoin(i) }; }).sort(function (a, b) { return b.c - a.c; }) : [];
-      h += '<div class="lead">' + (ps.length ? ps.map(function (p, k) { return '<div class="rrow' + (p.i === 0 ? ' me' : '') + '"><b>' + (k + 1) + '</b>' + avHTML(p.i) + '<div class="nn">' + p.n + '</div><div class="dl coin"><i></i>' + fmt(p.c) + '</div></div>'; }).join('') : '<div class="small muted">Vào bàn để xem bảng xu.</div>') + '</div>';
-      h += '<div class="small muted" style="margin-top:8px">Ví của bạn: <b>' + fmt(wallet.coin) + ' xu</b> · Danh hiệu <b>' + rankName(wallet.coin) + '</b></div>';
+      h += '<div class="lead">' + (ps.length ? ps.map(function (p, k) { return '<div class="rrow' + (p.i === 0 ? ' me' : '') + '"><b>' + (k + 1) + '</b>' + avHTML(p.i) + '<div class="nn">' + p.n + '</div><div class="dl coin"><i></i>' + fmt(p.c) + '</div></div>'; }).join('') : '<div class="small muted">Vào bàn để xem ví tiền.</div>') + '</div>';
+      h += '<div class="small muted" style="margin-top:8px">Ví của bạn: <b>' + fmt(wallet.coin) + 'đ</b> · Danh hiệu <b>' + rankName(wallet.coin) + '</b></div>';
     } else if (menuTab === 'log') {
       h += '<div class="logb">' + (S ? S.log.slice(0, 40).map(function (x) { return '<div>' + x + '</div>'; }).join('') : '') + '</div>';
     } else {
@@ -1331,7 +1333,7 @@ nav button, .btn.sm, .wal { white-space: nowrap; }
     ['Mậu thầu', 'Không có gì: so lá lớn nhất.', [cid(0, 0), cid(12, 3), cid(8, 1), cid(5, 2), cid(2, 0)]]
   ];
   var LESSONS = [
-    { t: 'Mục tiêu', h: '<p>Binh xập xám (còn gọi là <b>Mậu binh</b>) chơi với bộ bài tây 52 lá, 2–4 người. Mỗi người nhận <b>13 lá</b> và phải xếp thành <b>3 chi</b>:</p><ul><li><b>Chi đầu</b>: 3 lá (yếu nhất).</li><li><b>Chi giữa</b>: 5 lá.</li><li><b>Chi cuối</b>: 5 lá (mạnh nhất).</li></ul><p>Sau khi mọi người xếp xong, các chi được lật ra và so từng chi với từng đối thủ. Thắng chi nào được điểm chi đó; thua bị trừ. Điểm chi nhân với mức cược ra số xu thắng thua.</p><div class="note">Quy tắc vàng: <b>chi cuối ≥ chi giữa ≥ chi đầu</b>. Xếp ngược lại là <b>binh lủng</b>.</div>' },
+    { t: 'Mục tiêu', h: '<p>Binh xập xám (còn gọi là <b>Mậu binh</b>) chơi với bộ bài tây 52 lá, 2–4 người. Mỗi người nhận <b>13 lá</b> và phải xếp thành <b>3 chi</b>:</p><ul><li><b>Chi đầu</b>: 3 lá (yếu nhất).</li><li><b>Chi giữa</b>: 5 lá.</li><li><b>Chi cuối</b>: 5 lá (mạnh nhất).</li></ul><p>Sau khi mọi người xếp xong, các chi được lật ra và so từng chi với từng đối thủ. Thắng chi nào được điểm chi đó; thua bị trừ. Điểm chi nhân với mức cược ra số tiền thắng thua.</p><div class="note">Quy tắc vàng: <b>chi cuối ≥ chi giữa ≥ chi đầu</b>. Xếp ngược lại là <b>binh lủng</b>.</div>' },
     { t: 'Xếp bài', h: '<p>Khi chia bài, máy đã <b>tự xếp</b> sẵn cho bạn cách tốt nhất. Bạn có thể:</p><ul><li><b>Đổi chỗ hai lá</b>: chạm một lá rồi chạm lá khác, hoặc kéo lá này thả lên lá kia. Các chi luôn đủ 3 + 5 + 5 lá.</li><li>Nút <b>Tự động</b> xếp lại theo gợi ý của máy; <b>Thủ công</b> là khi bạn tự chỉnh.</li><li>Nút <b>⟳ Kiểu khác</b> chuyển lần lượt giữa các cách xếp hợp lệ khác nhau (ví dụ dồn sức vào chi cuối, hay giữ cù lũ ở chi giữa); số hiển thị cho biết bạn đang xem kiểu thứ mấy trên tổng số.</li><li>Nút <b>Bài gốc</b> trải bài theo số từ lớn đến nhỏ để bạn tự xếp từ đầu.</li><li>Mỗi chi hiện tên bài ngay phía trên, chi có thưởng hiện nhãn vàng (ví dụ ×3). Chi nào làm bạn lủng sẽ viền đỏ.</li></ul><p>Xếp xong bấm <b>So bài</b>. Các máy sẽ xếp trong vài giây rồi cùng lật bài.</p>' },
     { t: 'Thứ hạng bài', tool: 'rank' },
     { t: 'Tính điểm', h: '<p>Mỗi chi thắng một đối thủ được <b>1 chi</b>, thua thì mất <b>1 chi</b>, bằng nhau thì hòa. Một số chi có thưởng khi thắng:</p><table class="t"><tr><th>Chi</th><th>Bài</th><th>Thắng được</th></tr><tr><td>Chi đầu</td><td>Sám cô (3 lá cùng số)</td><td>3 chi</td></tr><tr><td>Chi giữa</td><td>Cù lũ</td><td>2 chi</td></tr><tr><td>Chi giữa</td><td>Tứ quý</td><td>8 chi</td></tr><tr><td>Chi giữa</td><td>Thùng phá sảnh</td><td>10 chi</td></tr><tr><td>Chi cuối</td><td>Tứ quý</td><td>4 chi</td></tr><tr><td>Chi cuối</td><td>Thùng phá sảnh</td><td>5 chi</td></tr></table><ul><li><b>Sập hầm</b>: thắng cả 3 chi của một đối thủ thì tổng điểm với người đó <b>nhân đôi</b>.</li><li><b>Sập làng</b>: sập hầm cả 3 đối thủ thì nhân đôi thêm một lần nữa.</li><li><b>Binh lủng</b>: người xếp sai thứ tự thua cả 3 chi với từng người (chưa tính nhân đôi), còn các chi thắng vẫn được thưởng nếu có.</li></ul>' },
