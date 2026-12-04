@@ -355,18 +355,45 @@ body.app .actbar.cdempty { display: none !important; }
   body:not(.app) .actbar { padding: 8px 10px; } body:not(.app) .actbar .msg { font-size: .88rem; } body:not(.app) .actbar .small { font-size: .76rem; }
 }
 .ctr .clog:empty { display: none; }
+
+/* ===== điện thoại: toàn màn hình, không cuộn ===== */
+.bt { }
+@media (max-width: 700px), (max-height: 500px) {
+  body.app { padding-block: max(4px, env(safe-area-inset-top, 0px)) max(4px, env(safe-area-inset-bottom, 0px)); }
+  body.app .top { flex-wrap: nowrap; gap: 6px; margin-bottom: 4px; align-items: center; }
+  body.app .back, body.app .tbtns .btn { padding: 0; width: 38px; height: 38px; min-height: 38px; justify-content: center; font-size: 1.05rem; } body.app .back .bt, body.app .tbtns .bt { display: none; }
+  body.app nav { padding: 3px; border-radius: 14px; flex: 1 1 auto; justify-content: center; min-width: 0; } body.app nav button { padding: 7px 8px; font-size: .84rem; flex: 1 1 auto; }
+  body.app .tbtns { flex-wrap: nowrap; flex: none; }
+  body.app .actbar .small { display: none; }
+  body.app .actbar.below:not(:has(.btn)) { display: none; }
+}
+@media (max-width: 700px) and (orientation: portrait) {
+  body.app:not(.land):not(.learn) #hud { order: 3; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin: 6px 0 0; flex: none; }
+  body.app:not(.land):not(.learn) #bdw { order: 1; flex: 1; align-items: flex-start; }
+  body.app:not(.land):not(.learn) #hud .hc { grid-column: auto !important; }
+  body.app:not(.land):not(.learn) #hud { grid-auto-flow: row; }
+  body.app:not(.land):not(.learn) #hud .hc { padding: 6px 8px; } body.app:not(.land):not(.learn) #hud .hdots { display: flex; }
+  body.app:not(.land):not(.learn) #hud .sfeed, body.app:not(.land):not(.learn) #hud .smine { display: none; }
+  body.app .bframe { padding: 0 2px; }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  body.app .hc { padding: 4px 6px; } body.app.land:not(.learn) .hud .hc { font-size: .8rem; } body.app .hud .hdots { display: none; } body.app .hud .sfeed, body.app .hud .smine { display: none; }
+  body.app .bframe { border-radius: 14px; }
+}
+@media (orientation: portrait) { body.app:not(.learn) .toasts { top: auto; bottom: 8px; } }
+@media (max-height: 500px) and (orientation: landscape) { body.app .toasts { top: auto; bottom: 10px; left: 10px; transform: none; width: 150px; align-items: flex-start; } body.app .toast { font-size: .74rem; padding: 3px 8px; } }
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="top">
-    <div class="brand"><a class="back" href="../">← Phòng game</a><h1><span>Cờ tỷ phú</span></h1></div>
+    <div class="brand"><a class="back" href="../" aria-label="Phòng game">←<span class="bt"> Phòng game</span></a><h1><span>Cờ tỷ phú</span></h1></div>
     <nav role="tablist" aria-label="Chọn chế độ">
       <button role="tab" data-tab="play" aria-selected="true">Đấu máy</button>
       <button role="tab" data-tab="two" aria-selected="false">Nhiều người</button>
       <button role="tab" data-tab="learn" aria-selected="false">Học chơi</button>
     </nav>
-    <div class="tbtns" id="tbtns"><button class="btn sm" id="bAssets" type="button">🏠 Tài sản</button><button class="btn sm" id="bTrade" type="button">⇄ Trao đổi</button><button class="btn sm" id="bMenu" type="button">☰ Menu</button></div>
+    <div class="tbtns" id="tbtns"><button class="btn sm" id="bAssets" type="button" aria-label="Tài sản">🏠<span class="bt"> Tài sản</span></button><button class="btn sm" id="bTrade" type="button" aria-label="Trao đổi">⇄<span class="bt"> Trao đổi</span></button><button class="btn sm" id="bMenu" type="button" aria-label="Menu">☰<span class="bt"> Menu</span></button></div>
   </div>
   <div class="grid">
     <div class="bcol">
@@ -703,7 +730,7 @@ body.app .actbar.cdempty { display: none !important; }
   function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } }
   var T = self.Tycoon, B = T.B, PCOL = ['#e0584f', '#3b82f6', '#e5a91a', '#2fa866'], LVN = ['Dễ', 'Vừa', 'Khó'];
   function fmt(n) { return String(Math.round(n * 10) / 10).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + 'tr'; }
-  var mode = 'play', S = null, shown = [], busy = false, sel = -1, tm = null, rolled = false, opts = { bots: 2, lv: 1, hum: 2, sp: 1, hint: true }, view = lsGet('ct.view', 'tilt'), hint = null, movingP = -1;
+  var mode = 'play', S = null, shown = [], busy = false, sel = -1, tm = null, rolled = false, opts = { bots: 2, lv: 1, hum: 2, sp: 1, hint: true }, view = lsGet('ct.view', (window.innerWidth < 700 && window.innerHeight > window.innerWidth) ? 'flat' : 'tilt'), hint = null, movingP = -1;
 
   function gridPos(i) {
     if (i === 0) return [11, 11]; if (i < 10) return [11, 11 - i]; if (i === 10) return [11, 1]; if (i < 20) return [11 - (i - 10), 1];
@@ -761,7 +788,7 @@ body.app .actbar.cdempty { display: none !important; }
     for (i = 0; i < 40; i++) h += squareHTML(i, S);
     h += '<div class="ctr" id="ctr">' + centerInfo() + '</div>'; bd.innerHTML = h;
     $('actBar').hidden = learn; $('hud').hidden = learn; if (learn) { $('cdice').hidden = true; cdSt = ''; } $('plBox').hidden = true;
-    if (!learn) { $('actBar').innerHTML = centerHTML(true); renderCD(); bindCenter(); bindM($('actBar')); updateHud(); $('bAssets').innerHTML = '🏠 Tài sản' + (bopts.length ? '<span class="bdot">⬆' + bopts.length + '</span>' : ''); }
+    if (!learn) { $('actBar').innerHTML = centerHTML(true); renderCD(); bindCenter(); bindM($('actBar')); updateHud(); $('bAssets').innerHTML = '🏠<span class="bt"> Tài sản</span>' + (bopts.length ? '<span class="bdot">⬆' + bopts.length + '</span>' : ''); }
     renderTrade(); layout3d(); if (!learn) toastNew();
     renderDetail(); var lg = S.log.slice(-9).reverse(); $('logb').innerHTML = lg.map(function (x) { return '<div>' + x + '</div>'; }).join('');
     var st = lsGet('ct.stats', {}), x = st['L' + opts.lv] || { w: 0, l: 0 }; $('statLine').textContent = mode === 'play' ? 'Thành tích mức "' + LVN[opts.lv] + '": thắng ' + x.w + ', thua ' + x.l + '.' : '';
@@ -1010,11 +1037,12 @@ var Art = (function () {
     var W = (Sw - 16) / (maxX - minX), H = (maxY - minY + head) * W;
     if (document.body.classList.contains('app')) { var availH = Math.max(180, wrap.clientHeight - 6); if (H > availH) W *= availH / H; } else if (!zoom && window.innerWidth > 900) { var maxH = Math.max(460, window.innerHeight - 190); if (H > maxH) { W *= maxH / H; } }
     H = (maxY - minY + head) * W;
+    var bh = W; if (view === 'flat' && isApp && !isLand && !learnM) { var aH3 = Math.max(180, wrap.clientHeight - 6); bh = Math.max(W, Math.min(W * 1.5, aH3 - 4)); H = bh + head * W; }
     var sr = (isApp && isLand && !learnM) ? Math.max(118, Math.min(250, (fw - (maxX - minX) * W) / 2 - 4)) : 0; $('hud').style.setProperty('--cw', Math.max(100, sr - 8) + 'px'); $('hud').classList.toggle('wide', sr >= 160);
-    var cx0 = Sw / 2 - (minX + maxX) / 2 * W, cy0 = head * W - minY * W;
+    var cx0 = Sw / 2 - (minX + maxX) / 2 * W, cy0 = head * W - minY * W + (bh - W) / 2;
     G3 = mkProj(v, W, cx0, cy0);
     sc.style.width = Sw + 'px'; sc.style.height = Math.ceil(H + 6) + 'px';
-    bd.style.width = bd.style.height = W + 'px'; bd.style.left = (cx0 - W / 2) + 'px'; bd.style.top = (cy0 - W / 2) + 'px'; bd.style.fontSize = Math.max(7, Math.min(15, W * 0.0172)) + 'px';
+    bd.style.width = W + 'px'; bd.style.height = bh + 'px'; bd.style.left = (cx0 - W / 2) + 'px'; bd.style.top = (cy0 - bh / 2) + 'px'; bd.style.fontSize = Math.max(7, Math.min(15, W * 0.0172)) + 'px';
     var tf = v.d ? 'perspective(' + G3.d + 'px) rotateX(' + v.rx + 'deg) rotateZ(' + v.rz + 'deg)' : 'none';
     bd.style.transform = tf;
     var sl = $('slabs'); if (sl.children.length !== SLABN) { sl.innerHTML = ''; for (i = 0; i < SLABN; i++) { var e = document.createElement('div'); e.className = 'slab'; sl.appendChild(e); } }
@@ -1074,7 +1102,7 @@ var Art = (function () {
   });
   var rzT = null; function onResize() { clearTimeout(rzT); rzT = setTimeout(function () { applyMode(); if (S) layout3d(); }, 60); }
   function applyMode() {
-    document.documentElement.style.setProperty('--appH', window.innerHeight + 'px'); var a = window.innerWidth >= 640 && window.innerHeight >= 420, land = window.matchMedia('(orientation: landscape)').matches, was = document.body.classList.contains('app'), ab = $('actBar'), hud = $('hud');
+    document.documentElement.style.setProperty('--appH', window.innerHeight + 'px'); var a = true, land = window.matchMedia('(orientation: landscape)').matches, was = document.body.classList.contains('app'), ab = $('actBar'), hud = $('hud');
     document.body.classList.toggle('app', a); document.body.classList.toggle('land', land);
     if (a) { if (ab.parentNode !== $('scene')) $('scene').appendChild(ab); if (hud.parentNode !== $('bframe')) $('bframe').insertBefore(hud, $('bframe').firstChild); }
     else { var side = $('side'); if (hud.parentNode !== side) side.insertBefore(hud, side.firstChild); if (ab.parentNode !== side) side.insertBefore(ab, hud.nextSibling); }

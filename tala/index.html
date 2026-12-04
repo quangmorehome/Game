@@ -265,6 +265,24 @@ table.t th, table.t td { padding: 5px 7px; text-align: right; border-bottom: 1px
 .hand.picking .gnew { min-width: calc(var(--cw) * .62); font-size: .6rem; padding: 2px; }
 
 .hand { padding-bottom: 14px; }
+
+/* ===== bàn chung: 4 cạnh, bài đánh ra + phỏm nằm giữa bàn ===== */
+.felt, .felt.port, .felt.short, .felt.port.n3, .felt.short.n3, .felt.port.n2, .felt.short.n2, .felt.n2 { grid-template-columns: minmax(0, .62fr) minmax(0, 2.4fr) minmax(0, .62fr) !important; grid-template-rows: auto minmax(0, 1fr) auto !important; grid-template-areas: "left top right" "left mid right" "me me me" !important; }
+.felt.n2, .felt.port.n2, .felt.short.n2 { grid-template-columns: minmax(0, 1fr) !important; grid-template-areas: "top" "mid" "me" !important; }
+.pos-L, .pos-R { align-self: center !important; } .pos-T { align-self: start !important; justify-self: center; }
+.pos-L, .pos-R { padding: 6px 4px; align-items: center; text-align: center; } .pos-L .sh, .pos-R .sh { flex-direction: column; gap: 3px; } .pos-L .si, .pos-R .si { align-items: center; max-width: 100%; }
+.pos-L .backs, .pos-R .backs { margin: 0; padding: 0; } .pos-L .backs .bk:nth-child(n+4), .pos-R .backs .bk:nth-child(n+4) { display: none; } .pos-L .backs .bk, .pos-R .backs .bk { margin-left: calc(var(--mw) * -.75); }
+.pos-L .tg .lv, .pos-R .tg .lv { display: none; } .pos-L .coin, .pos-R .coin { font-size: .74rem; }
+.felt.port .pos-T, .felt.short .pos-T { flex-direction: row; align-items: center; }
+.mid { justify-content: flex-start; overflow: visible; }
+.zones { flex: 1 1 auto; min-height: 0; width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; grid-template-areas: "zt zt zt" "zl st zr" "zb zb zb"; gap: 4px; align-items: center; justify-items: center; }
+.felt.n2 .zones { grid-template-columns: minmax(0, 1fr); grid-template-areas: "zt" "st" "zb"; }
+.zone { display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0; max-width: 100%; } .z-T { grid-area: zt; } .z-L { grid-area: zl; justify-self: start; } .z-R { grid-area: zr; justify-self: end; } .z-me { grid-area: zb; } .zones > .stock { grid-area: st; }
+.zone .drow { justify-content: center; min-height: calc(var(--mw) * 1.4 + 6px); } .zone .drow:empty::before { content: ''; } .zone .mrow { justify-content: center; }
+.z-L .drow, .z-R .drow { max-width: 100%; }
+.zone .drow:empty { display: none; }
+.felt.short .mid .chipinfo { display: none; }
+.felt.short .stock, .felt .stock { width: calc(var(--cw) * .9); height: calc(var(--cw) * 1.2); margin: 0; }
 </style>
 </head>
 <body>
@@ -712,9 +730,6 @@ table.t th, table.t td { padding: 5px 7px; text-align: right; border-bottom: 1px
     var h = '<div class="seat pos-' + pos + (a === i ? ' cur' : '') + '" data-i="' + i + '"><div class="sh">' + avHTML(i, rv ? null : p.hand.length) + '<div class="si"><span class="nm">' + p.n + '</span><span class="coin"><i></i>' + fmt(p.coin) + '</span><span class="tg">' + (i === S.dealer ? '<b class="tag">Cái</b>' : '') + '<b class="tag lv">' + LVN[p.lv] + '</b></span></div></div><div class="sbody">';
     if (!rv) h += '<div class="mrow">' + backs(p.hand.length) + '</div>';
     else if (p.fin && p.fin.dead.length) h += '<div class="mrow"><span class="lbl" style="width:auto">Rác ' + T.deadPts(p) + ':</span>' + p.fin.dead.map(function (c) { return cardHTML(c, { mini: true, dim: true }); }).join('') + '</div>';
-    var dl = p.disc.filter(function (c) { return p.eaten.indexOf(c) < 0; });
-    h += '<div class="drow">' + dl.map(function (c) { var lastC = S.last && S.last.from === i && S.last.card === c; return cardHTML(c, { mini: true, last: lastC && !isOver(), can: lastC && canEat && S.last.from === ((S.cur + S.n - 1) % S.n) && opts.hint }); }).join('') + '</div>';
-    var ms = rv ? seatMelds(i) : p.melds; if (ms.length) h += '<div class="mrow">' + ms.map(function (m) { return grpHTML(m, { mini: true, eat: true }); }).join('') + '</div>';
     return h + '</div></div>';
   }
   function msgText(a) {
@@ -724,9 +739,17 @@ table.t th, table.t td { padding: 5px 7px; text-align: right; border-bottom: 1px
     if (S.phase === 'gui') { if (a === 0) return T.guiOptions(S, 0).length ? 'Gửi lá rác vào phỏm trên bàn (lá sáng xanh gửi được)' : 'Không có lá nào gửi được'; return S.pl[a].n + ' đang gửi bài…'; }
     return '';
   }
+  function zoneHTML(i) {
+    var p = S.pl[i], rv = reveal(), canEat = S.phase === 'draw' && T.actor(S) === 0 && T.eligibleEat(S) && T.eatOpts(S).length > 0, nx = (S.cur + S.n - 1) % S.n;
+    var dl = p.disc.filter(function (c) { return p.eaten.indexOf(c) < 0; });
+    var h = '<div class="zone z-' + posOf(i) + '" data-i="' + i + '"><div class="drow">' + dl.map(function (c) { var lastC = S.last && S.last.from === i && S.last.card === c; return cardHTML(c, { mini: true, last: lastC && !isOver(), can: lastC && canEat && i === nx }); }).join('') + '</div>';
+    var ms = rv ? seatMelds(i) : p.melds; if (ms.length) h += '<div class="mrow">' + ms.map(function (m) { return grpHTML(m, { mini: true, eat: true }); }).join('') + '</div>';
+    return h + '</div>';
+  }
   function midHTML(a) {
-    var h = '<div class="chipinfo"><span>Ván ' + S.round + '</span><span class="coin">Cược <i></i>' + fmt(S.bet) + '/điểm</span></div>';
-    h += '<button type="button" class="stock' + (S.phase === 'draw' && a === 0 ? ' ready' : '') + '" data-x="draw" aria-label="Bốc bài từ nọc"><div class="cd back"></div><div class="cd back"></div><div class="cd back"></div><span class="n">' + S.stock.length + '</span></button>';
+    var h = '<div class="chipinfo"><span>Ván ' + S.round + '</span><span class="coin">Cược <i></i>' + fmt(S.bet) + '/điểm</span></div><div class="zones">';
+    for (var i = 0; i < S.n; i++) h += zoneHTML(i);
+    h += '<button type="button" class="stock' + (S.phase === 'draw' && a === 0 ? ' ready' : '') + '" data-x="draw" aria-label="Bốc bài từ nọc"><div class="cd back"></div><div class="cd back"></div><div class="cd back"></div><span class="n">' + S.stock.length + '</span></button></div>';
     return h + '<div class="ev" id="ev">' + lastEvent() + '</div><div class="msg" id="msg">' + msgText(a) + '</div>';
   }
   function actsHTML(a) {
@@ -767,7 +790,7 @@ table.t th, table.t td { padding: 5px 7px; text-align: right; border-bottom: 1px
   }
   function meHTML(a) {
     var me = S.pl[0], dl = me.disc.filter(function (c) { return me.eaten.indexOf(c) < 0; }), ms = reveal() ? seatMelds(0) : me.melds;
-    var h = '<div class="mr1"><div class="drow">' + dl.map(function (c) { var lastC = S.last && S.last.from === 0 && S.last.card === c; return cardHTML(c, { mini: true, last: lastC && !isOver() }); }).join('') + '</div>' + (ms.length ? '<div class="mrow">' + ms.map(function (m) { return grpHTML(m, { mini: true, eat: true }); }).join('') + '</div>' : '') + '</div>';
+    var h = '';
     h += '<div class="mr2"><div class="msh">' + avHTML(0, null) + '<span class="nm">Bạn</span><span class="coin"><i></i>' + fmt(me.coin) + '</span>' + (S.dealer === 0 ? '<b class="tag">Cái</b>' : '') + '</div><div class="hw">' + hbarHTML(a) + handHTML(a) + '</div><div class="acts">' + actsHTML(a) + '</div></div>';
     return h;
   }
@@ -805,6 +828,7 @@ table.t th, table.t td { padding: 5px 7px; text-align: right; border-bottom: 1px
   }
   function bind() {
     Array.prototype.forEach.call(document.querySelectorAll('#mid [data-x], #me [data-x]'), function (b) { b.onclick = function () { doX(b.dataset.x, b.dataset.k); }; });
+    Array.prototype.forEach.call(document.querySelectorAll('#mid .cd.can'), function (b) { b.style.cursor = 'pointer'; b.onclick = function () { doX('eat', 0); }; });
     Array.prototype.forEach.call($('me').querySelectorAll('.cd[data-c]'), function (b) { b.onclick = function (e) { var c = +b.dataset.c; if (S.phase === 'gui' && T.actor(S) === 0) { act(function () { return T.gui(S, c); }); return; } if (e.detail === 0 && canArrange()) tapCard(c); }; });
     Array.prototype.forEach.call($('me').querySelectorAll('.gb'), function (g) { g.onclick = function (e) { if (e.target.closest('.cd')) return; moveSel({ k: 'group', gi: +g.dataset.g }); }; });
     Array.prototype.forEach.call($('me').querySelectorAll('.lb'), function (g) { g.onclick = function (e) { if (e.target.closest('.cd')) return; moveSel({ k: 'loose' }); }; });

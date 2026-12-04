@@ -87,3 +87,9 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 - Xì tính riêng (không nhân sập): nhà không xì thua 4 chi, dư xì +4 chi mỗi xì.
 - Đổi tên "Sám ba đao", thêm cách gọi thùng một chọt, hai phé quỳ, hai phé bắn, sảnh sám, cù sám sám…
 - Xếp tự động mạnh hơn (+0,36 chi/ván so với bản trước).
+
+## v29
+- Sudoku: xoay ngang vừa màn hình, ô đều nhau kể cả hàng/cột trống.
+- Cờ caro: full màn hình (bàn chiếm toàn bộ, tùy chọn thành ngăn kéo lên), bàn vô hạn không viền, kéo tay tự do.
+- Tá lả: 4 người ở 4 cạnh, bài đánh ra và phỏm nằm giữa bàn chung, chạm lá sáng để ăn.
+- Cờ tỷ phú: điện thoại dùng bố cục toàn màn hình, nút hành động giữa bàn, thông báo không đè ô cờ, bàn phẳng chữ nhật lấp đầy khung dọc.
