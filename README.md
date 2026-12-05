@@ -129,3 +129,6 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 ## v40 – Binh: tính lại xì
 - Sám xì ở chi đầu = 15 chi, tứ quý xì ở chi cuối = 20 chi (chi giữa 40), tứ quý thường 4, thùng phá sảnh 5; các chi này nhân khi sập (1 nhà ×2, 2 nhà ×3, 3 nhà ×4).
 - Tiền xì: mỗi nhà 1 xì hòa vốn, 0 xì −4, từ con thứ 2 mỗi con +4 (4 người: 4×chênh số xì/4 = chênh số xì mỗi cặp). Không nhân khi sập. Ví dụ tứ quý xì sập 1 nhà: (20+1+1)×2 + 4 = 48 chi.
+
+## v41 – Binh: mậu binh vẫn tính xì
+- Cặp có người báo mậu binh vẫn cộng/trừ tiền xì như bình thường (trước đây bị bỏ qua); bảng kết quả luôn hiện dòng xì.
