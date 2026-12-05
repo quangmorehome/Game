@@ -1,7 +1,7 @@
 /* Room — phòng chơi 2 người qua link cho các game cờ (chủ phòng = ghế 0, người vào = ghế 1).
-   Room.init({app, title, getSettings(), onStart(info), onMsg(msg), onGone(text), onLeave()})
-   info = { first: bool (bạn đi trước), seat, names:[chủ, khách], settings, n }
-   Room.show(), Room.hide(), Room.send(m), Room.active(), Room.host(), Room.restart()
+   Room.init({app, title, max (mặc định 2), getSettings(), onStart(info), onMsg(msg, seat), onGone(text), onSeatLeft(seat), onLeave()})
+   info = { first: bool (bạn đi trước; chỉ có nghĩa khi max=2), seat, names:[theo ghế], total, humans, settings, n }
+   Room.show(), Room.hide(), Room.send(m, seat?), Room.active(), Room.host(), Room.restart()
    Thử cục bộ: thêm ?net=bc vào địa chỉ trang. */
 (function (g) {
   'use strict';
@@ -32,18 +32,27 @@
   function hide() { if (box) box.hidden = true; }
   function active() { return !!(ol && ol.started); }
   function isHost() { return !!(ol && ol.role === 'host'); }
-  function send(m) { if (ol && ol.net) ol.net.send(m, ol.peer || null); }
+  function maxN() { return (cfg && cfg.max) || 2; }
+  function send(m, seat) {
+    if (!ol || !ol.net) return;
+    if (ol.role === 'guest') { ol.net.send(m, ol.peer || null); return; }
+    if (seat != null) { var gg = ol.guests[seat - 1]; if (gg) ol.net.send(m, gg.pid); return; }
+    ol.guests.forEach(function (x) { if (x) ol.net.send(m, x.pid); });
+  }
+  function names() { return [ol.name].concat(ol.guests.map(function (x) { return x ? x.name : ''; })); }
+  function lobbyPush() { if (!ol || ol.role !== 'host') return; var nm = names(); ol.guests.forEach(function (x) { if (x) ol.net.send({ t: 'lobby', names: nm, total: ol.total, host: ol.name, guest: nm[1] }, x.pid); }); }
 
   function open(role, room, name) {
     leave(true); name = (name || '').trim().slice(0, 14) || (role === 'host' ? 'Chủ phòng' : 'Khách'); lsSet('rm.name', name);
-    ol = { role: role, room: room, name: name, peer: null, guest: null, started: false, status: 'Đang kết nối…', first: 0 };
+    ol = { role: role, room: room, name: name, peer: null, guest: null, guests: [], total: maxN(), started: false, status: 'Đang kết nối…', first: 0 };
     ol.net = g.Net.open({
       room: cfg.app + '-' + room, role: role, via: NETVIA,
       onStatus: function (t) { if (ol && !ol.peer) { ol.status = t; refresh(); } },
       onPeer: function (pid) { if (ol && role === 'guest') g.Net && ol.net.send({ t: 'hello', name: ol.name }, pid); },
       onLeave: function (pid) {
-        if (!ol || pid !== ol.peer) return;
-        if (role === 'host' && !ol.started) { ol.peer = null; ol.guest = null; ol.status = 'Người chơi đã rời phòng.'; refresh(); return; }
+        if (!ol) return;
+        if (role === 'host') { guestLeft(pid); return; }
+        if (pid !== ol.peer) return;
         ol.status = 'Đối thủ đã mất kết nối.'; if (cfg.onGone) cfg.onGone(ol.status); ol.dead = true; show();
       },
       onMsg: onMsg
@@ -59,30 +68,45 @@
   function onMsg(m, pid) {
     if (!ol || !m) return;
     if (m.t === 'hello' && ol.role === 'host') {
-      if (ol.peer && ol.peer !== pid) { ol.net.send({ t: 'full' }, pid); return; }
-      ol.peer = pid; ol.guest = String(m.name || 'Khách').slice(0, 14); ol.net.send({ t: 'lobby', host: ol.name, guest: ol.guest, started: ol.started }, pid);
-      if (ol.started) { ol.net.send(startMsg(), pid); }
+      var ex = ol.guests.filter(function (x) { return x && x.pid === pid; })[0];
+      if (!ex) {
+        if ((!ol.started && ol.guests.length >= maxN() - 1) || (ol.started && maxN() === 2)) { ol.net.send({ t: 'full' }, pid); return; }
+        if (ol.started) { var sx = cfg.onSeatFree ? cfg.onSeatFree(String(m.name || 'Khách').slice(0, 14)) : -1; if (sx == null || sx < 1) { ol.net.send({ t: 'full' }, pid); return; } ex = { pid: pid, name: String(m.name || 'Khách').slice(0, 14), seat: sx }; ol.guests[sx - 1] = ex; }
+        else { var nm0 = String(m.name || 'Khách').slice(0, 14), base = nm0, k = 2; while (names().indexOf(nm0) >= 0) nm0 = base + ' ' + k++; ex = { pid: pid, name: nm0 }; ol.guests.push(ex); }
+      }
+      ol.peer = ol.peer || pid; ol.guest = ol.guests[0] && ol.guests[0].name;
+      if (!ol.started && ol.total < ol.guests.length + 1) ol.total = ol.guests.length + 1;
+      ol.net.send({ t: 'lobby', names: names(), total: ol.total, host: ol.name, guest: ol.guest, started: ol.started }, pid); lobbyPush();
+      if (ol.started) { ol.net.send(startMsg(ol.guests.indexOf(ex) + 1), pid); if (cfg.onRejoin) cfg.onRejoin(ol.guests.indexOf(ex) + 1); }
       refresh(); return;
     }
-    if (m.t === 'bye') { if (pid === ol.peer) { ol.status = 'Đối thủ đã rời phòng.'; if (cfg.onGone) cfg.onGone(ol.status); ol.dead = true; if (ol.role === 'host' && !ol.started) { ol.peer = null; ol.guest = null; ol.dead = false; } show(); } return; }
+    if (m.t === 'bye') { if (ol.role === 'host') guestLeft(pid); else if (pid === ol.peer) { ol.status = 'Đối thủ đã rời phòng.'; if (cfg.onGone) cfg.onGone(ol.status); ol.dead = true; show(); } return; }
     if (ol.role === 'guest') {
-      if (m.t === 'lobby') { ol.peer = pid; clearInterval(ol.hello); ol.hostName = m.host; ol.status = ''; refresh(); }
+      if (m.t === 'lobby') { ol.peer = pid; clearInterval(ol.hello); ol.hostName = m.host; ol.names = m.names || [m.host, m.guest]; ol.total = m.total; ol.status = ''; refresh(); }
       else if (m.t === 'full') { ol.status = 'Phòng đã đủ người.'; refresh(); }
-      else if (m.t === 'start') { ol.peer = pid; clearInterval(ol.hello); ol.started = true; ol.dead = false; hide(); cfg.onStart({ first: !m.firstHost, seat: 1, names: [m.host, m.guest], settings: m.settings || {}, n: m.n }); }
+      else if (m.t === 'start') { ol.peer = pid; clearInterval(ol.hello); ol.started = true; ol.dead = false; hide(); cfg.onStart({ first: !m.firstHost, seat: m.seat || 1, names: m.names || [m.host, m.guest], total: m.total || (m.names || []).length, humans: m.humans || 2, settings: m.settings || {}, n: m.n }); }
       else if (pid === ol.peer && cfg.onMsg) cfg.onMsg(m);
       return;
     }
-    if (pid !== ol.peer) return;
-    if (cfg.onMsg) cfg.onMsg(m);
+    var gi = -1; ol.guests.forEach(function (x, k) { if (x && x.pid === pid) gi = k; });
+    if (gi < 0) return;
+    if (cfg.onMsg) cfg.onMsg(m, gi + 1);
   }
-  function startMsg() { return { t: 'start', n: startN, firstHost: ol.first === 0, host: ol.name, guest: ol.guest, settings: ol.settings || {} }; }
+  function startMsg(seat) { var nm = names(); return { t: 'start', n: startN, firstHost: ol.first === 0, host: ol.name, guest: ol.guest, names: nm, seat: seat || 1, total: Math.max(ol.total, nm.length), humans: nm.length, settings: ol.settings || {} }; }
+  function sendStarts() { ol.guests.forEach(function (x, k) { if (x) ol.net.send(startMsg(k + 1), x.pid); }); }
+  function infoHost() { var nm = names(); return { first: ol.first === 0, seat: 0, names: nm, total: Math.max(ol.total, nm.length), humans: nm.length, settings: ol.settings, n: startN }; }
+  function guestLeft(pid) {
+    var k = -1; ol.guests.forEach(function (x, j) { if (x && x.pid === pid) k = j; }); if (k < 0) return;
+    if (!ol.started) { ol.guests.splice(k, 1); ol.peer = ol.guests[0] ? ol.guests[0].pid : null; ol.guest = ol.guests[0] ? ol.guests[0].name : null; ol.status = 'Một người chơi đã rời phòng.'; lobbyPush(); refresh(); return; }
+    if (maxN() === 2) { ol.status = 'Đối thủ đã mất kết nối.'; if (cfg.onGone) cfg.onGone(ol.status); ol.dead = true; show(); return; }
+    var nmLeft = ol.guests[k].name; ol.guests[k] = null; if (cfg.onSeatLeft) cfg.onSeatLeft(k + 1, nmLeft);
+  }
   function start() {
-    if (!ol || ol.role !== 'host' || !ol.peer) return;
+    if (!ol || ol.role !== 'host' || !ol.guests.length) return;
     startN++; var f = +(ol.sel || 0); ol.first = f === 2 ? (Math.random() < 0.5 ? 0 : 1) : f; ol.settings = cfg.getSettings ? cfg.getSettings() : {};
-    ol.started = true; ol.dead = false; ol.net.send(startMsg(), ol.peer); hide();
-    cfg.onStart({ first: ol.first === 0, seat: 0, names: [ol.name, ol.guest], settings: ol.settings, n: startN });
+    ol.started = true; ol.dead = false; sendStarts(); hide(); cfg.onStart(infoHost());
   }
-  function restart() { if (!ol || ol.role !== 'host' || !ol.peer) return; ol.first = 1 - ol.first; ol.sel = ol.first; ol.settings = cfg.getSettings ? cfg.getSettings() : {}; startN++; ol.net.send(startMsg(), ol.peer); cfg.onStart({ first: ol.first === 0, seat: 0, names: [ol.name, ol.guest], settings: ol.settings, n: startN }); }
+  function restart() { if (!ol || ol.role !== 'host' || !ol.guests.some(Boolean)) return; if (maxN() === 2) { ol.first = 1 - ol.first; ol.sel = ol.first; } ol.settings = cfg.getSettings ? cfg.getSettings() : {}; startN++; sendStarts(); cfg.onStart(infoHost()); }
 
   function refresh() { if (box && !box.hidden) render(); }
   function render() {
@@ -99,12 +123,14 @@
       b.querySelector('#rmJoin').onclick = function () { var c = b.querySelector('#rmCode').value.trim().toUpperCase(); if (c.length < 3) return; open('guest', c, b.querySelector('#rmName').value); };
       return;
     }
-    var host = ol.role === 'host', hn = host ? ol.name : (ol.hostName || '…'), gn = host ? ol.guest : ol.name;
+    var host = ol.role === 'host', nm = host ? names() : (ol.names || [ol.hostName || '…', ol.name]), tot = host ? Math.max(ol.total, nm.length) : (ol.total || nm.length), COL = ['#d6403a', '#2b6cdf', '#2f9e5a', '#d9a21b'], rows = '', k;
+    for (k = 0; k < Math.max(tot, nm.length); k++) rows += '<div class="rp"><i style="background:' + COL[k % 4] + '"></i><b>' + (nm[k] ? esc(nm[k]) : '<span class="rs">' + (maxN() > 2 ? 'Máy chơi thay (hoặc chờ người vào)' : 'Đang chờ người chơi…') + '</span>') + '</b>' + (k === 0 ? '<span class="rs">chủ phòng</span>' : '') + (nm[k] && nm[k] === ol.name ? '<span class="rs">· bạn</span>' : '') + '</div>';
     h = '<div class="rr" style="justify-content:space-between"><h2>Phòng ' + ol.room + '</h2><button class="rb" id="rmX" type="button">' + (ol.started && !ol.dead ? 'Về bàn chơi' : 'Đóng') + '</button></div>';
     if (host) h += '<div class="rs">Gửi link này cho bạn bè:</div><div class="rr"><input id="rmLink" readonly value="' + esc(link()) + '" style="flex:1"><button class="rb" id="rmCopy" type="button">Sao chép</button>' + (navigator.share ? '<button class="rb" id="rmShare" type="button">Chia sẻ</button>' : '') + '</div>';
     if (ol.status) h += '<div class="rs">' + esc(ol.status) + '</div>';
-    h += '<div><div class="rp"><i style="background:#d6403a"></i><b>' + esc(hn) + '</b><span class="rs">chủ phòng</span></div><div class="rp"><i style="background:#2b6cdf"></i><b>' + (gn ? esc(gn) : '<span class="rs">Đang chờ người chơi…</span>') + '</b></div></div>';
-    if (host && !ol.started) h += '<label class="rs">Bạn đi: <select id="rmSel"><option value="0">Trước</option><option value="1">Sau</option><option value="2">Ngẫu nhiên</option></select></label><button class="rb p" id="rmGo" type="button"' + (ol.peer ? '' : ' disabled') + '>Bắt đầu ván</button>';
+    h += '<div>' + rows + '</div>';
+    if (host && !ol.started) h += (maxN() === 2 ? '<label class="rs">Bạn đi: <select id="rmSel"><option value="0">Trước</option><option value="1">Sau</option><option value="2">Ngẫu nhiên</option></select></label>' : '<label class="rs">Số ghế (máy chơi chỗ trống): <select id="rmTot">' + [2, 3, 4, 5, 6].filter(function (n) { return n <= maxN(); }).map(function (n) { return '<option>' + n + '</option>'; }).join('') + '</select></label>') + '<button class="rb p" id="rmGo" type="button"' + (ol.guests.length ? '' : ' disabled') + '>Bắt đầu ván</button>';
+    else if (host && ol.started && maxN() > 2) h += '<div class="rs">Người mới vào link sẽ nhận ghế còn trống của máy.</div>';
     else if (!host && !ol.started) h += '<div class="rs">Chờ chủ phòng bắt đầu…</div>';
     h += '<button class="rb" id="rmLeave" type="button">Rời phòng</button>';
     b.innerHTML = h;
@@ -113,6 +139,7 @@
     var cp = b.querySelector('#rmCopy'); if (cp) cp.onclick = function () { var el = b.querySelector('#rmLink'); el.select(); try { navigator.clipboard.writeText(el.value); } catch (e) { document.execCommand('copy'); } cp.textContent = 'Đã chép'; };
     var sh = b.querySelector('#rmShare'); if (sh) sh.onclick = function () { navigator.share({ title: cfg.title, text: 'Vào chơi ' + cfg.title + ' cùng mình', url: link() }).catch(function () { }); };
     var sel = b.querySelector('#rmSel'); if (sel) { sel.value = String(ol.sel || 0); sel.onchange = function () { ol.sel = +this.value; }; }
+    var tt = b.querySelector('#rmTot'); if (tt) { tt.value = String(Math.max(ol.total, nm.length)); tt.onchange = function () { ol.total = +this.value; lobbyPush(); refresh(); }; }
     var go = b.querySelector('#rmGo'); if (go) go.onclick = start;
   }
   g.Room = { init: init, show: show, hide: hide, send: send, active: active, host: isHost, restart: restart, leave: function () { leave(); }, get ol() { return ol; } };

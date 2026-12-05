@@ -111,3 +111,7 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 ## v35 – Chơi online: Cờ caro, Cờ vua, Cờ tướng
 - Tab "🌐 Online" ở mỗi game: tạo phòng, gửi link `?room=MÃ`, 2 người (chủ phòng + người vào). Chủ phòng chọn đi trước/sau/ngẫu nhiên; ván mới đổi bên. Lớp phòng dùng chung: `net/room.js` (trên `net/net.js`).
 - Cờ tướng online chỉ có biến thể chuẩn (không có cờ úp). Không có đi lại/gợi ý trong ván online.
+
+## v36 – Poker online (2–4 người)
+- Menu → "Chơi online với bạn bè". Chủ bàn giữ ván và chia bài; mỗi người chỉ nhận bài của mình (bài người khác chỉ lộ khi so bài). Chỗ trống do máy chơi; ai rớt mạng thì máy chơi thay, vào lại link sẽ nhận lại ghế. Chip riêng cho ván online (không đụng ví đơn). Tự sang ván mới sau ~9 giây.
+- `net/room.js` hỗ trợ nhiều người (cfg.max).
