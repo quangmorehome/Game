@@ -18,10 +18,10 @@
     var s = document.createElement('style'); s.id = 'roomCss';
     s.textContent = '.rmo{position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.6);display:grid;place-items:center;padding:12px;font-family:inherit}.rmo[hidden]{display:none}' +
       '.rmc{width:min(460px,100%);max-height:92vh;max-height:92dvh;overflow:auto;background:#fff;color:#1b2233;border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px;box-shadow:0 20px 60px rgba(0,0,0,.4)}' +
-      '@media (prefers-color-scheme:dark){.rmc{background:#1d2433;color:#eef1f8}.rmc input,.rmc select{background:#11161f;color:#eef1f8;border-color:#3a4459}.rmc .rb{background:#2a3347;color:#eef1f8}}' +
-      '.rmc h2{margin:0;font-size:1.15rem}.rmc .rr{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.rmc input,.rmc select{font:inherit;padding:9px 10px;border-radius:10px;border:1px solid #c5cbd8;min-width:0}' +
-      '.rmc .rb{font:inherit;font-weight:700;border:0;border-radius:12px;padding:10px 14px;background:#e8ecf4;color:#1b2233;cursor:pointer;min-height:42px}.rmc .rb.p{background:#2e66c9;color:#fff}.rmc .rb:disabled{opacity:.5}' +
-      '.rmc .rs{font-size:.86rem;opacity:.75}.rmc .rp{display:flex;gap:8px;align-items:center;padding:6px 0}.rmc .rp i{width:12px;height:12px;border-radius:50%;display:inline-block}';
+      '@media (prefers-color-scheme:dark){.rmc{background:#1d2433;color:#eef1f8}.rmc input,.rmc select{background:#11161f;color:#eef1f8;border-color:#3a4459}.rmc .rmrb{background:#2a3347;color:#eef1f8}}' +
+      '.rmc>*{flex-shrink:0}.rmc h2{margin:0;font-size:1.15rem}.rmc .rmrr{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.rmc input,.rmc select{font:inherit;padding:9px 10px;border-radius:10px;border:1px solid #c5cbd8;min-width:0}' +
+      '.rmc .rmrb{font:inherit;font-weight:700;border:0;border-radius:12px;padding:10px 14px;background:#e8ecf4;color:#1b2233;cursor:pointer;min-height:42px}.rmc .rmrb.p{background:#2e66c9;color:#fff}.rmc .rmrb:disabled{opacity:.5}' +
+      '.rmc .rmrs{font-size:.86rem;opacity:.75}.rmc .rmrp{display:flex;gap:8px;align-items:center;padding:6px 0}.rmc .rmrp i{width:12px;height:12px;border-radius:50%;display:inline-block}';
     document.head.appendChild(s);
     box = document.createElement('div'); box.className = 'rmo'; box.hidden = true; box.innerHTML = '<div class="rmc" role="dialog" aria-label="Chơi online"></div>'; document.body.appendChild(box);
   }
@@ -112,11 +112,11 @@
   function render() {
     if (!box) return; var b = inner(), h, q = (location.search.match(/[?&]room=([A-Za-z0-9]+)/) || [])[1] || '';
     if (!ol) {
-      h = '<div class="rr" style="justify-content:space-between"><h2>🌐 Chơi online · ' + esc(cfg.title) + '</h2><button class="rb" id="rmX" type="button">Đóng</button></div><div class="rs">Tạo phòng rồi gửi link cho bạn bè (2 người, không cần tài khoản).</div>' +
+      h = '<div class="rmrr" style="justify-content:space-between"><h2>🌐 Chơi online · ' + esc(cfg.title) + '</h2><button class="rmrb" id="rmX" type="button">Đóng</button></div><div class="rmrs">Tạo phòng rồi gửi link cho bạn bè (không cần tài khoản).</div>' +
         '<input id="rmName" maxlength="14" placeholder="Tên của bạn" value="' + esc(lsGet('rm.name', '')) + '">' +
-        '<button class="rb p" id="rmCreate" type="button">Tạo phòng mới</button>' +
-        '<div class="rr"><input id="rmCode" maxlength="5" placeholder="Mã phòng" value="' + esc(q.toUpperCase()) + '" style="text-transform:uppercase;width:8em"><button class="rb' + (q ? ' p' : '') + '" id="rmJoin" type="button">Vào phòng</button></div>' +
-        '<div class="rs">Kết nối trực tiếp giữa hai máy (WebRTC). Một số mạng công ty/trường có thể chặn.</div>';
+        '<button class="rmrb p" id="rmCreate" type="button">Tạo phòng mới</button>' +
+        '<div class="rmrr"><input id="rmCode" maxlength="5" placeholder="Mã phòng" value="' + esc(q.toUpperCase()) + '" style="text-transform:uppercase;width:8em"><button class="rmrb' + (q ? ' p' : '') + '" id="rmJoin" type="button">Vào phòng</button></div>' +
+        '<div class="rmrs">Kết nối trực tiếp giữa hai máy (WebRTC). Một số mạng công ty/trường có thể chặn.</div>';
       b.innerHTML = h;
       b.querySelector('#rmX').onclick = function () { hide(); if (cfg.onLeave) cfg.onLeave(false); };
       b.querySelector('#rmCreate').onclick = function () { open('host', code(), b.querySelector('#rmName').value); };
@@ -124,15 +124,15 @@
       return;
     }
     var host = ol.role === 'host', nm = host ? names() : (ol.names || [ol.hostName || '…', ol.name]), tot = host ? Math.max(ol.total, nm.length) : (ol.total || nm.length), COL = ['#d6403a', '#2b6cdf', '#2f9e5a', '#d9a21b'], rows = '', k;
-    for (k = 0; k < Math.max(tot, nm.length); k++) rows += '<div class="rp"><i style="background:' + COL[k % 4] + '"></i><b>' + (nm[k] ? esc(nm[k]) : '<span class="rs">' + (maxN() > 2 ? 'Máy chơi thay (hoặc chờ người vào)' : 'Đang chờ người chơi…') + '</span>') + '</b>' + (k === 0 ? '<span class="rs">chủ phòng</span>' : '') + (nm[k] && nm[k] === ol.name ? '<span class="rs">· bạn</span>' : '') + '</div>';
-    h = '<div class="rr" style="justify-content:space-between"><h2>Phòng ' + ol.room + '</h2><button class="rb" id="rmX" type="button">' + (ol.started && !ol.dead ? 'Về bàn chơi' : 'Đóng') + '</button></div>';
-    if (host) h += '<div class="rs">Gửi link này cho bạn bè:</div><div class="rr"><input id="rmLink" readonly value="' + esc(link()) + '" style="flex:1"><button class="rb" id="rmCopy" type="button">Sao chép</button>' + (navigator.share ? '<button class="rb" id="rmShare" type="button">Chia sẻ</button>' : '') + '</div>';
-    if (ol.status) h += '<div class="rs">' + esc(ol.status) + '</div>';
+    for (k = 0; k < Math.max(tot, nm.length); k++) rows += '<div class="rmrp"><i style="background:' + COL[k % 4] + '"></i><b>' + (nm[k] ? esc(nm[k]) : '<span class="rmrs">' + (maxN() > 2 ? 'Máy chơi thay (hoặc chờ người vào)' : 'Đang chờ người chơi…') + '</span>') + '</b>' + (k === 0 ? '<span class="rmrs">chủ phòng</span>' : '') + (nm[k] && nm[k] === ol.name ? '<span class="rmrs">· bạn</span>' : '') + '</div>';
+    h = '<div class="rmrr" style="justify-content:space-between"><h2>Phòng ' + ol.room + '</h2><button class="rmrb" id="rmX" type="button">' + (ol.started && !ol.dead ? 'Về bàn chơi' : 'Đóng') + '</button></div>';
+    if (host) h += '<div class="rmrs">Gửi link này cho bạn bè:</div><div class="rmrr"><input id="rmLink" readonly value="' + esc(link()) + '" style="flex:1"><button class="rmrb" id="rmCopy" type="button">Sao chép</button>' + (navigator.share ? '<button class="rmrb" id="rmShare" type="button">Chia sẻ</button>' : '') + '</div>';
+    if (ol.status) h += '<div class="rmrs">' + esc(ol.status) + '</div>';
     h += '<div>' + rows + '</div>';
-    if (host && !ol.started) h += (maxN() === 2 ? '<label class="rs">Bạn đi: <select id="rmSel"><option value="0">Trước</option><option value="1">Sau</option><option value="2">Ngẫu nhiên</option></select></label>' : '<label class="rs">Số ghế (máy chơi chỗ trống): <select id="rmTot">' + [2, 3, 4, 5, 6].filter(function (n) { return n <= maxN(); }).map(function (n) { return '<option>' + n + '</option>'; }).join('') + '</select></label>') + '<button class="rb p" id="rmGo" type="button"' + (ol.guests.length ? '' : ' disabled') + '>Bắt đầu ván</button>';
-    else if (host && ol.started && maxN() > 2) h += '<div class="rs">Người mới vào link sẽ nhận ghế còn trống của máy.</div>';
-    else if (!host && !ol.started) h += '<div class="rs">Chờ chủ phòng bắt đầu…</div>';
-    h += '<button class="rb" id="rmLeave" type="button">Rời phòng</button>';
+    if (host && !ol.started) h += (maxN() === 2 ? '<label class="rmrs">Bạn đi: <select id="rmSel"><option value="0">Trước</option><option value="1">Sau</option><option value="2">Ngẫu nhiên</option></select></label>' : '<label class="rmrs">Số ghế (máy chơi chỗ trống): <select id="rmTot">' + [2, 3, 4, 5, 6].filter(function (n) { return n <= maxN(); }).map(function (n) { return '<option>' + n + '</option>'; }).join('') + '</select></label>') + '<button class="rmrb p" id="rmGo" type="button"' + (ol.guests.length ? '' : ' disabled') + '>Bắt đầu ván</button>';
+    else if (host && ol.started && maxN() > 2) h += '<div class="rmrs">Người mới vào link sẽ nhận ghế còn trống của máy.</div>';
+    else if (!host && !ol.started) h += '<div class="rmrs">Chờ chủ phòng bắt đầu…</div>';
+    h += '<button class="rmrb" id="rmLeave" type="button">Rời phòng</button>';
     b.innerHTML = h;
     b.querySelector('#rmX').onclick = function () { if (ol && ol.started && !ol.dead) hide(); else if (!ol || !ol.started) { leave(); } else hide(); };
     b.querySelector('#rmLeave').onclick = function () { leave(); };

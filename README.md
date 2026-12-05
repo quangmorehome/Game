@@ -115,3 +115,7 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 ## v36 – Poker online (2–4 người)
 - Menu → "Chơi online với bạn bè". Chủ bàn giữ ván và chia bài; mỗi người chỉ nhận bài của mình (bài người khác chỉ lộ khi so bài). Chỗ trống do máy chơi; ai rớt mạng thì máy chơi thay, vào lại link sẽ nhận lại ghế. Chip riêng cho ván online (không đụng ví đơn). Tự sang ván mới sau ~9 giây.
 - `net/room.js` hỗ trợ nhiều người (cfg.max).
+
+## v37 – Binh xập xám online (2–4 người)
+- Menu → tab Tùy chọn → "Chơi online với bạn bè". Chủ phòng chia bài; mỗi người tự xếp 3 chi rồi bấm So bài; bài người khác chỉ lộ khi cùng so. Chỗ trống do máy chơi; rớt mạng → máy xếp thay. Xu riêng cho ván online (không đụng ví đơn). Chủ phòng bấm "Ván tiếp theo".
+- Sửa giao diện phòng (tên lớp riêng `rm*`, không đụng CSS của game).
