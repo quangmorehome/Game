@@ -132,3 +132,5 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 
 ## v41 – Binh: mậu binh vẫn tính xì
 - Cặp có người báo mậu binh vẫn cộng/trừ tiền xì như bình thường (trước đây bị bỏ qua); bảng kết quả luôn hiện dòng xì.
+
+- v42: Mạng online ổn định hơn — khách vào cả Nostr và MQTT cùng lúc (không chờ 7s), tăng số relay (Nostr 8, MQTT 4), thêm TURN dự phòng (openrelay), chống nhận trùng tin khi hai kênh cùng hoạt động, báo trạng thái khi chưa nối được.

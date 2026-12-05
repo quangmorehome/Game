@@ -15,6 +15,7 @@
     s.onerror = function () { var q = BUNDLE; BUNDLE = null; q.forEach(function (f) { f(new Error('Không tải được thư viện mạng')); }); };
     document.head.appendChild(s);
   }
+  var TURN = [{ urls: ['turn:openrelay.metered.ca:80', 'turn:openrelay.metered.ca:443', 'turn:openrelay.metered.ca:443?transport=tcp', 'turns:openrelay.metered.ca:443?transport=tcp'], username: 'openrelayproject', credential: 'openrelayproject' }];
   function rid() { return Math.random().toString(36).slice(2, 10); }
 
   function bcBackend(room, app, h) {
@@ -41,7 +42,7 @@
       if (dead) return;
       if (err || !B || !B[kind]) { h.status('Không tải được thư viện mạng.'); return; }
       try {
-        rm = B[kind]({ appId: app }, room);
+        rm = B[kind]({ appId: app, relayConfig: { redundancy: kind === 'nostr' ? 8 : 4, warnOnRelayFailure: false }, turnConfig: TURN }, room);
         act = rm.makeAction('m');
         act.onMessage(function (d, ctx) { var m; try { m = typeof d === 'string' ? JSON.parse(d) : d; } catch (e) { return; } h.msg(m, ctx.peerId); });
         rm.onPeerJoin(function (c) { h.peer(c.peerId); });
@@ -57,30 +58,54 @@
 
   function open(o) {
     var app = o.app || 'quangmorehome-games', via = o.via || 'auto', rooms = [], peers = {}, closed = false, got = false, timer = null;
+    var cid = rid(), seq = 0, lastSeq = {}, canon = {}, alias = {};  // canon: cid -> pid chính; alias: pid -> cid
     function mk(kind) {
       var tag = kind, be, h = {
         peer: function (p) { var k = tag + ':' + p; if (!peers[k]) { peers[k] = 1; o.onPeer && o.onPeer(k); } },
-        leave: function (p) { var k = tag + ':' + p; if (peers[k]) { delete peers[k]; o.onLeave && o.onLeave(k); } },
-        msg: function (m, p) { got = true; o.onMsg && o.onMsg(m, tag + ':' + p); },
+        leave: function (p) {
+          var k = tag + ':' + p, c = alias[k]; delete alias[k];
+          if (c && canon[c] === k) { delete canon[c]; var alt = Object.keys(alias).filter(function (x) { return alias[x] === c; })[0]; if (alt) { canon[c] = alt; return; } }
+          else if (c && Object.keys(alias).some(function (x) { return alias[x] === c; })) return;  // máy này còn kênh khác
+          if (peers[k]) { delete peers[k]; o.onLeave && o.onLeave(k); }
+        },
+        msg: function (m, p) {
+          var k = tag + ':' + p; got = true;
+          if (m && m._c !== undefined) {
+            var c = m._c; alias[k] = c; if (!canon[c]) canon[c] = k;
+            if (seen(c, m._s)) return; mark(c, m._s);
+            m = m.d; k = canon[c];
+          }
+          o.onMsg && o.onMsg(m, k);
+        },
         ready: function () { o.onStatus && o.onStatus('Đang chờ người chơi khác trong phòng…'); },
         status: function (t) { o.onStatus && o.onStatus(t); }
       };
       be = kind === 'bc' ? bcBackend(o.room, app, h) : trysteroBackend(kind, o.room, app, h);
       be.tag = tag; rooms.push(be); return be;
     }
+    var hist = {};
+    function seen(c, s) { return hist[c + ':' + s]; }
+    function mark(c, s) { hist[c + ':' + s] = 1; var ks = Object.keys(hist); if (ks.length > 400) ks.slice(0, 200).forEach(function (x) { delete hist[x]; }); }
     if (via === 'bc') mk('bc');
     else if (via === 'nostr' || via === 'mqtt') mk(via);
-    else if (o.role === 'host') { mk('nostr'); mk('mqtt'); }  // chủ phòng nghe cả hai kênh
-    else { mk('nostr'); timer = setTimeout(function () { if (!closed && !got) { o.onStatus && o.onStatus('Đang thử kênh dự phòng…'); mk('mqtt'); } }, 7000); }
+    else { mk('nostr'); mk('mqtt'); }  // cả hai kênh cùng lúc để nối nhanh và dự phòng nhau
+    var tries = 0;
+    if (via === 'auto' && o.role !== 'host') timer = setInterval(function () {
+      if (closed || got) return; tries++;
+      if (tries === 4) o.onStatus && o.onStatus('Chưa thấy chủ phòng… đang thử lại (kiểm tra mã phòng và mạng).');
+      if (tries === 10) o.onStatus && o.onStatus('Vẫn chưa nối được. Mạng có thể chặn kết nối trực tiếp — thử đổi Wi‑Fi/4G rồi vào lại link.');
+    }, 3000);
     return {
       send: function (m, pid) {
+        var w = { _c: cid, _s: ++seq, d: m };
+        if (via === 'bc') w = m;
         rooms.forEach(function (r) {
-          if (pid) { var i = pid.indexOf(':'); if (pid.slice(0, i) === r.tag) r.send(m, pid.slice(i + 1)); }
-          else r.send(m, null);
+          if (pid) { var i = pid.indexOf(':'); if (pid.slice(0, i) === r.tag) r.send(w, pid.slice(i + 1)); }
+          else r.send(w, null);
         });
       },
       peers: function () { return Object.keys(peers); },
-      close: function () { closed = true; clearTimeout(timer); rooms.forEach(function (r) { r.close(); }); rooms = []; peers = {}; }
+      close: function () { closed = true; clearTimeout(timer); clearInterval(timer); rooms.forEach(function (r) { r.close(); }); rooms = []; peers = {}; }
     };
   }
   g.Net = { open: open, rid: rid };
