@@ -119,3 +119,6 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 ## v37 – Binh xập xám online (2–4 người)
 - Menu → tab Tùy chọn → "Chơi online với bạn bè". Chủ phòng chia bài; mỗi người tự xếp 3 chi rồi bấm So bài; bài người khác chỉ lộ khi cùng so. Chỗ trống do máy chơi; rớt mạng → máy xếp thay. Xu riêng cho ván online (không đụng ví đơn). Chủ phòng bấm "Ván tiếp theo".
 - Sửa giao diện phòng (tên lớp riêng `rm*`, không đụng CSS của game).
+
+## v38 – Tá lả online (2–4 người)
+- Menu → Tùy chọn → "Chơi online với bạn bè". Chủ phòng giữ ván và chia bài; bài trên tay người khác được giấu tới lúc hạ bài. Ăn, bốc, đánh, Ù, gửi bài đều qua chủ phòng; cách xếp phỏm của mỗi người được gửi cho chủ phòng để hạ đúng nhóm đã xếp. Chỗ trống do máy chơi; rớt mạng → máy chơi thay. Xu riêng cho online.

@@ -550,6 +550,8 @@ table.t th, table.t td { padding: 5px 7px; text-align: right; border-bottom: 1px
 
 
 </script>
+<script src="../net/net.js"></script>
+<script src="../net/room.js"></script>
 <script>
 (function () {
   'use strict';
@@ -561,6 +563,7 @@ table.t th, table.t td { padding: 5px 7px; text-align: right; border-bottom: 1px
   var opts = { bots: 3, lv: 1, bet: 500, hint: true }, o2 = lsGet('td.opts2', {}); Object.keys(o2).forEach(function (k) { opts[k] = o2[k]; });
   var mode = 'play', S = null, tm = null, sel = [], multi = false, arr = { mode: 'auto', groups: [], loose: [] }, drag = null, pend = false, port = false, menuTab = 'opt', pendOpts = null, lastLogN = 0, chotShown = '', chotEatShown = '';
   var reduce = false; try { reduce = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { }
+  var ON = null, lastSig = {}, lastPref = '';
 
   function fmt(n) { return (n < 0 ? '−' : '') + String(Math.abs(Math.round(n))).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
   function sgn(n) { return (n > 0 ? '+' : '') + fmt(n); }
@@ -701,15 +704,20 @@ table.t th, table.t td { padding: 5px 7px; text-align: right; border-bottom: 1px
   function onCancel() { if (!drag) return; endDrag(); drag = null; pend = false; render(); }
 
   /* ===== hành động ===== */
-  function save() { if (S && mode === 'play') lsSet('td.save2', { v: 2, s: S, opts: opts, arr: arr }); }
+  function save() { if (S && mode === 'play' && !ON) lsSet('td.save2', { v: 2, s: S, opts: opts, arr: arr }); }
   function doDiscard(c) {
     var me = S.pl[0]; sel = [];
     if (arr.mode === 'auto') T.setPref(S, 0, T.best(me.hand.filter(function (x) { return x !== c; })).melds); else { removeFromArr(c); T.setPref(S, 0, arr.groups); }
     act(function () { return T.discard(S, c); });
   }
-  function act(fn) { if (!S) return; var r = fn(); if (r === false) { render(); return; } save(); render(); next(); }
+  function recordIntent(fn) {
+    var real = T, rec = null;
+    T = new Proxy({}, { get: function (_, k) { return function () { rec = { f: k, a: [].slice.call(arguments, 1) }; return true; }; } });
+    try { fn(); } finally { T = real; } return rec;
+  }
+  function act(fn) { if (!S) return; if (ON && ON.role === 'guest') { var rc = recordIntent(fn); if (rc) Room.send({ t: 'a', f: rc.f, a: rc.a }); return; } var r = fn(); if (r === false) { render(); return; } save(); render(); next(); }
   function next() {
-    clearTimeout(tm); if (!S || mode === 'learn') return; var a = T.actor(S); if (a < 0) return;
+    clearTimeout(tm); if (!S || mode === 'learn' || (ON && ON.role === 'guest')) return; var a = T.actor(S); if (a < 0) return;
     if (S.pl[a].h) { if (S.phase === 'gui' && !T.guiOptions(S, a).length) tm = setTimeout(function () { act(function () { return T.guiDone(S); }); }, 900); return; }
     tm = setTimeout(function () { var ok = T.botStep(S); save(); render(); if (ok) next(); }, S.phase === 'gui' ? 1000 : 800);
   }
@@ -813,6 +821,7 @@ table.t th, table.t td { padding: 5px 7px; text-align: right; border-bottom: 1px
     $('walN').textContent = fmt(me.coin);
     fitHand(); bind(); overlay(); chotFx(); fxPlay(fxP);
     var md = $('mid'), fl = $('felt'); fl.classList.remove('tight'); if (md.scrollHeight > md.clientHeight + 2) fl.classList.add('tight');
+    if (ON) { if (ON.role === 'host') push(); else prefSync(); }
   }
   function fitHand() {
     var h = $('me').querySelector('.hand'), f = $('felt'); if (!h || !h.children.length) return; var cw = parseFloat(f.style.getPropertyValue('--cw')) || 40, n = 0;
@@ -838,7 +847,7 @@ table.t th, table.t td { padding: 5px 7px; text-align: right; border-bottom: 1px
   }
 
   /* ===== kết quả ván + xu ===== */
-  function maxBetIdx() { var k = -1; BETS.forEach(function (b, i) { if (S.pl[0].coin >= b * 5) k = i; }); return k; }
+  function maxBetIdx() { if (ON) return Math.max(0, BETS.indexOf(S.bet)); var k = -1; BETS.forEach(function (b, i) { if (S.pl[0].coin >= b * 5) k = i; }); return k; }
   function overlay() {
     var ov = $('ov'); if (!isOver()) { ov.hidden = true; return; }
     var R = S.res, me = S.pl[0], win = R.winner, h = '<div class="ovc"><div class="ovt"><span class="big">' + (R.type === 'u' ? '🎉' : win === 0 ? '🏆' : '🃏') + '</span><span>' + (R.type === 'u' ? (win === 0 ? 'Bạn Ù!' : S.pl[win].n + ' Ù!') : (win === 0 ? 'Bạn nhất ván!' : S.pl[win].n + ' nhất ván')) + '</span></div>';
@@ -854,10 +863,12 @@ table.t th, table.t td { padding: 5px 7px; text-align: right; border-bottom: 1px
       h += '<div class="row" style="justify-content:center"><button class="btn primary big" id="ovNext" type="button"' + (mi < 0 ? ' disabled' : '') + '>Ván tiếp theo (' + S.pl[win].n + ' làm cái)</button></div>';
     }
     ov.innerHTML = h + '</div>'; var first = ov.hidden; ov.hidden = false;
-    var nx = $('ovNext'); if (nx) nx.onclick = function () { T.nextRound(S); sel = []; if (arr.mode === 'manual') { arr.groups = []; arr.loose = []; } save(); render(); next(); dealAnim(); };
+    if (ON) { var br0 = ov.querySelector('.betrow'); if (br0) br0.remove(); if (ON.role === 'guest') { var n0 = $('ovNext'); if (n0) { n0.disabled = true; n0.textContent = 'Chờ chủ phòng…'; } } }
+    var nx = $('ovNext'); if (nx) nx.onclick = function () { if (ON) S.pl.forEach(function (q) { if (q.coin < S.bet * 8) q.coin = S.bet * 50; }); T.nextRound(S); sel = []; if (arr.mode === 'manual') { arr.groups = []; arr.loose = []; } save(); render(); next(); dealAnim(); };
     var bd = $('betD'), bu = $('betU'); if (bd) bd.onclick = function () { S.bet = BETS[Math.max(0, BETS.indexOf(S.bet) - 1)]; opts.bet = S.bet; lsSet('td.opts2', opts); save(); render(); }; if (bu) bu.onclick = function () { S.bet = BETS[Math.min(maxBetIdx(), BETS.indexOf(S.bet) + 1)]; opts.bet = S.bet; lsSet('td.opts2', opts); save(); render(); };
     var rf = $('ovRefill'); if (rf) rf.onclick = function () { S.pl[0].coin += 5000; wallet.coin = S.pl[0].coin; S.bet = 100; opts.bet = 100; lsSet('td.wallet', wallet); lsSet('td.opts2', opts); save(); render(); };
-    if (S.counted !== S.round) { S.counted = S.round; var d0 = R.coins[0]; wallet.coin = me.coin; wallet.played++; if (d0 > 0) wallet.won++; if (R.type === 'u' && win === 0) wallet.u++; wallet.net += d0; wallet.peak = Math.max(wallet.peak, me.coin); lsSet('td.wallet', wallet); save(); setTimeout(function () { coinFx(R); }, 350); }
+    if (ON && S.counted !== S.round) { S.counted = S.round; setTimeout(function () { coinFx(R); }, 350); }
+    if (!ON && S.counted !== S.round) { S.counted = S.round; var d0 = R.coins[0]; wallet.coin = me.coin; wallet.played++; if (d0 > 0) wallet.won++; if (R.type === 'u' && win === 0) wallet.u++; wallet.net += d0; wallet.peak = Math.max(wallet.peak, me.coin); lsSet('td.wallet', wallet); save(); setTimeout(function () { coinFx(R); }, 350); }
   }
   function rectOf(i) { var el = i === 0 ? document.querySelector('#me .msh .av') : document.querySelector('.seat[data-i="' + i + '"] .av'); if (!el) return null; var r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }
   function coinFx(R) {
@@ -889,9 +900,73 @@ table.t th, table.t td { padding: 5px 7px; text-align: right; border-bottom: 1px
     var ob = $('oBots'); if (ob) ob.onchange = function () { pendOpts.bots = +ob.value; }; var ol = $('oLv'); if (ol) ol.onchange = function () { pendOpts.lv = +ol.value; };
     var obt = $('oBet'); if (obt) obt.onchange = function () { opts.bet = +obt.value; if (S) S.bet = opts.bet; lsSet('td.opts2', opts); save(); render(); };
     var oh = $('oHint'); if (oh) oh.onclick = function () { opts.hint = !opts.hint; lsSet('td.opts2', opts); menuBody(); render(); };
-    var on = $('oNew'); if (on) on.onclick = function () { opts.bots = pendOpts.bots; opts.lv = pendOpts.lv; pendOpts = null; lsSet('td.opts2', opts); closeMenu(); newMatch(); };
+    if (menuTab === 'opt') { var onb = document.createElement('button'); onb.className = 'btn'; onb.type = 'button'; onb.style.marginTop = '10px'; onb.textContent = ON ? '🌐 Phòng online' : '🌐 Chơi online với bạn bè'; el.appendChild(onb); onb.onclick = function () { closeMenu(); Room.show(); }; }
+    var on = $('oNew'); if (on) on.onclick = function () { if (ON) { closeMenu(); return; } opts.bots = pendOpts.bots; opts.lv = pendOpts.lv; pendOpts = null; lsSet('td.opts2', opts); closeMenu(); newMatch(); };
     var orr = $('oReset'); if (orr) orr.onclick = function () { wallet = { coin: 10000, played: 0, won: 0, u: 0, net: 0, peak: 10000 }; lsSet('td.wallet', wallet); closeMenu(); newMatch(); };
   }
+  /* ===== online: chủ phòng giữ ván, người vào gửi thao tác ===== */
+  function viewFor(sv) {
+    var n = S.n, rv = reveal(), c = {}, pl = [], k, q, f = function (i) { return (i - sv + n) % n; }, R = S.res;
+    for (k = 0; k < n; k++) {
+      q = JSON.parse(JSON.stringify(S.pl[(sv + k) % n]));
+      if (k !== 0) { if (!rv) q.hand = q.hand.map(function () { return 0; }); q.pref = null; }
+      var af = {}; Object.keys(q.ateFrom || {}).forEach(function (key) { af[f(+key)] = q.ateFrom[key]; }); q.ateFrom = af; pl.push(q);
+    }
+    Object.keys(S).forEach(function (key) { if (['pl', 'stock', 'res', 'last', 'chotEat', 'order', 'table', 'drawn', 'cur', 'dealer', 'hist'].indexOf(key) < 0) c[key] = S[key]; });
+    c.pl = pl; c.stock = S.stock.map(function () { return 0; }); c.cur = f(S.cur); c.dealer = f(S.dealer); c.hist = [];
+    c.last = S.last ? { from: f(S.last.from), card: S.last.card, chot: S.last.chot } : null;
+    c.chotEat = S.chotEat ? { by: f(S.chotEat.by), from: f(S.chotEat.from) } : null;
+    c.order = S.order.map(f); c.table = S.table.map(function (x) { return { o: f(x.o), cards: x.cards.slice() }; });
+    c.drawn = S.cur === sv ? S.drawn : null;
+    if (R) {
+      var r2 = JSON.parse(JSON.stringify(R)), pa = function (A) { var o = [], j; for (j = 0; j < n; j++) o.push(A[(sv + j) % n]); return o; };
+      r2.winner = f(R.winner); if (R.den != null && R.den >= 0) r2.den = f(R.den); r2.ranks = R.ranks.map(f); r2.mom = (R.mom || []).map(f);
+      r2.deltas = pa(R.deltas); r2.coins = pa(R.coins); r2.pts = pa(R.pts); if (R.chot) r2.chot = { by: f(R.chot.by), from: f(R.chot.from), v: R.chot.v };
+      c.res = r2;
+    }
+    return c;
+  }
+  function push() {
+    if (!ON || ON.role !== 'host' || !S) return;
+    for (var sv = 1; sv < S.n; sv++) if (S.pl[sv].hu && S.pl[sv].h) { var v = viewFor(sv), sig = JSON.stringify(v); if (lastSig[sv] !== sig) { lastSig[sv] = sig; Room.send({ t: 'st', v: v }, sv); } }
+  }
+  function prefSync() { if (!S || reveal()) return; var sg = JSON.stringify(S.pl[0].pref || []); if (sg !== lastPref) { lastPref = sg; Room.send({ t: 'pref', p: S.pl[0].pref || [] }); } }
+  function guestApply(v) {
+    var prev = S, nr = !prev || prev.round !== v.round || (prev.phase === 'roundover' && v.phase !== 'roundover' && v.phase !== 'matchover');
+    clearTimeout(tm); S = v;
+    if (nr) { sel = []; arr = { mode: arr.mode || 'auto', groups: [], loose: [] }; lastPref = ''; render(); dealAnim(); } else render();
+  }
+  function hostAct(seat, m) {
+    if (!S || T.actor(S) !== seat || !S.pl[seat].h) return; var f = m.f, a = m.a || [], ok;
+    if (f === 'draw') ok = T.draw(S); else if (f === 'eat') ok = T.eat(S, a[0] | 0); else if (f === 'discard') ok = T.discard(S, a[0] | 0); else if (f === 'win') ok = T.win(S, a[0] | 0);
+    else if (f === 'guiAll') { T.guiAll(S); ok = true; } else if (f === 'guiDone') ok = T.guiDone(S); else return;
+    if (ok === false) return; render(); next();
+  }
+  function onlineStart(i) {
+    clearTimeout(tm); sel = []; multi = false; lastSig = {}; lastPref = ''; closeMenu(); arr = { mode: arr.mode || 'auto', groups: [], loose: [] };
+    ON = { role: i.seat === 0 ? 'host' : 'guest', seat: i.seat };
+    if (ON.role === 'guest') return;
+    var st = i.settings || {}, bet = BETS.indexOf(st.bet) >= 0 ? st.bet : 500, pls = [], k, total = Math.min(4, Math.max(i.total, i.names.length));
+    for (k = 0; k < i.names.length; k++) pls.push({ n: i.names[k], h: true, coin: bet * 50 });
+    for (; pls.length < total;) pls.push({ n: 'Máy ' + (pls.length - i.names.length + 1), h: false, lv: opts.lv, coin: bet * (30 + Math.floor(Math.random() * 40)) });
+    S = T.newMatch(pls, 0, bet); for (k = 0; k < i.names.length; k++) S.pl[k].hu = true;
+    render(); next(); dealAnim();
+  }
+  Room.init({
+    app: 'tala', title: 'Tá lả', max: 4,
+    getSettings: function () { return { bet: S && S.bet ? S.bet : opts.bet }; },
+    onStart: onlineStart,
+    onMsg: function (m, seat) {
+      if (!ON) return;
+      if (ON.role === 'guest') { if (m.t === 'st' && m.v) guestApply(m.v); return; }
+      if (m.t === 'a') hostAct(seat, m);
+      else if (m.t === 'pref' && S && (S.phase === 'draw' || S.phase === 'discard') && S.pl[seat] && Array.isArray(m.p)) T.setPref(S, seat, m.p.map(function (g) { return Array.isArray(g) ? g.map(function (x) { return x | 0; }) : []; }));
+    },
+    onSeatLeft: function (seat, name) { if (!ON || !S) return; var p = S.pl[seat]; p.h = false; p.n = name + ' (máy)'; p.lv = opts.lv; render(); next(); },
+    onSeatFree: function (name) { if (!ON || !S) return -1; for (var j = 1; j < S.n; j++) if (S.pl[j].hu && !S.pl[j].h) { S.pl[j].h = true; S.pl[j].n = name; return j; } return -1; },
+    onRejoin: function () { lastSig = {}; render(); },
+    onLeave: function () { if (ON) { ON = null; clearTimeout(tm); newMatch(); } }
+  });
   function openMenu(tab) { menuTab = tab || menuTab; $('menu').hidden = false; menuBody(); }
   function closeMenu() { $('menu').hidden = true; pendOpts = null; }
   Array.prototype.forEach.call($('mTabs').children, function (b) { b.onclick = function () { menuTab = b.dataset.m; menuBody(); }; });
