@@ -122,3 +122,6 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 
 ## v38 – Tá lả online (2–4 người)
 - Menu → Tùy chọn → "Chơi online với bạn bè". Chủ phòng giữ ván và chia bài; bài trên tay người khác được giấu tới lúc hạ bài. Ăn, bốc, đánh, Ù, gửi bài đều qua chủ phòng; cách xếp phỏm của mỗi người được gửi cho chủ phòng để hạ đúng nhóm đã xếp. Chỗ trống do máy chơi; rớt mạng → máy chơi thay. Xu riêng cho online.
+
+## v39 – Binh: làm rõ luật xì
+- Điểm xì mỗi nhà = 4 × (số xì − 1): 0 xì −4, 1 xì 0, từ con thứ 2 mỗi con +4; tiền xì từng cặp = chênh lệch (tổng vẫn cân). Sửa lời giải thích/nhãn kết quả cho đúng, bỏ câu cũ "tiền xì cũng nhân sập".
