@@ -543,10 +543,12 @@ nav button, .btn.sm, .wal { white-space: nowrap; }
     return 'Thùng phá sảnh ' + (k[0] === 5 ? 'A-5' : vn(k[0]));
   }
   /* số chi thắng của một chi: ci = 0 (đầu), 1 (giữa), 2 (cuối) */
+  var XI = true;   /* luật xì: sám xì (chi đầu) 15, tứ quý xì (chi cuối) 20, chi giữa gấp đôi = 40 */
   function chiVal(ci, e) {
-    if (ci === 0) return e.cat === 3 ? 3 : 1;
-    if (ci === 1) return e.cat === 8 ? 10 : e.cat === 7 ? 8 : e.cat === 6 ? 2 : 1;
-    return e.cat === 8 ? 5 : e.cat === 7 ? 4 : 1;
+    var ax = XI && e.key && e.key[0] === 14;
+    if (ci === 0) return e.cat === 3 ? (ax ? 15 : 3) : 1;
+    if (ci === 1) return e.cat === 8 ? 10 : e.cat === 7 ? (ax ? 40 : 8) : e.cat === 6 ? 2 : 1;
+    return e.cat === 8 ? 5 : e.cat === 7 ? (ax ? 20 : 4) : 1;
   }
   function bonusLabel(ci, e) {
     var v = chiVal(ci, e); if (v <= 1) return '';
@@ -708,6 +710,7 @@ nav button, .btn.sm, .wal { white-space: nowrap; }
 
   /* ===== tính điểm ===== */
   function settle(s) {
+    XI = !!s.xi;
     var n = s.n, i, j, k, info = s.pl.map(function (p) {
       var e = [evalHand(p.arr.c1), evalHand(p.arr.c2), evalHand(p.arr.c3)], sp = p.bao ? p.sp : null, lg = !sp && !(e[2].pow >= e[1].pow && e[1].pow >= e[0].pow);
       return { e: e, v: [chiVal(0, e[0]), chiVal(1, e[1]), chiVal(2, e[2])], sp: sp, lung: lg, names: [handName(p.arr.c1), handName(p.arr.c2), handName(p.arr.c3)] };
@@ -732,14 +735,14 @@ nav button, .btn.sm, .wal { white-space: nowrap; }
       for (k = 0; k < 3; k++) { if (A.e[k].pow > B.e[k].pow) { ch[k] = A.v[k]; wins++; } else if (A.e[k].pow < B.e[k].pow) { ch[k] = -B.v[k]; loses++; } }
       if (wins === 3) setPair(i, j, ch, 2, true, true); else if (loses === 3) setPair(j, i, ch.map(function (x) { return -x; }), 2, true, true); else setPair(i, j, ch, 1, false, false);
     }
-    /* mỗi chi thua = 1 chi; bắt sập N nhà thì nhân (N+1): 1 nhà 3×2=6 chi, 2 nhà 3×3=9 chi/nhà, 3 nhà 3×4=12 chi/nhà. Xì (tuỳ chọn s.xi): điểm xì mỗi nhà = 4×(số xì−1) (0 xì −4, 1 xì 0, từ con thứ 2 mỗi con +4), tiền xì từng cặp = chênh lệch điểm xì */
+    /* mỗi chi thua = 1 chi; bắt sập N nhà thì nhân (N+1): 1 nhà 3×2=6 chi, 2 nhà 3×3=9 chi/nhà, 3 nhà 3×4=12 chi/nhà. Xì (tuỳ chọn s.xi): mỗi nhà 1 xì là hòa vốn, 0 xì −4, mỗi con từ thứ 2 +4: tiền xì từng cặp = 4×(chênh số xì)/số người (4 người: mỗi con chênh = 1 chi) */
     var ac = s.pl.map(function (p) { return p.hand.filter(function (c) { return c % 13 === 0; }).length; }), aceNet = ac.map(function () { return 0; });
     {
       var nsw = [], q;
       for (i = 0; i < n; i++) { var c0 = 0; for (j = 0; j < n; j++) if (hamD[i][j]) c0++; nsw.push(c0); }
       for (i = 0; i < n; i++) for (j = i + 1; j < n; j++) {
         var A2 = info[i], B2 = info[j]; if (A2.sp || B2.sp) continue;
-        var base = plain[i][j][0] + plain[i][j][1] + plain[i][j][2], aD = (s.xi ? 4 : 0) * (ac[i] - ac[j]), sw = hamD[i][j] ? i : hamD[j][i] ? j : -1, tot, mu = 1;
+        var base = plain[i][j][0] + plain[i][j][1] + plain[i][j][2], aD = s.xi ? (ac[i] >= ac[j] ? 1 : -1) * Math.round(4 * Math.abs(ac[i] - ac[j]) / n) : 0, sw = hamD[i][j] ? i : hamD[j][i] ? j : -1, tot, mu = 1;
         if (sw >= 0) mu = nsw[sw] + 1;
         tot = base * mu + aD;   /* sập nhân vào tiền chi; xì cộng riêng, không nhân */
         d[i][j] = tot; d[j][i] = -tot; aceNet[i] += aD; aceNet[j] -= aD;
@@ -1239,7 +1242,7 @@ nav button, .btn.sm, .wal { white-space: nowrap; }
         var net = R.chiNet[i][ci], bn = R.vals[i][ci] > 1 ? ' <span class="good">×' + R.vals[i][ci] + '</span>' : ''; sum += net;
         h2 += '<div class="pr"><div class="pc">' + miniRow(cs) + '</div><div class="pn"><span class="muted">' + CL[ci] + '</span><span>' + R.names[i][ci] + bn + '</span>' + (spR ? '' : '<b class="' + (net > 0 ? 'good' : net < 0 ? 'bad' : 'muted') + '">' + (net > 0 ? '+' : '') + net + ' chi</b>') + '</div></div>';
       });
-      var an = (R.aceNet && !spR) ? R.aceNet[i] : 0, ex = R.chi[i] - sum - an; if (S.xi && !spR) h2 += '<div class="pbt"><span>Xì: ' + R.ace[i] + ' con (' + (R.ace[i] === 0 ? 'không xì −4' : R.ace[i] === 1 ? '1 xì 0' : '+' + 4 * (R.ace[i] - 1)) + ' chi, so từng cặp)</span><b class="' + (an > 0 ? 'good' : an < 0 ? 'bad' : '') + '">' + (an > 0 ? '+' : '') + an + ' chi</b></div>'; if (!spR && ex) h2 += '<div class="pbt"><span>Thưởng/phạt sập hầm, sập làng</span><b class="' + (ex > 0 ? 'good' : 'bad') + '">' + (ex > 0 ? '+' : '') + ex + ' chi</b></div>';
+      var an = (R.aceNet && !spR) ? R.aceNet[i] : 0, ex = R.chi[i] - sum - an; if (S.xi && !spR) h2 += '<div class="pbt"><span>Xì: ' + R.ace[i] + ' con (' + (R.ace[i] === 0 ? 'thiếu xì −4' : R.ace[i] === 1 ? '1 xì: hòa vốn' : '+4 mỗi con từ con thứ 2') + ')</span><b class="' + (an > 0 ? 'good' : an < 0 ? 'bad' : '') + '">' + (an > 0 ? '+' : '') + an + ' chi</b></div>'; if (!spR && ex) h2 += '<div class="pbt"><span>Thưởng/phạt sập hầm, sập làng</span><b class="' + (ex > 0 ? 'good' : 'bad') + '">' + (ex > 0 ? '+' : '') + ex + ' chi</b></div>';
       h += h2 + '<div class="pbt"><span>Ví sau ván</span><b>' + fmt(p.coin) + '</b></div></div>';
     });
     h += '</div><div class="ovf">';
@@ -1305,7 +1308,7 @@ nav button, .btn.sm, .wal { white-space: nowrap; }
     } else if (menuTab === 'log') {
       h += '<div class="logb">' + (S ? S.log.slice(0, 40).map(function (x) { return '<div>' + x + '</div>'; }).join('') : '') + '</div>';
     } else {
-      h += '<ol class="small" style="margin:0;padding-left:20px"><li>Mỗi người nhận <b>13 lá</b>, xếp thành 3 chi: <b>chi đầu 3 lá</b>, <b>chi giữa 5 lá</b>, <b>chi cuối 5 lá</b>. Có đồng hồ đếm ngược (hết giờ máy tự xếp).</li><li>Chi cuối phải mạnh nhất, rồi đến chi giữa, chi đầu yếu nhất. Xếp sai thứ tự là <b>binh lủng</b>: thua cả 3 chi với mọi người.</li><li>Sau khi mọi người xếp xong, bài được lật <b>từng chi</b>: chi đầu, chi giữa, chi cuối. Mỗi chi thắng được cộng 1 chi (hoặc nhiều hơn nếu có thưởng), thua bị trừ tương ứng.</li><li>Thưởng: chi đầu sám cô ×3; chi giữa cù lũ ×2, tứ quý ×8, thùng phá sảnh ×10; chi cuối tứ quý ×4, thùng phá sảnh ×5.</li><li><b>Sập hầm</b>: thắng cả 3 chi một đối thủ. Mỗi chi thua tính 1 chi (chưa tính thưởng), nên sập một nhà thua 3 chi × 2 = 6 chi. Sập 2 nhà thì nhân 3: mỗi nhà thua 9 chi. Sập cả 3 nhà (<b>sập làng</b>) thì nhân 4: mỗi nhà thua 12 chi. Xì tính riêng theo Tùy chọn.</li><li><b>Mậu binh</b> (bài đặc biệt) thắng ngay mọi bài thường: Rồng cuốn ×36, Sảnh rồng ×24, 13 lá cùng màu ×18, 12 lá cùng màu ×12, Lục phé bôn / 3 sảnh / 3 thùng ×6.</li><li><b>Tính xì (luật ngoài đời)</b>: mỗi nhà có <b>đúng 1 xì</b> (Át) trong 13 lá thì <b>không bị trừ</b>; <b>không có xì</b> thì <b>bị trừ 4 chi</b>; từ <b>con xì thứ 2</b> trở đi mỗi con được <b>cộng 4 chi</b> (tức điểm xì của mỗi nhà = 4 × (số xì − 1)). Tiền xì tính theo từng cặp, bằng chênh lệch điểm xì của hai nhà, nên tổng thắng thua vẫn cân; ai cũng 1 xì thì hòa. Nhân sập: sập 1 nhà ×2, sập 2 nhà ×3, sập 3 nhà ×4 chỉ áp dụng cho tiền chi; tiền xì cộng riêng, không nhân. Ví dụ A có 2 xì, B có 1 xì, C không có xì: A hơn B 4 chi, A hơn C 8 chi, B hơn C 4 chi. Tắt ở phần Tùy chọn để chơi cách cơ bản.</li><li>Xu thắng thua = số chi × mức cược.</li><li><b>Tên gọi ngoài đời</b> (đếm chi 1 là chi cuối, chi 2 giữa, chi 3 đầu): <b>Tàng hình</b> = chi 2 và 3 đều mậu thầu; <b>Thủ</b> = chi 2 thú, chi 3 mậu thầu; <b>Ba đao</b> = chi 2 thú, chi 3 đôi; <b>Chọt chọt</b> = chi 2 và chi 3 đều đôi; <b>Ba vịt bắn</b> = đôi cả ba chi; <b>Tứ phé quỳ</b> = thú chi 1, thú chi 2, mậu thầu chi 3; <b>Tứ phé bắn</b> = thú chi 1, đôi chi 2, đôi chi 3; <b>Ba phé quỳ</b> = thú chi 1, đôi chi 2, mậu thầu chi 3. Nếu chi 1 là sảnh, cù, thùng… thì gọi kèm tên đó, ví dụ <b>sảnh thủ</b>, <b>cù ba đao</b>, <b>thùng tàng hình</b>.</li></ol>';
+      h += '<ol class="small" style="margin:0;padding-left:20px"><li>Mỗi người nhận <b>13 lá</b>, xếp thành 3 chi: <b>chi đầu 3 lá</b>, <b>chi giữa 5 lá</b>, <b>chi cuối 5 lá</b>. Có đồng hồ đếm ngược (hết giờ máy tự xếp).</li><li>Chi cuối phải mạnh nhất, rồi đến chi giữa, chi đầu yếu nhất. Xếp sai thứ tự là <b>binh lủng</b>: thua cả 3 chi với mọi người.</li><li>Sau khi mọi người xếp xong, bài được lật <b>từng chi</b>: chi đầu, chi giữa, chi cuối. Mỗi chi thắng được cộng 1 chi (hoặc nhiều hơn nếu có thưởng), thua bị trừ tương ứng.</li><li>Thưởng: chi đầu sám cô ×3; chi giữa cù lũ ×2, tứ quý ×8, thùng phá sảnh ×10; chi cuối tứ quý ×4, thùng phá sảnh ×5.</li><li><b>Sập hầm</b>: thắng cả 3 chi một đối thủ. Mỗi chi thua tính 1 chi (chưa tính thưởng), nên sập một nhà thua 3 chi × 2 = 6 chi. Sập 2 nhà thì nhân 3: mỗi nhà thua 9 chi. Sập cả 3 nhà (<b>sập làng</b>) thì nhân 4: mỗi nhà thua 12 chi. Xì tính riêng theo Tùy chọn.</li><li><b>Mậu binh</b> (bài đặc biệt) thắng ngay mọi bài thường: Rồng cuốn ×36, Sảnh rồng ×24, 13 lá cùng màu ×18, 12 lá cùng màu ×12, Lục phé bôn / 3 sảnh / 3 thùng ×6.</li><li><b>Tính xì (luật ngoài đời)</b>: mỗi nhà có <b>đúng 1 xì</b> (Át) trong 13 lá thì <b>không bị trừ</b>; <b>không có xì</b> thì <b>bị trừ 4 chi</b>; từ <b>con xì thứ 2</b> trở đi mỗi con được <b>cộng 4 chi</b> (4 người: tổng luôn cân vì có đúng 4 con xì). Tiền xì cộng riêng, không nhân khi sập. Riêng <b>sám xì ở chi đầu = 15 chi</b>, <b>tứ quý xì ở chi cuối = 20 chi</b> (chi giữa gấp đôi = 40), tứ quý thường 4 chi, thùng phá sảnh 5 chi; các chi này nhân khi sập. Ví dụ cầm tứ quý xì, chi giữa và chi đầu ăn 1 chi: 20 + 1 + 1 = 22 chi; bắt sập 1 nhà ×2 = 44, sập 2 nhà ×3 = 66 chi mỗi nhà, sập cả 3 nhà ×4 = 88 chi mỗi nhà; cộng thêm 4 chi xì từ mỗi nhà (vì mỗi nhà thiếu 1 xì). Tắt ở phần Tùy chọn để chơi cách cơ bản.</li><li>Xu thắng thua = số chi × mức cược.</li><li><b>Tên gọi ngoài đời</b> (đếm chi 1 là chi cuối, chi 2 giữa, chi 3 đầu): <b>Tàng hình</b> = chi 2 và 3 đều mậu thầu; <b>Thủ</b> = chi 2 thú, chi 3 mậu thầu; <b>Ba đao</b> = chi 2 thú, chi 3 đôi; <b>Chọt chọt</b> = chi 2 và chi 3 đều đôi; <b>Ba vịt bắn</b> = đôi cả ba chi; <b>Tứ phé quỳ</b> = thú chi 1, thú chi 2, mậu thầu chi 3; <b>Tứ phé bắn</b> = thú chi 1, đôi chi 2, đôi chi 3; <b>Ba phé quỳ</b> = thú chi 1, đôi chi 2, mậu thầu chi 3. Nếu chi 1 là sảnh, cù, thùng… thì gọi kèm tên đó, ví dụ <b>sảnh thủ</b>, <b>cù ba đao</b>, <b>thùng tàng hình</b>.</li></ol>';
     }
     el.innerHTML = h;
     var ob = $('oBots'); if (ob) ob.onchange = function () { pendOpts.bots = +ob.value; }; var ol = $('oLv'); if (ol) ol.onchange = function () { pendOpts.lv = +ol.value; };
