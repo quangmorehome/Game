@@ -14,6 +14,7 @@
   function link() { return location.origin + location.pathname + '?room=' + ol.room; }
 
   function css() {
+    chatCss();
     if (document.getElementById('roomCss')) return;
     var s = document.createElement('style'); s.id = 'roomCss';
     s.textContent = '.rmo{position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.6);display:grid;place-items:center;padding:12px;font-family:inherit}.rmo[hidden]{display:none}' +
@@ -36,6 +37,7 @@
   function send(m, seat) {
     if (!ol || !ol.net) return;
     if (ol.role === 'guest') { ol.net.send(m, ol.peer || null); return; }
+    if (m && m.t === 'mv') ol.mvlog.push(m);
     if (seat != null) { var gg = ol.guests[seat - 1]; if (gg) ol.net.send(m, gg.pid); return; }
     ol.guests.forEach(function (x) { if (x) ol.net.send(m, x.pid); });
   }
@@ -45,39 +47,61 @@
   function open(role, room, name) {
     leave(true); name = (name || '').trim().slice(0, 14) || (role === 'host' ? 'Chủ phòng' : 'Khách'); lsSet('rm.name', name);
     ol = { role: role, room: room, name: name, peer: null, guest: null, guests: [], total: maxN(), started: false, status: 'Đang kết nối…', first: 0 };
-    ol.net = g.Net.open({
-      room: cfg.app + '-' + room, role: role, via: NETVIA,
-      onStatus: function (t) { if (ol && !ol.peer) { ol.status = t; refresh(); } },
-      onPeer: function (pid) { if (ol && role === 'guest') g.Net && ol.net.send({ t: 'hello', name: ol.name }, pid); },
-      onLeave: function (pid) {
-        if (!ol) return;
-        if (role === 'host') { guestLeft(pid); return; }
-        if (pid !== ol.peer) return;
-        ol.status = 'Đối thủ đã mất kết nối.'; if (cfg.onGone) cfg.onGone(ol.status); ol.dead = true; show();
-      },
-      onMsg: onMsg
-    });
+    ol.mvlog = [];
+    connect();
     if (role === 'guest') ol.hello = setInterval(function () { if (ol && !ol.peer) ol.net.send({ t: 'hello', name: ol.name }); }, 3000);
     render();
   }
+  function connect() {
+    var me = ol, role = me.role;
+    me.net = g.Net.open({
+      room: cfg.app + '-' + me.room, role: role, via: NETVIA,
+      onStatus: function (t) { if (ol === me && !me.peer) { me.status = t; refresh(); } },
+      onPeer: function (pid) { if (ol === me && role === 'guest') me.net.send({ t: 'hello', name: me.name }, pid); },
+      onLeave: function (pid) {
+        if (ol !== me) return;
+        if (role === 'host') { guestLeft(pid); return; }
+        if (pid !== me.peer) return;
+        if (me.started) { me.status = 'Mất kết nối với chủ phòng — đang tự nối lại…'; me.peer = null; me.dead = false; show(); reconnect(); return; }
+        me.status = 'Mất kết nối với chủ phòng.'; me.peer = null; refresh();
+      },
+      onMsg: onMsg
+    });
+  }
+  function reconnect() {
+    var me = ol; if (!me || me.reco) return;
+    me.reco = setTimeout(function () {
+      me.reco = null; if (ol !== me || me.peer) return;
+      try { me.net.close(); } catch (e) { } connect();
+      clearInterval(me.hello); me.hello = setInterval(function () { if (ol === me && !me.peer) me.net.send({ t: 'hello', name: me.name }); }, 3000);
+      me.tries = (me.tries || 0) + 1; me.status = 'Đang nối lại… (lần ' + me.tries + ')'; refresh();
+      setTimeout(function () { if (ol === me && !me.peer && me.started) reconnect(); }, 9000);
+    }, 1500);
+  }
   function leave(silent) {
     if (!ol) return; try { ol.net.send({ t: 'bye' }, ol.peer || null); } catch (e) { }
-    clearInterval(ol.hello); try { ol.net.close(); } catch (e) { } var was = ol.started; ol = null;
+    clearInterval(ol.hello); clearTimeout(ol.reco); try { ol.net.close(); } catch (e) { } var was = ol.started; ol = null;
     if (!silent) { hide(); if (cfg.onLeave) cfg.onLeave(was); }
   }
   function onMsg(m, pid) {
     if (!ol || !m) return;
+    if (m.t === 'chat') { chatIn(m, pid); return; }
     if (m.t === 'hello' && ol.role === 'host') {
       var ex = ol.guests.filter(function (x) { return x && x.pid === pid; })[0];
       if (!ex) {
-        if ((!ol.started && ol.guests.length >= maxN() - 1) || (ol.started && maxN() === 2)) { ol.net.send({ t: 'full' }, pid); return; }
-        if (ol.started) { var sx = cfg.onSeatFree ? cfg.onSeatFree(String(m.name || 'Khách').slice(0, 14)) : -1; if (sx == null || sx < 1) { ol.net.send({ t: 'full' }, pid); return; } ex = { pid: pid, name: String(m.name || 'Khách').slice(0, 14), seat: sx }; ol.guests[sx - 1] = ex; }
+        if (ol.started && maxN() === 2) {
+          if (ol.guests[0] && !ol.dead) { ol.net.send({ t: 'full' }, pid); return; }
+          var old = ol.guests[0]; ex = { pid: pid, name: old ? old.name : String(m.name || 'Khách').slice(0, 14) }; ol.guests[0] = ex; ol.dead = false; ol.status = '';
+        } else if (!ol.started && ol.guests.length >= maxN() - 1) { ol.net.send({ t: 'full' }, pid); return; }
+        else
+        if (ex) { /* 2 người vào lại */ }
+        else if (ol.started) { var sx = cfg.onSeatFree ? cfg.onSeatFree(String(m.name || 'Khách').slice(0, 14)) : -1; if (sx == null || sx < 1) { ol.net.send({ t: 'full' }, pid); return; } ex = { pid: pid, name: String(m.name || 'Khách').slice(0, 14), seat: sx }; ol.guests[sx - 1] = ex; }
         else { var nm0 = String(m.name || 'Khách').slice(0, 14), base = nm0, k = 2; while (names().indexOf(nm0) >= 0) nm0 = base + ' ' + k++; ex = { pid: pid, name: nm0 }; ol.guests.push(ex); }
       }
       ol.peer = ol.peer || pid; ol.guest = ol.guests[0] && ol.guests[0].name;
       if (!ol.started && ol.total < ol.guests.length + 1) ol.total = ol.guests.length + 1;
       ol.net.send({ t: 'lobby', names: names(), total: ol.total, host: ol.name, guest: ol.guest, started: ol.started }, pid); lobbyPush();
-      if (ol.started) { ol.net.send(startMsg(ol.guests.indexOf(ex) + 1), pid); if (cfg.onRejoin) cfg.onRejoin(ol.guests.indexOf(ex) + 1); }
+      if (ol.started) { ol.net.send(startMsg(ol.guests.indexOf(ex) + 1), pid); if (maxN() === 2) { ol.mvlog.forEach(function (x) { var y = {}; for (var kk in x) y[kk] = x[kk]; y.rp = 1; ol.net.send(y, pid); }); hide(); } if (cfg.onRejoin) cfg.onRejoin(ol.guests.indexOf(ex) + 1); }
       refresh(); return;
     }
     if (m.t === 'bye') { if (ol.role === 'host') guestLeft(pid); else if (pid === ol.peer) { ol.status = 'Đối thủ đã rời phòng.'; if (cfg.onGone) cfg.onGone(ol.status); ol.dead = true; show(); } return; }
@@ -90,6 +114,7 @@
     }
     var gi = -1; ol.guests.forEach(function (x, k) { if (x && x.pid === pid) gi = k; });
     if (gi < 0) return;
+    if (m.t === 'mv') ol.mvlog.push(m);
     if (cfg.onMsg) cfg.onMsg(m, gi + 1);
   }
   function startMsg(seat) { var nm = names(); return { t: 'start', n: startN, firstHost: ol.first === 0, host: ol.name, guest: ol.guest, names: nm, seat: seat || 1, total: Math.max(ol.total, nm.length), humans: nm.length, settings: ol.settings || {} }; }
@@ -98,15 +123,15 @@
   function guestLeft(pid) {
     var k = -1; ol.guests.forEach(function (x, j) { if (x && x.pid === pid) k = j; }); if (k < 0) return;
     if (!ol.started) { ol.guests.splice(k, 1); ol.peer = ol.guests[0] ? ol.guests[0].pid : null; ol.guest = ol.guests[0] ? ol.guests[0].name : null; ol.status = 'Một người chơi đã rời phòng.'; lobbyPush(); refresh(); return; }
-    if (maxN() === 2) { ol.status = 'Đối thủ đã mất kết nối.'; if (cfg.onGone) cfg.onGone(ol.status); ol.dead = true; show(); return; }
+    if (maxN() === 2) { ol.status = 'Đối thủ mất kết nối — nếu họ mở lại link, ván sẽ được nối tiếp.'; if (cfg.onGone) cfg.onGone(ol.status); ol.dead = true; show(); return; }
     var nmLeft = ol.guests[k].name; ol.guests[k] = null; if (cfg.onSeatLeft) cfg.onSeatLeft(k + 1, nmLeft);
   }
   function start() {
     if (!ol || ol.role !== 'host' || !ol.guests.length) return;
-    startN++; var f = +(ol.sel || 0); ol.first = f === 2 ? (Math.random() < 0.5 ? 0 : 1) : f; ol.settings = cfg.getSettings ? cfg.getSettings() : {};
+    startN++; ol.mvlog = []; var f = +(ol.sel || 0); ol.first = f === 2 ? (Math.random() < 0.5 ? 0 : 1) : f; ol.settings = cfg.getSettings ? cfg.getSettings() : {};
     ol.started = true; ol.dead = false; sendStarts(); hide(); cfg.onStart(infoHost());
   }
-  function restart() { if (!ol || ol.role !== 'host' || !ol.guests.some(Boolean)) return; if (maxN() === 2) { ol.first = 1 - ol.first; ol.sel = ol.first; } ol.settings = cfg.getSettings ? cfg.getSettings() : {}; startN++; sendStarts(); cfg.onStart(infoHost()); }
+  function restart() { if (!ol || ol.role !== 'host' || !ol.guests.some(Boolean)) return; if (maxN() === 2) { ol.first = 1 - ol.first; ol.sel = ol.first; } ol.settings = cfg.getSettings ? cfg.getSettings() : {}; startN++; ol.mvlog = []; sendStarts(); cfg.onStart(infoHost()); }
 
   function refresh() { if (box && !box.hidden) render(); }
   function render() {
@@ -141,6 +166,44 @@
     var sel = b.querySelector('#rmSel'); if (sel) { sel.value = String(ol.sel || 0); sel.onchange = function () { ol.sel = +this.value; }; }
     var tt = b.querySelector('#rmTot'); if (tt) { tt.value = String(Math.max(ol.total, nm.length)); tt.onchange = function () { ol.total = +this.value; lobbyPush(); refresh(); }; }
     var go = b.querySelector('#rmGo'); if (go) go.onclick = start;
+  }
+
+  /* ---- chat / biểu cảm ---- */
+  var chatBox = null, chatTimer = null;
+  function chatCss() {
+    if (document.getElementById('rmChatCss')) return;
+    var st = document.createElement('style'); st.id = 'rmChatCss';
+    st.textContent = '.rmcb{position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:900;width:46px;height:46px;border-radius:50%;border:0;background:#2e66c9;color:#fff;font-size:1.3rem;box-shadow:0 4px 14px rgba(0,0,0,.4);cursor:pointer}.rmcb[hidden],.rmcp[hidden]{display:none}' +
+      '.rmcp{position:fixed;right:12px;bottom:calc(66px + env(safe-area-inset-bottom,0px));z-index:901;width:min(300px,calc(100vw - 24px));background:#fff;color:#1b2233;border-radius:16px;padding:10px;box-shadow:0 10px 36px rgba(0,0,0,.45);display:flex;flex-direction:column;gap:8px;font-family:inherit}' +
+      '@media (prefers-color-scheme:dark){.rmcp{background:#1d2433;color:#eef1f8}.rmcp input{background:#11161f;color:#eef1f8;border-color:#3a4459}.rmcp button{background:#2a3347;color:#eef1f8}}' +
+      '.rmcp .q{display:flex;flex-wrap:wrap;gap:6px}.rmcp button{font:inherit;border:0;border-radius:10px;padding:7px 10px;background:#e8ecf4;cursor:pointer;min-height:38px}.rmcp .s{display:flex;gap:6px}.rmcp input{flex:1;min-width:0;font:inherit;font-size:16px;padding:8px 10px;border-radius:10px;border:1px solid #c5cbd8}' +
+      '.rmtt{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:1100;display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:none;width:min(360px,calc(100vw - 20px))}.rmtt div{background:rgba(20,24,36,.92);color:#fff;border-radius:14px;padding:7px 14px;font:600 .95rem/1.3 system-ui,sans-serif;box-shadow:0 4px 16px rgba(0,0,0,.4);max-width:100%;word-break:break-word}.rmtt b{color:#ffd666;margin-right:6px}';
+    document.head.appendChild(st);
+    var btn = document.createElement('button'); btn.className = 'rmcb'; btn.type = 'button'; btn.hidden = true; btn.textContent = '💬'; btn.setAttribute('aria-label', 'Trò chuyện'); document.body.appendChild(btn);
+    var pn = document.createElement('div'); pn.className = 'rmcp'; pn.hidden = true;
+    pn.innerHTML = '<div class="q">' + ['👍', '😂', '😮', '😢', '👏', '🔥', 'GG', 'Nhanh lên!', 'Chờ chút'].map(function (x) { return '<button type="button" data-q="' + x + '">' + x + '</button>'; }).join('') + '</div><div class="s"><input maxlength="80" placeholder="Nhắn nhanh…"><button type="button" data-s="1">Gửi</button></div>';
+    document.body.appendChild(pn);
+    var tt = document.createElement('div'); tt.className = 'rmtt'; document.body.appendChild(tt);
+    chatBox = { btn: btn, pn: pn, tt: tt, inp: pn.querySelector('input') };
+    btn.onclick = function () { pn.hidden = !pn.hidden; if (!pn.hidden) chatBox.inp.focus(); };
+    pn.onclick = function (e) { var b = e.target.closest('button'); if (!b) return; if (b.dataset.q) { chatOut(b.dataset.q); pn.hidden = true; } else if (b.dataset.s) sendInput(); };
+    chatBox.inp.onkeydown = function (e) { if (e.key === 'Enter') sendInput(); };
+    function sendInput() { var v = chatBox.inp.value.trim(); if (v) { chatOut(v); chatBox.inp.value = ''; pn.hidden = true; } }
+    chatTimer = setInterval(function () { var on = !!(ol && ol.started && !ol.dead); btn.hidden = !on; if (!on) pn.hidden = true; }, 800);
+  }
+  function toast(name, text) {
+    if (!chatBox) return; var d = document.createElement('div'), b = document.createElement('b'); b.textContent = name + ':'; d.appendChild(b); d.appendChild(document.createTextNode(String(text)));
+    chatBox.tt.appendChild(d); setTimeout(function () { try { d.remove(); } catch (e) { } }, 4500); while (chatBox.tt.children.length > 4) chatBox.tt.firstChild.remove();
+  }
+  function chatOut(text) {
+    if (!ol) return; text = String(text).slice(0, 80); var m = { t: 'chat', n: ol.name, x: text }; toast('Bạn', text);
+    if (ol.role === 'guest') ol.net.send(m, ol.peer || null); else ol.guests.forEach(function (x) { if (x) ol.net.send(m, x.pid); });
+  }
+  function chatIn(m, pid) {
+    var nm = String(m.n || '').slice(0, 14) || 'Bạn chơi', tx = String(m.x || '').slice(0, 80); if (!tx) return;
+    if (ol.role === 'guest') { if (pid !== ol.peer) return; toast(nm, tx); return; }
+    var from = -1; ol.guests.forEach(function (x, k) { if (x && x.pid === pid) from = k; }); if (from < 0) return;
+    toast(nm, tx); ol.guests.forEach(function (x, k) { if (x && k !== from) ol.net.send({ t: 'chat', n: nm, x: tx }, x.pid); });
   }
   g.Room = { init: init, show: show, hide: hide, send: send, active: active, host: isHost, restart: restart, leave: function () { leave(); }, get ol() { return ol; } };
 })(window);

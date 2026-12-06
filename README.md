@@ -138,3 +138,5 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 - v43: Thêm Tiến lên miền Nam (2–4 người, đôi thông, chặt heo) và Sâm lốc (2–5 người, báo sâm/chặn sâm), có máy và online qua link. Lõi chung ở net/cg.js.
 
 - v44: Trang chủ gom nhóm Game bài / Cờ / Giải trí, thẻ game gọn dạng hàng ngang, thanh lọc nhóm.
+
+- v45: Online — nút chat/biểu cảm 💬 trong phòng (các game dùng Room), khách tự nối lại khi mất kết nối chủ phòng, cờ caro/vua/tướng cho đối thủ vào lại link để nối tiếp ván (phát lại nước đi).

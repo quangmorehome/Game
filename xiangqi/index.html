@@ -1068,7 +1068,7 @@ select { background: var(--panel2); border: 0; border-radius: 10px; padding: 8px
   Room.init({
     app: 'xiangqi', title: 'Cờ tướng',
     onStart: function (i) { onSide = i.first ? 1 : -1; onNames = [i.names[i.first ? i.seat : 1 - i.seat], i.names[i.first ? 1 - i.seat : i.seat]]; variant = 'std'; syncVar(); setMode('online'); newGame(); $('bNew').hidden = !Room.host(); $('varBar').hidden = true; },
-    onMsg: function (m) { if (m.t === 'mv' && mode === 'online' && G && !G.result && G.pos.side !== onSide && XQ.legalFrom(G.pos, m.m & 127).indexOf(m.m) >= 0) applyMove(m.m); },
+    onMsg: function (m) { if (m.t === 'mv' && mode === 'online' && G && !G.result && (m.rp || G.pos.side !== onSide) && XQ.legalFrom(G.pos, m.m & 127).indexOf(m.m) >= 0) applyMove(m.m); },
     onLeave: function () { if (mode === 'online') setMode('play'); }
   });
   var hh = (location.hash || '').replace('#', ''); if (['play', 'two', 'learn'].indexOf(hh) >= 0) start = hh;

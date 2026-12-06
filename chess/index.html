@@ -732,7 +732,7 @@ select { background: var(--panel2); border: 0; border-radius: 10px; padding: 8px
   Room.init({
     app: 'chess', title: 'Cờ vua',
     onStart: function (i) { onSide = i.first ? 1 : -1; onNames = [i.names[i.first ? i.seat : 1 - i.seat], i.names[i.first ? 1 - i.seat : i.seat]]; setMode('online'); newGame(); $('bNew').hidden = !Room.host(); },
-    onMsg: function (m) { if (m.t === 'mv' && mode === 'online' && G && !G.result && G.pos.side !== onSide) { var mm = X.parseMove(G.pos, m.s); if (mm >= 0) play(mm); } },
+    onMsg: function (m) { if (m.t === 'mv' && mode === 'online' && G && !G.result && (m.rp || G.pos.side !== onSide)) { var mm = X.parseMove(G.pos, m.s); if (mm >= 0) play(mm); } },
     onLeave: function () { if (mode === 'online') setMode('play'); }
   });
   var hh = (location.hash || '').replace('#', ''); if (['play', 'two', 'learn'].indexOf(hh) >= 0) start = hh;

@@ -822,7 +822,7 @@ body { padding-block: max(8px, env(safe-area-inset-top, 0px)) max(8px, env(safe-
     app: 'caro', title: 'Cờ caro',
     getSettings: function () { return { size: $('size').value, rule: rule() }; },
     onStart: function (i) { if (i.settings.size) $('size').value = i.settings.size; if (i.settings.rule) $('rule').value = i.settings.rule; onSide = i.first ? 1 : -1; onNames = i.seat === 0 ? i.names : i.names; onNames = [i.names[i.first ? i.seat : 1 - i.seat], i.names[i.first ? 1 - i.seat : i.seat]]; setMode('online'); newGame(); $('bNew').hidden = !Room.host(); },
-    onMsg: function (m) { if (m.t === 'mv' && mode === 'online' && G && !G.result && G.p !== onSide && m.i >= 0 && m.i < N * N && !G.b[m.i]) place(m.i); },
+    onMsg: function (m) { if (m.t === 'mv' && mode === 'online' && G && !G.result && (m.rp || G.p !== onSide) && m.i >= 0 && m.i < N * N && !G.b[m.i]) place(m.i); },
     onLeave: function (was) { if (mode === 'online') setMode('play'); },
     onGone: function () { thinking = false; }
   });
