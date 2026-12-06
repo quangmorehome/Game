@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0b0d14">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Othello">
+<title>Othello – Cờ lật</title>
+<link rel="apple-touch-icon" href="../icons/icon-180.png">
+<link rel="icon" href="../icons/icon-192.png">
+<style>
+:root{--bg:#0b0d14;--panel:#161a26;--panel2:#1d2233;--ink:#eceef4;--muted:#9aa2b6;--line:#2a3042;--accent:#2fa866;--gold:#f2b84b;color-scheme:dark}
+@media(prefers-color-scheme:light){:root:not([data-theme=dark]){--bg:#eef0f6;--panel:#fff;--panel2:#f3f5fb;--ink:#14161b;--muted:#596073;--line:#dfe3ee;--accent:#1b8a4b;color-scheme:light}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.4 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;padding:8px max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));min-height:100dvh;display:flex;flex-direction:column;align-items:center;touch-action:manipulation}
+[hidden]{display:none!important}
+.wrap{width:min(560px,100%);display:flex;flex-direction:column;gap:10px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.back{white-space:nowrap;text-decoration:none;color:var(--muted);font-weight:600;font-size:.9rem;padding:6px 12px;border-radius:999px;background:var(--panel)}
+h1{font-size:1.15rem;margin:0;white-space:nowrap}
+button,select,input{font:inherit;color:var(--ink)}
+.btn{color:var(--ink);white-space:nowrap;border:0;background:var(--panel2);border-radius:14px;padding:9px 14px;font-weight:700;min-height:42px;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.btn:active{transform:scale(.97)}.btn:disabled{opacity:.4}
+.btn.primary{background:var(--accent);color:#fff}
+nav{display:flex;gap:6px;overflow-x:auto}
+nav button{flex:1;min-width:max-content;border:0;border-radius:999px;padding:9px 14px;background:var(--panel);color:var(--muted);font-weight:700;cursor:pointer;min-height:40px}
+nav button.on{background:var(--accent);color:#fff}
+.score{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--panel);border-radius:16px;padding:8px 12px}
+.pl{display:flex;align-items:center;gap:8px;font-weight:700;padding:4px 10px;border-radius:12px;border:2px solid transparent}
+.pl.turn{border-color:var(--gold)}
+.pl .d{width:22px;height:22px;border-radius:50%;box-shadow:inset 0 -3px 5px rgba(0,0,0,.35)}
+.d.b{background:radial-gradient(circle at 35% 30%,#555,#050505)}.d.w{background:radial-gradient(circle at 35% 30%,#fff,#bdbdbd)}
+.pl small{color:var(--muted);font-weight:500}
+.pl .n{font-size:1.3rem;font-variant-numeric:tabular-nums}
+#msg{text-align:center;color:var(--muted);min-height:1.4em;font-weight:600}
+#bd{width:min(100%,calc(100dvh - 300px));min-width:260px;aspect-ratio:1;margin:0 auto;display:grid;grid-template-columns:repeat(8,1fr);gap:2px;padding:6px;background:#0d4a2c;border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.45)}
+.c{position:relative;background:#18885a;border-radius:4px;display:grid;place-items:center;cursor:pointer;padding:0;border:0}
+.c.mv::after{content:"";width:26%;height:26%;border-radius:50%;background:rgba(255,255,255,.35)}
+.c.last{box-shadow:inset 0 0 0 2px var(--gold)}
+.c.hint{box-shadow:inset 0 0 0 3px #7ee2ff}
+.dk{width:84%;height:84%;border-radius:50%;box-shadow:0 2px 4px rgba(0,0,0,.5),inset 0 -3px 6px rgba(0,0,0,.3)}
+.dk.b{background:radial-gradient(circle at 35% 30%,#5a5a5a,#040404)}.dk.w{background:radial-gradient(circle at 35% 30%,#fff,#bfbfbf)}
+.dk.fl{animation:fl .38s ease-in-out}.dk.nw{animation:nw .22s ease-out}
+@keyframes fl{0%{transform:rotateY(0) scale(1)}50%{transform:rotateY(90deg) scale(1.08)}100%{transform:rotateY(0) scale(1)}}
+@keyframes nw{from{transform:scale(.2);opacity:0}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){.dk.fl,.dk.nw{animation:none}}
+.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.ovl{position:fixed;inset:0;background:rgba(0,0,0,.6);display:grid;place-items:center;padding:12px;z-index:50}
+.ovc{width:min(460px,100%);max-height:90dvh;overflow:auto;background:var(--panel);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.ovc h2{margin:0}.ovc label{display:flex;flex-direction:column;gap:4px;font-weight:600}.ovc select,.ovc input{padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);font-size:16px}
+.ovc ul{margin:0;padding-left:1.1em}.muted{color:var(--muted)}.small{font-size:.85rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a class="back" href="../">← Trang chủ</a><h1>Othello – Cờ lật</h1><button class="btn" id="bMenu" type="button">☰ Menu</button></div>
+  <nav id="nav"><button data-m="ai" class="on">Đấu máy</button><button data-m="two">2 người</button><button data-m="online">🌐 Online</button></nav>
+  <div class="score"><div class="pl" id="pB"><span class="d b"></span><div><div id="nB">Đen</div><small id="sB"></small></div><span class="n" id="cB">2</span></div><div class="pl" id="pW"><span class="n" id="cW">2</span><div style="text-align:right"><div id="nW">Trắng</div><small id="sW"></small></div><span class="d w"></span></div></div>
+  <div id="msg"></div>
+  <div id="bd" role="grid" aria-label="Bàn cờ Othello"></div>
+  <div class="row"><button class="btn primary" id="bNew" type="button">Ván mới</button><button class="btn" id="bUndo" type="button">↶ Đi lại</button><button class="btn" id="bHint" type="button">💡 Gợi ý</button></div>
+</div>
+<div class="ovl" id="ov" hidden><div class="ovc" id="ovc"></div></div>
+<div class="ovl" id="sh" hidden><div class="ovc" id="shc"></div></div>
+<script src="../net/net.js"></script>
+<script src="../net/room.js"></script>
+<script src="../net/sfx.js"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var DIR = [[-1, -1], [-1, 0], [-1, 1], [0, -1], [0, 1], [1, -1], [1, 0], [1, 1]];
+  var W = [100, -20, 10, 5, 5, 10, -20, 100, -20, -50, -2, -2, -2, -2, -50, -20, 10, -2, -1, -1, -1, -1, -2, 10, 5, -2, -1, -1, -1, -1, -2, 5];
+  W = W.concat(W.slice(0, 32).reverse().map(function (_, i) { return 0; }));
+  (function () { var f = []; for (var r = 0; r < 8; r++) for (var c = 0; c < 8; c++) { var rr = r < 4 ? r : 7 - r, cc = c < 4 ? c : 7 - c; f.push([[100, -20, 10, 5], [-20, -50, -2, -2], [10, -2, -1, -1], [5, -2, -1, -1]][rr][cc]); } W = f; })();
+  function lsG(k, d) { try { var v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }
+  function lsS(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } }
+  var cfg = lsG('oth.cfg', { lv: 2, me: 1 }), mode = 'ai', B, turn, hist, last = -1, over = false, prev = null, hintI = -1, onSide = 1, onNames = ['Đen', 'Trắng'], aiTimer = null, myColor = 1, mvlog = [];
+
+  function flips(b, i, p) {
+    if (b[i]) return []; var r = i >> 3, c = i & 7, out = [], d, k;
+    for (d = 0; d < 8; d++) {
+      var dr = DIR[d][0], dc = DIR[d][1], rr = r + dr, cc = c + dc, tmp = [];
+      while (rr >= 0 && rr < 8 && cc >= 0 && cc < 8 && b[rr * 8 + cc] === -p) { tmp.push(rr * 8 + cc); rr += dr; cc += dc; }
+      if (tmp.length && rr >= 0 && rr < 8 && cc >= 0 && cc < 8 && b[rr * 8 + cc] === p) for (k = 0; k < tmp.length; k++) out.push(tmp[k]);
+    }
+    return out;
+  }
+  function moves(b, p) { var m = [], i; for (i = 0; i < 64; i++) if (!b[i] && flips(b, i, p).length) m.push(i); return m; }
+  function put(b, i, p) { var f = flips(b, i, p), nb = b.slice(), k; nb[i] = p; for (k = 0; k < f.length; k++) nb[f[k]] = p; return nb; }
+  function count(b) { var x = 0, o = 0, i; for (i = 0; i < 64; i++) { if (b[i] === 1) x++; else if (b[i] === -1) o++; } return [x, o]; }
+
+  /* ----- máy ----- */
+  function evalB(b, p) {
+    var s = 0, i, e = 0; for (i = 0; i < 64; i++) { if (b[i]) s += b[i] * W[i]; else e++; }
+    var mb = moves(b, 1).length, mw = moves(b, -1).length; s += (mb - mw) * 6;
+    if (e < 10) { var c = count(b); s += (c[0] - c[1]) * (10 - e) * 2; }
+    return s * p;
+  }
+  function search(b, p, d, a, bt, passed) {  // negamax
+    var ms = moves(b, p), i;
+    if (d === 0) return evalB(b, p);
+    if (!ms.length) { if (passed || !moves(b, -p).length) { var c = count(b); return (c[0] - c[1]) * p * 1000; } return -search(b, -p, d - 1, -bt, -a, true); }
+    ms.sort(function (x, y) { return W[y] - W[x]; });
+    for (i = 0; i < ms.length; i++) { var v = -search(put(b, ms[i], p), -p, d - 1, -bt, -a, false); if (v > a) a = v; if (a >= bt) break; }
+    return a;
+  }
+  function aiMove(b, p, lv) {
+    var ms = moves(b, p); if (!ms.length) return -1;
+    if (lv === 1) { if (Math.random() < 0.4) return ms[Math.floor(Math.random() * ms.length)]; var bi = ms[0], bf = -1; ms.forEach(function (m) { var f = flips(b, m, p).length + Math.random(); if (f > bf) { bf = f; bi = m; } }); return bi; }
+    var e = 0, i; for (i = 0; i < 64; i++) if (!b[i]) e++;
+    var d = lv === 2 ? 3 : (e <= 9 ? e : 5), best = ms[0], bv = -1e9;
+    ms.sort(function (x, y) { return W[y] - W[x]; });
+    ms.forEach(function (m) { var v = -search(put(b, m, p), -p, d - 1, -1e9, 1e9, false) + (lv === 2 ? Math.random() * 3 : 0); if (v > bv) { bv = v; best = m; } });
+    return best;
+  }
+
+  /* ----- ván ----- */
+  function newGame() {
+    clearTimeout(aiTimer); B = []; for (var i = 0; i < 64; i++) B.push(0); B[27] = -1; B[36] = -1; B[28] = 1; B[35] = 1; turn = 1; hist = []; last = -1; over = false; prev = null; hintI = -1; mvlog = [];
+    myColor = mode === 'ai' ? cfg.me : (mode === 'online' ? onSide : 1);
+    render(); maybeAI();
+  }
+  function isMyTurn() { return mode === 'two' || (mode === 'ai' && turn === myColor) || (mode === 'online' && turn === onSide); }
+  function play(i, remote) {
+    var f = flips(B, i, turn); if (!f.length || over) return false;
+    hist.push({ b: B.slice(), t: turn, l: last }); prev = B; B = put(B, i, turn); last = i; hintI = -1; turn = -turn;
+    if (!moves(B, turn).length) { if (moves(B, -turn).length) { note = (turn === 1 ? 'Đen' : 'Trắng') + ' hết nước đi, mất lượt.'; turn = -turn; } else { over = true; } } else note = '';
+    SFX.play(f.length > 3 ? 'flip' : 'play'); render(); if (over) end(); else maybeAI(); return true;
+  }
+  var note = '';
+  function maybeAI() {
+    clearTimeout(aiTimer); if (over || mode !== 'ai' || turn === myColor) return;
+    aiTimer = setTimeout(function () { var m = aiMove(B, turn, cfg.lv); if (m >= 0) play(m); }, 450);
+  }
+  function end() {
+    var c = count(B), res = c[0] === c[1] ? 'Hòa' : (c[0] > c[1] ? 'Đen thắng' : 'Trắng thắng');
+    var mineW = mode === 'ai' ? (c[0] > c[1] ? 1 : -1) === myColor : mode === 'online' ? (c[0] > c[1] ? 1 : -1) === onSide : null;
+    SFX.play(c[0] === c[1] ? 'flip' : mineW === false ? 'lose' : 'win');
+    var h = '<h2>' + res + '</h2><div>Đen ' + c[0] + ' – Trắng ' + c[1] + '</div>';
+    if (mode === 'online' && !Room.host()) h += '<div class="small muted">Chờ chủ phòng mở ván mới…</div>';
+    else h += '<div class="row"><button class="btn primary" id="oN">Ván mới</button><button class="btn" id="oX">Xem bàn</button></div>';
+    $('ovc').innerHTML = h; $('ov').hidden = false;
+    if ($('oN')) $('oN').onclick = function () { $('ov').hidden = true; if (mode === 'online') Room.restart(); else newGame(); };
+    if ($('oX')) $('oX').onclick = function () { $('ov').hidden = true; };
+  }
+  function render() {
+    var c = count(B), ms = (!over && isMyTurn()) ? moves(B, turn) : [], h = '', i;
+    for (i = 0; i < 64; i++) {
+      var cls = 'c' + (ms.indexOf(i) >= 0 ? ' mv' : '') + (i === last ? ' last' : '') + (i === hintI ? ' hint' : ''), d = '';
+      if (B[i]) { var ch = prev && prev[i] && prev[i] !== B[i], nw = prev && !prev[i] && B[i]; d = '<div class="dk ' + (B[i] === 1 ? 'b' : 'w') + (ch ? ' fl' : nw ? ' nw' : '') + '"></div>'; }
+      h += '<button class="' + cls + '" data-i="' + i + '" aria-label="ô ' + (i + 1) + '">' + d + '</button>';
+    }
+    $('bd').innerHTML = h; $('cB').textContent = c[0]; $('cW').textContent = c[1];
+    $('pB').classList.toggle('turn', !over && turn === 1); $('pW').classList.toggle('turn', !over && turn === -1);
+    var nB = 'Đen', nW = 'Trắng';
+    if (mode === 'ai') { nB = myColor === 1 ? 'Bạn' : 'Máy'; nW = myColor === -1 ? 'Bạn' : 'Máy'; } else if (mode === 'online') { nB = onNames[0] + (onSide === 1 ? ' (bạn)' : ''); nW = onNames[1] + (onSide === -1 ? ' (bạn)' : ''); }
+    $('nB').textContent = nB; $('nW').textContent = nW;
+    $('msg').textContent = note || (over ? 'Ván đã kết thúc' : (isMyTurn() ? (mode === 'two' ? (turn === 1 ? 'Lượt Đen' : 'Lượt Trắng') : 'Đến lượt bạn') : (mode === 'online' ? 'Chờ đối thủ…' : 'Máy đang nghĩ…')));
+    $('bUndo').hidden = mode === 'online'; $('bHint').hidden = mode === 'online'; $('bNew').hidden = mode === 'online' && !Room.host();
+  }
+  $('bd').addEventListener('click', function (e) {
+    var t = e.target.closest('.c'); if (!t || over || !isMyTurn()) return; var i = +t.getAttribute('data-i');
+    if (!flips(B, i, turn).length) { note = 'Ô này không lật được quân nào'; render(); return; }
+    var side = turn; if (!play(i)) return;
+    if (mode === 'online') Room.send({ t: 'mv', i: i });
+  });
+  $('bNew').onclick = function () { if (mode === 'online') { if (Room.host()) Room.restart(); } else newGame(); };
+  $('bUndo').onclick = function () {
+    if (mode === 'online' || !hist.length) return; clearTimeout(aiTimer); over = false; $('ov').hidden = true;
+    var s = hist.pop(); if (mode === 'ai') { while (s && s.t !== myColor && hist.length) s = hist.pop(); }
+    if (s) { B = s.b; turn = s.t; last = s.l; prev = null; note = ''; render(); }
+  };
+  $('bHint').onclick = function () { if (over || !isMyTurn()) return; var m = aiMove(B, turn, 3); hintI = m; render(); };
+  function setMode(m) {
+    if (mode === 'online' && m !== 'online' && Room.ol) Room.leave();
+    mode = m; Array.prototype.forEach.call($('nav').children, function (b) { b.classList.toggle('on', b.getAttribute('data-m') === m); });
+    $('ov').hidden = true; note = ''; newGame();
+  }
+  $('nav').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; var m = b.getAttribute('data-m'); if (m === 'online') { Room.show(); return; } setMode(m); });
+  Room.init({
+    app: 'othello', title: 'Othello', max: 2,
+    getSettings: function () { return {}; },
+    onStart: function (i) { onSide = i.first ? 1 : -1; onNames = [i.names[i.first ? i.seat : 1 - i.seat], i.names[i.first ? 1 - i.seat : i.seat]]; $('ov').hidden = true; mode = 'online'; Array.prototype.forEach.call($('nav').children, function (b) { b.classList.toggle('on', b.getAttribute('data-m') === 'online'); }); newGame(); },
+    onMsg: function (m) { if (m.t === 'mv' && mode === 'online' && !over && (m.rp || turn !== onSide) && m.i >= 0 && m.i < 64) play(m.i, true); },
+    onLeave: function () { if (mode === 'online') setMode('ai'); }
+  });
+  function menu() {
+    $('shc').innerHTML = '<h2>Othello – Cờ lật</h2><label>Độ khó của máy<select id="cLv"><option value="1">Dễ</option><option value="2">Vừa</option><option value="3">Khó</option></select></label><label>Bạn cầm quân<select id="cMe"><option value="1">Đen (đi trước)</option><option value="-1">Trắng (đi sau)</option></select></label>' +
+      '<div class="row"><button class="btn primary" id="cGo">Ván mới</button><button class="btn" id="cHelp">Luật chơi</button><button class="btn" id="cX">Đóng</button></div>';
+    $('sh').hidden = false; $('cLv').value = String(cfg.lv); $('cMe').value = String(cfg.me);
+    $('cX').onclick = function () { $('sh').hidden = true; };
+    $('cGo').onclick = function () { cfg.lv = +$('cLv').value; cfg.me = +$('cMe').value; lsS('oth.cfg', cfg); $('sh').hidden = true; if (mode === 'online') return; newGame(); };
+    $('cHelp').onclick = function () { $('shc').innerHTML = '<h2>Luật tóm tắt</h2><ul><li>Bàn 8×8, mỗi bên 2 quân ban đầu. Đen đi trước.</li><li>Đặt quân sao cho kẹp được một hay nhiều quân đối phương giữa quân mới đặt và một quân của mình (theo hàng, cột hoặc chéo). Quân bị kẹp bị lật thành màu của bạn.</li><li>Chỉ được đặt ở ô lật được ít nhất một quân (các chấm mờ). Không có nước đi thì mất lượt.</li><li>Hết nước đi cho cả hai bên (hoặc kín bàn): bên nhiều quân hơn thắng.</li><li>Mẹo: chiếm 4 góc, tránh các ô sát góc.</li></ul><button class="btn" id="cX2">Đóng</button>'; $('cX2').onclick = function () { $('sh').hidden = true; }; };
+  }
+  $('bMenu').onclick = menu;
+  try { SFX.mount(); } catch (e) { }
+  window.__oth = { get B() { return B; }, get turn() { return turn; }, get over() { return over; }, play: play, moves: moves, get mode() { return mode; }, get onSide() { return onSide; } };
+  newGame();
+})();
+</script>
+</body>
+</html>

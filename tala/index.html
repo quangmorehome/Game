@@ -552,6 +552,7 @@ table.t th, table.t td { padding: 5px 7px; text-align: right; border-bottom: 1px
 </script>
 <script src="../net/net.js"></script>
 <script src="../net/room.js"></script>
+<script src="../net/sfx.js"></script>
 <script>
 (function () {
   'use strict';
@@ -810,6 +811,16 @@ table.t th, table.t td { padding: 5px 7px; text-align: right; border-bottom: 1px
     cw = Math.max(28, Math.floor(cw)); f.style.setProperty('--cw', cw + 'px'); f.style.setProperty('--mw', Math.max(26, Math.floor(cw * (port ? .5 : .44))) + 'px'); f.style.setProperty('--av', Math.floor(av) + 'px');
     f.className = 'felt n' + (S ? S.n : 4) + (port ? ' port' : '') + (short ? ' short' : '') + (f.classList.contains('dz') ? ' dz' : '');
   }
+  try { SFX.mount(); } catch (e) { }
+  var sv = { ph: '', hn: -1, my: false, coin: null };
+  function sfxT(a) {
+    var hn = S.pl.reduce(function (t, p) { return t + p.hand.length; }, 0), my = a === 0 && !isOver(), cn = S.pl[0].coin, ov = isOver(), pc = sv.coin == null ? cn : sv.coin;
+    if (ov && sv.ph !== 'over') SFX.play(cn > pc ? 'win' : cn < pc ? 'lose' : 'flip');
+    else if (!ov && sv.ph === 'over') SFX.play('deal');
+    else if (!ov && sv.hn >= 0 && hn !== sv.hn) SFX.play(hn > sv.hn ? 'deal' : 'play');
+    if (my && !sv.my) SFX.play('turn');
+    sv = { ph: ov ? 'over' : 'go', hn: hn, my: my, coin: ov ? pc : cn };
+  }
   function render() {
     if (!S) return; if (drag && drag.on) { pend = true; return; }
     var me = S.pl[0], a = T.actor(S);
@@ -819,7 +830,7 @@ table.t th, table.t td { padding: 5px 7px; text-align: right; border-bottom: 1px
     var sh2 = ''; for (var i = 1; i < S.n; i++) sh2 += seatHTML(i, a); $('seats').innerHTML = sh2;
     $('mid').innerHTML = midHTML(a); $('me').innerHTML = meHTML(a); $('me').className = 'me' + (a === 0 && !isOver() ? ' cur' : '');
     $('walN').textContent = fmt(me.coin);
-    fitHand(); bind(); overlay(); chotFx(); fxPlay(fxP);
+    fitHand(); bind(); overlay(); chotFx(); fxPlay(fxP); try { sfxT(a); } catch (e) { }
     var md = $('mid'), fl = $('felt'); fl.classList.remove('tight'); if (md.scrollHeight > md.clientHeight + 2) fl.classList.add('tight');
     if (ON) { if (ON.role === 'host') push(); else prefSync(); }
   }

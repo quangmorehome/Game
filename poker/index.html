@@ -79,6 +79,7 @@ h1 { margin: 0 auto 0 4px; font-size: 1.15rem; white-space: nowrap; overflow: hi
 <div class="sheet" id="sheet" hidden><div class="in" id="sin"></div></div>
 <script src="../net/net.js"></script>
 <script src="../net/room.js"></script>
+<script src="../net/sfx.js"></script>
 <script>
 (function () {
   'use strict';
@@ -230,8 +231,20 @@ h1 { margin: 0 auto 0 4px; font-size: 1.15rem; white-space: nowrap; overflow: hi
     t.style.setProperty('--cw', cw + 'px'); t.style.setProperty('--mcw', Math.max(22, Math.min(34, Math.floor(cw * .62))) + 'px');
     return { W: W, H: H, port: port, cw: cw };
   }
+  var pv = { hand: -1, bd: 0, pot: -1, my: false, ph: '', ch: null, fold: 0 };
+  function sfxP() {
+    var bd = G.board.length, pot = G.pl.reduce(function (t, p) { return t + (p.tot || 0); }, 0), my = G.cur === 0 && G.phase === 'bet', fold = G.pl.filter(function (p) { return p.folded; }).length, ch = G.pl[0].chips;
+    if (G.hand !== pv.hand) { if (pv.hand >= 0) SFX.play('deal'); pv.ch = null; }
+    else if (G.phase === 'show' && pv.ph !== 'show') { var nt = G.res && G.res.won ? G.res.won[0] - (G.pl[0].tot || 0) : 0; SFX.play(nt > 0 ? 'win' : nt < 0 ? 'lose' : 'flip'); }
+    else if (bd > pv.bd) SFX.play('flip');
+    else if (fold > pv.fold) SFX.play('fold');
+    else if (pot !== pv.pot && pv.pot >= 0 && pot > pv.pot) SFX.play('chip');
+    if (my && !pv.my) SFX.play('turn');
+    pv = { hand: G.hand, bd: bd, pot: pot, my: my, ph: G.phase, ch: ch, fold: fold };
+  }
+  try { SFX.mount(); } catch (e) { }
   function render() {
-    if (!G) return; var me = G.pl[0], t = $('tbl'), L = layout(), n = G.pl.length - 1, pos = seatPos(n), h = '', i, short = L.H < 300 && !L.port;
+    if (!G) return; try { sfxP(); } catch (e) { } var me = G.pl[0], t = $('tbl'), L = layout(), n = G.pl.length - 1, pos = seatPos(n), h = '', i, short = L.H < 300 && !L.port;
     var P = {};
     t.classList.toggle('short', short);
     if (L.port) { P.T = [50, 12]; P.L = [17, 63]; P.R = [83, 63]; } else if (short) { P.T = [50, 14]; P.L = [14, 52]; P.R = [86, 52]; } else { P.T = [50, 15]; P.L = [12, 52]; P.R = [88, 52]; }

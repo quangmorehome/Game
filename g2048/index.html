@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0b0d14">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="2048">
+<title>2048</title>
+<link rel="apple-touch-icon" href="../icons/icon-180.png">
+<link rel="icon" href="../icons/icon-192.png">
+<style>
+:root{--bg:#0b0d14;--panel:#161a26;--panel2:#1d2233;--ink:#eceef4;--muted:#9aa2b6;--line:#2a3042;--accent:#2fa866;--gold:#f2b84b;color-scheme:dark}
+@media(prefers-color-scheme:light){:root:not([data-theme=dark]){--bg:#eef0f6;--panel:#fff;--panel2:#f3f5fb;--ink:#14161b;--muted:#596073;--line:#dfe3ee;--accent:#1b8a4b;color-scheme:light}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.4 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;padding:8px max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));min-height:100dvh;display:flex;flex-direction:column;align-items:center}
+[hidden]{display:none!important}
+.wrap{width:min(560px,100%);display:flex;flex-direction:column;gap:10px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.back{white-space:nowrap;text-decoration:none;color:var(--muted);font-weight:600;font-size:.9rem;padding:6px 12px;border-radius:999px;background:var(--panel)}
+h1{font-size:1.15rem;margin:0;white-space:nowrap}
+button,select{font:inherit;color:var(--ink)}
+.btn{color:var(--ink);white-space:nowrap;border:0;background:var(--panel2);border-radius:14px;padding:9px 14px;font-weight:700;min-height:42px;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.btn:active{transform:scale(.97)}.btn:disabled{opacity:.4}.btn.primary{background:var(--accent);color:#fff}.btn.on{background:var(--gold);color:#2a1d00}
+.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.stats{display:flex;gap:8px;justify-content:center}
+.st{background:var(--panel);border-radius:14px;padding:6px 14px;text-align:center;min-width:84px}.st small{display:block;color:var(--muted);font-size:.72rem;text-transform:uppercase;letter-spacing:.04em}.st b{font-size:1.3rem;font-variant-numeric:tabular-nums}
+#msg{text-align:center;color:var(--muted);min-height:1.4em;font-weight:600}
+.ovl{position:fixed;inset:0;background:rgba(0,0,0,.6);display:grid;place-items:center;padding:12px;z-index:50}
+.ovc{width:min(420px,100%);max-height:90dvh;overflow:auto;background:var(--panel);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.ovc h2{margin:0}.ovc ul{margin:0;padding-left:1.1em}.muted{color:var(--muted)}.small{font-size:.85rem}
+
+#bd{position:relative;width:min(100%,calc(100dvh - 280px),480px);min-width:260px;aspect-ratio:1;margin:0 auto;background:#8f7a66;border-radius:14px;padding:2.4%;touch-action:none;user-select:none;-webkit-user-select:none}
+.cell,.tile{position:absolute;width:22.6%;height:22.6%;border-radius:8px}
+.cell{background:rgba(238,228,218,.35)}
+.tile{display:grid;place-items:center;font-weight:800;transition:left .11s ease,top .11s ease;font-size:clamp(1.2rem,7vw,2.1rem);color:#776e65;z-index:2}
+.tile.n{animation:pp .18s ease-out .09s both}.tile.m{animation:mg .16s ease-out}
+@keyframes pp{from{transform:scale(0)}to{transform:scale(1)}}@keyframes mg{0%{transform:scale(1)}50%{transform:scale(1.18)}100%{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.tile{transition:none}.tile.n,.tile.m{animation:none}}
+.v2{background:#eee4da}.v4{background:#ede0c8}.v8{background:#f2b179;color:#f9f6f2}.v16{background:#f59563;color:#f9f6f2}.v32{background:#f67c5f;color:#f9f6f2}.v64{background:#f65e3b;color:#f9f6f2}.v128{background:#edcf72;color:#f9f6f2;font-size:clamp(1.05rem,6vw,1.8rem)}.v256{background:#edcc61;color:#f9f6f2;font-size:clamp(1.05rem,6vw,1.8rem)}.v512{background:#edc850;color:#f9f6f2;font-size:clamp(1.05rem,6vw,1.8rem)}.v1024{background:#edc53f;color:#f9f6f2;font-size:clamp(.9rem,5vw,1.5rem)}.v2048{background:#edc22e;color:#f9f6f2;font-size:clamp(.9rem,5vw,1.5rem)}.vb{background:#3c3a32;color:#f9f6f2;font-size:clamp(.8rem,4.4vw,1.3rem)}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a class="back" href="../">← Trang chủ</a><h1>2048</h1><button class="btn" id="bHelp" type="button">Luật</button></div>
+  <div class="stats"><div class="st"><small>Điểm</small><b id="sc">0</b></div><div class="st"><small>Cao nhất</small><b id="bs">0</b></div></div>
+  <div id="msg">Vuốt hoặc dùng phím mũi tên để gộp các ô giống nhau</div>
+  <div id="bd"></div>
+  <div class="row"><button class="btn primary" id="bNew" type="button">Ván mới</button><button class="btn" id="bUndo" type="button">↶ Đi lại</button></div>
+</div>
+<div class="ovl" id="ov" hidden><div class="ovc" id="ovc"></div></div>
+<script src="../net/sfx.js"></script>
+<script>
+(function(){'use strict';
+var $=function(id){return document.getElementById(id)};
+function lsG(k,d){try{var v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}}
+function lsS(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function help(h){$('ovc').innerHTML='<h2>Luật chơi</h2>'+h+'<button class="btn" id="hx">Đóng</button>';$('ov').hidden=false;$('hx').onclick=function(){$('ov').hidden=true}}
+try{SFX.mount()}catch(e){}
+
+var N=4,tiles,score,best=lsG('g2048.best',0),hist=[],nid=1,won=false,over=false,cont=false;
+function mk(r,c,v,cls){return{id:nid++,r:r,c:c,v:v,cls:cls||''}}
+function snapshot(){return JSON.stringify({t:tiles.map(function(x){return[x.r,x.c,x.v]}),s:score,w:won,c:cont})}
+function restore(j){var o=JSON.parse(j);tiles=o.t.map(function(x){return mk(x[0],x[1],x[2])});score=o.s;won=o.w;cont=o.c;over=false}
+function save(){lsS('g2048.save',snapshot())}
+function empty(){var m={},out=[],r,c;tiles.forEach(function(t){m[t.r*4+t.c]=1});for(r=0;r<4;r++)for(c=0;c<4;c++)if(!m[r*4+c])out.push([r,c]);return out}
+function spawn(){var e=empty();if(!e.length)return;var p=e[Math.floor(Math.random()*e.length)];tiles.push(mk(p[0],p[1],Math.random()<.9?2:4,'n'))}
+function newGame(){tiles=[];score=0;hist=[];won=false;over=false;cont=false;spawn();spawn();$('ov').hidden=true;save();draw()}
+function canMove(){if(empty().length)return true;var g={};tiles.forEach(function(t){g[t.r*4+t.c]=t.v});for(var r=0;r<4;r++)for(var c=0;c<4;c++){var v=g[r*4+c];if(c<3&&g[r*4+c+1]===v)return true;if(r<3&&g[(r+1)*4+c]===v)return true}return false}
+function move(dir){ // 0 trái 1 phải 2 lên 3 xuống
+  if(over)return;var before=snapshot(),moved=false,gained=0,merged=false,i,k;
+  tiles.forEach(function(t){t.cls=''});
+  for(i=0;i<4;i++){
+    var line=tiles.filter(function(t){return dir<2?t.r===i:t.c===i});
+    line.sort(function(a,b){var x=dir<2?a.c:a.r,y=dir<2?b.c:b.r;return(dir===0||dir===2)?x-y:y-x});
+    var pos=0,prev=null,out=[];
+    line.forEach(function(t){
+      if(prev&&prev.v===t.v&&!prev.m){prev.v*=2;prev.m=true;prev.cls='m';gained+=prev.v;t.dead=true;t.r=prev.r;t.c=prev.c;merged=true;moved=true;return}
+      var np=(dir===0||dir===2)?pos:3-pos;pos++;
+      var nr=dir<2?i:np,nc=dir<2?np:i;if(t.r!==nr||t.c!==nc)moved=true;t.r=nr;t.c=nc;prev=t;out.push(t)});
+  }
+  if(!moved){return}
+  hist.push(before);if(hist.length>30)hist.shift();
+  var dead=tiles.filter(function(t){return t.dead});
+  tiles=tiles.filter(function(t){return!t.dead});tiles.forEach(function(t){delete t.m});
+  score+=gained;if(score>best){best=score;lsS('g2048.best',best)}
+  draw(dead);spawn();SFX.play(merged?'pop':'click');
+  setTimeout(function(){draw();},130);
+  if(!won&&tiles.some(function(t){return t.v>=2048})){won=true;SFX.play('win');end(true)}
+  else if(!canMove()){over=true;SFX.play('lose');end(false)}
+  save();
+}
+var els={};
+function draw(dead){
+  var bd=$('bd');if(!bd.firstChild){for(var i=0;i<16;i++){var c=document.createElement('div');c.className='cell';c.style.left=(2.4+(i%4)*24.4)+'%';c.style.top=(2.4+Math.floor(i/4)*24.4)+'%';bd.appendChild(c)}}
+  var live={};tiles.forEach(function(t){live[t.id]=1;var e=els[t.id];if(!e){e=document.createElement('div');els[t.id]=e;bd.appendChild(e)}
+    e.className='tile v'+(t.v>2048?'b':t.v)+(t.cls?' '+t.cls:'');e.textContent=t.v;e.style.left=(2.4+t.c*24.4)+'%';e.style.top=(2.4+t.r*24.4)+'%'});
+  (dead||[]).forEach(function(t){var e=els[t.id];if(e){e.style.left=(2.4+t.c*24.4)+'%';e.style.top=(2.4+t.r*24.4)+'%';delete els[t.id];setTimeout(function(){e.remove()},120)}});
+  Object.keys(els).forEach(function(k){if(!live[k]){els[k].remove();delete els[k]}});
+  $('sc').textContent=score;$('bs').textContent=best;$('bUndo').disabled=!hist.length;
+}
+function end(win){var h=win?'<h2>🎉 Bạn đã đạt 2048!</h2><div>Điểm '+score+'. Tiếp tục để lên cao hơn?</div><div class="row"><button class="btn primary" id="oc">Chơi tiếp</button><button class="btn" id="on">Ván mới</button></div>':'<h2>Hết nước đi</h2><div>Điểm '+score+(score>=best?' — kỷ lục mới!':'')+'</div><div class="row"><button class="btn primary" id="on">Ván mới</button><button class="btn" id="ou">↶ Đi lại</button></div>';
+  $('ovc').innerHTML=h;$('ov').hidden=false;if($('oc'))$('oc').onclick=function(){$('ov').hidden=true;over=false;cont=true};$('on').onclick=newGame;if($('ou'))$('ou').onclick=undo}
+function undo(){if(!hist.length)return;restore(hist.pop());Object.keys(els).forEach(function(k){els[k].remove();delete els[k]});$('ov').hidden=true;save();draw()}
+$('bNew').onclick=newGame;$('bUndo').onclick=undo;
+$('bHelp').onclick=function(){help('<ul><li>Vuốt (hoặc dùng phím mũi tên / WASD) để dồn tất cả ô về một phía.</li><li>Hai ô cùng số chạm nhau sẽ gộp thành một ô gấp đôi và cộng điểm.</li><li>Sau mỗi nước có thêm ô 2 hoặc 4. Hết chỗ và không còn gộp được là thua.</li><li>Đạt ô 2048 là thắng, nhưng bạn có thể chơi tiếp.</li></ul>')};
+document.addEventListener('keydown',function(e){var m={ArrowLeft:0,ArrowRight:1,ArrowUp:2,ArrowDown:3,a:0,d:1,w:2,s:3}[e.key];if(m!=null){e.preventDefault();move(m)}});
+var tx=0,ty=0,on=false;var bd=$('bd');
+bd.addEventListener('touchstart',function(e){if(e.touches.length!==1)return;tx=e.touches[0].clientX;ty=e.touches[0].clientY;on=true},{passive:true});
+bd.addEventListener('touchmove',function(e){if(on)e.preventDefault()},{passive:false});
+bd.addEventListener('touchend',function(e){if(!on)return;on=false;var t=e.changedTouches[0],dx=t.clientX-tx,dy=t.clientY-ty;if(Math.max(Math.abs(dx),Math.abs(dy))<24)return;move(Math.abs(dx)>Math.abs(dy)?(dx<0?0:1):(dy<0?2:3))});
+var sv=lsG('g2048.save',null);if(sv){try{restore(sv);if(!canMove())throw 0;draw()}catch(e){newGame()}}else newGame();
+window.__g=function(){return{tiles:tiles,score:score,move:move,over:over,newGame:newGame}};
+
+})();
+</script>
+</body>
+</html>

@@ -146,3 +146,6 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 - v47: Trang chủ có ô tìm game (không dấu cũng tìm được) và hàng 'Gần đây'.
 
 - v48: Cờ tỷ phú — thêm bản đồ Thế giới và Hà Nội phố cổ (chọn khi bắt đầu, online do chủ phòng chọn), chat/biểu cảm 💬, khách tự nối lại khi mất kết nối, âm thanh (xúc xắc, tiền, thẻ, tù, xây nhà, thắng/thua) có công tắc.
+
+- v49: Âm thanh + rung cho Tá lả, Binh, Poker (net/sfx.js, nút 🔊 góc trái dưới).
+- v50: Game mới — Othello (máy 3 mức, 2 người, online có vào lại ván), 2048 (vuốt, đi lại, lưu ván), Dò mìn (3 cỡ, nhấn giữ cắm cờ, kỷ lục).

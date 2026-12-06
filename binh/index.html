@@ -777,6 +777,7 @@ nav button, .btn.sm, .wal { white-space: nowrap; }
 </script>
 <script src="../net/net.js"></script>
 <script src="../net/room.js"></script>
+<script src="../net/sfx.js"></script>
 <script>
 (function () {
   'use strict';
@@ -1208,8 +1209,18 @@ nav button, .btn.sm, .wal { white-space: nowrap; }
     ['n2', 'n3', 'n4'].forEach(function (c) { f.classList.toggle(c, c === 'n' + n); });
     f.style.setProperty('--cw', r.cw + 'px'); f.style.setProperty('--mw', r.mw + 'px'); f.style.setProperty('--av', (kind === 'around' ? r.av : (shortH ? 30 : 38)) + 'px');
   }
+  var pvB = { ph: '', g: -1, coin: null };
+  function sfxB() {
+    if (!S) { pvB.ph = ''; return; }
+    var key = S.phase + ':' + (S.round || S.rn || S.g || 0);
+    if (S.phase === 'arrange' && pvB.ph !== 'arrange') SFX.play('deal');
+    else if (S.phase === 'roundover' && pvB.ph !== 'roundover') { var c = wallet.coin, p = pvB.coin == null ? c : pvB.coin; SFX.play(c > p ? 'win' : c < p ? 'lose' : 'flip'); }
+    if (S.phase !== 'roundover') pvB.coin = wallet.coin;
+    pvB.ph = S.phase;
+  }
+  try { SFX.mount(); } catch (e) { }
   function render() {
-    if (mode !== 'play') return;
+    if (mode !== 'play') return; try { sfxB(); } catch (e) { }
     $('felt').hidden = lobbyOn || !S; $('lobby').hidden = !(lobbyOn || !S);
     if (lobbyOn || !S) { lobbyRender(); $('ov').hidden = true; $('walN').textContent = fmt(wallet.coin); dot(); return; }
     fit(); var ao = arrOn(); $('felt').classList.toggle('arr', ao); if (ao) fitModal(); else { $('me').style.removeProperty('--cw'); $('me').style.width = ''; $('me').style.maxHeight = ''; }
