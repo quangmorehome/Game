@@ -372,6 +372,8 @@
       app: KEY, title: R.title, max: R.max,
       getSettings: function () { return {}; },
       onStart: onlineStart,
+      getSave: function () { return ON && ON.role === 'host' && S ? S : null; },
+      onRestore: function (d) { ON = { role: 'host' }; S = d; me = 0; sel = []; note = ''; after(); },
       onMsg: function (m, seat) {
         if (m.t === 'st' && m.s) { if (!ON || ON.role !== 'guest') { if (ON && ON.role === 'host') return; ON = { role: 'guest' }; } S = m.s; me = S.me; render(); return; }
         if (m.t === 'err') { note = m.e || ''; render(); return; }

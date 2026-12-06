@@ -149,3 +149,10 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 
 - v49: Âm thanh + rung cho Tá lả, Binh, Poker (net/sfx.js, nút 🔊 góc trái dưới).
 - v50: Game mới — Othello (máy 3 mức, 2 người, online có vào lại ván), 2048 (vuốt, đi lại, lưu ván), Dò mìn (3 cỡ, nhấn giữ cắm cờ, kỷ lục).
+
+## v51 – Binh: sửa chi, mậu binh, đầu xì/đầu già, thứ tự sảnh; chủ phòng tải lại
+- Số chi từng chi trên bàn/chi tiết đã nhân hệ số sập, nên cộng các chi + xì khớp đúng tổng (trước đây chỉ hiện chi thô, nhìn như sai).
+- Mậu binh (3 sảnh, 3 thùng, sảnh rồng…) báo xong sẽ hiện đúng cách xếp hợp lệ (2 chi 5 lá là sảnh/thùng + chi đầu), không hiện cách xếp tạm của người chơi.
+- Tên gọi thêm "đầu xì" / "đầu già" khi chi đầu là mậu thầu có Át / K.
+- Thứ tự sảnh và thùng phá sảnh: 10-J-Q-K-A cao nhất, A-2-3-4-5 đứng thứ 2, còn lại theo lá cao.
+- Chủ phòng tải lại trang vẫn chơi tiếp (Poker, Binh, Tá lả, Tiến lên, Sâm, Othello).

@@ -515,7 +515,7 @@ nav button, .btn.sm, .wal { white-space: nowrap; }
       else { cat = 0; key = vs.slice().sort(function (a, b) { return b - a; }); }
     } else {
       var distinct = gs.length === 5, sorted = vs.slice().sort(function (a, b) { return b - a; }), straight = false, hi = sorted[0];
-      if (distinct) { if (sorted[0] - sorted[4] === 4) straight = true; else if (sorted[0] === 14 && sorted[1] === 5 && sorted[4] === 2) { straight = true; hi = 5; } }
+      if (distinct) { if (sorted[0] - sorted[4] === 4) straight = true; else if (sorted[0] === 14 && sorted[1] === 5 && sorted[4] === 2) { straight = true; hi = 13.5; } }
       if (straight && flush) { cat = 8; key = [hi]; }
       else if (gs[0][0] === 4) { cat = 7; key = [gs[0][1], gs[1][1]]; }
       else if (gs[0][0] === 3 && gs[1][0] === 2) { cat = 6; key = [gs[0][1], gs[1][1]]; }
@@ -536,11 +536,11 @@ nav button, .btn.sm, .wal { white-space: nowrap; }
     if (e.cat === 1) return 'Đôi ' + vn(k[0]);
     if (e.cat === 2) return 'Thú ' + vn(k[0]) + '-' + vn(k[1]);
     if (e.cat === 3) return 'Sám chi ' + vn(k[0]);
-    if (e.cat === 4) return 'Sảnh ' + (k[0] === 5 ? 'A-5' : vn(k[0]));
+    if (e.cat === 4) return 'Sảnh ' + (k[0] === 13.5 ? 'A-5' : vn(k[0]));
     if (e.cat === 5) return 'Thùng ' + vn(k[0]);
     if (e.cat === 6) return 'Cù lũ ' + vn(k[0]);
     if (e.cat === 7) return 'Tứ quý ' + vn(k[0]);
-    return 'Thùng phá sảnh ' + (k[0] === 5 ? 'A-5' : vn(k[0]));
+    return 'Thùng phá sảnh ' + (k[0] === 13.5 ? 'A-5' : vn(k[0]));
   }
   /* số chi thắng của một chi: ci = 0 (đầu), 1 (giữa), 2 (cuối) */
   var XI = true;   /* luật xì: sám xì (chi đầu) 15, tứ quý xì (chi cuối) 20, chi giữa gấp đôi = 40 */
@@ -558,7 +558,7 @@ nav button, .btn.sm, .wal { white-space: nowrap; }
   function orderChi(cards) {
     var e = evalHand(cards), cnt = {}, c2 = cards.slice();
     cards.forEach(function (c) { cnt[val(c)] = (cnt[val(c)] || 0) + 1; });
-    if (e.cat === 4 || e.cat === 8) { var wheel = e.key[0] === 5; return c2.sort(function (a, b) { var va = val(a), vb = val(b); if (wheel) { if (va === 14) va = 1; if (vb === 14) vb = 1; } return vb - va || suit(a) - suit(b); }); }
+    if (e.cat === 4 || e.cat === 8) { var wheel = e.key[0] === 13.5; return c2.sort(function (a, b) { var va = val(a), vb = val(b); if (wheel) { if (va === 14) va = 1; if (vb === 14) vb = 1; } return vb - va || suit(a) - suit(b); }); }
     return c2.sort(function (a, b) { return cnt[val(b)] - cnt[val(a)] || val(b) - val(a) || suit(a) - suit(b); });
   }
   function sortHand(h) { return h.slice().sort(function (a, b) { return val(b) - val(a) || suit(a) - suit(b); }); }
@@ -624,6 +624,10 @@ nav button, .btn.sm, .wal { white-space: nowrap; }
   var TN = { 1: 'đôi', 2: 'thú', 3: 'sám', 4: 'sảnh', 5: 'thùng', 6: 'cù', 7: 'tứ quý', 8: 'thùng phá sảnh' };
   /* thứ tự gọi: chi cuối (chi 3) → giữa (chi 2) → đầu (chi 1) */
   function slang(a) {
+    var s = slang0(a), e1 = evalHand(a.c1), sx = e1.cat === 0 ? (e1.key[0] === 14 ? 'đầu xì' : e1.key[0] === 13 ? 'đầu già' : '') : '';
+    if (!sx) return s; return s ? s + ' ' + sx : sx.charAt(0).toUpperCase() + sx.slice(1);
+  }
+  function slang0(a) {
     var c3 = evalHand(a.c3).cat, c2 = evalHand(a.c2).cat, c1 = evalHand(a.c1).cat;
     if (c3 === 1 && c2 === 1) return c1 === 1 ? 'Ba vịt bắn' : c1 === 0 ? 'Hai phé bắn' : '';
     if (c3 === 2 && c2 === 2 && c1 === 1) return 'Năm vịt';
@@ -674,6 +678,26 @@ nav button, .btn.sm, .wal { white-space: nowrap; }
     return found;
   }
 
+  /* xếp đúng kiểu mậu binh để hiển thị (3 sảnh: hai chi 5 lá là sảnh + chi đầu 3 lá là sảnh...) */
+  function specArr(h, sp) {
+    var FULL = 8191, out = null, ok = {}, i;
+    function mk(m3, sub, m1) { var A = pickMask(h, m3), B = pickMask(h, sub), C = pickMask(h, m1); if (evalHand(A).pow < evalHand(B).pow) { var t = A; A = B; B = t; } return { c1: orderChi(C), c2: orderChi(B), c3: orderChi(A) }; }
+    if (sp.id === 'rong' || sp.id === 'sanhrong') { var s = sortHand(h); return { c1: orderChi(s.slice(10)), c2: orderChi(s.slice(5, 10)), c3: orderChi(s.slice(0, 5)) }; }
+    if (sp.id === 'sanh3' || sp.id === 'thung3') {
+      var want = sp.id === 'sanh3';
+      mask5.forEach(function (mm) { var e = evalHand(pickMask(h, mm)); ok[mm] = want ? (e.cat === 4 || e.cat === 8) : (e.cat === 5 || e.cat === 8); });
+      mask5.forEach(function (m3) {
+        if (out || !ok[m3]) return; var rest = FULL ^ m3, sub;
+        for (sub = rest; sub && !out; sub = (sub - 1) & rest) {
+          if (POP[sub] !== 5 || !ok[sub]) continue; var m1 = rest ^ sub, c = pickMask(h, m1);
+          if (want ? straight3(c) : (suit(c[0]) === suit(c[1]) && suit(c[1]) === suit(c[2]))) out = mk(m3, sub, m1);
+        }
+      });
+      if (out) return out;
+    }
+    return best(h, 2);
+  }
+
   /* ===== ván bài ===== */
   function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = rnd(i + 1), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   function newMatch(players, bet) {
@@ -701,11 +725,11 @@ nav button, .btn.sm, .wal { white-space: nowrap; }
   /* người chơi chốt bài; bao = báo mậu binh (nếu có) */
   function submit(s, i, a, bao) {
     var p = s.pl[i]; if (s.phase !== 'arrange' || p.ready || !checkArr(p, a)) return false;
-    p.arr = { c1: a.c1.slice(), c2: a.c2.slice(), c3: a.c3.slice() }; p.bao = !!(bao && p.sp); p.ready = true;
+    p.arr = { c1: a.c1.slice(), c2: a.c2.slice(), c3: a.c3.slice() }; p.bao = !!(bao && p.sp); if (p.bao) p.arr = specArr(p.hand, p.sp); p.ready = true;
     s.log.unshift(p.n + ' đã xếp xong' + (p.bao ? ' (báo ' + p.sp.n + ')' : lung(p.arr) ? ' (binh lủng!)' : '') + '.');
     return true;
   }
-  function botReady(s, i) { var p = s.pl[i]; if (p.ready || p.h) return false; p.arr = p.plan; p.ready = true; s.log.unshift(p.n + ' đã xếp xong.'); return true; }
+  function botReady(s, i) { var p = s.pl[i]; if (p.ready || p.h) return false; p.arr = p.bao && p.sp ? specArr(p.hand, p.sp) : p.plan; p.ready = true; s.log.unshift(p.n + ' đã xếp xong.'); return true; }
   function allReady(s) { return s.pl.every(function (p) { return p.ready; }); }
 
   /* ===== tính điểm ===== */
@@ -736,14 +760,16 @@ nav button, .btn.sm, .wal { white-space: nowrap; }
       if (wins === 3) setPair(i, j, ch, 2, true, true); else if (loses === 3) setPair(j, i, ch.map(function (x) { return -x; }), 2, true, true); else setPair(i, j, ch, 1, false, false);
     }
     /* mỗi chi thua = 1 chi; bắt sập N nhà thì nhân (N+1): 1 nhà 3×2=6 chi, 2 nhà 3×3=9 chi/nhà, 3 nhà 3×4=12 chi/nhà. Xì (tuỳ chọn s.xi): mỗi nhà 1 xì là hòa vốn, 0 xì −4, mỗi con từ thứ 2 +4: tiền xì từng cặp = 4×(chênh số xì)/số người (4 người: mỗi con chênh = 1 chi) */
-    var ac = s.pl.map(function (p) { return p.hand.filter(function (c) { return c % 13 === 0; }).length; }), aceNet = ac.map(function () { return 0; });
+    var mus = [], ac = s.pl.map(function (p) { return p.hand.filter(function (c) { return c % 13 === 0; }).length; }), aceNet = ac.map(function () { return 0; });
     {
-      var nsw = [], q;
+      var nsw = [], q; mus = [];
+      for (i = 0; i < n; i++) { mus.push([]); for (j = 0; j < n; j++) mus[i].push(1); }
       for (i = 0; i < n; i++) { var c0 = 0; for (j = 0; j < n; j++) if (hamD[i][j]) c0++; nsw.push(c0); }
       for (i = 0; i < n; i++) for (j = i + 1; j < n; j++) {
         var A2 = info[i], B2 = info[j];   /* mậu binh vẫn tính xì bình thường */
         var base = plain[i][j][0] + plain[i][j][1] + plain[i][j][2], aD = s.xi ? (ac[i] >= ac[j] ? 1 : -1) * Math.round(4 * Math.abs(ac[i] - ac[j]) / n) : 0, sw = hamD[i][j] ? i : hamD[j][i] ? j : -1, tot, mu = 1;
         if (sw >= 0) mu = nsw[sw] + 1;
+        mus[i][j] = mus[j][i] = mu;
         tot = base * mu + aD;   /* sập nhân vào tiền chi; xì cộng riêng, không nhân */
         d[i][j] = tot; d[j][i] = -tot; aceNet[i] += aD; aceNet[j] -= aD;
       }
@@ -754,7 +780,7 @@ nav button, .btn.sm, .wal { white-space: nowrap; }
     var chi = [], chiNet = [], tags = [];
     for (i = 0; i < n; i++) {
       var tot = 0, cn = [0, 0, 0], tg = [];
-      for (j = 0; j < n; j++) if (j !== i) { tot += d[i][j]; for (k = 0; k < 3; k++) cn[k] += plain[i][j][k]; }
+      for (j = 0; j < n; j++) if (j !== i) { tot += d[i][j]; for (k = 0; k < 3; k++) cn[k] += plain[i][j][k] * mus[i][j]; }
       chi.push(tot); chiNet.push(cn);
       if (info[i].sp) tg.push('Mậu binh: ' + info[i].sp.n); if (info[i].lung) tg.push('Binh lủng'); else if (!info[i].sp) { var sl = slang(p0(i)); if (sl) tg.push(sl); }
       if (s.xi && aceNet[i]) tg.push('Xì ' + (aceNet[i] > 0 ? '+' : '') + aceNet[i]);
@@ -1387,6 +1413,8 @@ nav button, .btn.sm, .wal { white-space: nowrap; }
     app: 'binh', title: 'Binh xập xám', max: 4,
     getSettings: function () { return { bet: S && S.bet ? S.bet : opts.bet, xi: opts.xi }; },
     onStart: onlineStart,
+    getSave: function () { return ON && ON.role === 'host' && S ? S : null; },
+    onRestore: function (d) { clearTimers(); stopTick(); fin = false; rv = null; detOn = false; lastSig = {}; closeMenu(); ON = { role: 'host', seat: 0 }; lobbyOn = false; S = d; initBoard(); render(); startBots(); armTimer(); },
     onMsg: function (m, seat) {
       if (!ON) return;
       if (ON.role === 'guest') { if (m.t === 'st' && m.v) guestApply(m.v); return; }
@@ -1415,7 +1443,7 @@ nav button, .btn.sm, .wal { white-space: nowrap; }
     ['Tứ quý', 'Bốn lá cùng số, thêm một lá lẻ.', [cid(7, 0), cid(7, 1), cid(7, 2), cid(7, 3), cid(2, 0)]],
     ['Cù lũ', 'Một bộ ba và một đôi.', [cid(12, 0), cid(12, 1), cid(12, 2), cid(4, 0), cid(4, 1)]],
     ['Thùng', 'Năm lá cùng chất, không liên tiếp.', [cid(1, 1), cid(4, 1), cid(6, 1), cid(10, 1), cid(12, 1)]],
-    ['Sảnh', 'Năm lá liên tiếp khác chất (A-2-3-4-5 là sảnh nhỏ nhất, 10-J-Q-K-A lớn nhất).', [cid(5, 0), cid(6, 3), cid(7, 2), cid(8, 1), cid(9, 0)]],
+    ['Sảnh', 'Năm lá liên tiếp khác chất (10-J-Q-K-A lớn nhất, kế đó A-2-3-4-5, còn lại so theo lá cao nhất).', [cid(5, 0), cid(6, 3), cid(7, 2), cid(8, 1), cid(9, 0)]],
     ['Sám chi (sám)', 'Ba lá cùng số.', [cid(8, 0), cid(8, 1), cid(8, 2), cid(1, 3), cid(12, 0)]],
     ['Thú (hai đôi)', 'Hai đôi khác số.', [cid(11, 0), cid(11, 2), cid(5, 1), cid(5, 3), cid(2, 0)]],
     ['Đôi', 'Một đôi.', [cid(9, 0), cid(9, 3), cid(0, 1), cid(6, 2), cid(3, 0)]],

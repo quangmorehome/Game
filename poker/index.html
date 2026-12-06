@@ -317,6 +317,8 @@ h1 { margin: 0 auto 0 4px; font-size: 1.15rem; white-space: nowrap; overflow: hi
     app: 'poker', title: 'Poker', max: 4,
     getSettings: function () { return { sb: cfg.sb, lv: cfg.lv }; },
     onStart: onlineStart,
+    getSave: function () { return ON && ON.role === 'host' && G ? G : null; },
+    onRestore: function (d) { token++; tm.forEach(clearTimeout); tm = []; closeSheet(); rbOpen = false; ON = { role: 'host', seat: 0 }; G = d; if (G.phase === 'bet') turn(); else if (G.phase === 'show') after(9000, startHand); else startHand(); render(); },
     onMsg: function (m, seat) {
       if (!ON) return;
       if (ON.role === 'guest') { if (m.t === 'st' && m.g) { G = m.g; render(); } return; }

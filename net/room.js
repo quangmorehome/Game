@@ -28,7 +28,40 @@
   }
   function inner() { return box.firstChild; }
 
-  function init(c) { cfg = c; css(); var q = (location.search.match(/[?&]room=([A-Za-z0-9]+)/) || [])[1]; if (q) { setTimeout(function () { show(); }, 0); return true; } return false; }
+  function init(c) {
+    cfg = c; css(); var q = (location.search.match(/[?&]room=([A-Za-z0-9]+)/) || [])[1];
+    if (q) { setTimeout(function () { show(); }, 0); return true; }
+    setTimeout(offerRestore, 300); return false;
+  }
+  /* ---- chủ phòng tải lại trang vẫn chơi tiếp ---- */
+  function skey() { return 'rm.host.' + cfg.app; }
+  function saveHost() {
+    if (!ol || ol.role !== 'host' || !ol.started || !cfg) return;
+    try {
+      ol.gn = ol.gn || []; ol.guests.forEach(function (x, k) { if (x) ol.gn[k] = x.name; });
+      var data = cfg.getSave ? cfg.getSave() : null;
+      if (maxN() > 2 && !data) return;
+      localStorage.setItem(skey(), JSON.stringify({ room: ol.room, name: ol.name, first: ol.first, settings: ol.settings || {}, total: ol.total, startN: startN, gn: ol.gn, mvlog: ol.mvlog || [], data: data, ts: Date.now() }));
+    } catch (e) { }
+  }
+  function clearSave() { try { localStorage.removeItem(skey()); } catch (e) { } }
+  function offerRestore() {
+    var sv = null; try { sv = JSON.parse(localStorage.getItem(skey()) || 'null'); } catch (e) { }
+    if (!sv || !sv.room || Date.now() - (sv.ts || 0) > 8 * 3600 * 1000 || ol) return;
+    var bar = document.createElement('div'); bar.className = 'rmrsb';
+    bar.innerHTML = '<span>Ván online đang dở (phòng <b></b>)</span><button type="button" data-y="1">Tiếp tục</button><button type="button" data-n="1">Bỏ</button>';
+    bar.querySelector('b').textContent = sv.room; document.body.appendChild(bar);
+    bar.onclick = function (e) { var b = e.target.closest('button'); if (!b) return; bar.remove(); if (b.dataset.y) restoreHost(sv); else clearSave(); };
+  }
+  function restoreHost(sv) {
+    leave(true); open('host', sv.room, sv.name);
+    ol.started = true; ol.first = sv.first || 0; ol.settings = sv.settings || {}; ol.total = sv.total || maxN(); startN = sv.startN || startN; ol.mvlog = sv.mvlog || []; ol.gn = sv.gn || []; ol.guests = ol.gn.map(function () { return null; }); ol.dead = maxN() === 2;
+    hide();
+    if (cfg.onRestore && sv.data) { cfg.onRestore(sv.data); ol.gn.forEach(function (nm, k) { if (nm && cfg.onSeatLeft) cfg.onSeatLeft(k + 1, nm); }); }
+    else if (maxN() === 2) { cfg.onStart(infoHost()); ol.mvlog.forEach(function (m) { var y = {}, kk; for (kk in m) y[kk] = m[kk]; y.rp = 1; if (cfg.onMsg) cfg.onMsg(y); }); }
+  }
+  setInterval(saveHost, 2500);
+  if (typeof window !== 'undefined') { window.addEventListener('pagehide', saveHost); document.addEventListener('visibilitychange', function () { if (document.hidden) saveHost(); }); }
   function show() { css(); box.hidden = false; render(); }
   function hide() { if (box) box.hidden = true; }
   function active() { return !!(ol && ol.started); }
@@ -41,7 +74,7 @@
     if (seat != null) { var gg = ol.guests[seat - 1]; if (gg) ol.net.send(m, gg.pid); return; }
     ol.guests.forEach(function (x) { if (x) ol.net.send(m, x.pid); });
   }
-  function names() { return [ol.name].concat(ol.guests.map(function (x) { return x ? x.name : ''; })); }
+  function names() { return [ol.name].concat(ol.guests.map(function (x, k) { return x ? x.name : ((ol.gn && ol.gn[k]) || ''); })); }
   function lobbyPush() { if (!ol || ol.role !== 'host') return; var nm = names(); ol.guests.forEach(function (x) { if (x) ol.net.send({ t: 'lobby', names: nm, total: ol.total, host: ol.name, guest: nm[1] }, x.pid); }); }
 
   function open(role, room, name) {
@@ -81,7 +114,7 @@
   function leave(silent) {
     if (!ol) return; try { ol.net.send({ t: 'bye' }, ol.peer || null); } catch (e) { }
     clearInterval(ol.hello); clearTimeout(ol.reco); try { ol.net.close(); } catch (e) { } var was = ol.started; ol = null;
-    if (!silent) { hide(); if (cfg.onLeave) cfg.onLeave(was); }
+    if (!silent) { clearSave(); hide(); if (cfg.onLeave) cfg.onLeave(was); }
   }
   function onMsg(m, pid) {
     if (!ol || !m) return;
@@ -172,6 +205,7 @@
   var chatBox = null, chatTimer = null, CHK = { visible: function () { return !!(ol && ol.started && !ol.dead); }, send: null };
   function chatCss() {
     if (document.getElementById('rmChatCss')) return;
+    var st0 = document.createElement('style'); st0.textContent = '.rmrsb{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:1200;background:#14243f;color:#fff;border-radius:14px;padding:8px 10px 8px 14px;display:flex;gap:8px;align-items:center;font:600 .9rem system-ui,sans-serif;box-shadow:0 8px 28px rgba(0,0,0,.5);max-width:calc(100vw - 20px)}.rmrsb button{font:inherit;border:0;border-radius:10px;padding:8px 12px;background:#2fa866;color:#fff;cursor:pointer;min-height:36px}.rmrsb button[data-n]{background:#3a4459}'; document.head.appendChild(st0);
     var st = document.createElement('style'); st.id = 'rmChatCss';
     st.textContent = '.rmcb{position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:900;width:46px;height:46px;border-radius:50%;border:0;background:#2e66c9;color:#fff;font-size:1.3rem;box-shadow:0 4px 14px rgba(0,0,0,.4);cursor:pointer}.rmcb[hidden],.rmcp[hidden]{display:none}' +
       '.rmcp{position:fixed;right:12px;bottom:calc(66px + env(safe-area-inset-bottom,0px));z-index:901;width:min(300px,calc(100vw - 24px));background:#fff;color:#1b2233;border-radius:16px;padding:10px;box-shadow:0 10px 36px rgba(0,0,0,.45);display:flex;flex-direction:column;gap:8px;font-family:inherit}' +
@@ -207,5 +241,5 @@
     toast(nm, tx); ol.guests.forEach(function (x, k) { if (x && k !== from) ol.net.send({ t: 'chat', n: nm, x: tx }, x.pid); });
   }
   function chatBind(h) { CHK.visible = h.visible; CHK.send = h.send; chatCss(); return { toast: toast }; }
-  g.Room = { chatBind: chatBind, init: init, show: show, hide: hide, send: send, active: active, host: isHost, restart: restart, leave: function () { leave(); }, get ol() { return ol; } };
+  g.Room = { chatBind: chatBind, saveNow: saveHost, init: init, show: show, hide: hide, send: send, active: active, host: isHost, restart: restart, leave: function () { leave(); }, get ol() { return ol; } };
 })(window);
