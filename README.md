@@ -136,3 +136,5 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 - v42: Mạng online ổn định hơn — khách vào cả Nostr và MQTT cùng lúc (không chờ 7s), tăng số relay (Nostr 8, MQTT 4), thêm TURN dự phòng (openrelay), chống nhận trùng tin khi hai kênh cùng hoạt động, báo trạng thái khi chưa nối được.
 
 - v43: Thêm Tiến lên miền Nam (2–4 người, đôi thông, chặt heo) và Sâm lốc (2–5 người, báo sâm/chặn sâm), có máy và online qua link. Lõi chung ở net/cg.js.
+
+- v44: Trang chủ gom nhóm Game bài / Cờ / Giải trí, thẻ game gọn dạng hàng ngang, thanh lọc nhóm.
