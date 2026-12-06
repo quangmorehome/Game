@@ -156,3 +156,6 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 - Tên gọi thêm "đầu xì" / "đầu già" khi chi đầu là mậu thầu có Át / K.
 - Thứ tự sảnh và thùng phá sảnh: 10-J-Q-K-A cao nhất, A-2-3-4-5 đứng thứ 2, còn lại theo lá cao.
 - Chủ phòng tải lại trang vẫn chơi tiếp (Poker, Binh, Tá lả, Tiến lên, Sâm, Othello).
+
+## v52 – Binh: kết quả của bạn dưới chân bàn + chi tiết từng đối thủ
+- Ô "+N chi · tên gọi" của bạn nay nằm dưới bài như các máy; kèm dòng ăn/thua từng đối thủ (vd Máy 1 +8 chi · bắt sập ×2). Bảng Chi tiết cũng có dòng này cho từng người.

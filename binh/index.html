@@ -282,6 +282,8 @@ nav button, .btn.sm, .wal { white-space: nowrap; }
 .rb.good { background: #7dffb2; color: #05381c; } .rb.bad { background: #ff8a7f; color: #4a0600; }
 .felt.narrow .rb, .felt.short .rb { display: none; }
 .felt.tight .b3.rv, .felt.short .b3 { display: none; }
+.vs { display: flex; flex-wrap: wrap; gap: 4px 6px; justify-content: center; margin: 4px 0 2px; } .vs span { font-size: .72rem; font-weight: 700; padding: 1px 8px; border-radius: 999px; background: rgba(255,255,255,.12); color: #fff; } .vs .good { background: #7dffb2; color: #05381c; } .vs .bad { background: #ff8a7f; color: #4a0600; }
+.mych { display: flex; flex-direction: column; align-items: center; gap: 2px; } .mych .st { display: inline-block; }
 .rr { margin-left: 6px; font-weight: 800; font-size: .72rem; padding: 0 7px; border-radius: 999px; background: #fff; color: #333; animation: cpop .4s backwards; }
 .rr.good { background: #7dffb2; color: #05381c; } .rr.bad { background: #ff8a7f; color: #4a0600; }
 .chi.now { border-color: #ffd666; background: rgba(255,214,102,.14); }
@@ -790,7 +792,7 @@ nav button, .btn.sm, .wal { white-space: nowrap; }
     var coins = chi.map(function (c) { return c * s.bet; });
     s.pl.forEach(function (p, q) { p.coin += coins[q]; });
     var order = chi.map(function (_, q) { return q; }).sort(function (a, b) { return chi[b] - chi[a]; });
-    s.res = { chi: chi, coins: coins, chiNet: chiNet, tags: tags, names: info.map(function (x) { return x.names; }), vals: info.map(function (x) { return x.v; }), lung: info.map(function (x) { return x.lung; }), sp: info.map(function (x) { return x.sp; }), lang: lang, order: order, d: d, ace: ac, aceNet: aceNet, ham: hamD };
+    s.res = { chi: chi, coins: coins, chiNet: chiNet, tags: tags, names: info.map(function (x) { return x.names; }), vals: info.map(function (x) { return x.v; }), lung: info.map(function (x) { return x.lung; }), sp: info.map(function (x) { return x.sp; }), lang: lang, order: order, d: d, ace: ac, aceNet: aceNet, ham: hamD, mus: mus };
     s.phase = 'roundover';
     s.log.unshift('Kết quả ván ' + s.round + ': ' + s.pl.map(function (p, q) { return p.n + ' ' + (chi[q] > 0 ? '+' : '') + chi[q]; }).join(', ') + ' chi.');
     return s.res;
@@ -1140,6 +1142,19 @@ nav button, .btn.sm, .wal { white-space: nowrap; }
     });
     return h + '</div></div>';
   }
+  /* chi tiết từng đối thủ: ăn/thua bao nhiêu chi, bắt sập ai */
+  function vsList(i) {
+    var R = S.res, o = [];
+    S.pl.forEach(function (q, j) {
+      if (j === i) return; var t = R.d[i][j], m = R.mus ? R.mus[i][j] : 1, f = '';
+      if (R.ham[i][j]) f = 'bắt sập ×' + m; else if (R.ham[j][i]) f = 'bị bắt sập ×' + m;
+      o.push({ n: q.n, t: t, f: f });
+    });
+    return o;
+  }
+  function vsHTML(i) {
+    return '<div class="vs">' + vsList(i).map(function (x) { return '<span class="' + (x.t > 0 ? 'good' : x.t < 0 ? 'bad' : '') + '">' + x.n + ' ' + (x.t > 0 ? '+' : x.t < 0 ? '−' : '') + Math.abs(x.t) + ' chi' + (x.f ? ' · ' + x.f : '') + '</span>'; }).join('') + '</div>';
+  }
   function statusChip(i) {
     var p = S.pl[i], over = S.phase === 'roundover', R = S.res;
     if (over) { if (rv && rv.step >= 3) { var c = R.chi[i]; return '<div class="st res ' + (c > 0 ? 'win' : c < 0 ? 'lose' : '') + '">' + (c > 0 ? '+' : '') + c + ' chi' + (R.tags[i].length ? ' · ' + R.tags[i][0].replace('Mậu binh: ', '') : '') + '</div>'; } return '<div class="st">Đang so…</div>'; }
@@ -1182,6 +1197,7 @@ nav button, .btn.sm, .wal { white-space: nowrap; }
     if (S.phase === 'arrange' && !p.ready) { tr = '<div class="tray' + (tray.length ? '' : ' done') + '"><div class="th"><span class="tt">' + (tray.length ? tray.length + ' lá chưa xếp · chạm lá rồi chạm chi' : 'Đã xếp đủ 13 lá') + '</span>' + '<span class="swp"><button class="tl' + (opts.glow ? ' on' : '') + '" type="button" id="bGlow" aria-pressed="' + (!!opts.glow) + '" title="Sáng các lá cùng thùng hoặc sảnh với lá đang chạm">✨ Sáng bài</button></span>' + (tray.length > 1 ? '<button type="button" class="tl" id="bSort">Sắp lá</button>' : '') + '</div><div class="ts">'; tray.forEach(function (c, k) { tr += cardHTML(c, { i: 13 + k, sel: sel === 13 + k }); }); tr += '</div></div>'; }
     var sl = full() && S.phase === 'arrange' && !p.ready ? B.slang(arrOf()) : '', tagH = sl ? '<div class="slang" title="Tên gọi ngoài đời">' + sl + '</div>' : '';
     if (!arrOn()) h += meStack(); else h += '<div class="board' + (ed ? '' : ' lock') + (Object.keys(glowMap).length ? ' glowing' : '') + '">' + chiHTML(0) + swBtn(0, 1) + chiHTML(1) + swBtn(1, 2) + chiHTML(2) + tagH + tr + '</div>';
+    if (S.phase === 'roundover' && rv && rv.step >= 3) h += '<div class="mych">' + statusChip(0) + vsHTML(0) + '</div>';
     h += '<div class="acts">';
     if (S.phase === 'roundover') {
       if (!rv || rv.step < 3) h += '<div class="wait">Đang so bài…</div>';
@@ -1279,6 +1295,7 @@ nav button, .btn.sm, .wal { white-space: nowrap; }
         var net = R.chiNet[i][ci], bn = R.vals[i][ci] > 1 ? ' <span class="good">×' + R.vals[i][ci] + '</span>' : ''; sum += net;
         h2 += '<div class="pr"><div class="pc">' + miniRow(cs) + '</div><div class="pn"><span class="muted">' + CL[ci] + '</span><span>' + R.names[i][ci] + bn + '</span>' + (spR ? '' : '<b class="' + (net > 0 ? 'good' : net < 0 ? 'bad' : 'muted') + '">' + (net > 0 ? '+' : '') + net + ' chi</b>') + '</div></div>';
       });
+      h2 += '<div class="pbt vsr">' + vsHTML(i) + '</div>';
       var an = R.aceNet ? R.aceNet[i] : 0, ex = R.chi[i] - sum - an; if (S.xi) h2 += '<div class="pbt"><span>Xì: ' + R.ace[i] + ' con (' + (R.ace[i] === 0 ? 'thiếu xì −4' : R.ace[i] === 1 ? '1 xì: hòa vốn' : '+4 mỗi con từ con thứ 2') + ')</span><b class="' + (an > 0 ? 'good' : an < 0 ? 'bad' : '') + '">' + (an > 0 ? '+' : '') + an + ' chi</b></div>'; if (!spR && ex) h2 += '<div class="pbt"><span>Thưởng/phạt sập hầm, sập làng</span><b class="' + (ex > 0 ? 'good' : 'bad') + '">' + (ex > 0 ? '+' : '') + ex + ' chi</b></div>';
       h += h2 + '<div class="pbt"><span>Ví sau ván</span><b>' + fmt(p.coin) + '</b></div></div>';
     });
