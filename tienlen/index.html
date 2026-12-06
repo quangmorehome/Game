@@ -52,6 +52,9 @@ h1{font-size:1.1rem;margin:0;white-space:nowrap}.btn.primary{color:#fff}
 .mc{display:inline-block}.mc.r{color:var(--bad)}.muted{color:var(--muted)}.small{font-size:.85rem}
 .ovc label{display:flex;flex-direction:column;gap:4px;font-weight:600}.ovc input,.ovc select{padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:var(--panel2)}
 .row{display:flex;gap:8px;flex-wrap:wrap}.ovc ul{margin:0;padding-left:1.1em}.ovc>*{flex-shrink:0}
+.chk{display:flex;flex-direction:column;gap:8px}.chk label{flex-direction:row;align-items:center;gap:8px;font-weight:500}.chk input{width:20px;height:20px;padding:0}
+@keyframes pl{from{transform:translateY(40px) scale(.7);opacity:0}to{transform:none;opacity:1}}@keyframes dl{from{transform:translateY(-120px) scale(.6);opacity:0}to{transform:none;opacity:1}}
+.cards.pop .cd{animation:pl .24s ease-out both}.hand.deal .cd{animation:dl .4s ease-out both;animation-delay:calc(var(--i)*45ms)}@media(prefers-reduced-motion:reduce){.cards.pop .cd,.hand.deal .cd{animation:none}}
 @media(max-height:560px){.av{display:none}.opp{padding:3px 8px}.lg{display:none}.cd.big{--cw:40px}}
 </style>
 </head>
@@ -65,7 +68,7 @@ h1{font-size:1.1rem;margin:0;white-space:nowrap}.btn.primary{color:#fff}
 <script src="../net/cg.js"></script>
 <script>
 CG.start({key:'tienlen',title:'Tiến lên miền Nam',min:2,max:4,hand:13,dd:true,chop:true,bao:false,
-help:'<ul><li>Chia 13 lá mỗi người. Thứ tự lá: 3 &lt; 4 &lt; … &lt; K &lt; A &lt; 2 (heo). Chất: ♠ &lt; ♣ &lt; ♦ &lt; ♥.</li><li>Ván đầu người giữ lá nhỏ nhất (3♠) đi trước và phải đánh kèm lá đó. Các ván sau người thắng đi trước.</li><li>Bộ hợp lệ: lẻ, đôi, sám (3 lá), tứ quý, sảnh (từ 3 lá liên tiếp, không có heo), đôi thông (từ 3 đôi liên tiếp, không có heo).</li><li>Đánh cùng loại, cùng số lá và lớn hơn. Bỏ lượt là hết quyền trong vòng đó; khi mọi người bỏ, người đánh cuối dẫn tiếp.</li><li>Chặt heo: tứ quý hoặc 3 đôi thông chặt 1 heo; tứ quý hoặc 4 đôi thông chặt đôi heo; 4 đôi thông chặt cả tứ quý và 3 đôi thông. Chặt heo được tiền ngay: heo đen 2 điểm, heo đỏ 4 điểm.</li><li>Ai hết bài trước thắng. Người thua trả số lá còn lại, mỗi heo còn thối thêm 2 điểm, cóng (chưa đánh lá nào) nhân đôi.</li></ul>'});
+help:'<ul><li>Chia 13 lá mỗi người. Thứ tự lá: 3 &lt; 4 &lt; … &lt; K &lt; A &lt; 2 (heo). Chất: ♠ &lt; ♣ &lt; ♦ &lt; ♥.</li><li>Ván đầu người giữ lá nhỏ nhất (3♠) đi trước và phải đánh kèm lá đó. Các ván sau người thắng đi trước.</li><li>Bộ hợp lệ: lẻ, đôi, sám (3 lá), tứ quý, sảnh (từ 3 lá liên tiếp, không có heo), đôi thông (từ 3 đôi liên tiếp, không có heo).</li><li>Đánh cùng loại, cùng số lá và lớn hơn. Bỏ lượt là hết quyền trong vòng đó; khi mọi người bỏ, người đánh cuối dẫn tiếp.</li><li>Chặt heo: tứ quý hoặc 3 đôi thông chặt 1 heo; tứ quý hoặc 4 đôi thông chặt đôi heo; 4 đôi thông chặt cả tứ quý và 3 đôi thông. Chặt heo được tiền ngay: heo đen 2 điểm, heo đỏ 4 điểm.</li><li>Ai hết bài trước thắng. Người thua trả số lá còn lại, mỗi heo còn thối thêm 2 điểm, cóng (chưa đánh lá nào) nhân đôi.</li><li>Tới trắng (bật trong Menu): ai chia được sảnh rồng 3→A, tứ quý 2 hoặc 6 đôi thì thắng ngay, mỗi nhà trả 20 điểm.</li></ul>'});
 </script>
 </body>
 </html>

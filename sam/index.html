@@ -52,6 +52,9 @@ h1{font-size:1.1rem;margin:0;white-space:nowrap}.btn.primary{color:#fff}
 .mc{display:inline-block}.mc.r{color:var(--bad)}.muted{color:var(--muted)}.small{font-size:.85rem}
 .ovc label{display:flex;flex-direction:column;gap:4px;font-weight:600}.ovc input,.ovc select{padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:var(--panel2)}
 .row{display:flex;gap:8px;flex-wrap:wrap}.ovc ul{margin:0;padding-left:1.1em}.ovc>*{flex-shrink:0}
+.chk{display:flex;flex-direction:column;gap:8px}.chk label{flex-direction:row;align-items:center;gap:8px;font-weight:500}.chk input{width:20px;height:20px;padding:0}
+@keyframes pl{from{transform:translateY(40px) scale(.7);opacity:0}to{transform:none;opacity:1}}@keyframes dl{from{transform:translateY(-120px) scale(.6);opacity:0}to{transform:none;opacity:1}}
+.cards.pop .cd{animation:pl .24s ease-out both}.hand.deal .cd{animation:dl .4s ease-out both;animation-delay:calc(var(--i)*45ms)}@media(prefers-reduced-motion:reduce){.cards.pop .cd,.hand.deal .cd{animation:none}}
 @media(max-height:560px){.av{display:none}.opp{padding:3px 8px}.lg{display:none}.cd.big{--cw:40px}}
 </style>
 </head>
@@ -65,7 +68,7 @@ h1{font-size:1.1rem;margin:0;white-space:nowrap}.btn.primary{color:#fff}
 <script src="../net/cg.js"></script>
 <script>
 CG.start({key:'sam',title:'Sâm lốc',min:2,max:5,hand:10,dd:false,chop:true,bao:true,
-help:'<ul><li>Chia 10 lá mỗi người (2–5 người). Thứ tự lá: 3 &lt; … &lt; K &lt; A &lt; 2. Chất: ♠ &lt; ♣ &lt; ♦ &lt; ♥.</li><li>Trước khi đánh, lần lượt từng người được <b>báo sâm</b>: cam kết tự mình đánh hết 10 lá mà không ai chặn được. Thành công: mỗi nhà trả 20 điểm. Bị chặn (có người đánh được bài lớn hơn): người báo trả 20 điểm cho người chặn.</li><li>Ván đầu người giữ lá nhỏ nhất (3♠) hỏi báo sâm đầu tiên và đi trước. Các ván sau người thắng đi trước.</li><li>Bộ hợp lệ: lẻ, đôi, sám, tứ quý, sảnh (từ 3 lá liên tiếp, không có heo). Tứ quý chặt heo lẻ và đôi heo.</li><li>Ai hết bài trước thắng (khi không có ai báo sâm). Người thua trả số lá còn lại, mỗi heo còn thối thêm 2 điểm, cóng nhân đôi.</li></ul>'});
+help:'<ul><li>Chia 10 lá mỗi người (2–5 người). Thứ tự lá: 3 &lt; … &lt; K &lt; A &lt; 2. Chất: ♠ &lt; ♣ &lt; ♦ &lt; ♥.</li><li>Trước khi đánh, lần lượt từng người được <b>báo sâm</b>: cam kết tự mình đánh hết 10 lá mà không ai chặn được. Thành công: mỗi nhà trả 20 điểm. Bị chặn (có người đánh được bài lớn hơn): người báo trả 20 điểm cho người chặn.</li><li>Ván đầu người giữ lá nhỏ nhất (3♠) hỏi báo sâm đầu tiên và đi trước. Các ván sau người thắng đi trước.</li><li>Bộ hợp lệ: lẻ, đôi, sám, tứ quý, sảnh (từ 3 lá liên tiếp, không có heo). Tứ quý chặt heo lẻ và đôi heo.</li><li>Ai hết bài trước thắng (khi không có ai báo sâm). Người thua trả số lá còn lại, mỗi heo còn thối thêm 2 điểm, cóng nhân đôi.</li><li>Tới trắng (bật trong Menu): ai chia được sảnh 10 lá, tứ quý 2 hoặc 5 đôi thì thắng ngay, mỗi nhà trả 20 điểm.</li></ul>'});
 </script>
 </body>
 </html>

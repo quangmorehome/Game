@@ -67,6 +67,16 @@
     return out;
   }
 
+  function eff(S, R) { var o = {}, k; for (k in R) o[k] = R[k]; if (S && S.opt) for (k in S.opt) o[k] = S.opt[k]; return o; }
+  function trangOf(hand, R) {
+    var cnt = {}, pairs = 0, i; hand.forEach(function (c) { cnt[rk(c)] = (cnt[rk(c)] || 0) + 1; });
+    if (cnt[12] === 4) return 'Tứ quý 2';
+    var run = 0, best = 0; for (i = 0; i < 12; i++) { if (cnt[i]) { run++; if (run > best) best = run; } else run = 0; }
+    if (best >= R.hand - (R.hand === 13 ? 1 : 0)) return 'Sảnh rồng';
+    Object.keys(cnt).forEach(function (r) { pairs += Math.floor(cnt[r] / 2); });
+    if (pairs >= (R.hand === 13 ? 6 : 5)) return pairs + ' đôi';
+    return null;
+  }
   /* ---------- trạng thái ---------- */
   function deal(S, R, win) {
     var d = [], i, j, n = S.n;
@@ -78,9 +88,21 @@
     S.turn = S.leader; S.last = null; S.passed = []; S.plays = []; for (i = 0; i < n; i++) { S.passed.push(false); S.plays.push(0); }
     S.sam = -1; S.res = null; S.msg = []; S.askN = 0; S.ask = S.leader;
     S.phase = R.bao ? 'bao' : 'play'; S.game = (S.game || 0) + 1;
+    if (S.opt && S.opt.trang) {
+      for (i = 0; i < n; i++) {
+        var w = (S.leader + i) % n, tn = trangOf(S.hands[w], R);
+        if (tn) {
+          var dl = S.hands.map(function () { return 0; }), sum = 0;
+          for (j = 0; j < n; j++) if (j !== w) { dl[j] = -20; sum += 20; } dl[w] = sum;
+          S.phase = 'over'; S.res = { win: w, d: dl, desc: [S.names[w] + ' tới trắng (' + tn + ')! Mỗi nhà trả 20 điểm.'], type: 'trang' };
+          for (j = 0; j < n; j++) S.scores[j] += dl[j];
+          log(S, '✨ ' + S.names[w] + ' tới trắng: ' + tn); break;
+        }
+      }
+    }
   }
-  function create(R, names, hu, win, scores) {
-    var S = { n: names.length, names: names.slice(), hu: hu.slice(), gone: names.map(function () { return false; }), scores: scores ? scores.slice() : names.map(function () { return 0; }), game: 0 };
+  function create(R, names, hu, win, scores, opt) {
+    var S = { opt: opt || { chop: R.chop, trang: true, force: true, lv: 2 }, n: names.length, names: names.slice(), hu: hu.slice(), gone: names.map(function () { return false; }), scores: scores ? scores.slice() : names.map(function () { return 0; }), game: 0 };
     deal(S, R, win == null ? -1 : win); return S;
   }
   function log(S, t) { S.msg.push(t); if (S.msg.length > 6) S.msg.shift(); }
@@ -92,6 +114,7 @@
   function actor(S) { return S.phase === 'bao' ? S.ask : S.phase === 'play' ? S.turn : -1; }
 
   function check(S, seat, a, R) {
+    R = eff(S, R);
     if (S.phase === 'over') return 'Ván đã kết thúc';
     if (S.phase === 'bao') {
       if (seat !== S.ask) return 'Chưa tới lượt bạn';
@@ -104,7 +127,7 @@
     if (!ok) return 'Bài không có trong tay';
     var f = classify(a.cards, R); if (!f) return 'Bộ bài không hợp lệ';
     if (S.last) { if (!beats(S.last, f, R)) return 'Không đủ lớn để chặn bài trên bàn'; }
-    else if (S.first && a.cards.indexOf(S.low) < 0) return 'Ván đầu phải đánh kèm lá nhỏ nhất (' + lab(S.low) + ')';
+    else if (S.first && R.force !== false && a.cards.indexOf(S.low) < 0) return 'Ván đầu phải đánh kèm lá nhỏ nhất (' + lab(S.low) + ')';
     return null;
   }
   function finish(S, w, R) {
@@ -131,7 +154,7 @@
     else S.turn = i;
   }
   function act(S, seat, a, R) {
-    var e = check(S, seat, a, R); if (e) return e;
+    var e = check(S, seat, a, R); if (e) return e; R = eff(S, R);
     var nm = S.names[seat];
     if (S.phase === 'bao') {
       if (a.t === 'bao') { S.sam = seat; S.phase = 'play'; S.turn = seat; S.last = null; S.first = false; log(S, '📣 ' + nm + ' báo SÂM!'); return null; }
@@ -160,7 +183,7 @@
   /* ---------- máy đánh ---------- */
   function grp(hand) { var by = {}; hand.forEach(function (c) { by[rk(c)] = (by[rk(c)] || 0) + 1; }); return by; }
   function bot(S, seat, R) {
-    var hand = S.hands[seat], by = grp(hand);
+    R = eff(S, R); var lv = (S.opt && S.opt.lv) || 2, hand = S.hands[seat], by = grp(hand);
     if (S.phase === 'bao') {
       var strong = hand.filter(function (c) { return rk(c) >= 11; }).length, quad = Object.keys(by).some(function (r) { return by[r] === 4; });
       return { t: (strong >= 6 || (quad && strong >= 4)) ? 'bao' : 'nobao' };
@@ -172,15 +195,19 @@
     function cost(c) {
       var lowR = rk(c.cards[0]), br = 0, tw = c.cards.filter(function (x) { return rk(x) === 12; }).length;
       if (c.t === 'S' || c.t === 'P' || c.t === 'T') { var r = rk(c.key); if (by[r] > c.len) br = 1; }
-      return rk(c.key) + br * 4 + tw * 6 + (c.t === 'Q' ? 6 : 0) - (c.len > 1 ? c.cards.length * 2.5 : 0) + (c.t === 'D' ? 0 : 0) + lowR * 0;
+      return rk(c.key) + br * (lv === 3 ? 9 : 4) + tw * 6 + (c.t === 'Q' ? 6 : 0) - (c.len > 1 ? c.cards.length * 2.5 : 0) + (c.t === 'D' ? 0 : 0) + lowR * 0;
     }
     if (!S.last) {
       var cand = all; if (S.first) cand = all.filter(function (c) { return c.cards.indexOf(S.low) >= 0; });
       var fin = cand.filter(function (c) { return c.cards.length === hand.length; }); if (fin.length) return { t: 'play', cards: fin[0].cards };
       var all2 = all.filter(function (c) { return c.cards.length === hand.length; }); if (all2.length) return { t: 'play', cards: all2[0].cards };
       if (S.first) { cand.sort(function (a, b) { return cost(a) - cost(b) - (b.cards.length - a.cards.length) * 3; }); return { t: 'play', cards: cand[0].cards }; }
-      // ưu tiên dẫn bằng bộ nhỏ có thể đi hết, tránh dẫn bằng heo/tứ quý khi còn nhiều bài
+      if (lv === 3 && minOpp === 1) {  // đối thủ còn 1 lá: không dẫn lẻ nhỏ
+        var ns = cand.filter(function (c) { return c.t !== 'S'; });
+        if (ns.length) cand = ns; else { var sg = cand.slice().sort(function (a, b) { return b.key - a.key; }); return { t: 'play', cards: sg[0].cards }; }
+      }
       cand.sort(function (a, b) { return cost(a) - cost(b); });
+      if (lv === 1) return { t: 'play', cards: cand[rnd(Math.min(3, cand.length))].cards };
       if (minOpp <= 2) {  // đối thủ sắp hết: dẫn bằng bộ lớn
         var big = cand.slice().sort(function (a, b) { return b.cards.length - a.cards.length || b.key - a.key; }); return { t: 'play', cards: big[0].cards };
       }
@@ -189,11 +216,13 @@
     var leg = all.filter(function (c) { return beats(S.last, c, R); });
     var fin2 = leg.filter(function (c) { return c.cards.length === hand.length; }); if (fin2.length) return { t: 'play', cards: fin2[0].cards };
     if (!leg.length) return { t: 'pass' };
-    var plain = leg.filter(function (c) { return !isChop(S.last, c); }), chops = leg.filter(function (c) { return isChop(S.last, c); }), danger = minOpp <= 3 || hand.length <= 4;
+    if (lv === 1 && Math.random() < 0.25) return { t: 'pass' };
+    var plain = leg.filter(function (c) { return !isChop(S.last, c); }), chops = lv === 1 ? [] : leg.filter(function (c) { return isChop(S.last, c); }), danger = minOpp <= 3 || hand.length <= 4 || (lv === 3 && S.hands[S.last.seat].length <= 4);
     var heoTarget = S.last.t === 'S' && rk(S.last.key) === 12 || S.last.t === 'P' && rk(S.last.key) === 12;
     if (plain.length) {
       plain.sort(function (a, b) { return cost(a) - cost(b); });
       var pk = plain[0], usesTwo = pk.cards.some(function (x) { return rk(x) === 12; });
+      if (lv === 3 && !danger && hand.length > 6 && pk.cards.some(function (x) { return by[rk(x)] > pk.len; }) && rk(pk.key) >= 8) return { t: 'pass' };  // không phá đôi/sám để chặn bài nhỏ
       if (!usesTwo || danger || hand.length <= 6 || rk(S.last.key) >= 10) return { t: 'play', cards: pk.cards };
       var nonTwo = plain.filter(function (c) { return !c.cards.some(function (x) { return rk(x) === 12; }); }); if (nonTwo.length) return { t: 'play', cards: nonTwo[0].cards };
     }
@@ -209,21 +238,22 @@
     var AV = ['🧑', '🤖', '🦊', '🐼', '🐯'], KEY = R.key;
     function lsG(k, d) { try { var v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }
     function lsS(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } }
-    var cfg = lsG(KEY + '.cfg', { n: R.max > 4 ? 4 : 4, name: 'Bạn' }); if (cfg.n < R.min || cfg.n > R.max) cfg.n = Math.min(R.max, Math.max(R.min, 4));
+    var cfg = lsG(KEY + '.cfg', {}); cfg.n = cfg.n || 4; cfg.name = cfg.name || 'Bạn'; cfg.lv = cfg.lv || 2; if (cfg.chop == null) cfg.chop = R.chop; if (cfg.trang == null) cfg.trang = true; if (cfg.force == null) cfg.force = true; if (cfg.snd == null) cfg.snd = true;
+    function optNow() { return { chop: !!cfg.chop, trang: !!cfg.trang, force: !!cfg.force, lv: cfg.lv }; } if (cfg.n < R.min || cfg.n > R.max) cfg.n = Math.min(R.max, Math.max(R.min, 4));
     function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
     function human(s) { return S.hu[s] && !S.gone[s]; }
-    function card(c, cls) { var red = su(c) >= 2; return '<div class="cd' + (red ? ' r' : '') + (cls ? ' ' + cls : '') + '" data-c="' + c + '"><b>' + RK[rk(c)] + '</b><i>' + SU[su(c)] + '</i></div>'; }
+    function card(c, cls, ix) { var red = su(c) >= 2; return '<div class="cd' + (red ? ' r' : '') + (cls ? ' ' + cls : '') + '" data-c="' + c + '"' + (ix != null ? ' style="--i:' + ix + '"' : '') + '><b>' + RK[rk(c)] + '</b><i>' + SU[su(c)] + '</i></div>'; }
     function mini(c) { return '<span class="mc' + (su(c) >= 2 ? ' r' : '') + '">' + RK[rk(c)] + SU[su(c)] + '</span>'; }
 
     function newGame(win) {
       var names = [cfg.name || 'Bạn'], hu = [true], k;
       for (k = 1; k < cfg.n; k++) { names.push('Máy ' + k); hu.push(false); }
-      S = CG.eng.create(R, names, hu, win, null); me = 0; ON = null; sel = []; note = ''; after();
+      S = CG.eng.create(R, names, hu, win, null, optNow()); me = 0; ON = null; sel = []; note = ''; after();
     }
     function nextGame() {
       if (ON && ON.role === 'guest') return;
       var win = S.res ? S.res.win : -1, sc = S.scores, names = S.names, hu = S.hu, gone = S.gone, gm = S.game;
-      S = CG.eng.create(R, names, hu, win, sc); S.gone = gone; S.game = gm + 1; sel = []; note = ''; after();
+      S = CG.eng.create(R, names, hu, win, sc, S.opt); S.gone = gone; S.game = gm + 1; sel = []; note = ''; after();
     }
     function after() { render(); push(); sched(); }
     function push() {
@@ -249,10 +279,39 @@
       sel = []; note = ''; after();
     }
 
+    /* ----- âm thanh & hiệu ứng ----- */
+    var pv = { g: 0, lk: '', ph: '', my: false }, AC = null;
+    function tone(f, d, ty, v, at, f2) {
+      try {
+        AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume();
+        var o = AC.createOscillator(), gn = AC.createGain(), t0 = AC.currentTime + (at || 0);
+        o.type = ty || 'sine'; o.frequency.setValueAtTime(f, t0); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t0 + d);
+        gn.gain.setValueAtTime(0.0001, t0); gn.gain.exponentialRampToValueAtTime(v || 0.12, t0 + 0.01); gn.gain.exponentialRampToValueAtTime(0.0001, t0 + d);
+        o.connect(gn); gn.connect(AC.destination); o.start(t0); o.stop(t0 + d + 0.02);
+      } catch (e) { }
+    }
+    function snd(k) {
+      if (!cfg.snd) return;
+      if (k === 'play') tone(320, 0.07, 'triangle', 0.16, 0, 110);
+      else if (k === 'chop') { tone(140, 0.22, 'sawtooth', 0.14, 0, 60); tone(520, 0.12, 'square', 0.08, 0.05); }
+      else if (k === 'deal') for (var i = 0; i < 6; i++) tone(260 + i * 25, 0.05, 'triangle', 0.1, i * 0.06, 120);
+      else if (k === 'turn') { tone(660, 0.08, 'sine', 0.1); tone(880, 0.1, 'sine', 0.08, 0.08); }
+      else if (k === 'win') [523, 659, 784, 1047].forEach(function (f, i) { tone(f, 0.18, 'triangle', 0.14, i * 0.12); });
+      else if (k === 'lose') [392, 330, 262].forEach(function (f, i) { tone(f, 0.22, 'sine', 0.12, i * 0.16); });
+    }
+    function buzz(ms) { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) { } }
+    function fx(newGame_, newLast) {
+      var act = S.phase === 'over' ? -1 : CG.eng.actor(S), my = act === me;
+      if (newGame_) snd('deal');
+      else if (S.phase === 'over' && pv.ph !== 'over') { snd(S.res.win === me ? 'win' : 'lose'); buzz(S.res.win === me ? [30, 40, 30] : 60); }
+      else if (newLast) snd(/chặt/.test(S.msg.slice(-2).join(' ')) ? 'chop' : 'play');
+      if (my && !pv.my && S.phase !== 'over') { snd('turn'); buzz(15); }
+      pv = { g: S.game, lk: S.last ? S.last.seat + ':' + S.last.cards.join(',') : '', ph: S.phase, my: my };
+    }
     /* ----- vẽ ----- */
     function render() {
       if (!S) { $('table').innerHTML = '<div class="wait">Đang chờ chủ phòng chia bài…</div>'; return; }
-      var n = S.n, k, h = '', act = CG.eng.actor(S);
+      var n = S.n, k, h = '', act = CG.eng.actor(S), lk = S.last ? S.last.seat + ':' + S.last.cards.join(',') : '', newLast = lk && lk !== pv.lk, newGame_ = S.game !== pv.g;
       h += '<div class="opps">';
       for (k = 1; k < n; k++) {
         var i = (me + k) % n, nm = S.names[i], cnt = S.hands[i].length, isT = act === i && S.phase !== 'over', pas = S.passed[i] && S.phase === 'play';
@@ -262,12 +321,12 @@
       }
       h += '</div><div class="mid">';
       if (S.phase === 'bao') h += '<div class="info">' + (act === me ? 'Bạn có muốn <b>báo sâm</b> (đánh hết 10 lá, không ai chặn được)?' : esc(S.names[act]) + ' đang cân nhắc báo sâm…') + '</div>';
-      else if (S.last) h += '<div class="lastw"><div class="who">' + esc(S.names[S.last.seat]) + (S.last.seat === me ? ' (bạn)' : '') + ' đánh</div><div class="cards">' + S.last.cards.map(function (c) { return card(c, 'big'); }).join('') + '</div></div>';
+      else if (S.last) h += '<div class="lastw"><div class="who">' + esc(S.names[S.last.seat]) + (S.last.seat === me ? ' (bạn)' : '') + ' đánh</div><div class="cards' + (newLast ? ' pop' : '') + '">' + S.last.cards.map(function (c) { return card(c, 'big'); }).join('') + '</div></div>';
       else h += '<div class="info">' + (S.phase === 'over' ? '' : (act === me ? 'Bạn dẫn lượt — đánh bất kỳ bộ nào' : esc(S.names[act]) + ' dẫn lượt')) + '</div>';
       h += '<div class="lg">' + S.msg.slice(-3).map(function (t) { return '<div>' + esc(t) + '</div>'; }).join('') + '</div></div>';
       var mine = S.hands[me] || [], W = Math.max(280, ($('table').clientWidth || 360) - 8), cw = Math.max(34, Math.min(62, Math.floor(W / (mine.length * 0.6 + 0.4))));
       h += '<div class="me' + (act === me && S.phase !== 'over' ? ' turn' : '') + '"><div class="mh"><b>' + esc(S.names[me]) + '</b> <span class="sc">' + (S.scores[me] > 0 ? '+' : '') + S.scores[me] + ' đ</span>' + (S.sam === me ? ' <em>SÂM</em>' : '') + (S.passed[me] && S.phase === 'play' ? ' <span class="muted">(đã bỏ lượt)</span>' : '') + '</div>' +
-        '<div class="hand" style="--cw:' + cw + 'px">' + mine.map(function (c) { return card(c, sel.indexOf(c) >= 0 ? 'sel' : ''); }).join('') + '</div>' +
+        '<div class="hand' + (newGame_ ? ' deal' : '') + '" style="--cw:' + cw + 'px">' + mine.map(function (c, ix) { return card(c, sel.indexOf(c) >= 0 ? 'sel' : '', ix); }).join('') + '</div>' +
         '<div class="nt">' + esc(note || hint) + '</div><div class="bt">';
       if (S.phase === 'bao') h += act === me ? '<button class="btn primary" data-a="bao">Báo sâm</button><button class="btn" data-a="nobao">Không báo</button>' : '';
       else if (S.phase === 'play') h += '<button class="btn primary" data-a="play"' + (act === me ? '' : ' disabled') + '>Đánh</button><button class="btn" data-a="pass"' + (act === me && S.last ? '' : ' disabled') + '>Bỏ lượt</button><button class="btn" data-a="hint"' + (act === me ? '' : ' disabled') + '>Gợi ý</button><button class="btn" data-a="clr">Bỏ chọn</button>';
@@ -275,6 +334,7 @@
       $('table').innerHTML = h;
       var tl = $('tag'); tl.textContent = (ON ? '🌐 ' : '') + 'Ván ' + S.game;
       if (S.phase === 'over') showOver(); else $('ov').hidden = true;
+      fx(newGame_, newLast);
     }
     function showOver() {
       var r = S.res, h = '<h2>' + (r.win === me ? '🏆 Bạn thắng!' : esc(S.names[r.win]) + ' thắng') + '</h2>';
@@ -306,7 +366,7 @@
       if (ON.role === 'guest') { me = i.seat; S = null; render(); return; }
       var tot = Math.min(R.max, Math.max(i.total, i.names.length)), names = i.names.slice(), hu = names.map(function () { return true; });
       while (names.length < tot) { names.push('Máy ' + (names.length - i.names.length + 1)); hu.push(false); }
-      S = CG.eng.create(R, names, hu, null, null); me = 0; after();
+      S = CG.eng.create(R, names, hu, null, null, optNow()); me = 0; after();
     }
     Room.init({
       app: KEY, title: R.title, max: R.max,
@@ -336,9 +396,13 @@
     function menu() {
       var opts = ''; for (var n = R.min; n <= R.max; n++) opts += '<option value="' + n + '"' + (cfg.n === n ? ' selected' : '') + '>' + n + ' người (bạn + ' + (n - 1) + ' máy)</option>';
       sheet('<h2>' + esc(R.title) + '</h2><label>Tên của bạn<input id="cName" maxlength="14" value="' + esc(cfg.name) + '"></label><label>Số người chơi<select id="cN">' + opts + '</select></label>' +
+        '<label>Độ khó của máy<select id="cLv"><option value="1"' + (cfg.lv === 1 ? ' selected' : '') + '>Dễ</option><option value="2"' + (cfg.lv === 2 ? ' selected' : '') + '>Thường</option><option value="3"' + (cfg.lv === 3 ? ' selected' : '') + '>Khó</option></select></label>' +
+        '<div class="chk"><label><input type="checkbox" id="cChop"' + (cfg.chop ? ' checked' : '') + '> ' + (R.dd ? 'Chặt heo (tứ quý, đôi thông)' : 'Tứ quý chặt heo') + '</label><label><input type="checkbox" id="cTr"' + (cfg.trang ? ' checked' : '') + '> Tới trắng (' + (R.dd ? 'sảnh rồng, tứ quý 2, 6 đôi' : 'sảnh 10 lá, tứ quý 2, 5 đôi') + ')</label><label><input type="checkbox" id="cFo"' + (cfg.force ? ' checked' : '') + '> Ván đầu phải đánh kèm lá nhỏ nhất</label><label><input type="checkbox" id="cSn"' + (cfg.snd ? ' checked' : '') + '> Âm thanh và rung</label></div>' +
+        '<div class="small muted">Luật và độ khó áp dụng từ ván mới' + (ON ? ' (online: chỉ chủ phòng đổi được)' : '') + '.</div>' +
         '<div class="row"><button class="btn primary" id="cGo">Ván mới</button><button class="btn" id="cOn">🌐 ' + (ON ? 'Phòng online' : 'Chơi online với bạn bè') + '</button><button class="btn" id="cHelp">Luật chơi</button><button class="btn" id="cX">Đóng</button></div>');
       $('cX').onclick = closeSheet; $('cOn').onclick = function () { closeSheet(); Room.show(); };
-      $('cGo').onclick = function () { if (ON) { closeSheet(); return; } cfg.n = +$('cN').value; cfg.name = $('cName').value.trim().slice(0, 14) || 'Bạn'; lsS(KEY + '.cfg', cfg); closeSheet(); newGame(); };
+      $('cSn').onchange = function () { cfg.snd = $('cSn').checked; lsS(KEY + '.cfg', cfg); };
+      $('cGo').onclick = function () { cfg.lv = +$('cLv').value; cfg.chop = $('cChop').checked; cfg.trang = $('cTr').checked; cfg.force = $('cFo').checked; if (ON) { lsS(KEY + '.cfg', cfg); if (ON.role === 'host' && S) { S.opt = optNow(); } closeSheet(); return; } cfg.n = +$('cN').value; cfg.name = $('cName').value.trim().slice(0, 14) || 'Bạn'; lsS(KEY + '.cfg', cfg); closeSheet(); newGame(); };
       $('cHelp').onclick = function () { sheet('<h2>Luật tóm tắt</h2>' + R.help + '<button class="btn" id="cX2">Đóng</button>'); $('cX2').onclick = closeSheet; };
     }
     $('bMenu').onclick = menu;

@@ -140,3 +140,5 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 - v44: Trang chủ gom nhóm Game bài / Cờ / Giải trí, thẻ game gọn dạng hàng ngang, thanh lọc nhóm.
 
 - v45: Online — nút chat/biểu cảm 💬 trong phòng (các game dùng Room), khách tự nối lại khi mất kết nối chủ phòng, cờ caro/vua/tướng cho đối thủ vào lại link để nối tiếp ván (phát lại nước đi).
+
+- v46: Tiến lên/Sâm — tới trắng, tùy chọn luật (chặt heo, tới trắng, ván đầu), máy 3 mức Dễ/Thường/Khó, âm thanh WebAudio + rung + hiệu ứng chia/đánh bài.
