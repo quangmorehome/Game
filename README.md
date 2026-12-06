@@ -144,3 +144,5 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 - v46: Tiến lên/Sâm — tới trắng, tùy chọn luật (chặt heo, tới trắng, ván đầu), máy 3 mức Dễ/Thường/Khó, âm thanh WebAudio + rung + hiệu ứng chia/đánh bài.
 
 - v47: Trang chủ có ô tìm game (không dấu cũng tìm được) và hàng 'Gần đây'.
+
+- v48: Cờ tỷ phú — thêm bản đồ Thế giới và Hà Nội phố cổ (chọn khi bắt đầu, online do chủ phòng chọn), chat/biểu cảm 💬, khách tự nối lại khi mất kết nối, âm thanh (xúc xắc, tiền, thẻ, tù, xây nhà, thắng/thua) có công tắc.

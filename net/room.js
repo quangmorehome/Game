@@ -169,7 +169,7 @@
   }
 
   /* ---- chat / biểu cảm ---- */
-  var chatBox = null, chatTimer = null;
+  var chatBox = null, chatTimer = null, CHK = { visible: function () { return !!(ol && ol.started && !ol.dead); }, send: null };
   function chatCss() {
     if (document.getElementById('rmChatCss')) return;
     var st = document.createElement('style'); st.id = 'rmChatCss';
@@ -189,14 +189,15 @@
     pn.onclick = function (e) { var b = e.target.closest('button'); if (!b) return; if (b.dataset.q) { chatOut(b.dataset.q); pn.hidden = true; } else if (b.dataset.s) sendInput(); };
     chatBox.inp.onkeydown = function (e) { if (e.key === 'Enter') sendInput(); };
     function sendInput() { var v = chatBox.inp.value.trim(); if (v) { chatOut(v); chatBox.inp.value = ''; pn.hidden = true; } }
-    chatTimer = setInterval(function () { var on = !!(ol && ol.started && !ol.dead); btn.hidden = !on; if (!on) pn.hidden = true; }, 800);
+    chatTimer = setInterval(function () { var on = !!CHK.visible(); btn.hidden = !on; if (!on) pn.hidden = true; }, 800);
   }
   function toast(name, text) {
     if (!chatBox) return; var d = document.createElement('div'), b = document.createElement('b'); b.textContent = name + ':'; d.appendChild(b); d.appendChild(document.createTextNode(String(text)));
     chatBox.tt.appendChild(d); setTimeout(function () { try { d.remove(); } catch (e) { } }, 4500); while (chatBox.tt.children.length > 4) chatBox.tt.firstChild.remove();
   }
   function chatOut(text) {
-    if (!ol) return; text = String(text).slice(0, 80); var m = { t: 'chat', n: ol.name, x: text }; toast('Bạn', text);
+    text = String(text).slice(0, 80); if (CHK.send) { toast('Bạn', text); CHK.send(text); return; }
+    if (!ol) return; var m = { t: 'chat', n: ol.name, x: text }; toast('Bạn', text);
     if (ol.role === 'guest') ol.net.send(m, ol.peer || null); else ol.guests.forEach(function (x) { if (x) ol.net.send(m, x.pid); });
   }
   function chatIn(m, pid) {
@@ -205,5 +206,6 @@
     var from = -1; ol.guests.forEach(function (x, k) { if (x && x.pid === pid) from = k; }); if (from < 0) return;
     toast(nm, tx); ol.guests.forEach(function (x, k) { if (x && k !== from) ol.net.send({ t: 'chat', n: nm, x: tx }, x.pid); });
   }
-  g.Room = { init: init, show: show, hide: hide, send: send, active: active, host: isHost, restart: restart, leave: function () { leave(); }, get ol() { return ol; } };
+  function chatBind(h) { CHK.visible = h.visible; CHK.send = h.send; chatCss(); return { toast: toast }; }
+  g.Room = { chatBind: chatBind, init: init, show: show, hide: hide, send: send, active: active, host: isHost, restart: restart, leave: function () { leave(); }, get ol() { return ol; } };
 })(window);
