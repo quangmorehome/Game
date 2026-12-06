@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0b0d14">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tiến lên miền Nam">
+<title>Tiến lên miền Nam</title>
+<link rel="apple-touch-icon" href="../icons/icon-180.png">
+<link rel="icon" href="../icons/icon-192.png">
+<style>
+:root{--bg:#0b0d14;--panel:#161a26;--panel2:#1d2233;--ink:#eceef4;--muted:#9aa2b6;--line:#2a3042;--accent:#2fa866;--gold:#f2b84b;--bad:#ef6b5d;--felt:radial-gradient(ellipse 80% 70% at 50% 40%,#1f7a4a,#0a2a1a);color-scheme:dark}
+@media(prefers-color-scheme:light){:root:not([data-theme=dark]){--bg:#eef0f6;--panel:#fff;--panel2:#f3f5fb;--ink:#14161b;--muted:#596073;--line:#dfe3ee;--accent:#1b8a4b;color-scheme:light}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:15px/1.4 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;padding:8px max(10px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden;touch-action:manipulation}
+[hidden]{display:none!important}
+button,input,select{font:inherit;color:inherit}input,select{font-size:16px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;flex:none}
+.back{white-space:nowrap;text-decoration:none;color:var(--muted);font-weight:600;font-size:.9rem;padding:6px 12px;border-radius:999px;background:var(--panel)}
+h1{font-size:1.1rem;margin:0;white-space:nowrap}.btn.primary{color:#fff}
+.tools{display:flex;align-items:center;gap:8px}#tag{color:var(--muted);font-size:.85rem}
+.btn{color:var(--ink);white-space:nowrap;border:0;background:var(--panel2);border-radius:14px;padding:9px 14px;font-weight:700;min-height:42px;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.btn:active{transform:scale(.97)}.btn:disabled{opacity:.4;cursor:default}
+.btn.primary{background:linear-gradient(180deg,color-mix(in srgb,#fff 14%,var(--accent)),var(--accent));color:#fff}
+#table{flex:1;min-height:0;background:var(--felt);border-radius:20px;padding:8px;display:flex;flex-direction:column;gap:6px;overflow:hidden;position:relative;color:#f2f6f3}
+.wait{margin:auto;opacity:.85}
+.opps{display:flex;gap:6px;justify-content:center;flex:none;flex-wrap:wrap}
+.opp{background:rgba(0,0,0,.28);border:2px solid transparent;border-radius:14px;padding:5px 9px;min-width:84px;text-align:center;font-size:.82rem;line-height:1.25}
+.opp.turn,.me.turn .mh{border-color:var(--gold);box-shadow:0 0 12px rgba(242,184,75,.55)}.opp.pas{opacity:.55}
+.av{font-size:1.4rem}.nm{font-weight:700;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bk{display:inline-block;width:12px;height:17px;border-radius:3px;background:repeating-linear-gradient(45deg,#2b5fb8,#2b5fb8 3px,#1f458a 3px,#1f458a 6px);border:1px solid #fff;vertical-align:-3px;margin-right:3px}
+.sc{opacity:.8;font-size:.78rem}.tg span,.tg em{font-style:normal;font-size:.7rem;background:rgba(255,255,255,.18);border-radius:8px;padding:0 6px;margin:0 1px}.tg em,.mh em{background:var(--gold);color:#2a1d00;font-weight:800;border-radius:8px;padding:0 6px;font-style:normal;font-size:.72rem}
+.mid{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center}
+.lastw .who{font-size:.85rem;opacity:.85;margin-bottom:4px}.lastw .cards{display:flex;justify-content:center;flex-wrap:wrap;gap:0}.lastw .cards .cd{margin-left:-16px}.lastw .cards .cd:first-child{margin-left:0}
+.info{font-size:1rem;opacity:.95;padding:0 8px}.lg{font-size:.78rem;opacity:.75;min-height:3.6em}
+.cd{width:var(--cw,52px);aspect-ratio:5/7;background:#fbfaf5;color:#16181d;border-radius:7px;border:1px solid #222;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;padding:2px 3px;font-weight:800;line-height:1;position:relative;box-shadow:0 2px 5px rgba(0,0,0,.4);flex:none;user-select:none;cursor:pointer;transition:transform .12s}
+.cd.r{color:#d12a35}.cd b{font-size:calc(var(--cw,52px)*.34)}.cd i{font-style:normal;font-size:calc(var(--cw,52px)*.34)}
+.cd.big{--cw:50px;cursor:default}
+.hand{display:flex;justify-content:center;padding-top:16px}.hand .cd{margin-left:calc(var(--cw)*-.4)}.hand .cd:first-child{margin-left:0}.hand .cd.sel{transform:translateY(-15px);box-shadow:0 0 0 2px var(--gold),0 6px 10px rgba(0,0,0,.5)}
+.me{flex:none}.mh{display:inline-block;border:2px solid transparent;border-radius:12px;padding:1px 10px;background:rgba(0,0,0,.28);margin-bottom:2px}
+.nt{min-height:1.4em;text-align:center;color:#ffd666;font-size:.85rem;font-weight:600}
+.bt{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:2px}
+.bt .btn{min-height:40px;padding:7px 14px}
+.me{text-align:center}
+.ovl{position:fixed;inset:0;background:rgba(0,0,0,.6);display:grid;place-items:center;padding:12px;z-index:50}
+.ovc{width:min(560px,100%);max-height:90dvh;overflow:auto;background:var(--panel);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.ovc h2{margin:0}.ovc table{border-collapse:collapse;width:100%}.ovc td{padding:4px 6px;border-bottom:1px solid var(--line);font-size:.9rem}.ovc td.r{text-align:right;font-variant-numeric:tabular-nums}.ovc tr.w td{font-weight:800;color:var(--accent)}.ovc td.cs{font-size:.75rem;color:var(--muted)}
+.mc{display:inline-block}.mc.r{color:var(--bad)}.muted{color:var(--muted)}.small{font-size:.85rem}
+.ovc label{display:flex;flex-direction:column;gap:4px;font-weight:600}.ovc input,.ovc select{padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:var(--panel2)}
+.row{display:flex;gap:8px;flex-wrap:wrap}.ovc ul{margin:0;padding-left:1.1em}.ovc>*{flex-shrink:0}
+@media(max-height:560px){.av{display:none}.opp{padding:3px 8px}.lg{display:none}.cd.big{--cw:40px}}
+</style>
+</head>
+<body>
+<div class="top"><a class="back" href="../">← Trang chủ</a><h1>Tiến lên miền Nam</h1><div class="tools"><span id="tag"></span><button class="btn" id="bMenu" type="button">☰ Menu</button></div></div>
+<div id="table"></div>
+<div class="ovl" id="ov" hidden><div class="ovc" id="ovc"></div></div>
+<div class="ovl" id="sh" hidden><div class="ovc" id="shc"></div></div>
+<script src="../net/net.js"></script>
+<script src="../net/room.js"></script>
+<script src="../net/cg.js"></script>
+<script>
+CG.start({key:'tienlen',title:'Tiến lên miền Nam',min:2,max:4,hand:13,dd:true,chop:true,bao:false,
+help:'<ul><li>Chia 13 lá mỗi người. Thứ tự lá: 3 &lt; 4 &lt; … &lt; K &lt; A &lt; 2 (heo). Chất: ♠ &lt; ♣ &lt; ♦ &lt; ♥.</li><li>Ván đầu người giữ lá nhỏ nhất (3♠) đi trước và phải đánh kèm lá đó. Các ván sau người thắng đi trước.</li><li>Bộ hợp lệ: lẻ, đôi, sám (3 lá), tứ quý, sảnh (từ 3 lá liên tiếp, không có heo), đôi thông (từ 3 đôi liên tiếp, không có heo).</li><li>Đánh cùng loại, cùng số lá và lớn hơn. Bỏ lượt là hết quyền trong vòng đó; khi mọi người bỏ, người đánh cuối dẫn tiếp.</li><li>Chặt heo: tứ quý hoặc 3 đôi thông chặt 1 heo; tứ quý hoặc 4 đôi thông chặt đôi heo; 4 đôi thông chặt cả tứ quý và 3 đôi thông. Chặt heo được tiền ngay: heo đen 2 điểm, heo đỏ 4 điểm.</li><li>Ai hết bài trước thắng. Người thua trả số lá còn lại, mỗi heo còn thối thêm 2 điểm, cóng (chưa đánh lá nào) nhân đôi.</li></ul>'});
+</script>
+</body>
+</html>

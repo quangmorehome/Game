@@ -134,3 +134,5 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 - Cặp có người báo mậu binh vẫn cộng/trừ tiền xì như bình thường (trước đây bị bỏ qua); bảng kết quả luôn hiện dòng xì.
 
 - v42: Mạng online ổn định hơn — khách vào cả Nostr và MQTT cùng lúc (không chờ 7s), tăng số relay (Nostr 8, MQTT 4), thêm TURN dự phòng (openrelay), chống nhận trùng tin khi hai kênh cùng hoạt động, báo trạng thái khi chưa nối được.
+
+- v43: Thêm Tiến lên miền Nam (2–4 người, đôi thông, chặt heo) và Sâm lốc (2–5 người, báo sâm/chặn sâm), có máy và online qua link. Lõi chung ở net/cg.js.
