@@ -200,3 +200,8 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 - Cái dằn tối thiểu 15 điểm, con 16 điểm; tối đa 7 lá.
 - Hệ số: xì jack ×2, tam hoa ×3, xì bàn ×3, ngũ linh ×4, lục linh ×6, thất linh ×10, tam hoa xì ×15.
 - Soát lại chính tả menu và luật chơi.
+
+### v64 – Line 98: bóng 3D, di chuyển mượt
+- Bóng có highlight, viền sáng, đổ bóng dưới ô; nảy khi chọn (bóng co giãn theo).
+- Di chuyển bằng requestAnimationFrame, tăng/giảm tốc, nhún nhẹ; bóng mới nở có độ nảy; bóng "sắp tới" nhấp nhô.
+- Ăn bóng có hiệu ứng nổ tia sáng.
