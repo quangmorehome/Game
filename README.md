@@ -159,3 +159,6 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 
 ## v52 – Binh: kết quả của bạn dưới chân bàn + chi tiết từng đối thủ
 - Ô "+N chi · tên gọi" của bạn nay nằm dưới bài như các máy; kèm dòng ăn/thua từng đối thủ (vd Máy 1 +8 chi · bắt sập ×2). Bảng Chi tiết cũng có dòng này cho từng người.
+
+## v53 – Binh: bỏ công thức nhân sập khỏi phần diễn giải
+- Thông báo/nhãn/hướng dẫn không còn chữ ×2 ×3 ×4; thông báo bắt sập ghi thẳng số chi mỗi nhà thua (vd "Máy 1 thua 9 chi"); hướng dẫn viết lại ví dụ cho dễ hiểu.
