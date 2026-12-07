@@ -179,3 +179,6 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 ## v58 – Tycoon chủ phòng tải lại, giao diện sáng/tối + cỡ chữ
 - Tycoon: chủ phòng tải lại trang → thanh "Ván online đang dở · Tiếp tục"; khách tự nối lại và nhận lại ghế theo tên.
 - net/ui.js + nút 🎨 ở trang chủ: Tự động/Sáng/Tối và cỡ chữ Nhỏ/Vừa/Lớn, áp dụng cho các trang nạp ui.js.
+
+## v59 – Xì dách 2–20 người, ngồi quanh bàn
+- Chơi 2–20 người (cả bạn), chỗ ngồi xếp quanh bàn tròn, nhà cái ở giữa; đông người tự dùng 2–3 bộ bài; chạm vào chỗ ngồi để xem bài (sau khi lộ). Máy chơi nhanh hơn khi đông người.
