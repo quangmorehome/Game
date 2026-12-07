@@ -167,3 +167,8 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 
 ## v55 – Binh: số chi từng chi là chi thô, bắt sập tính thêm sau
 - Bàn/Chi tiết hiện đúng số chi ăn/thua từng chi (chưa nhân sập); phần bắt sập hiện riêng, rồi mới cộng xì ra tổng.
+
+## v56 – Binh bảng đối đầu chi tiết + lịch sử ván; Khó (Tiến lên/Sâm) đếm bài; hiệu ứng thắng lớn
+- Binh: bảng ăn/thua từng chi với từng đối thủ, bắt sập, xì, tổng; các ván gần đây.
+- sfx.js: âm sập, jackpot, tick + mưa confetti (tôn trọng giảm chuyển động). Binh (lật từng chi, bắt sập, thắng ≥20 chi), Tá lả (thắng lớn), Poker (all-in, thắng lớn).
+- cg.js: máy cấp Khó đếm bài đã ra và chặn bằng lá lớn nhất khi đối thủ sắp hết bài.

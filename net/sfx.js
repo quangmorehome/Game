@@ -24,9 +24,22 @@
     lose: function () { [392, 330, 262].forEach(function (f, i) { tone(f, 0.22, 'sine', 0.12, i * 0.16); }); buzz(60); },
     click: function () { tone(520, 0.04, 'triangle', 0.08); },
     pop: function () { tone(400, 0.06, 'sine', 0.1, 0, 800); },
+    sap: function () { tone(180, 0.18, 'sawtooth', 0.14, 0, 70); tone(240, 0.2, 'square', 0.08, 0.1, 90); tone(120, 0.3, 'sawtooth', 0.12, 0.22, 50); buzz([40, 30, 80]); },
+    jackpot: function () { [523, 659, 784, 1047, 1319, 1568].forEach(function (f, i) { tone(f, 0.16, 'triangle', 0.14, i * 0.09); tone(f * 2, 0.1, 'sine', 0.05, i * 0.09 + 0.04); }); buzz([40, 40, 40, 40, 90]); },
+    tick: function () { tone(900, 0.03, 'square', 0.05); },
     boom: function () { tone(120, 0.3, 'sawtooth', 0.14, 0, 40); buzz(80); }
   };
   function play(k) { if (!on || !K[k]) return; K[k](); }
+  /* mưa confetti/emoji khi thắng lớn; tôn trọng 'giảm chuyển động' */
+  function confetti(set) {
+    try {
+      if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      if (!document.getElementById('cfSty')) { var st = document.createElement('style'); st.id = 'cfSty'; st.textContent = '@keyframes cffall{to{transform:translateY(105vh) rotate(540deg);opacity:.9}}#cfBox{position:fixed;inset:0;pointer-events:none;z-index:900;overflow:hidden}#cfBox span{position:absolute;top:-6vh;animation:cffall linear forwards;will-change:transform}'; document.head.appendChild(st); }
+      var box = document.createElement('div'); box.id = 'cfBox'; var E = set || ['🎉', '✨', '🪙', '⭐', '🎊'], i;
+      for (i = 0; i < 28; i++) { var s = document.createElement('span'); s.textContent = E[i % E.length]; s.style.left = (Math.random() * 100) + 'vw'; s.style.fontSize = (16 + Math.random() * 18) + 'px'; s.style.animationDuration = (1.6 + Math.random() * 1.4) + 's'; s.style.animationDelay = (Math.random() * .5) + 's'; box.appendChild(s); }
+      document.body.appendChild(box); setTimeout(function () { if (box.parentNode) box.remove(); }, 3600);
+    } catch (e) { }
+  }
   function mount() {
     if (document.getElementById('sfxBtn')) return;
     var st = document.createElement('style'); st.textContent = '#sfxBtn{position:fixed;left:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:800;width:34px;height:34px;border-radius:50%;border:0;background:rgba(20,24,36,.55);color:#fff;font-size:1rem;cursor:pointer;opacity:.7;padding:0}#sfxBtn:active{opacity:1}';
@@ -36,5 +49,5 @@
     b.onclick = function () { on = !on; try { localStorage.setItem('sfx.on', on ? '1' : '0'); } catch (e) { } paint(); if (on) play('click'); };
     paint(); document.body.appendChild(b);
   }
-  g.SFX = { play: play, mount: mount, buzz: buzz, get on() { return on; } };
+  g.SFX = { play: play, confetti: confetti, mount: mount, buzz: buzz, get on() { return on; } };
 })(window);

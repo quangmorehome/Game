@@ -232,6 +232,7 @@ table.t th, table.t td { padding: 5px 7px; text-align: right; border-bottom: 1px
 .pr .pn { min-width: 0; display: flex; flex-direction: column; line-height: 1.15; font-size: .78rem; font-weight: 700; }
 .pr .pn b { font-variant-numeric: tabular-nums; }
 .pr.cin .cd { animation: cpop .4s cubic-bezier(.3, 1.5, .5, 1) backwards; }
+.vt { width: 100%; border-collapse: collapse; font-size: .76rem; text-align: center; margin: 4px 0; } .vt th { color: var(--muted); font-weight: 600; padding: 2px 3px; } .vt td { padding: 3px; border-top: 1px solid rgba(255,255,255,.1); } .vt td:first-child { text-align: left; font-weight: 700; } .hs { display: flex; flex-wrap: wrap; gap: 4px 6px; } .hs span { font-size: .74rem; font-weight: 700; padding: 1px 8px; border-radius: 999px; background: rgba(255,255,255,.12); } .hs .good { background: #7dffb2; color: #05381c; } .hs .bad { background: #ff8a7f; color: #4a0600; }
 .pbt { font-size: .78rem; color: var(--muted); display: flex; justify-content: space-between; gap: 8px; }
 .ovf { display: flex; flex-direction: column; gap: 8px; }
 .cd.mini.f { }
@@ -792,8 +793,9 @@ nav button, .btn.sm, .wal { white-space: nowrap; }
     var coins = chi.map(function (c) { return c * s.bet; });
     s.pl.forEach(function (p, q) { p.coin += coins[q]; });
     var order = chi.map(function (_, q) { return q; }).sort(function (a, b) { return chi[b] - chi[a]; });
-    s.res = { chi: chi, coins: coins, chiNet: chiNet, tags: tags, names: info.map(function (x) { return x.names; }), vals: info.map(function (x) { return x.v; }), lung: info.map(function (x) { return x.lung; }), sp: info.map(function (x) { return x.sp; }), lang: lang, order: order, d: d, ace: ac, aceNet: aceNet, ham: hamD, mus: mus, pc: pcm, rw: rwm };
+    s.res = { chi: chi, coins: coins, chiNet: chiNet, tags: tags, names: info.map(function (x) { return x.names; }), vals: info.map(function (x) { return x.v; }), lung: info.map(function (x) { return x.lung; }), sp: info.map(function (x) { return x.sp; }), lang: lang, order: order, d: d, ace: ac, aceNet: aceNet, ham: hamD, mus: mus, pc: pcm, rw: rwm, pl: plain };
     s.phase = 'roundover';
+    s.hist = (s.hist || []).concat([{ r: s.round, chi: chi[0], coin: coins[0], tag: tags[0].join(' · ') }]).slice(-12);
     s.log.unshift('Kết quả ván ' + s.round + ': ' + s.pl.map(function (p, q) { return p.n + ' ' + (chi[q] > 0 ? '+' : '') + chi[q]; }).join(', ') + ' chi.');
     return s.res;
   }
@@ -1045,11 +1047,11 @@ nav button, .btn.sm, .wal { white-space: nowrap; }
     if (skip) { rv = { step: 3, sp: spR }; render(); return; }
     rv = { step: 0, sp: spR }; render();
     var gap = reduce ? 150 : 1350;
-    if (spR) { after(gap + 500, function () { rv.step = 3; revealDone(); }); }
+    if (spR) { after(gap + 500, function () { rv.step = 3; endFx(); revealDone(); }); }
     else {
-      after(gap, function () { rv.step = 1; render(); }); after(gap * 2, function () { rv.step = 2; render(); });
+      after(gap, function () { rv.step = 1; SFX.play('flip'); render(); }); after(gap * 2, function () { rv.step = 2; SFX.play('flip'); render(); });
       var t = gap * 3, ng = reduce ? 250 : 2100; revNotes().forEach(function (o) { after(t, function () { showNote(o); }); t += ng; });
-      after(t, function () { var o = $('felt').querySelector('.rvnote'); if (o) o.remove(); o = $('felt').querySelector('.rvarrows'); if (o) o.remove(); rv.step = 3; revealDone(); });
+      after(t, function () { var o = $('felt').querySelector('.rvnote'); if (o) o.remove(); o = $('felt').querySelector('.rvarrows'); if (o) o.remove(); rv.step = 3; endFx(); revealDone(); });
     }
   }
   /* thông báo sập / sập liên đới / xì sau khi so đủ ba chi */
@@ -1064,7 +1066,12 @@ nav button, .btn.sm, .wal { white-space: nowrap; }
     if (S.xi && R.aceNet && R.aceNet.some(function (x) { return x; })) out.push({ k: 'xi', t: 'TÍNH XÌ', s: S.pl.map(function (p, i) { return nmOf(i) + ' ' + R.ace[i] + ' xì (' + (R.ace[i] === 0 ? '−4' : R.ace[i] === 1 ? '0' : '+' + 4 * (R.ace[i] - 1)) + ')'; }).join(' · '), x: S.pl.map(function (p, i) { return R.aceNet[i] ? nmOf(i) + ' ' + (R.aceNet[i] > 0 ? '+' : '') + R.aceNet[i] + ' chi' : ''; }).filter(Boolean).join(' · ') });
     return out;
   }
+  function endFx() {
+    if (!S || !S.res) return; var d0 = S.res.chi[0];
+    if (d0 >= 20) { SFX.play('jackpot'); SFX.confetti(); } else SFX.play(d0 > 0 ? 'win' : d0 < 0 ? 'lose' : 'flip');
+  }
   function showNote(o) {
+    if (o && o.k === 'sap') SFX.play('sap'); else if (o && o.k === 'xi') SFX.play('chip');
     var f = $('felt'), old = f.querySelector('.rvnote'); if (old) old.remove(); var d = document.createElement('div'); d.className = 'rvnote ' + o.k;
     d.innerHTML = '<small>' + o.t + '</small><b>' + o.s + '</b><em>' + o.x + '</em>'; f.appendChild(d);
     var oa = f.querySelector('.rvarrows'); if (oa) oa.remove(); if (o.ar) drawArrows(o.ar);
@@ -1256,7 +1263,7 @@ nav button, .btn.sm, .wal { white-space: nowrap; }
     if (!S) { pvB.ph = ''; return; }
     var key = S.phase + ':' + (S.round || S.rn || S.g || 0);
     if (S.phase === 'arrange' && pvB.ph !== 'arrange') SFX.play('deal');
-    else if (S.phase === 'roundover' && pvB.ph !== 'roundover') { var c = wallet.coin, p = pvB.coin == null ? c : pvB.coin; SFX.play(c > p ? 'win' : c < p ? 'lose' : 'flip'); }
+    else if (S.phase === 'roundover' && pvB.ph !== 'roundover') SFX.play('deal');
     if (S.phase !== 'roundover') pvB.coin = wallet.coin;
     pvB.ph = S.phase;
   }
@@ -1285,6 +1292,21 @@ nav button, .btn.sm, .wal { white-space: nowrap; }
 
   /* ===== chi tiết ván + xu ===== */
   function maxBetIdx() { if (ON) return BETS.indexOf(S.bet); var k = -1; BETS.forEach(function (b, i) { if (me().coin >= b * 40) k = i; }); return k; }
+  function sg(v) { return v > 0 ? '<b class="good">+' + v + '</b>' : v < 0 ? '<b class="bad">−' + (-v) + '</b>' : '<span class="muted">0</span>'; }
+  /* bảng đối đầu của bạn: từng chi với từng đối thủ, bắt sập, xì, tổng */
+  function vsTable() {
+    var R = S.res; if (!R || !R.pl || R.sp.some(Boolean)) return '';
+    var rows = S.pl.map(function (q, j) {
+      if (!j) return ''; var pl = R.pl[0][j], raw = R.rw[0][j], sap = R.pc[0][j] - raw, xi = R.d[0][j] - R.pc[0][j];
+      return '<tr><td>' + q.n + '</td><td>' + sg(pl[0]) + '</td><td>' + sg(pl[1]) + '</td><td>' + sg(pl[2]) + '</td><td>' + sg(sap) + '</td>' + (S.xi ? '<td>' + sg(xi) + '</td>' : '') + '<td>' + sg(R.d[0][j]) + '</td></tr>';
+    }).join('');
+    return '<div class="pb vstb"><div class="pbh"><div class="nn">Bảng đối đầu của bạn (chi)</div></div><table class="vt"><tr><th></th><th>Chi đầu</th><th>Chi giữa</th><th>Chi cuối</th><th>Bắt sập</th>' + (S.xi ? '<th>Xì</th>' : '') + '<th>Tổng</th></tr>' + rows + '</table><div class="pbt"><span>Chi ăn/thua tính theo từng chi, bắt sập cộng thêm sau, xì ghi riêng.</span></div></div>';
+  }
+  function histBox() {
+    var H = S.hist || []; if (ON || H.length < 2) return '';
+    var tot = 0; H.forEach(function (x) { tot += x.chi; });
+    return '<div class="pb vstb"><div class="pbh"><div class="nn">Các ván gần đây (tổng ' + (tot > 0 ? '+' : tot < 0 ? '−' : '') + Math.abs(tot) + ' chi)</div></div><div class="hs">' + H.slice().reverse().map(function (x) { return '<span class="' + (x.chi > 0 ? 'good' : x.chi < 0 ? 'bad' : '') + '">Ván ' + x.r + ': ' + (x.chi > 0 ? '+' : x.chi < 0 ? '−' : '') + Math.abs(x.chi) + '</span>'; }).join('') + '</div></div>';
+  }
   function overlay() {
     var ov = $('ov'); if (!S || S.phase !== 'roundover' || !detOn || !rv || rv.step < 3) { ov.hidden = true; return; }
     var R = S.res, d0 = R.chi[0], spR = R.sp.some(Boolean), h = '<div class="ovc"><div class="ovt"><span class="big">' + (d0 > 0 ? '🏆' : d0 < 0 ? '😵' : '🤝') + '</span><span>' + (d0 > 0 ? 'Bạn thắng ' + d0 + ' chi!' : d0 < 0 ? 'Bạn thua ' + (-d0) + ' chi' : 'Hòa vốn') + '<span class="sub">' + (d0 === 0 ? 'Không thắng thua đồng nào' : (d0 > 0 ? '+' : '−') + fmt(Math.abs(R.coins[0])) + 'đ · ' + (R.tags[0].join(' · ') || 'cược ' + fmt(S.bet) + 'đ/chi')) + '</span></span><button class="btn sm" id="ovX" type="button" style="margin-left:auto" aria-label="Đóng chi tiết">Đóng ✕</button></div><div class="pbs">';
@@ -1299,7 +1321,7 @@ nav button, .btn.sm, .wal { white-space: nowrap; }
       var an = R.aceNet ? R.aceNet[i] : 0, ex = R.chi[i] - sum - an; if (S.xi) h2 += '<div class="pbt"><span>Xì: ' + R.ace[i] + ' con (' + (R.ace[i] === 0 ? 'thiếu xì −4' : R.ace[i] === 1 ? '1 xì: hòa vốn' : '+4 mỗi con từ con thứ 2') + ')</span><b class="' + (an > 0 ? 'good' : an < 0 ? 'bad' : '') + '">' + (an > 0 ? '+' : '') + an + ' chi</b></div>'; if (!spR && ex) h2 += '<div class="pbt"><span>Bắt sập (tính thêm sau khi cộng các chi)</span><b class="' + (ex > 0 ? 'good' : 'bad') + '">' + (ex > 0 ? '+' : '') + ex + ' chi</b></div>';
       h += h2 + '<div class="pbt"><span>Ví sau ván</span><b>' + fmt(p.coin) + '</b></div></div>';
     });
-    h += '</div><div class="ovf">';
+    h += vsTable() + histBox() + '</div><div class="ovf">';
     var mi = maxBetIdx(), bi = BETS.indexOf(S.bet); if (bi < 0) bi = 1;
     if (mi < 0) h += '<div class="note">Ví của bạn không đủ để chơi tiếp. Nhận hỗ trợ nhé.</div><div class="betrow"><button class="btn gold" id="ovRefill" type="button">Nhận ' + fmt(START) + 'đ hỗ trợ</button></div>';
     else { if (bi > mi) { S.bet = BETS[mi]; bi = mi; } h += '<div class="betrow"><span class="muted small">Mức cược ván sau</span><button class="btn sm" id="betD" type="button"' + (bi <= 0 ? ' disabled' : '') + ' aria-label="Giảm mức cược">−</button><span class="v coin"><i></i>' + fmt(S.bet) + '</span><button class="btn sm" id="betU" type="button"' + (bi >= mi ? ' disabled' : '') + ' aria-label="Tăng mức cược">+</button></div>'; }

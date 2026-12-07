@@ -815,7 +815,7 @@ table.t th, table.t td { padding: 5px 7px; text-align: right; border-bottom: 1px
   var sv = { ph: '', hn: -1, my: false, coin: null };
   function sfxT(a) {
     var hn = S.pl.reduce(function (t, p) { return t + p.hand.length; }, 0), my = a === 0 && !isOver(), cn = S.pl[0].coin, ov = isOver(), pc = sv.coin == null ? cn : sv.coin;
-    if (ov && sv.ph !== 'over') SFX.play(cn > pc ? 'win' : cn < pc ? 'lose' : 'flip');
+    if (ov && sv.ph !== 'over') { if (cn - pc >= (S.bet || 100) * 10) { SFX.play('jackpot'); SFX.confetti(); } else SFX.play(cn > pc ? 'win' : cn < pc ? 'lose' : 'flip'); }
     else if (!ov && sv.ph === 'over') SFX.play('deal');
     else if (!ov && sv.hn >= 0 && hn !== sv.hn) SFX.play(hn > sv.hn ? 'deal' : 'play');
     if (my && !sv.my) SFX.play('turn');
