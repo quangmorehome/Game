@@ -164,3 +164,6 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 - Thông báo/nhãn/hướng dẫn không còn chữ ×2 ×3 ×4; thông báo bắt sập ghi thẳng số chi mỗi nhà thua (vd "Máy 1 thua 9 chi"); hướng dẫn viết lại ví dụ cho dễ hiểu.
 
 ## v54 – Binh: dòng ăn/thua từng đối thủ chỉ tính chi, xì ghi riêng
+
+## v55 – Binh: số chi từng chi là chi thô, bắt sập tính thêm sau
+- Bàn/Chi tiết hiện đúng số chi ăn/thua từng chi (chưa nhân sập); phần bắt sập hiện riêng, rồi mới cộng xì ra tổng.

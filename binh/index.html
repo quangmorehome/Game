@@ -762,16 +762,16 @@ nav button, .btn.sm, .wal { white-space: nowrap; }
       if (wins === 3) setPair(i, j, ch, 2, true, true); else if (loses === 3) setPair(j, i, ch.map(function (x) { return -x; }), 2, true, true); else setPair(i, j, ch, 1, false, false);
     }
     /* mỗi chi thua = 1 chi; bắt sập N nhà thì nhân (N+1): 1 nhà 3×2=6 chi, 2 nhà 3×3=9 chi/nhà, 3 nhà 3×4=12 chi/nhà. Xì (tuỳ chọn s.xi): mỗi nhà 1 xì là hòa vốn, 0 xì −4, mỗi con từ thứ 2 +4: tiền xì từng cặp = 4×(chênh số xì)/số người (4 người: mỗi con chênh = 1 chi) */
-    var pcm = [], mus = [], ac = s.pl.map(function (p) { return p.hand.filter(function (c) { return c % 13 === 0; }).length; }), aceNet = ac.map(function () { return 0; });
+    var rwm = [], pcm = [], mus = [], ac = s.pl.map(function (p) { return p.hand.filter(function (c) { return c % 13 === 0; }).length; }), aceNet = ac.map(function () { return 0; });
     {
       var nsw = [], q; mus = [];
-      for (i = 0; i < n; i++) { mus.push([]); pcm.push([]); for (j = 0; j < n; j++) { mus[i].push(1); pcm[i].push(0); } }
+      for (i = 0; i < n; i++) { mus.push([]); pcm.push([]); rwm.push([]); for (j = 0; j < n; j++) { mus[i].push(1); pcm[i].push(0); rwm[i].push(0); } }
       for (i = 0; i < n; i++) { var c0 = 0; for (j = 0; j < n; j++) if (hamD[i][j]) c0++; nsw.push(c0); }
       for (i = 0; i < n; i++) for (j = i + 1; j < n; j++) {
         var A2 = info[i], B2 = info[j];   /* mậu binh vẫn tính xì bình thường */
         var base = plain[i][j][0] + plain[i][j][1] + plain[i][j][2], aD = s.xi ? (ac[i] >= ac[j] ? 1 : -1) * Math.round(4 * Math.abs(ac[i] - ac[j]) / n) : 0, sw = hamD[i][j] ? i : hamD[j][i] ? j : -1, tot, mu = 1;
         if (sw >= 0) mu = nsw[sw] + 1;
-        mus[i][j] = mus[j][i] = mu; pcm[i][j] = base * mu; pcm[j][i] = -base * mu;
+        mus[i][j] = mus[j][i] = mu; pcm[i][j] = base * mu; pcm[j][i] = -base * mu; rwm[i][j] = base; rwm[j][i] = -base;
         tot = base * mu + aD;   /* sập nhân vào tiền chi; xì cộng riêng, không nhân */
         d[i][j] = tot; d[j][i] = -tot; aceNet[i] += aD; aceNet[j] -= aD;
       }
@@ -782,7 +782,7 @@ nav button, .btn.sm, .wal { white-space: nowrap; }
     var chi = [], chiNet = [], tags = [];
     for (i = 0; i < n; i++) {
       var tot = 0, cn = [0, 0, 0], tg = [];
-      for (j = 0; j < n; j++) if (j !== i) { tot += d[i][j]; for (k = 0; k < 3; k++) cn[k] += plain[i][j][k] * mus[i][j]; }
+      for (j = 0; j < n; j++) if (j !== i) { tot += d[i][j]; for (k = 0; k < 3; k++) cn[k] += plain[i][j][k]; }
       chi.push(tot); chiNet.push(cn);
       if (info[i].sp) tg.push('Mậu binh: ' + info[i].sp.n); if (info[i].lung) tg.push('Binh lủng'); else if (!info[i].sp) { var sl = slang(p0(i)); if (sl) tg.push(sl); }
       if (s.xi && aceNet[i]) tg.push('Xì ' + (aceNet[i] > 0 ? '+' : '') + aceNet[i]);
@@ -792,7 +792,7 @@ nav button, .btn.sm, .wal { white-space: nowrap; }
     var coins = chi.map(function (c) { return c * s.bet; });
     s.pl.forEach(function (p, q) { p.coin += coins[q]; });
     var order = chi.map(function (_, q) { return q; }).sort(function (a, b) { return chi[b] - chi[a]; });
-    s.res = { chi: chi, coins: coins, chiNet: chiNet, tags: tags, names: info.map(function (x) { return x.names; }), vals: info.map(function (x) { return x.v; }), lung: info.map(function (x) { return x.lung; }), sp: info.map(function (x) { return x.sp; }), lang: lang, order: order, d: d, ace: ac, aceNet: aceNet, ham: hamD, mus: mus, pc: pcm };
+    s.res = { chi: chi, coins: coins, chiNet: chiNet, tags: tags, names: info.map(function (x) { return x.names; }), vals: info.map(function (x) { return x.v; }), lung: info.map(function (x) { return x.lung; }), sp: info.map(function (x) { return x.sp; }), lang: lang, order: order, d: d, ace: ac, aceNet: aceNet, ham: hamD, mus: mus, pc: pcm, rw: rwm };
     s.phase = 'roundover';
     s.log.unshift('Kết quả ván ' + s.round + ': ' + s.pl.map(function (p, q) { return p.n + ' ' + (chi[q] > 0 ? '+' : '') + chi[q]; }).join(', ') + ' chi.');
     return s.res;
@@ -1146,8 +1146,8 @@ nav button, .btn.sm, .wal { white-space: nowrap; }
   function vsList(i) {
     var R = S.res, o = [];
     S.pl.forEach(function (q, j) {
-      if (j === i) return; var t = R.pc ? R.pc[i][j] : R.d[i][j], f = '';
-      if (R.ham[i][j]) f = 'bắt sập'; else if (R.ham[j][i]) f = 'bị bắt sập';
+      if (j === i) return; var t = R.rw ? R.rw[i][j] : R.d[i][j], f = '';
+      if (R.ham[i][j] || R.ham[j][i]) f = (R.ham[i][j] ? 'bắt sập' : 'bị bắt sập') + ' → ' + (R.pc[i][j] > 0 ? '+' : '−') + Math.abs(R.pc[i][j]) + ' chi'; 
       o.push({ n: q.n, t: t, f: f });
     });
     return o;
@@ -1296,7 +1296,7 @@ nav button, .btn.sm, .wal { white-space: nowrap; }
         h2 += '<div class="pr"><div class="pc">' + miniRow(cs) + '</div><div class="pn"><span class="muted">' + CL[ci] + '</span><span>' + R.names[i][ci] + bn + '</span>' + (spR ? '' : '<b class="' + (net > 0 ? 'good' : net < 0 ? 'bad' : 'muted') + '">' + (net > 0 ? '+' : '') + net + ' chi</b>') + '</div></div>';
       });
       h2 += '<div class="pbt vsr">' + vsHTML(i) + '</div>';
-      var an = R.aceNet ? R.aceNet[i] : 0, ex = R.chi[i] - sum - an; if (S.xi) h2 += '<div class="pbt"><span>Xì: ' + R.ace[i] + ' con (' + (R.ace[i] === 0 ? 'thiếu xì −4' : R.ace[i] === 1 ? '1 xì: hòa vốn' : '+4 mỗi con từ con thứ 2') + ')</span><b class="' + (an > 0 ? 'good' : an < 0 ? 'bad' : '') + '">' + (an > 0 ? '+' : '') + an + ' chi</b></div>'; if (!spR && ex) h2 += '<div class="pbt"><span>Thưởng/phạt sập hầm, sập làng</span><b class="' + (ex > 0 ? 'good' : 'bad') + '">' + (ex > 0 ? '+' : '') + ex + ' chi</b></div>';
+      var an = R.aceNet ? R.aceNet[i] : 0, ex = R.chi[i] - sum - an; if (S.xi) h2 += '<div class="pbt"><span>Xì: ' + R.ace[i] + ' con (' + (R.ace[i] === 0 ? 'thiếu xì −4' : R.ace[i] === 1 ? '1 xì: hòa vốn' : '+4 mỗi con từ con thứ 2') + ')</span><b class="' + (an > 0 ? 'good' : an < 0 ? 'bad' : '') + '">' + (an > 0 ? '+' : '') + an + ' chi</b></div>'; if (!spR && ex) h2 += '<div class="pbt"><span>Bắt sập (tính thêm sau khi cộng các chi)</span><b class="' + (ex > 0 ? 'good' : 'bad') + '">' + (ex > 0 ? '+' : '') + ex + ' chi</b></div>';
       h += h2 + '<div class="pbt"><span>Ví sau ván</span><b>' + fmt(p.coin) + '</b></div></div>';
     });
     h += '</div><div class="ovf">';
