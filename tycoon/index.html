@@ -9,6 +9,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Cờ tỷ phú">
 <title>Cờ tỷ phú</title>
+<script src="../net/ui.js"></script>
 <link rel="apple-touch-icon" href="../icons/icon-180.png">
 <link rel="icon" href="../icons/icon-192.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
@@ -804,6 +805,7 @@ body.app .actbar.cdempty { display: none !important; }
     }, botDelay());
   }
   function onOver() {
+    try { if (ol && ol.role === 'host') localStorage.removeItem('ct.host'); } catch (e) { }
     var b = $('banner'), w = S.winner, name = S.pl[w].n;
     if (!S.counted) { S.counted = true; if (mode === 'play') { var st = lsGet('ct.stats', {}), k = 'L' + opts.lv; st[k] = st[k] || { w: 0, l: 0 }; if (w === 0) st[k].w++; else st[k].l++; lsSet('ct.stats', st); } save(); }
     b.innerHTML = '<b>' + (mode === 'play' || mode === 'online' ? (w === (mode === 'online' ? myI : 0) ? 'Bạn thắng!' : name + ' thắng') : name + ' thắng!') + '</b><div class="small" style="margin:4px 0 10px;opacity:.85">Tài sản ròng: ' + fmt(T.netWorth(S, w)) + '</div>' + (isGuest() ? '<div class="small">Chờ chủ phòng mở ván mới…</div>' : '<button class="btn primary sm" id="bnNew">Ván mới</button>');
@@ -1492,6 +1494,7 @@ var Art = (function () {
   }
   function olLeave(silent) {
     if (!ol) return; try { if (ol.role === 'guest') olSend({ t: 'bye' }); else olBcast({ t: 'closed' }); } catch (e) { }
+    if (!silent && ol.role === 'host') try { localStorage.removeItem('ct.host'); } catch (e) { }
     clearInterval(ol.hello); clearTimeout(ol.reco); try { ol.net.close(); } catch (e) { } ol = null; olPending = null; try { sessionStorage.removeItem('ct.ol'); } catch (e) { }
     if (!silent) setMode('online');
   }
@@ -1580,6 +1583,28 @@ var Art = (function () {
     ol.seatPid = hs.map(function (h) { return h.pid; }); ol.started = true; myI = 0; mode = 'online';
     olShow(false); olLobbyPush(); olPush(false, true); render(); next();
   }
+  /* chủ phòng tải lại trang vẫn chơi tiếp: lưu ván, khách tự nối lại và nhận lại ghế theo tên */
+  function saveHostT() {
+    try {
+      if (!ol || ol.role !== 'host' || !ol.started || !S || S.phase === 'over') return;
+      localStorage.setItem('ct.host', JSON.stringify({ room: ol.room, name: ol.name, total: ol.total, lv: ol.lv, rule: ol.rule, s: S, ts: Date.now() }));
+    } catch (e) { }
+  }
+  function offerRestoreT() {
+    var sv = null; try { sv = JSON.parse(localStorage.getItem('ct.host') || 'null'); } catch (e) { }
+    if (!sv || !sv.room || !sv.s || !sv.s.pl || Date.now() - (sv.ts || 0) > 8 * 3600 * 1000 || ol) return;
+    if (!document.getElementById('rmrCss')) { var st = document.createElement('style'); st.id = 'rmrCss'; st.textContent = '.rmrsb{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:1200;background:#14243f;color:#fff;border-radius:14px;padding:8px 10px 8px 14px;display:flex;gap:8px;align-items:center;font-size:.9rem;box-shadow:0 6px 20px rgba(0,0,0,.4)}.rmrsb button{border:0;border-radius:10px;padding:7px 12px;font-weight:700;background:#2fa866;color:#fff;min-height:36px}.rmrsb button[data-n]{background:#444}'; document.head.appendChild(st); }
+    var bar = document.createElement('div'); bar.className = 'rmrsb'; bar.innerHTML = '<span>Ván online đang dở (phòng <b></b>)</span><button type="button" data-y="1">Tiếp tục</button><button type="button" data-n="1">Bỏ</button>'; bar.querySelector('b').textContent = sv.room; document.body.appendChild(bar);
+    bar.onclick = function (e) { var b = e.target.closest('button'); if (!b) return; bar.remove(); if (b.dataset.y) restoreHostT(sv); else try { localStorage.removeItem('ct.host'); } catch (x) { } };
+  }
+  function restoreHostT(sv) {
+    olOpen('host', sv.room, sv.name); ol.started = true; ol.total = sv.total || sv.s.pl.length; ol.lv = sv.lv == null ? 1 : sv.lv; ol.rule = sv.rule || 'free';
+    S = sv.s; T.setMap(S.map || 'vn'); ol.seatPid = S.pl.map(function () { return null; });
+    S.pl.forEach(function (p, k) { if (k > 0 && p.hu) { p.h = false; if (p.lv == null) p.lv = 1; var b0 = p.nm0 || p.n; p.n = b0 + ' (máy)'; } });
+    clearTimeout(tm); busy = false; rolled = false; sel = -1; resetFx(); myI = 0; mode = 'online'; shown = S.pl.map(function (p) { return p.pos; });
+    olShow(false); olLobbyPush(); olPush(false, true); render(); next();
+  }
+  setInterval(saveHostT, 2500); window.addEventListener('pagehide', saveHostT); document.addEventListener('visibilitychange', function () { if (document.hidden) saveHostT(); });
   function olRefresh() { if (!$('olBox').hidden) olRender(); }
   function olRender() {
     var h = '', b = $('olIn'), v = olView(), q = (location.search.match(/[?&]room=([A-Za-z0-9]+)/) || [])[1] || '';
@@ -1636,6 +1661,7 @@ var Art = (function () {
   var start = lsGet('ct.tab', 'play'); if (['play', 'two', 'learn', 'online'].indexOf(start) < 0) start = 'play';
   var hh = (location.hash || '').replace('#', ''); if (['play', 'two', 'learn', 'online'].indexOf(hh) >= 0) start = hh; if (/[?&]room=/.test(location.search)) start = 'online';
   setMode(start);
+  setTimeout(offerRestoreT, 600);
   try { var sv0 = JSON.parse(sessionStorage.getItem('ct.ol') || 'null'), qr = (location.search.match(/[?&]room=([A-Za-z0-9]+)/) || [])[1]; if (sv0 && sv0.role === 'guest' && qr && qr.toUpperCase() === sv0.room) olOpen('guest', sv0.room, sv0.name); } catch (e) { }
   window.__ct = { olOpen: olOpen, get ol() { return ol; }, olStart: olStart, layout3d: layout3d, setView: setView, T: T, get S() { return S; }, get busy() { return busy; }, setMode: setMode, newGame: newGame, act: act, render: render };
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) { window.addEventListener('load', function () { navigator.serviceWorker.register('../sw.js').catch(function () { }); }); }

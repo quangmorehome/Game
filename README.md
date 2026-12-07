@@ -175,3 +175,7 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 
 ## v57 – Game mới: Xì dách
 - Xì dách đấu nhà cái, 1–3 máy cùng chơi: xì bàn, xì dách, ngũ linh, quắc; ví riêng, hiệu ứng và âm thanh. Thêm thẻ vào nhóm Game bài.
+
+## v58 – Tycoon chủ phòng tải lại, giao diện sáng/tối + cỡ chữ
+- Tycoon: chủ phòng tải lại trang → thanh "Ván online đang dở · Tiếp tục"; khách tự nối lại và nhận lại ghế theo tên.
+- net/ui.js + nút 🎨 ở trang chủ: Tự động/Sáng/Tối và cỡ chữ Nhỏ/Vừa/Lớn, áp dụng cho các trang nạp ui.js.

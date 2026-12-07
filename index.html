@@ -9,6 +9,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Phòng game">
 <title>Phòng game</title>
+<script src="net/ui.js"></script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="icon" href="icons/icon-192.png">
@@ -105,7 +106,7 @@ footer { margin-top: 30px; color: var(--muted); font-size: .88rem; display: flex
     <p class="sub">Chọn một trò để học hoặc chơi. Mọi thứ chạy ngay trong trình duyệt, không cần đăng nhập, dùng được cả khi không có mạng. <span class="offline" id="off">Đang ngoại tuyến.</span></p>
   </header>
 
-  <div class="srch"><input id="q" type="search" placeholder="🔍 Tìm game (vd: cờ, bài, online, 2 người…)" autocomplete="off" aria-label="Tìm game"></div>
+  <div class="srch" style="display:flex;gap:8px;align-items:center"><input id="q" type="search" placeholder="🔍 Tìm game (vd: cờ, bài, online, 2 người…)" autocomplete="off" aria-label="Tìm game"><button type="button" id="uiBtn" aria-label="Giao diện: sáng/tối, cỡ chữ" style="flex:none;min-width:46px;min-height:46px;border-radius:14px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:1.2rem;cursor:pointer" onclick="UI.panel()">🎨</button></div>
 <div class="recent" id="recent" hidden><span>🕘 Gần đây</span><div id="recentList"></div></div>
 <nav class="chips" id="chips" aria-label="Nhóm game"><button type="button" class="chip on" data-g="all">Tất cả</button><button type="button" class="chip" data-g="bai">🃏 Game bài</button><button type="button" class="chip" data-g="co">♟ Cờ</button><button type="button" class="chip" data-g="khac">🎲 Giải trí</button></nav>
 <main>
