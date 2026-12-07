@@ -190,3 +190,6 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 
 ## v61 – Game mới: Bầu cua tôm cá
 - Đặt cược nhiều ô, lắc 3 xúc xắc có hiệu ứng, lịch sử, đặt lại ván trước, ví riêng.
+
+## v62 – Trang Kiểm tra kết nối online (diag/)
+- Đo STUN/NAT, 4 đường TURN, relay Nostr + MQTT, thử nối thật 2 thiết bị (độ trễ, trực tiếp hay qua TURN), sao chép báo cáo. Link ở trang chủ và ở màn hình phòng online.

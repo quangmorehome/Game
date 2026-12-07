@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0b0d14">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Kiểm tra kết nối online</title>
+<script>
+/* ghi lại các RTCPeerConnection do thư viện mạng tạo, để đọc loại đường truyền (trực tiếp hay qua TURN) */
+(function(){var O=window.RTCPeerConnection;if(!O)return;window.__pcs=[];function P(a,b){var p=new O(a,b);window.__pcs.push(p);return p}P.prototype=O.prototype;P.generateCertificate=O.generateCertificate;window.RTCPeerConnection=P;if(window.webkitRTCPeerConnection)window.webkitRTCPeerConnection=P})();
+</script>
+<script src="../net/ui.js"></script>
+<link rel="icon" href="../icons/icon-192.png">
+<style>
+:root{--bg:#0b0d14;--panel:#161a26;--panel2:#1d2233;--ink:#eceef4;--muted:#9aa2b6;--line:#2a3042;--accent:#2fa866;--good:#7dffb2;--bad:#ff8a7f;--warn:#f2b84b;color-scheme:dark}
+@media(prefers-color-scheme:light){:root:not([data-theme=dark]){--bg:#eef0f6;--panel:#fff;--panel2:#f3f5fb;--ink:#14161b;--muted:#596073;--line:#dfe3ee;--good:#0a7a3d;--bad:#b3261e;--warn:#946200;color-scheme:light}}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;padding:10px max(12px,env(safe-area-inset-right)) 30px max(12px,env(safe-area-inset-left));display:flex;justify-content:center}
+.wrap{width:min(640px,100%);display:flex;flex-direction:column;gap:12px}
+.top{display:flex;align-items:center;gap:10px}.back{text-decoration:none;color:var(--muted);font-weight:600;padding:6px 12px;border-radius:999px;background:var(--panel)}
+h1{font-size:1.2rem;margin:0}h2{font-size:1.02rem;margin:0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.btn{border:0;background:var(--panel2);color:var(--ink);border-radius:12px;padding:10px 14px;font:inherit;font-weight:700;min-height:44px;cursor:pointer}.btn.primary{background:var(--accent);color:#fff}.btn:disabled{opacity:.5}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.it{display:flex;gap:8px;align-items:flex-start;font-size:.92rem}.it i{font-style:normal;flex:none;width:1.4em}.it span{flex:1;overflow-wrap:anywhere}
+.ok{color:var(--good)}.no{color:var(--bad)}.wa{color:var(--warn)}.muted{color:var(--muted)}.small{font-size:.82rem}
+input{font:inherit;background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px;min-width:0;flex:1;text-transform:uppercase}
+pre{margin:0;white-space:pre-wrap;font-size:.78rem;background:var(--panel2);border-radius:10px;padding:8px;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a class="back" href="../">← Trang chủ</a><h1>Kiểm tra kết nối online</h1></div>
+  <div class="card"><div class="small muted">Mở trang này trên từng thiết bị / từng mạng (Wi‑Fi nhà, 4G, Wi‑Fi công ty…) để biết chơi online có được không. Kết quả chỉ nói về thiết bị và mạng bạn đang dùng.</div></div>
+
+  <div class="card">
+    <h2>1. Đo mạng của máy này</h2>
+    <div class="row"><button class="btn primary" id="bRun" type="button">▶ Chạy kiểm tra</button><button class="btn" id="bCopy" type="button" disabled>Sao chép báo cáo</button></div>
+    <div id="res"></div>
+    <div id="sum"></div>
+  </div>
+
+  <div class="card">
+    <h2>2. Thử nối thật giữa 2 thiết bị</h2>
+    <div class="small muted">Máy A bấm "Tạo phòng thử" rồi đọc mã cho máy B (ở mạng khác) nhập vào. Hai máy dùng đúng đường truyền như khi chơi game.</div>
+    <div class="row"><button class="btn primary" id="bMk" type="button">Tạo phòng thử</button><input id="code" maxlength="6" placeholder="Mã phòng"><button class="btn" id="bJoin" type="button">Vào</button></div>
+    <div id="pair" class="small"></div>
+  </div>
+</div>
+<script src="../net/net.js"></script>
+<script>
+(function(){'use strict';
+var $=function(id){return document.getElementById(id)},report=[];
+function line(ic,cls,t){var d=document.createElement('div');d.className='it';d.innerHTML='<i class="'+cls+'">'+ic+'</i><span></span>';d.lastChild.textContent=t;return d}
+function add(ic,cls,t){$('res').appendChild(line(ic,cls,t));report.push((ic+' '+t))}
+var TURN=['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443','turn:openrelay.metered.ca:443?transport=tcp','turns:openrelay.metered.ca:443?transport=tcp'];
+function gather(cfg,ms){
+  return new Promise(function(res){
+    var out=[],pc,done=false,t0=Date.now();
+    function fin(){if(done)return;done=true;try{pc.close()}catch(e){}res({c:out,ms:Date.now()-t0})}
+    try{pc=new RTCPeerConnection(cfg)}catch(e){return res({c:[],err:String(e)})}
+    pc.createDataChannel('x');
+    pc.onicecandidate=function(e){if(!e.candidate){fin();return}var m=/ typ (\w+)/.exec(e.candidate.candidate)||[],ad=/candidate:\S+ \d+ (\w+) \d+ (\S+) (\d+)/.exec(e.candidate.candidate)||[];out.push({t:m[1],ip:ad[2],port:ad[3]})};
+    pc.createOffer().then(function(o){return pc.setLocalDescription(o)}).catch(function(){fin()});
+    setTimeout(fin,ms);
+  });
+}
+function ws(url,ms){return new Promise(function(res){var t0=Date.now(),w,d=false;function f(ok){if(d)return;d=true;try{w.close()}catch(e){}res({ok:ok,ms:Date.now()-t0})}try{w=new WebSocket(url)}catch(e){return res({ok:false,ms:0})}w.onopen=function(){f(true)};w.onerror=function(){f(false)};setTimeout(function(){f(false)},ms)})}
+async function run(){
+  $('res').innerHTML='';$('sum').innerHTML='';report.length=0;$('bRun').disabled=true;$('bCopy').disabled=true;
+  report.push('Kiểm tra '+new Date().toLocaleString('vi-VN')+' · '+navigator.userAgent);
+  var S={rtc:!!window.RTCPeerConnection,stun:0,sym:false,turn:0,turnTotal:TURN.length,nostr:0,nostrT:0,mqtt:0,mqttT:0,online:navigator.onLine};
+  add(S.online?'✓':'✗',S.online?'ok':'no','Trình duyệt báo '+(S.online?'đang có mạng':'đang ngoại tuyến'));
+  if(!S.rtc){add('✗','no','Trình duyệt không hỗ trợ WebRTC → không chơi online được trên trình duyệt này.');finish(S);return}
+  add('✓','ok','Trình duyệt hỗ trợ WebRTC');
+  /* STUN */
+  var st=await Promise.all([gather({iceServers:[{urls:'stun:stun.cloudflare.com:3478'}]},6000),gather({iceServers:[{urls:'stun:stun.l.google.com:19302'}]},6000)]),maps=[];
+  st.forEach(function(r,i){var nm=i?'Google':'Cloudflare',sr=r.c.filter(function(x){return x.t==='srflx'}),ho=r.c.filter(function(x){return x.t==='host'});
+    if(sr.length){S.stun++;maps.push(sr[0]);add('✓','ok','STUN '+nm+': thấy địa chỉ công khai '+sr[0].ip+':'+sr[0].port+' ('+r.ms+' ms)')}
+    else add('✗','no','STUN '+nm+': không nhận được địa chỉ công khai'+(ho.length?' (chỉ có địa chỉ nội bộ — mạng có thể chặn UDP)':''))});
+  if(maps.length===2&&maps[0].ip===maps[1].ip&&maps[0].port!==maps[1].port){S.sym=true;add('!','wa','Cổng công khai đổi theo từng máy chủ → NAT đối xứng (thường là 4G/Wi‑Fi công ty). Nối trực tiếp khó, cần TURN.')}
+  else if(maps.length===2)add('✓','ok','NAT thân thiện (cổng công khai ổn định) → nối trực tiếp thường được');
+  /* TURN */
+  var tr=await Promise.all(TURN.map(function(u){return gather({iceServers:[{urls:u,username:'openrelayproject',credential:'openrelayproject'}],iceTransportPolicy:'relay'},8000)}));
+  tr.forEach(function(r,i){var ok=r.c.some(function(x){return x.t==='relay'});if(ok)S.turn++;add(ok?'✓':'✗',ok?'ok':'no','TURN '+TURN[i].replace(/^turns?:/,function(m){return m}).replace('openrelay.metered.ca','openrelay')+': '+(ok?'dùng được ('+r.ms+' ms)':'không cấp được đường chuyển tiếp'))});
+  /* Signalling */
+  var NOSTR=['wss://relay.primal.net','wss://relay.snort.social','wss://relay.nostr.net','wss://relay.ditto.pub','wss://nostr.data.haus','wss://relay.nostr.com','wss://yabu.me','wss://relay.angor.io'],MQTT=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];
+  var a=await Promise.all(NOSTR.map(function(u){return ws(u,6000)})),b=await Promise.all(MQTT.map(function(u){return ws(u,6000)}));
+  S.nostrT=NOSTR.length;S.mqttT=MQTT.length;a.forEach(function(r){if(r.ok)S.nostr++});b.forEach(function(r){if(r.ok)S.mqtt++});
+  add(S.nostr?'✓':'✗',S.nostr?'ok':'no','Relay Nostr (kênh tìm phòng): '+S.nostr+'/'+S.nostrT+' kết nối được');
+  add(S.mqtt?'✓':'✗',S.mqtt?'ok':'no','Máy chủ MQTT (kênh dự phòng): '+S.mqtt+'/'+S.mqttT+' kết nối được');
+  finish(S);
+}
+function finish(S){
+  var sig=S.nostr>0||S.mqtt>0,direct=S.stun>0&&!S.sym,relay=S.turn>0,msg,cls;
+  if(!S.rtc||!sig){cls='no';msg='Chưa chơi online được trên mạng/máy này: '+(!S.rtc?'thiếu WebRTC.':'không nối được kênh tìm phòng (relay/MQTT bị chặn). Thử đổi Wi‑Fi/4G, tắt VPN hoặc chặn quảng cáo/DNS riêng.')}
+  else if(direct&&relay){cls='ok';msg='Tốt: chơi online được, ưu tiên nối trực tiếp, có TURN dự phòng.'}
+  else if(direct){cls='wa';msg='Chơi được nếu hai máy đều thân thiện NAT; nếu một bên NAT đối xứng mà TURN không dùng được thì có thể không nối được.'}
+  else if(relay){cls='wa';msg='Chơi được nhờ TURN chuyển tiếp (độ trễ cao hơn). Nối trực tiếp khó trên mạng này.'}
+  else{cls='no';msg='Có thể không nối được với người ở mạng khác: STUN/TURN đều không dùng được. Thử Wi‑Fi hoặc 4G khác.'}
+  $('sum').innerHTML='';$('sum').appendChild(line(cls==='ok'?'✅':cls==='wa'?'⚠️':'❌',cls,msg));report.push('KẾT LUẬN: '+msg);
+  $('bRun').disabled=false;$('bCopy').disabled=false;
+}
+$('bRun').onclick=run;
+$('bCopy').onclick=function(){var t=report.join('\n');try{navigator.clipboard.writeText(t);$('bCopy').textContent='Đã chép'}catch(e){var p=document.createElement('pre');p.textContent=t;$('sum').appendChild(p)}};
+
+/* ===== thử nối 2 thiết bị ===== */
+var net=null,lat=[],pairTimer=null;
+function pstat(t){$('pair').innerHTML='';var d=document.createElement('div');d.textContent=t;$('pair').appendChild(d)}
+function connType(){
+  var pcs=(window.__pcs||[]).filter(function(p){return p.connectionState==='connected'||p.iceConnectionState==='connected'||p.iceConnectionState==='completed'});if(!pcs.length)return Promise.resolve('');
+  return pcs[pcs.length-1].getStats().then(function(st){var sel=null,cands={};st.forEach(function(r){if(r.type==='candidate-pair'&&(r.selected||r.nominated&&r.state==='succeeded'))sel=r;if(r.type==='local-candidate'||r.type==='remote-candidate')cands[r.id]=r});
+    if(!sel)return '';var l=cands[sel.localCandidateId],r=cands[sel.remoteCandidateId],lt=l&&l.candidateType,rt=r&&r.candidateType;
+    return (lt==='relay'||rt==='relay')?'qua TURN (chuyển tiếp)':'trực tiếp giữa hai máy ('+(lt||'?')+'/'+(rt||'?')+')'}).catch(function(){return ''});
+}
+function openPair(role,room){
+  if(net){net.close();net=null}clearInterval(pairTimer);lat=[];
+  pstat('Đang kết nối phòng '+room+'…');var peer=null,t0=Date.now();
+  net=Net.open({app:'quangmorehome-games',room:'diag-'+room,role:role,via:(location.search.match(/[?&]net=(\w+)/)||[])[1]||'auto',onStatus:function(t){if(!peer)pstat(t)},
+    onPeer:function(pid){peer=pid;pstat('Đã thấy máy kia sau '+Math.round((Date.now()-t0)/1000)+' giây. Đang đo độ trễ…');ping()},
+    onLeave:function(){peer=null;pstat('Máy kia đã thoát.')},
+    onMsg:function(m,pid){if(m.t==='ping')net.send({t:'pong',n:m.n,at:m.at},pid);else if(m.t==='pong'){lat.push(Date.now()-m.at);if(lat.length>10)lat.shift();show()}}});
+  function ping(){clearInterval(pairTimer);var n=0;pairTimer=setInterval(function(){if(!peer||!net)return;net.send({t:'ping',n:++n,at:Date.now()},peer)},1500)}
+  function show(){var avg=Math.round(lat.reduce(function(a,b){return a+b},0)/lat.length),mx=Math.max.apply(null,lat);connType().then(function(ty){pstat('✅ Đã nối được. Độ trễ trung bình '+avg+' ms (cao nhất '+mx+' ms, '+lat.length+' lần đo)'+(ty?' · Đường truyền: '+ty:'')+'. '+(avg<150?'Rất tốt cho game.':avg<400?'Chơi được.':'Hơi trễ.'))})}
+}
+$('bMk').onclick=function(){var c=Net.rid().slice(0,5).toUpperCase();$('code').value=c;openPair('host',c);pstat('Mã phòng: '+c+' — nhập mã này trên máy kia rồi bấm "Vào".')};
+$('bJoin').onclick=function(){var c=$('code').value.trim().toUpperCase();if(c.length<3){$('code').focus();return}openPair('guest',c)};
+})();
+</script>
+</body>
+</html>

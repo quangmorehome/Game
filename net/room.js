@@ -170,7 +170,7 @@
   function render() {
     if (!box) return; var b = inner(), h, q = (location.search.match(/[?&]room=([A-Za-z0-9]+)/) || [])[1] || '';
     if (!ol) {
-      h = '<div class="rmrr" style="justify-content:space-between"><h2>🌐 Chơi online · ' + esc(cfg.title) + '</h2><button class="rmrb" id="rmX" type="button">Đóng</button></div><div class="rmrs">Tạo phòng rồi gửi link cho bạn bè (không cần tài khoản).</div>' +
+      h = '<div class="rmrr" style="justify-content:space-between"><h2>🌐 Chơi online · ' + esc(cfg.title) + '</h2><button class="rmrb" id="rmX" type="button">Đóng</button></div><div class="rmrs">Tạo phòng rồi gửi link cho bạn bè (không cần tài khoản). Không vào được? <a href="../diag/" style="color:inherit">Kiểm tra kết nối</a></div>' +
         '<input id="rmName" maxlength="14" placeholder="Tên của bạn" value="' + esc(lsGet('rm.name', '')) + '">' +
         '<button class="rmrb p" id="rmCreate" type="button">Tạo phòng mới</button>' +
         '<div class="rmrr"><input id="rmCode" maxlength="5" placeholder="Mã phòng" value="' + esc(q.toUpperCase()) + '" style="text-transform:uppercase;width:8em"><button class="rmrb' + (q ? ' p' : '') + '" id="rmJoin" type="button">Vào phòng</button></div>' +
