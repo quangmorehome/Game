@@ -32,7 +32,7 @@ button,select{font:inherit;color:var(--ink)}
 .sh{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:700}
 .sh small{color:var(--muted);font-weight:600}
 .cards{display:flex;gap:0;min-height:74px;flex-wrap:nowrap}
-.pc{width:50px;height:72px;margin-right:-14px;border-radius:8px;background:#fff;color:#14161b;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;font-size:1.05rem;box-shadow:0 2px 6px rgba(0,0,0,.45);animation:dl .22s ease-out both;flex:none}
+.pc{width:50px;height:72px;margin-right:-14px;border-radius:8px;background:#fff;color:#14161b;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;font-size:1.05rem;box-shadow:0 2px 6px rgba(0,0,0,.45);flex:none}
 .pc.red{color:#d02a2a}.pc small{font-size:1.05rem;line-height:1}
 .pc.back{background:repeating-linear-gradient(45deg,#2b4c9a,#2b4c9a 6px,#3a63c2 6px,#3a63c2 12px);color:transparent;border:2px solid #fff}
 .cards.sm .pc{width:38px;height:54px;font-size:.85rem;margin-right:-10px}.cards.sm{min-height:56px}
@@ -49,6 +49,7 @@ button,select{font:inherit;color:var(--ink)}
 .ts .mc .pc:last-child{margin-right:0}
 .ts .ct{font-size:.68rem;color:var(--muted)}
 .ts .st{font-size:.64rem;padding:1px 6px}
+.ts .bd{font-size:.6rem;background:var(--gold);color:#2a1d00;border-radius:999px;padding:0 6px;font-weight:800}
 .dz{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:4px;z-index:2;width:62%}
 .dz .cards{justify-content:center;min-height:74px}.dz .sh{justify-content:center;gap:8px}
 .acts{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
@@ -65,13 +66,16 @@ table.t{width:100%;border-collapse:collapse;font-size:.85rem}table.t td,table.t 
 <body>
 <div class="wrap">
   <div class="top"><a class="back" href="../">← Trang chủ</a><h1>Xì dách</h1><button class="btn" id="bMenu" type="button">☰</button></div>
-  <div class="bar"><span>Ví: <span class="coin" id="wal">0</span></span><span class="muted small">Cược <b id="betv"></b>/ván</span></div>
+  <div class="bar"><span>Ví: <span class="coin" id="wal">0</span></span><span class="muted small" id="ttl"></span><span class="muted small">Cược <b id="betv"></b>/ván</span></div>
   <div class="tbl" id="tbl"></div>
   <div class="seat me" id="me"></div>
   <div id="msg"></div>
   <div class="acts" id="acts"></div>
 </div>
 <div class="ovl" id="ov" hidden><div class="ovc" id="ovc"></div></div>
+<script src="../net/ui.js"></script>
+<script src="../net/net.js"></script>
+<script src="../net/room.js"></script>
 <script src="../net/sfx.js"></script>
 <script>
 (function (root) {
@@ -79,15 +83,10 @@ table.t{width:100%;border-collapse:collapse;font-size:.85rem}table.t td,table.t 
 /* ===== luật Xì dách (engine) =====
    Điểm: J Q K = 10, A = 1/10/11 (chọn điểm lớn nhất không quá 21).
    Hạng: Xì bàn (2 Át) > Xì dách (Át + 10 điểm) > Ngũ linh (5 lá ≤ 21) > điểm thường (≤ 21) > Quắc (> 21).
-   Thưởng: xì bàn ×3, xì dách ×2, ngũ linh ×2, thường ×1. Cái được rút khi dưới 15 điểm; con phải từ 16 điểm mới dằn được. */
+   Thưởng: xì bàn ×3, xì dách ×2, ngũ linh ×2, thường ×1. Cái được dằn từ 15 điểm; con phải từ 16 điểm mới dằn được. */
 var rank = function (c) { return (c % 52) % 13; }, suit = function (c) { return Math.floor((c % 52) / 13); };
 function val(c) { var r = rank(c); return r === 0 ? 11 : r >= 9 ? 10 : r + 1; }
-function pts(h) {
-  var s = 0, a = 0; h.forEach(function (c) { s += val(c); if (rank(c) === 0) a++; });
-  while (s > 21 && a > 0) { s -= 10; a--; }   /* A: 11 -> 1 */
-  if (s > 21) return s;
-  return s;
-}
+function pts(h) { var s = 0, a = 0; h.forEach(function (c) { if (c < 0) return; s += val(c); if (rank(c) === 0) a++; }); while (s > 21 && a > 0) { s -= 10; a--; } return s; }
 function cat(h) {
   var p = pts(h);
   if (h.length === 2 && rank(h[0]) === 0 && rank(h[1]) === 0) return { c: 4, m: 3, p: 21 };
@@ -96,14 +95,14 @@ function cat(h) {
   if (h.length >= 5) return { c: 2, m: 2, p: p };
   return { c: 1, m: 1, p: p };
 }
-/* so con (a) với cái (d): trả về hệ số chi cho con (dương: con thắng, âm: con thua, 0 hòa) */
+/* so con (a) với cái (d): dương = con thắng, âm = con thua, 0 = hòa (đơn vị: lần cược) */
 function settle(a, d) {
   var x = cat(a), y = cat(d);
-  if (x.c === 0) return -(y.c >= 3 ? y.m : 1) * 1;   /* con quắc luôn thua; cái xì thì ăn theo hệ số xì */
-  if (y.c === 0) return x.m;                          /* cái quắc: con không quắc thắng theo hệ số của mình */
+  if (x.c === 0) return -(y.c >= 3 ? y.m : 1);
+  if (y.c === 0) return x.m;
   if (x.c !== y.c) return x.c > y.c ? x.m : -y.m;
-  if (x.c >= 3) return 0;                             /* cùng xì bàn / xì dách: hòa */
-  if (x.c === 2) return x.p < y.p ? x.m : -y.m;      /* ngũ linh: điểm thấp hơn thắng, bằng thì cái thắng */
+  if (x.c >= 3) return 0;
+  if (x.c === 2) return x.p < y.p ? x.m : -y.m;
   return x.p > y.p ? 1 : x.p < y.p ? -1 : 0;
 }
 function deck(k) { var d = [], i, j, t; k = k || 1; for (i = 0; i < 52 * k; i++) d.push(i % 52); for (i = d.length - 1; i > 0; i--) { j = Math.floor(Math.random() * (i + 1)); t = d[i]; d[i] = d[j]; d[j] = t; } return d; }
@@ -115,120 +114,219 @@ var $ = function (id) { return document.getElementById(id); }, X = window.XD;
 function lsG(k, d) { try { var v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }
 function lsS(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } }
 function fmt(n) { return (n < 0 ? '−' : '') + String(Math.abs(Math.round(n))).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
-var RK = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'], ST = ['♠', '♣', '♦', '♥'], BETS = [100, 500, 1000, 2000, 5000];
-var W = lsG('xd.wallet', {}); W = { coin: W.coin == null ? 10000 : W.coin, played: W.played || 0, won: W.won || 0, net: W.net || 0 };
-var O = Object.assign({ bots: 3, bet: 500 }, lsG('xd.opts', {}));
-var G = null, sfxOn = true;
+var RK = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'], ST = ['♠', '♣', '♦', '♥'], BETS = [100, 500, 1000, 2000, 5000], START = 10000, TURN_MS = 25000;
+var W = lsG('xd.wallet', {}); W = { coin: W.coin == null ? START : W.coin, played: W.played || 0, won: W.won || 0, net: W.net || 0 };
+var O = Object.assign({ bots: 3, bet: 500, mode: 'house' }, lsG('xd.opts', {}));
+var G = null, ON = null, tmr = [], token = 0;
 function snd(k) { try { SFX.play(k); } catch (e) { } }
-function card(c, hide, cls) {
-  if (hide) return '<div class="pc back"></div>';
+function after(ms, f) { var t = token; tmr.push(setTimeout(function () { if (t === token) f(); }, ms)); }
+function clearT() { token++; tmr.forEach(clearTimeout); tmr = []; }
+function card(c, hide) {
+  if (hide || c < 0) return '<div class="pc back"></div>';
   var s = X.suit(c), red = s >= 2; return '<div class="pc' + (red ? ' red' : '') + '"><span>' + RK[X.rank(c)] + '</span><small>' + ST[s] + '</small></div>';
 }
 function label(h) {
+  if (h.some(function (c) { return c < 0; })) return h.length + ' lá';
   var k = X.cat(h); if (k.c === 4) return 'Xì bàn'; if (k.c === 3) return 'Xì dách'; if (k.c === 2) return 'Ngũ linh · ' + k.p; if (k.c === 0) return 'Quắc · ' + k.p; return k.p + ' điểm';
 }
+var isHost = function () { return !ON || ON.role === 'host'; };
+
+/* ===== ván: chạy ở máy chủ phòng (hoặc chơi một mình); người vào chỉ nhận bản nhìn ===== */
+function mkGame(names, hu, bet, mode, chips, round, dl0) {
+  var n = names.length, nd = Math.ceil((n + 1) * 5 / 52);
+  return { n: n, nd: nd, d: [], names: names.slice(), hu: hu.slice(), h: hu.slice(), chips: chips.slice(), bet: bet, mode: mode, round: round || 0, dl: dl0 == null ? -1 : dl0, hands: [], done: [], res: [], dealer: [], turn: 0, phase: 'idle', dead: 0 };
+}
 function newRound() {
-  var bet = O.bet; if (W.coin < bet * 3) { bet = BETS.filter(function (b) { return W.coin >= b * 3; }).pop() || 0; if (!bet) { W.coin = 10000; lsS('xd.wallet', W); bet = O.bet; } O.bet = bet; }
-  var n = O.bots + 1, nd = Math.ceil((n + 1) * 5 / 52), d = X.deck(nd), i;
-  G = { d: d, nd: nd, bet: bet, hands: [], done: [], res: [], dealer: [d.pop(), d.pop()], turn: 0, phase: 'play', n: n };
-  for (i = 0; i < n; i++) { G.hands.push([d.pop(), d.pop()]); G.done.push(false); G.res.push(null); }
+  if (!isHost() || !G) return; clearT();
+  var n = G.n, i;
+  G.round++; G.bet = Math.min(G.bet, Math.max(100, G.bet));
+  for (i = 0; i < n; i++) if (G.chips[i] < G.bet * 3) G.chips[i] += START;   /* hết tiền thì được hỗ trợ */
+  if (G.mode === 'rotate') G.dl = G.dl < 0 ? Math.floor(Math.random() * n) : (G.dl + 1) % n; else G.dl = -1;
+  G.nd = Math.ceil((n + 1) * 5 / 52); G.d = X.deck(G.nd); G.hands = []; G.done = []; G.res = []; G.turn = 0; G.phase = 'play';
+  for (i = 0; i < n; i++) { G.hands.push([G.d.pop(), G.d.pop()]); G.done.push(false); G.res.push(null); }
+  G.dealer = G.dl >= 0 ? G.hands[G.dl] : [G.d.pop(), G.d.pop()];
   snd('deal');
-  var dc = X.cat(G.dealer);
-  if (dc.c >= 3) { for (i = 0; i < n; i++) G.done[i] = true; return finish(); }   /* cái xì: lật bài luôn */
-  for (i = 0; i < n; i++) { var c = X.cat(G.hands[i]); if (c.c >= 3) G.done[i] = true; }
+  if (X.cat(G.dealer).c >= 3) { for (i = 0; i < n; i++) G.done[i] = true; return finish(); }   /* cái xì: lật bài luôn */
+  for (i = 0; i < n; i++) if (i === G.dl || X.cat(G.hands[i]).c >= 3) G.done[i] = true;
   advance(); render();
 }
+function isCon(i) { return i !== G.dl; }
 function advance() {
-  while (G.phase === 'play' && G.turn < G.n && G.done[G.turn]) G.turn++;
-  if (G.turn >= G.n) { dealerPlay(); return; }
-  if (G.turn > 0) { var t = G.turn; setTimeout(function () { if (G && G.turn === t && G.phase === 'play') botMove(t); }, Math.max(140, 650 - G.n * 28)); }
+  if (!G || G.phase !== 'play') return;
+  while (G.turn < G.n && G.done[G.turn]) G.turn++;
+  if (G.turn >= G.n) return dealerPlay();
+  armTurn(G.turn);
 }
-function botMove(i) {
-  var h = G.hands[i], p = X.pts(h), hit = p < 16 || (p === 16 && h.length < 4) || (p === 17 && h.length < 4 && Math.random() < .25) || (h.length === 4 && p <= 16);
-  if (h.length >= 5) hit = false;
-  if (hit) { h.push(G.d.pop()); snd('play'); if (X.pts(h) > 21 || h.length >= 5) { G.done[i] = true; G.turn++; } }
-  else { G.done[i] = true; G.turn++; }
-  render(); advance(); render();
+function armTurn(i) {
+  var tk = token, rnd = G.round;
+  if (!G.h[i]) { G.dead = 0; after(Math.max(140, 650 - G.n * 28), function () { if (G.turn === i && !G.done[i]) botMove(i); }); }
+  else if (ON) { G.dead = Date.now() + TURN_MS; after(TURN_MS + 60, function () { if (G.turn === i && !G.done[i] && G.round === rnd && G.dead && Date.now() >= G.dead) autoMove(i); }); }
+  else G.dead = 0;
 }
-function meHit() { if (!G || G.phase !== 'play' || G.turn !== 0) return; var h = G.hands[0]; h.push(G.d.pop()); snd('play'); if (X.pts(h) > 21 || h.length >= 5) { G.done[0] = true; G.turn = 1; } render(); advance(); render(); }
-function meStand() { if (!G || G.phase !== 'play' || G.turn !== 0 || X.pts(G.hands[0]) < 16) return; G.done[0] = true; G.turn = 1; snd('click'); render(); advance(); render(); }
+function wantHit(i) {
+  var h = G.hands[i], p = X.pts(h); if (h.length >= 5) return false;
+  return p < 16 || (p === 16 && h.length < 4) || (p === 17 && h.length < 4 && Math.random() < .25) || (h.length === 4 && p <= 16);
+}
+function autoMove(i) { if (X.pts(G.hands[i]) < 16 || (i === G.dl && X.pts(G.hands[i]) < 15)) doHit(i); else doStand(i); }
+function botMove(i) { if (wantHit(i)) doHit(i); else doStand(i); }
+function doHit(i) {
+  if (!G || (G.phase !== 'play' && G.phase !== 'dealer') || G.turn !== i || G.done[i] || G.hands[i].length >= 5) return;
+  var h = G.hands[i]; h.push(G.d.pop()); snd('play');
+  if (X.pts(h) > 21 || h.length >= 5) { G.done[i] = true; return after1(); }
+  if (G.phase === 'dealer') { render(); return armDealer(); }
+  armTurn(i); render();
+}
+function doStand(i) {
+  if (!G || (G.phase !== 'play' && G.phase !== 'dealer') || G.turn !== i || G.done[i]) return;
+  var need = i === G.dl ? 15 : 16; if (X.pts(G.hands[i]) < need) return;
+  G.done[i] = true; snd('click'); after1();
+}
+function after1() { if (G.phase === 'dealer') return finish(); G.turn++; render(); advance(); render(); }
 function dealerPlay() {
-  G.phase = 'dealer'; render();
-  var step = function () {
-    if (!G) return; var h = G.dealer, p = X.pts(h), others = G.hands.some(function (x, i) { return X.pts(x) <= 21; });
-    if (others && (p < 17 || (p < 18 && h.length < 4 && Math.random() < .3)) && h.length < 5) { h.push(G.d.pop()); snd('play'); render(); return setTimeout(step, 500); }
-    finish();
-  };
-  setTimeout(step, 600);
+  G.phase = 'dealer'; G.dead = 0;
+  var any = false, i; for (i = 0; i < G.n; i++) if (i !== G.dl && X.pts(G.hands[i]) <= 21) any = true;
+  if (!any) return after(600, finish), render();
+  if (G.dl >= 0) { G.turn = G.dl; G.done[G.dl] = false; render(); return armDealer(); }
+  render(); after(600, houseStep);
+}
+function houseStep() {
+  var h = G.dealer, p = X.pts(h);
+  if ((p < 17 || (p < 18 && h.length < 4 && Math.random() < .3)) && h.length < 5) { h.push(G.d.pop()); snd('play'); render(); return after(500, houseStep); }
+  finish();
+}
+function armDealer() {
+  var i = G.dl, rnd = G.round;
+  if (!G.h[i]) { G.dead = 0; return after(600, function () { var h = G.hands[i], p = X.pts(h); if ((p < 17 || (p < 18 && h.length < 4 && Math.random() < .3)) && h.length < 5) doHit(i); else doStand(i); }); }
+  if (!ON) { G.dead = 0; return; } G.dead = Date.now() + TURN_MS; after(TURN_MS + 60, function () { if (G.phase === 'dealer' && G.round === rnd && !G.done[i] && G.dead && Date.now() >= G.dead) autoMove(i); });
 }
 function finish() {
-  G.phase = 'over'; var i, tot = 0; G.res = G.hands.map(function (h, k) { var m = X.settle(h, G.dealer); return m; });
-  var mine = G.res[0] * G.bet; W.coin += mine; W.played++; if (mine > 0) W.won++; W.net += mine; lsS('xd.wallet', W); lsS('xd.opts', O);
-  var k = X.cat(G.hands[0]);
-  if (mine > 0 && (k.c >= 3 || mine >= G.bet * 2)) { snd('jackpot'); try { SFX.confetti(); } catch (e) { } } else snd(mine > 0 ? 'win' : mine < 0 ? 'lose' : 'flip');
+  clearT(); G.phase = 'over'; G.dead = 0;
+  var i, tot = 0; G.res = G.hands.map(function (h, k) { if (k === G.dl) return 0; var m = X.settle(h, G.dealer); tot += m; return m; });
+  for (i = 0; i < G.n; i++) if (i !== G.dl) G.chips[i] += G.res[i] * G.bet;
+  if (G.dl >= 0) { G.res[G.dl] = -tot; G.chips[G.dl] -= tot * G.bet; }
+  if (!ON) { W.coin = G.chips[0]; W.played++; var mm = G.res[0] * G.bet; if (mm > 0) W.won++; W.net += mm; lsS('xd.wallet', W); lsS('xd.opts', O); }
+  fx(0, G.res[0], G.hands[0]);
   render();
+  if (ON && isHost()) after(9000, newRound);
 }
-function seatPos(i, n) {
-  var a = (90 + i * 360 / n) * Math.PI / 180, rx = n > 12 ? 41 : 40, ry = n > 12 ? 43 : 41;
-  return { x: 50 + rx * Math.cos(a), y: 50 + ry * Math.sin(a) };
+function fx(i, m, h) {
+  var k = X.cat(h);
+  if (m > 0 && (k.c >= 3 || m >= 2)) { snd('jackpot'); try { SFX.confetti(); } catch (e) { } } else snd(m > 0 ? 'win' : m < 0 ? 'lose' : 'flip');
 }
+
+/* ===== hiển thị ===== */
+function seatPos(i, n) { var a = (90 + i * 360 / n) * Math.PI / 180, rx = n > 12 ? 41 : 40, ry = n > 12 ? 43 : 41; return { x: 50 + rx * Math.cos(a), y: 50 + ry * Math.sin(a) }; }
+function nm(i) { return i === 0 ? 'Bạn' : G.names[i]; }
 function statusOf(i) {
   var over = G.phase === 'over', h = G.hands[i];
-  if (over) { var m = G.res[i]; return { t: m > 0 ? '+' + fmt(m * G.bet) : m < 0 ? '−' + fmt(-m * G.bet) : 'Hòa', c: m > 0 ? ' win' : m < 0 ? ' lose' : '' }; }
+  if (over) { var m = G.res[i] * G.bet; return { t: m > 0 ? '+' + fmt(m) : m < 0 ? '−' + fmt(-m) : (i === G.dl ? 'Cái' : 'Hòa'), c: m > 0 ? ' win' : m < 0 ? ' lose' : '' }; }
+  if (i === G.dl) return { t: '', c: '' };
   if (G.done[i] && i !== G.turn) return { t: X.pts(h) > 21 ? 'Quắc' : 'Dằn', c: '' };
   return { t: '', c: '' };
 }
-function seatHTML(i, big) {   /* khung lớn của bạn dưới bàn */
-  var h = G.hands[i], over = G.phase === 'over', s = statusOf(i);
-  return '<div class="sh"><span>Bạn <small>' + label(h) + '</small></span>' + (s.t ? '<span class="st' + s.c + '">' + (over ? (G.res[0] > 0 ? 'Thắng ' : G.res[0] < 0 ? 'Thua ' : '') : '') + s.t + '</span>' : '') + '</div><div class="cards">' + h.map(function (c) { return card(c, false); }).join('') + '</div>';
-}
 function tableHTML() {
-  var n = G.n, over = G.phase === 'over', rev = over || G.phase === 'dealer', dh = G.dealer, W = n <= 6 ? 84 : n <= 10 ? 70 : n <= 14 ? 58 : 50, o = '', i;
-  o += '<div class="dz"><div class="sh"><span>Nhà cái <small>' + (rev ? label(dh) : '2 lá') + '</small></span></div><div class="cards">' + dh.map(function (c, k) { return card(c, !rev && k === 1); }).join('') + '</div><div class="small muted" style="font-size:.72rem">' + G.nd + ' bộ bài · ' + n + ' người</div></div>';
+  var n = G.n, over = G.phase === 'over', rev = over || G.phase === 'dealer', dh = G.dealer, W2 = n <= 6 ? 84 : n <= 10 ? 70 : n <= 14 ? 58 : 50, o = '', i, hc = G.dl >= 0;
+  var dshow = rev || (hc && G.dl === 0), dcards = dh.map(function (c, k) { return card(c, hc ? !dshow : (!rev && k === 1)); }).join('');
+  o += '<div class="dz"><div class="sh"><span>' + (hc ? 'Cái: ' + nm(G.dl) : 'Nhà cái') + ' <small>' + (dshow ? label(dh) : dh.length + ' lá') + '</small></span></div><div class="cards">' + dcards + '</div><div class="small muted" style="font-size:.72rem">' + G.nd + ' bộ bài · ' + n + ' người' + (hc ? ' · luân phiên cái' : '') + '</div></div>';
   for (i = 0; i < n; i++) {
-    var pos = seatPos(i, n), h = G.hands[i], s = statusOf(i), show = over || i === 0, cur = G.phase === 'play' && G.turn === i;
+    var pos = seatPos(i, n), h = G.hands[i], s = statusOf(i), show = over || i === 0, cur = (G.phase === 'play' || G.phase === 'dealer') && G.turn === i && !G.done[i];
     var cards = n > 12 && !show ? '<span class="ct">' + h.length + ' lá</span>' : '<div class="mc">' + h.map(function (c) { return card(c, !show); }).join('') + '</div>';
     if (n > 12 && show) cards = '<span class="ct">' + X.pts(h) + 'đ' + (h.length >= 5 ? '★' : '') + '</span>';
-    o += '<div class="ts' + (i === 0 ? ' me' : '') + (cur ? ' cur' : '') + '" data-i="' + i + '" style="left:' + pos.x.toFixed(1) + '%;top:' + pos.y.toFixed(1) + '%;width:' + W + 'px"><span class="nm">' + (i === 0 ? 'Bạn' : 'Máy ' + i) + '</span>' + cards + (s.t ? '<span class="st' + s.c + '">' + s.t + '</span>' : '<span class="st" style="visibility:hidden">·</span>') + '</div>';
+    if (i === G.dl) cards = '<span class="bd">CÁI</span>' + (n > 12 ? '' : '');
+    o += '<div class="ts' + (i === 0 ? ' me' : '') + (cur ? ' cur' : '') + '" data-i="' + i + '" style="left:' + pos.x.toFixed(1) + '%;top:' + pos.y.toFixed(1) + '%;width:' + W2 + 'px"><span class="nm">' + nm(i) + (ON && G.hu[i] && !G.h[i] ? ' 🤖' : '') + '</span>' + cards + (s.t ? '<span class="st' + s.c + '">' + s.t + '</span>' : '<span class="st" style="visibility:hidden">·</span>') + '</div>';
   }
   return o;
 }
-function render() {
-  $('wal').textContent = fmt(W.coin); $('betv').textContent = fmt(O.bet) + 'đ';
-  if (!G) return;
-  var over = G.phase === 'over';
-  $('tbl').innerHTML = tableHTML(); $('me').innerHTML = seatHTML(0, true);
-  var a = '', mt = G.phase === 'play' && G.turn === 0, p = X.pts(G.hands[0]);
-  if (mt) a = '<button class="btn primary" id="bHit" type="button">Rút</button><button class="btn gold" id="bStand" type="button"' + (p < 16 ? ' disabled' : '') + '>Dằn' + (p < 16 ? ' (cần ≥16)' : '') + '</button>';
-  else if (over) a = '<button class="btn primary" id="bNew" type="button">Ván mới</button>';
-  $('acts').innerHTML = a;
-  $('msg').textContent = over ? (G.res[0] > 0 ? 'Bạn thắng ' + fmt(G.res[0] * G.bet) + 'đ' : G.res[0] < 0 ? 'Bạn thua ' + fmt(-G.res[0] * G.bet) + 'đ' : 'Hòa với nhà cái') : G.phase === 'dealer' ? 'Nhà cái đang rút…' : mt ? 'Lượt của bạn' : 'Các máy đang chơi… (chạm vào chỗ ngồi để xem)';
-  var x; if ((x = $('bHit'))) x.onclick = meHit; if ((x = $('bStand'))) x.onclick = meStand; if ((x = $('bNew'))) x.onclick = newRound;
+function meBox() {
+  var h = G.hands[0], s = statusOf(0), over = G.phase === 'over', isD = G.dl === 0;
+  return '<div class="sh"><span>Bạn' + (isD ? ' · làm cái' : '') + ' <small>' + label(h) + '</small></span>' + (s.t && s.t !== 'Cái' ? '<span class="st' + s.c + '">' + (over ? (G.res[0] > 0 ? 'Thắng ' : G.res[0] < 0 ? 'Thua ' : '') : '') + s.t + '</span>' : '') + '</div><div class="cards">' + h.map(function (c) { return card(c, false); }).join('') + '</div>';
 }
+function myTurn() { return G && (G.phase === 'play' || G.phase === 'dealer') && G.turn === 0 && !G.done[0]; }
+function render() {
+  if (!G) return;
+  $('wal').textContent = fmt(G.chips[0]); $('betv').textContent = fmt(G.bet) + 'đ'; $('ttl').textContent = ON ? '🌐 online' : '';
+  $('tbl').innerHTML = tableHTML(); $('me').innerHTML = meBox();
+  var a = '', mt = myTurn(), p = X.pts(G.hands[0]), need = G.dl === 0 ? 15 : 16, over = G.phase === 'over';
+  if (mt) a = '<button class="btn primary" id="bHit" type="button">Rút</button><button class="btn gold" id="bStand" type="button"' + (p < need ? ' disabled' : '') + '>Dằn' + (p < need ? ' (cần ≥' + need + ')' : '') + '</button>';
+  else if (over && (!ON || isHost())) a = '<button class="btn primary" id="bNew" type="button">Ván mới</button>';
+  $('acts').innerHTML = a;
+  var tl = G.dead && mt ? ' · còn ' + Math.max(0, Math.ceil((G.dead - Date.now()) / 1000)) + 's' : '';
+  $('msg').textContent = over ? (G.dl === 0 ? 'Bạn làm cái: ' : '') + (G.res[0] > 0 ? 'Bạn thắng ' + fmt(G.res[0] * G.bet) + 'đ' : G.res[0] < 0 ? 'Bạn thua ' + fmt(-G.res[0] * G.bet) + 'đ' : 'Hòa') + (ON ? ' — ván mới sau vài giây' : '') : G.phase === 'dealer' ? (G.turn === 0 && G.dl === 0 ? 'Đến lượt bạn (cái)' + tl : 'Cái đang rút…') : mt ? 'Lượt của bạn' + tl : 'Các máy đang chơi… (chạm vào chỗ ngồi để xem)';
+  var x; if ((x = $('bHit'))) x.onclick = function () { mine('hit'); }; if ((x = $('bStand'))) x.onclick = function () { mine('stand'); }; if ((x = $('bNew'))) x.onclick = newRound;
+  if (ON && isHost()) push();
+}
+setInterval(function () { if (G && myTurn() && G.dead) { var t = $('msg'); if (t) t.textContent = t.textContent.replace(/ · còn \d+s/, '') + ' · còn ' + Math.max(0, Math.ceil((G.dead - Date.now()) / 1000)) + 's'; } }, 500);
+function mine(a) { if (!ON || isHost()) { if (a === 'hit') doHit(0); else doStand(0); } else Room.send({ t: 'act', a: a }); }
 $('tbl').onclick = function (e) {
   var t = e.target.closest('.ts'); if (!t || !G) return; var i = +t.dataset.i, over = G.phase === 'over', h = G.hands[i], s = statusOf(i);
-  $('ovc').innerHTML = '<h2>' + (i === 0 ? 'Bạn' : 'Máy ' + i) + '</h2>' + (over || i === 0 ? '<div class="cards" style="min-height:80px">' + h.map(function (c) { return card(c, false); }).join('') + '</div><div>' + label(h) + (s.t ? ' · ' + s.t : '') + '</div>' : '<div class="muted">' + h.length + ' lá, chưa lộ bài.</div>') + '<div class="acts"><button class="btn" id="oX" type="button">Đóng</button></div>';
+  $('ovc').innerHTML = '<h2>' + nm(i) + '</h2>' + (over || i === 0 ? '<div class="cards" style="min-height:80px">' + h.map(function (c) { return card(c, false); }).join('') + '</div><div>' + label(h) + (s.t ? ' · ' + s.t : '') + '</div>' : '<div class="muted">' + h.length + ' lá, chưa lộ bài.</div>') + '<div class="small muted">Tiền: ' + fmt(G.chips[i]) + 'đ</div><div class="acts"><button class="btn" id="oX" type="button">Đóng</button></div>';
   $('ov').hidden = false; $('oX').onclick = function () { $('ov').hidden = true; };
 };
+
+/* ===== chơi một mình ===== */
+function newGame() {
+  clearT(); ON = null; var n = O.bots + 1, names = ['Bạn'], hu = [true], chips = [W.coin], i;
+  for (i = 1; i < n; i++) { names.push('Máy ' + i); hu.push(false); chips.push(START); }
+  G = mkGame(names, hu, O.bet, O.mode, chips, 0, -1); newRound();
+}
+
+/* ===== online ===== */
+function viewFor(s) {
+  var n = G.n, rv = G.phase === 'over' || G.phase === 'dealer', over = G.phase === 'over', v = { n: n, nd: G.nd, bet: G.bet, mode: G.mode, round: G.round, phase: G.phase, tl: G.dead ? Math.max(0, G.dead - Date.now()) : 0 }, k, j;
+  var R = function (A) { var o = []; for (k = 0; k < n; k++) o.push(A[(s + k) % n]); return o; };
+  v.names = R(G.names); v.hu = R(G.hu); v.h = R(G.h); v.chips = R(G.chips); v.done = R(G.done); v.res = over ? R(G.res) : R(G.res.map(function () { return null; }));
+  v.dl = G.dl < 0 ? -1 : (G.dl - s + n) % n; v.turn = G.turn >= n ? n : (G.turn - s + n) % n;
+  v.hands = []; for (k = 0; k < n; k++) { j = (s + k) % n; v.hands.push(k === 0 || over ? G.hands[j].slice() : G.hands[j].map(function () { return -1; })); }
+  if (G.dl >= 0) { if (rv) v.hands[v.dl] = G.dealer.slice(); v.dealer = v.hands[v.dl]; } else v.dealer = G.dealer.map(function (c, q) { return rv || q === 0 ? c : -1; });
+  return v;
+}
+function push() { if (!ON || ON.role !== 'host') return; for (var s = 1; s < G.n; s++) if (G.hu[s] && G.h[s]) Room.send({ t: 'st', g: viewFor(s) }, s); }
+function onlineStart(i) {
+  clearT(); $('ov').hidden = true;
+  ON = { role: i.seat === 0 ? 'host' : 'guest', seat: i.seat };
+  if (ON.role === 'guest') { $('ttl').textContent = '🌐 online'; return; }
+  var st = i.settings || {}, total = Math.min(20, Math.max(2, i.total, i.names.length)), names = [], hu = [], chips = [], k;
+  for (k = 0; k < total; k++) { if (k < i.names.length) { names.push(i.names[k]); hu.push(true); } else { names.push('Máy ' + (k - i.names.length + 1)); hu.push(false); } chips.push(START); }
+  G = mkGame(names, hu, st.bet || O.bet, st.mode || O.mode, chips, 0, -1); newRound();
+}
+Room.init({
+  app: 'xidach', title: 'Xì dách', max: 20, defTotal: 6,
+  getSettings: function () { return { bet: O.bet, mode: O.mode }; },
+  onStart: onlineStart,
+  getSave: function () { return ON && ON.role === 'host' && G ? G : null; },
+  onRestore: function (d) { clearT(); ON = { role: 'host', seat: 0 }; G = d; G.h = G.hu.map(function (x, k) { return k === 0; }); if (G.phase === 'over') after(2000, newRound); else newRound(); },
+  onMsg: function (m, seat) {
+    if (!ON) return;
+    if (ON.role === 'guest') { if (m.t === 'st' && m.g) { var pv = G; G = m.g; G.dead = G.tl ? Date.now() + G.tl : 0; if (G.phase === 'over' && (!pv || pv.phase !== 'over' || pv.round !== G.round)) fx(0, G.res[0], G.hands[0]); else if (pv && pv.round === G.round && pv.hands[0].length < G.hands[0].length) snd('play'); render(); } return; }
+    if (m.t === 'act' && G && G.hu[seat] && G.h[seat]) { if (m.a === 'hit') doHit(seat); else if (m.a === 'stand') doStand(seat); }
+  },
+  onSeatLeft: function (seat, name) { if (!ON || !G) return; G.h[seat] = false; G.names[seat] = name + ' (máy)'; if (G.turn === seat && !G.done[seat]) { if (G.phase === 'dealer') armDealer(); else armTurn(seat); } render(); },
+  onSeatFree: function (name) { if (!ON || !G) return -1; for (var j = 1; j < G.n; j++) if (G.hu[j] && !G.h[j]) { G.h[j] = true; G.names[j] = name; return j; } return -1; },
+  onRejoin: function () { render(); },
+  onLeave: function () { if (ON) { ON = null; newGame(); } }
+});
+
 function menu() {
-  var h = '<h2>Xì dách</h2><div class="small muted">Ví <b class="coin">' + fmt(W.coin) + 'đ</b> · ' + W.played + ' ván · thắng ' + W.won + ' · lãi/lỗ ' + fmt(W.net) + 'đ</div>' +
-    '<label class="f">Số người chơi (cả bạn, chưa tính nhà cái)<select id="oB">' + Array.apply(null, Array(19)).map(function (z, k) { var n = k + 2; return '<option value="' + (n - 1) + '"' + (O.bots === n - 1 ? ' selected' : '') + '>' + n + ' người' + (n > 6 ? ' · ' + Math.ceil((n + 1) * 5 / 52) + ' bộ bài' : '') + '</option>'; }).join('') + '</select></label>' +
+  var h = '<h2>Xì dách</h2><div class="small muted">Ví <b class="coin">' + fmt(G ? G.chips[0] : W.coin) + 'đ</b> · ' + W.played + ' ván (một mình) · thắng ' + W.won + ' · lãi/lỗ ' + fmt(W.net) + 'đ</div>' +
+    '<label class="f">Số người chơi (cả bạn)<select id="oB">' + Array.apply(null, Array(19)).map(function (z, k) { var n = k + 2; return '<option value="' + (n - 1) + '"' + (O.bots === n - 1 ? ' selected' : '') + '>' + n + ' người' + (n > 6 ? ' · ' + Math.ceil((n + 1) * 5 / 52) + ' bộ bài' : '') + '</option>'; }).join('') + '</select></label>' +
+    '<label class="f">Người làm cái<select id="oM"><option value="house"' + (O.mode === 'house' ? ' selected' : '') + '>Nhà cái cố định</option><option value="rotate"' + (O.mode === 'rotate' ? ' selected' : '') + '>Luân phiên: mỗi ván một người làm cái</option></select></label>' +
     '<label class="f">Mức cược<select id="oBet">' + BETS.map(function (b) { return '<option value="' + b + '"' + (O.bet === b ? ' selected' : '') + '>' + fmt(b) + 'đ/ván</option>'; }).join('') + '</select></label>' +
-    '<div class="acts"><button class="btn primary" id="oOk" type="button">Áp dụng, ván mới</button><button class="btn" id="oRule" type="button">Luật</button><button class="btn" id="oX" type="button">Đóng</button></div>';
+    '<div class="acts"><button class="btn primary" id="oOk" type="button">' + (ON ? 'Lưu (áp dụng khi mở phòng mới)' : 'Áp dụng, ván mới') + '</button></div>' +
+    '<div class="acts"><button class="btn" id="oOn" type="button">' + (ON ? '🌐 Phòng online' : '🌐 Chơi online với bạn bè') + '</button><button class="btn" id="oRule" type="button">Luật</button><button class="btn" id="oX" type="button">Đóng</button></div>';
   $('ovc').innerHTML = h; $('ov').hidden = false;
   $('oX').onclick = function () { $('ov').hidden = true; };
-  $('oOk').onclick = function () { O.bots = +$('oB').value; O.bet = +$('oBet').value; lsS('xd.opts', O); $('ov').hidden = true; newRound(); };
+  $('oOk').onclick = function () { O.bots = +$('oB').value; O.bet = +$('oBet').value; O.mode = $('oM').value; lsS('xd.opts', O); $('ov').hidden = true; if (!ON) newGame(); };
+  $('oOn').onclick = function () { O.bet = +$('oBet').value; O.mode = $('oM').value; lsS('xd.opts', O); $('ov').hidden = true; Room.show(); };
   $('oRule').onclick = rules;
 }
 function rules() {
-  $('ovc').innerHTML = '<h2>Luật Xì dách</h2><ul><li>Mỗi người nhận 2 lá, đấu với <b>nhà cái</b> (tối đa 20 người chơi, đông người thì tự dùng nhiều bộ bài). J, Q, K tính 10 điểm; Át tính 1, 10 hoặc 11 (máy tự chọn điểm tốt nhất, không quá 21).</li><li><b>Rút</b> thêm lá hoặc <b>Dằn</b>. Bạn chỉ dằn được khi từ <b>16 điểm</b> trở lên. Quá 21 điểm là <b>quắc</b>, thua.</li><li>Thứ tự: <b>Xì bàn</b> (2 Át) &gt; <b>Xì dách</b> (Át + 10 điểm) &gt; <b>Ngũ linh</b> (5 lá không quá 21) &gt; điểm thường.</li><li>Thưởng: xì bàn 3 lần cược, xì dách và ngũ linh 2 lần, thường 1 lần. Nhà cái có xì thì ăn theo hệ số đó.</li><li>Bằng điểm thì hòa. Cái rút khi dưới 17 điểm.</li></ul><div class="acts"><button class="btn" id="oX" type="button">Đóng</button></div>';
+  $('ovc').innerHTML = '<h2>Luật Xì dách</h2><ul><li>Mỗi người nhận 2 lá, đấu với <b>cái</b> (nhà cái, hoặc một người chơi nếu chọn luân phiên). Tối đa 20 người, đông người tự dùng nhiều bộ bài.</li><li>J, Q, K tính 10 điểm; Át tính 1, 10 hoặc 11 (tự chọn điểm tốt nhất, không quá 21).</li><li><b>Rút</b> thêm lá hoặc <b>Dằn</b>. Con chỉ dằn được từ <b>16 điểm</b>, cái từ <b>15 điểm</b>. Quá 21 điểm là <b>quắc</b>, thua.</li><li>Thứ tự: <b>Xì bàn</b> (2 Át) &gt; <b>Xì dách</b> (Át + 10 điểm) &gt; <b>Ngũ linh</b> (5 lá không quá 21) &gt; điểm thường.</li><li>Thưởng: xì bàn 3 lần cược, xì dách và ngũ linh 2 lần, thường 1 lần. Cái có xì thì ăn theo hệ số đó.</li><li>Bằng điểm thì hòa. Online: mỗi lượt có 25 giây, hết giờ máy chơi thay.</li></ul><div class="acts"><button class="btn" id="oX" type="button">Đóng</button></div>';
   $('oX').onclick = function () { $('ov').hidden = true; };
 }
 $('bMenu').onclick = menu;
 try { SFX.mount(); } catch (e) { }
-if (window.__xdTest) window.__xdTest(function () { return G; });
-window.__xd = { newRound: newRound, hit: meHit, stand: meStand, G: function () { return G; }, W: W };
-newRound();
+window.__xd = { newRound: function () { newRound(); }, newGame: newGame, hit: function () { mine('hit'); }, stand: function () { mine('stand'); }, G: function () { return G; }, W: W, get ON() { return ON; }, O: O };
+newGame();
 })();
 </script>
 </body>

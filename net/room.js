@@ -79,7 +79,7 @@
 
   function open(role, room, name) {
     leave(true); name = (name || '').trim().slice(0, 14) || (role === 'host' ? 'Chủ phòng' : 'Khách'); lsSet('rm.name', name);
-    ol = { role: role, room: room, name: name, peer: null, guest: null, guests: [], total: maxN(), started: false, status: 'Đang kết nối…', first: 0 };
+    ol = { role: role, room: room, name: name, peer: null, guest: null, guests: [], total: Math.min(maxN(), (cfg && cfg.defTotal) || maxN()), started: false, status: 'Đang kết nối…', first: 0 };
     ol.mvlog = [];
     connect();
     if (role === 'guest') ol.hello = setInterval(function () { if (ol && !ol.peer) ol.net.send({ t: 'hello', name: ol.name }); }, 3000);
@@ -187,7 +187,7 @@
     if (host) h += '<div class="rmrs">Gửi link này cho bạn bè:</div><div class="rmrr"><input id="rmLink" readonly value="' + esc(link()) + '" style="flex:1"><button class="rmrb" id="rmCopy" type="button">Sao chép</button>' + (navigator.share ? '<button class="rmrb" id="rmShare" type="button">Chia sẻ</button>' : '') + '</div>';
     if (ol.status) h += '<div class="rmrs">' + esc(ol.status) + '</div>';
     h += '<div>' + rows + '</div>';
-    if (host && !ol.started) h += (maxN() === 2 ? '<label class="rmrs">Bạn đi: <select id="rmSel"><option value="0">Trước</option><option value="1">Sau</option><option value="2">Ngẫu nhiên</option></select></label>' : '<label class="rmrs">Số ghế (máy chơi chỗ trống): <select id="rmTot">' + [2, 3, 4, 5, 6].filter(function (n) { return n <= maxN(); }).map(function (n) { return '<option>' + n + '</option>'; }).join('') + '</select></label>') + '<button class="rmrb p" id="rmGo" type="button"' + (ol.guests.length ? '' : ' disabled') + '>Bắt đầu ván</button>';
+    if (host && !ol.started) h += (maxN() === 2 ? '<label class="rmrs">Bạn đi: <select id="rmSel"><option value="0">Trước</option><option value="1">Sau</option><option value="2">Ngẫu nhiên</option></select></label>' : '<label class="rmrs">Số ghế (máy chơi chỗ trống): <select id="rmTot">' + Array.apply(null, Array(Math.max(0, maxN() - 1))).map(function (z, k) { return k + 2; }).map(function (n) { return '<option>' + n + '</option>'; }).join('') + '</select></label>') + '<button class="rmrb p" id="rmGo" type="button"' + (ol.guests.length ? '' : ' disabled') + '>Bắt đầu ván</button>';
     else if (host && ol.started && maxN() > 2) h += '<div class="rmrs">Người mới vào link sẽ nhận ghế còn trống của máy.</div>';
     else if (!host && !ol.started) h += '<div class="rmrs">Chờ chủ phòng bắt đầu…</div>';
     h += '<button class="rmrb" id="rmLeave" type="button">Rời phòng</button>';

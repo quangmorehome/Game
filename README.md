@@ -182,3 +182,8 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 
 ## v59 – Xì dách 2–20 người, ngồi quanh bàn
 - Chơi 2–20 người (cả bạn), chỗ ngồi xếp quanh bàn tròn, nhà cái ở giữa; đông người tự dùng 2–3 bộ bài; chạm vào chỗ ngồi để xem bài (sau khi lộ). Máy chơi nhanh hơn khi đông người.
+
+## v60 – Xì dách online + luân phiên cái
+- Xì dách chơi online 2–20 người qua link (chủ phòng giữ ván, chỗ trống do máy chơi, mỗi lượt 25 giây rồi máy chơi thay, chủ phòng tải lại vẫn tiếp tục).
+- Tuỳ chọn: nhà cái cố định hoặc luân phiên mỗi ván một người làm cái (tiền chuyển qua lại giữa cái và con).
+- Room: số ghế chọn được đến max của game (defTotal mặc định).
