@@ -187,3 +187,6 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 - Xì dách chơi online 2–20 người qua link (chủ phòng giữ ván, chỗ trống do máy chơi, mỗi lượt 25 giây rồi máy chơi thay, chủ phòng tải lại vẫn tiếp tục).
 - Tuỳ chọn: nhà cái cố định hoặc luân phiên mỗi ván một người làm cái (tiền chuyển qua lại giữa cái và con).
 - Room: số ghế chọn được đến max của game (defTotal mặc định).
+
+## v61 – Game mới: Bầu cua tôm cá
+- Đặt cược nhiều ô, lắc 3 xúc xắc có hiệu ứng, lịch sử, đặt lại ván trước, ví riêng.
