@@ -172,3 +172,6 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 - Binh: bảng ăn/thua từng chi với từng đối thủ, bắt sập, xì, tổng; các ván gần đây.
 - sfx.js: âm sập, jackpot, tick + mưa confetti (tôn trọng giảm chuyển động). Binh (lật từng chi, bắt sập, thắng ≥20 chi), Tá lả (thắng lớn), Poker (all-in, thắng lớn).
 - cg.js: máy cấp Khó đếm bài đã ra và chặn bằng lá lớn nhất khi đối thủ sắp hết bài.
+
+## v57 – Game mới: Xì dách
+- Xì dách đấu nhà cái, 1–3 máy cùng chơi: xì bàn, xì dách, ngũ linh, quắc; ví riêng, hiệu ứng và âm thanh. Thêm thẻ vào nhóm Game bài.
