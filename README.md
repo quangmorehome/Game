@@ -193,3 +193,10 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 
 ## v62 – Trang Kiểm tra kết nối online (diag/)
 - Đo STUN/NAT, 4 đường TURN, relay Nostr + MQTT, thử nối thật 2 thiết bị (độ trễ, trực tiếp hay qua TURN), sao chép báo cáo. Link ở trang chủ và ở màn hình phòng online.
+
+### v63 – Xì dách: cướp cái, hạng mới, chỉnh cược
+- Nút +/− chỉnh mức cược ngay trên màn chính (áp dụng từ ván sau).
+- Chế độ **Cướp cái**: ai có bài cao nhất (hoặc xì) được cướp cái ván sau; bot tự cướp, người bấm "Cướp cái".
+- Cái dằn tối thiểu 15 điểm, con 16 điểm; tối đa 7 lá.
+- Hệ số: xì jack ×2, tam hoa ×3, xì bàn ×3, ngũ linh ×4, lục linh ×6, thất linh ×10, tam hoa xì ×15.
+- Soát lại chính tả menu và luật chơi.
