@@ -205,3 +205,8 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 - Bóng có highlight, viền sáng, đổ bóng dưới ô; nảy khi chọn (bóng co giãn theo).
 - Di chuyển bằng requestAnimationFrame, tăng/giảm tốc, nhún nhẹ; bóng mới nở có độ nảy; bóng "sắp tới" nhấp nhô.
 - Ăn bóng có hiệu ứng nổ tia sáng.
+
+### v65 – Line 98: âm thanh, gợi ý, combo
+- Âm thanh (chọn, di chuyển, ăn, ăn nhiều, hết ván) + nút 🔊 bật/tắt.
+- Nút 💡 gợi ý nước ăn nhiều bóng nhất (chọn sẵn bóng, viền xanh ô đích).
+- Combo: ăn liên tiếp nhiều nước, mỗi nước thêm +0,5 hệ số điểm; thông báo "Ăn N bóng!".
