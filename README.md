@@ -210,3 +210,9 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 - Âm thanh (chọn, di chuyển, ăn, ăn nhiều, hết ván) + nút 🔊 bật/tắt.
 - Nút 💡 gợi ý nước ăn nhiều bóng nhất (chọn sẵn bóng, viền xanh ô đích).
 - Combo: ăn liên tiếp nhiều nước, mỗi nước thêm +0,5 hệ số điểm; thông báo "Ăn N bóng!".
+
+### v66 – Line 98: chế độ, bóng đặc biệt, thống kê, giao diện, hoàn tác nhiều bước
+- Chế độ: Cổ điển (7 màu), Dễ (5), Khó (8), Chạy đua 3 phút; kỷ lục riêng từng chế độ.
+- Bóng cầu vồng (thay mọi màu) và bom (nổ 3×3 khi di chuyển) – bật/tắt được.
+- Bảng ⚙: thống kê (số ván, combo dài nhất, ăn nhiều nhất), top 10; kiểu bóng (thủy tinh/kim loại/ngọc trai/kẹo); nền bàn (4 kiểu).
+- Hoàn tác tối đa 20 nước.
