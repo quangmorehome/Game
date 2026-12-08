@@ -248,3 +248,5 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 - v74: Line 98 chỉnh hình ảnh: bóng di chuyển nhanh hơn (38ms/ô) và mượt hơn (ease sin), bóng nhỏ hơn, màu lì và tối hơn, nổi khối 3D và đổ bóng đậm hơn, bàn sáng xám hơn.
 
 - v75: Line 98 đổi bảng màu bóng khác biệt rõ hơn (đỏ, vàng chanh, xanh lá, xanh dương, tím, hồng, ngọc, cam) và đưa các nút (gợi ý, đi lại, cài đặt, ván mới) xuống dưới, to hơn, dễ bấm.
+
+- v76: Thay logo 20 game bằng ảnh do người dùng cung cấp (thư mục gameart/, giữ nguyên ảnh, chỉ thu về 512px WebP; Sudoku và 2048 giữ nền gốc). Khôi phục sw.js (bị rỗng từ v68, nên service worker không hoạt động) và thêm gameart vào danh sách lưu offline.
