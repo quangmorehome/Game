@@ -226,3 +226,7 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 - Dùng Room (net/room.js): chủ phòng giữ trạng thái, khách nhận bản nhìn riêng (Bài cào ẩn bài người khác); chỗ trống do máy chơi, người rời phòng thì máy chơi thay.
 - Bài cào: 2–9 người, quá 30 giây ai chưa mở bài sẽ mở tự động. Cờ cá ngựa: 2–4 người, mỗi lượt 25 giây rồi máy đi thay; mỗi người thấy mình ở dưới bàn.
 - Chặn nút 💬 chat đè lên nút bấm ở cuối trang.
+
+### v69 – Cờ cá ngựa: vẽ lại bàn cờ chữ thập kiểu Ludo
+- Bàn 15×15: 4 chuồng ở góc, đường đi chữ thập 52 ô theo chiều kim đồng hồ, đường về đích 5 ô + tam giác giữa; ô xuất phát có màu và ô ★ an toàn.
+- Mỗi người luôn thấy chuồng mình ở góc dưới-trái. Ngựa chọn được nhấp nháy kèm vòng nét đứt báo ô sẽ đến.

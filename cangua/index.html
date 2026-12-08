@@ -26,7 +26,7 @@ button{font:inherit;color:var(--ink)}
 .btn{white-space:nowrap;border:0;background:#26375a;border-radius:14px;padding:9px 14px;font-weight:700;min-height:44px;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.3)}
 .btn:active{transform:scale(.97)}.btn:disabled{opacity:.4}.btn.primary{background:var(--accent);color:#fff}
 .bd{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
-svg{width:100%;height:100%;max-height:calc(100vw - 20px);display:block}
+svg{width:100%;height:100%;max-height:calc(100vw - 20px);display:block;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.5)}
 .info{display:flex;align-items:center;gap:10px;flex:none;background:var(--panel);border-radius:16px;padding:8px 12px}
 #die{width:56px;height:56px;border-radius:12px;background:#fff;color:#111;display:grid;place-items:center;font-size:2.1rem;font-weight:800;box-shadow:0 3px 8px rgba(0,0,0,.5);flex:none}
 #die.roll{animation:rl .1s linear infinite}@keyframes rl{50%{transform:rotate(12deg) scale(1.06)}}
@@ -34,7 +34,7 @@ svg{width:100%;height:100%;max-height:calc(100vw - 20px);display:block}
 .cell{stroke:rgba(255,255,255,.25);stroke-width:1}
 .h{cursor:default;transition:transform .32s cubic-bezier(.4,0,.2,1)}
 .h.can{cursor:pointer}.h.can circle.hh{animation:pu .55s ease-in-out infinite alternate}
-@keyframes pu{to{r:15;stroke:#fff}}
+@keyframes pu{to{r:.46}}.dst{animation:dp .7s ease-in-out infinite alternate}@keyframes dp{to{stroke-opacity:.2}}
 .ovl{position:fixed;inset:0;background:rgba(0,0,0,.65);display:grid;place-items:center;padding:12px;z-index:50}
 .ovc{width:min(440px,100%);max-height:90dvh;overflow:auto;background:#162338;border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px}
 .ovc h2{margin:0}.ovc ul{margin:0;padding-left:1.1em}.muted{color:var(--muted)}.small{font-size:.85rem}
@@ -45,7 +45,7 @@ svg{width:100%;height:100%;max-height:calc(100vw - 20px);display:block}
 <body>
 <div class="wrap">
   <div class="top"><a class="back" href="../">← Trang chủ</a><h1>Cờ cá ngựa</h1><button class="btn" id="bMenu" type="button">☰</button></div>
-  <div class="bd"><svg id="sv" viewBox="-235 -235 470 470" role="img" aria-label="Bàn cờ cá ngựa"></svg></div>
+  <div class="bd"><svg id="sv" viewBox="-.15 -.15 15.3 15.3" role="img" aria-label="Bàn cờ cá ngựa"></svg></div>
   <div class="info"><div id="die">🎲</div><div id="msg"></div><button class="btn primary" id="bRoll" type="button">Tung</button></div>
 </div>
 <div class="ovl" id="ov" hidden><div class="ovc" id="ovc"></div></div>
@@ -63,47 +63,67 @@ var COL=['#e5483c','#2f8fee','#f2b21a','#2fb548'],CN=['Đỏ','Xanh dương','V�
 var GOAL=56,RING=52;
 /* ---- engine ---- */
 function mk(n){var ps=POS[n];return{n:n,pos:ps.slice(),h:ps.map(function(){return[-1,-1,-1,-1]}),turn:0,roll:0,sixes:0,phase:'roll',win:-1,log:''}}
+function safe(c){return c%13===0||c%13===8}
 function cellOf(S,p,s){return(13*S.pos[p]+s)%RING}
 function moves(S,p,r){var o=[];for(var i=0;i<4;i++){var s=S.h[p][i];if(s===-1){if(r===6)o.push(i)}else if(s<GOAL&&s+r<=GOAL)o.push(i)}return o}
 function apply(S,p,i,r){var s=S.h[p][i],ns=s===-1?0:s+r,cap=0;S.h[p][i]=ns;
-  if(ns<=50&&ns%13!==0||ns<=50&&false){}
-  if(ns<=50){var c=cellOf(S,p,ns);if(c%13!==0){for(var q=0;q<S.n;q++){if(q===p)continue;for(var j=0;j<4;j++){var t=S.h[q][j];if(t>=0&&t<=50&&cellOf(S,q,t)===c){S.h[q][j]=-1;cap++}}}}}
+  if(ns<=50){var c=cellOf(S,p,ns);if(!safe(c)){for(var q=0;q<S.n;q++){if(q===p)continue;for(var j=0;j<4;j++){var t=S.h[q][j];if(t>=0&&t<=50&&cellOf(S,q,t)===c){S.h[q][j]=-1;cap++}}}}}
   var done=S.h[p].every(function(x){return x===GOAL});if(done){S.win=p;S.phase='over'}return{cap:cap,home:ns===GOAL}}
 function next(S,extra){if(S.phase==='over')return;if(extra&&S.sixes<3){S.phase='roll';return}S.sixes=0;S.turn=(S.turn+1)%S.n;S.phase='roll'}
 function pick(S,p,r){var m=moves(S,p,r);if(!m.length)return -1;var best=-1,bs=-1e9;
   m.forEach(function(i){var s=S.h[p][i],ns=s===-1?0:s+r,sc=Math.random();
     if(ns===GOAL)sc+=60;if(s===-1)sc+=45;
-    if(ns<=50){var c=cellOf(S,p,ns);if(c%13!==0)for(var q=0;q<S.n;q++){if(q===p)continue;for(var j=0;j<4;j++){var t=S.h[q][j];if(t>=0&&t<=50&&cellOf(S,q,t)===c)sc+=70+t}}
+    if(ns<=50){var c=cellOf(S,p,ns);if(!safe(c))for(var q=0;q<S.n;q++){if(q===p)continue;for(var j=0;j<4;j++){var t=S.h[q][j];if(t>=0&&t<=50&&cellOf(S,q,t)===c)sc+=70+t}}
       /* nguy hiểm: có địch ngay sau lưng 1-6 ô */
-      var danger=0;for(var q2=0;q2<S.n;q2++){if(q2===p)continue;for(var j2=0;j2<4;j2++){var t2=S.h[q2][j2];if(t2>=0&&t2<=50){var d=(c-cellOf(S,q2,t2)+RING)%RING;if(d>=1&&d<=6&&c%13!==0)danger++}}}sc-=danger*14;
-      if(s>=0&&s<=50){var c0=cellOf(S,p,s);var d0=0;for(var q3=0;q3<S.n;q3++){if(q3===p)continue;for(var j3=0;j3<4;j3++){var t3=S.h[q3][j3];if(t3>=0&&t3<=50){var dd=(c0-cellOf(S,q3,t3)+RING)%RING;if(dd>=1&&dd<=6&&c0%13!==0)d0++}}}sc+=d0*10}}
+      var danger=0;for(var q2=0;q2<S.n;q2++){if(q2===p)continue;for(var j2=0;j2<4;j2++){var t2=S.h[q2][j2];if(t2>=0&&t2<=50){var d=(c-cellOf(S,q2,t2)+RING)%RING;if(d>=1&&d<=6&&!safe(c))danger++}}}sc-=danger*14;
+      if(s>=0&&s<=50){var c0=cellOf(S,p,s);var d0=0;for(var q3=0;q3<S.n;q3++){if(q3===p)continue;for(var j3=0;j3<4;j3++){var t3=S.h[q3][j3];if(t3>=0&&t3<=50){var dd=(c0-cellOf(S,q3,t3)+RING)%RING;if(dd>=1&&dd<=6&&!safe(c0))d0++}}}sc+=d0*10}}
     if(ns>50)sc+=25;sc+=ns*.4;if(sc>bs){bs=sc;best=i}});return best}
 window.CC={mk:mk,moves:moves,apply:apply,next:next,pick:pick,cellOf:cellOf};
 /* ---- UI + online (chủ phòng giữ trạng thái, một mình = chủ phòng + 3 máy) ---- */
-var NM=['Bạn','Lan','Hùng','Mai'],cfg=lsG('cc.cfg',{n:4,fast:false}),st=lsG('cc.st',{w:0,g:0}),S=null,ON=null,me=0,rot=0,token=0,lastRid=-1,dieBusy=false,dlTimer=null,boardKey='';
-var sv=$('sv'),NS='http://www.w3.org/2000/svg',R_RING=160,TURN_MS=25000;
+var NM=['Bạn','Lan','Hùng','Mai'],rot=0,cfg=lsG('cc.cfg',{n:4,fast:false}),st=lsG('cc.st',{w:0,g:0}),S=null,ON=null,me=0,rot=0,token=0,lastRid=-1,dieBusy=false,dlTimer=null,boardKey='';
+var sv=$('sv'),NS='http://www.w3.org/2000/svg',TURN_MS=25000,RINGPTS=(function(){var p=[],i;function a(x,y){p.push([x,y])}
+  for(i=1;i<=5;i++)a(i,6);for(i=5;i>=0;i--)a(6,i);a(7,0);a(8,0);for(i=1;i<=5;i++)a(8,i);for(i=9;i<=14;i++)a(i,6);a(14,7);a(14,8);for(i=13;i>=9;i--)a(i,8);for(i=9;i<=14;i++)a(8,i);a(7,14);a(6,14);for(i=13;i>=9;i--)a(6,i);for(i=5;i>=0;i--)a(i,8);a(0,7);a(0,6);return p})();
 function isHost(){return !ON||ON.role==='host'}
-function ang(c){return (c-rot)*2*Math.PI/RING+Math.PI/2}
-function ringXY(c){var a=ang(c);return[R_RING*Math.cos(a),R_RING*Math.sin(a)]}
-function laneXY(pos,k){var a=ang(13*pos-1),r=[135,115,95,75,55][k];return[r*Math.cos(a),r*Math.sin(a)]}
-function goalXY(pos){var a=ang(13*pos-1);return[32*Math.cos(a),32*Math.sin(a)]}
-function stableXY(pos,i){var a=ang(13*pos-6),bx=205*Math.cos(a),by=205*Math.sin(a),ox=(i%2?1:-1)*15,oy=(i<2?-1:1)*15;return[bx+ox,by+oy]}
-function xy(p,i){var s=S.h[p][i],pos=S.pos[p];if(s===-1)return stableXY(pos,i);if(s<=50)return ringXY(cellOf(S,p,s));if(s<GOAL)return laneXY(pos,s-51);var g=goalXY(pos);return[g[0]+(i%2?5:-5),g[1]+(i<2?-5:5)]}
+function slot(p){return (S.pos[p]-S.pos[me]+3+4)%4}   /* 0 trên-trái, 1 trên-phải, 2 dưới-phải, 3 dưới-trái (mình ở dưới-trái) */
+function ringPt(c){return RINGPTS[((c-13*S.pos[me]+39)%RING+RING)%RING]}
+function lanePt(sl,k){return sl===0?[1+k,7]:sl===1?[7,1+k]:sl===2?[13-k,7]:[7,13-k]}
+function goalPt(sl){return [[6.15,7],[7,6.15],[7.85,7],[7,7.85]][sl]}
+function yardPt(sl,i){var ox=sl===1||sl===2?9:0,oy=sl>=2?9:0;return[ox+1.4+(i%2)*2.2,oy+1.4+((i/2)|0)*2.2]}
+function xy(p,i){var s=S.h[p][i],sl=slot(p);if(s===-1){var y=yardPt(sl,i);return[y[0]+.5,y[1]+.5]}if(s<=50){var q=ringPt(cellOf(S,p,s));return[q[0]+.5,q[1]+.5]}if(s<GOAL){var l=lanePt(sl,s-51);return[l[0]+.5,l[1]+.5]}var g=goalPt(sl);return[g[0]+.5-.5+(i%2?.12:-.12)+.0,g[1]+.5-.5+(i<2?-.12:.12)]}
+function destXY(p,i,r){var s=S.h[p][i],ns=s===-1?0:s+r,sl=slot(p);if(ns<=50){var q=ringPt(cellOf(S,p,ns));return[q[0]+.5,q[1]+.5]}if(ns<GOAL){var l=lanePt(sl,ns-51);return[l[0]+.5,l[1]+.5]}var g=goalPt(sl);return[g[0]+.5,g[1]+.5]}
 function el(t,a,p){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);(p||sv).appendChild(e);return e}
-var hs=[];
+var hs=[],gd=null,SL=[[0,0],[9,0],[9,9],[0,9]];
+function star(cx,cy,r,f){var pts=[],k;for(k=0;k<10;k++){var a=-Math.PI/2+k*Math.PI/5,rr=k%2?r*.45:r;pts.push((cx+rr*Math.cos(a)).toFixed(3)+','+(cy+rr*Math.sin(a)).toFixed(3))}return el('polygon',{points:pts.join(' '),fill:f})}
 function build(){sv.innerHTML='';hs=[];
-  for(var c=0;c<RING;c++){var q=ringXY(c),st0=c%13===0;el('circle',{cx:q[0],cy:q[1],r:10,class:'cell',fill:st0?COL[c/13]+'66':'#22304f'})}
-  for(var k=0;k<S.n;k++){var pos=S.pos[k];for(var j=0;j<5;j++){var l=laneXY(pos,j);el('circle',{cx:l[0],cy:l[1],r:9,class:'cell',fill:COL[pos]+'44'})}var g=goalXY(pos);el('circle',{cx:g[0],cy:g[1],r:18,class:'cell',fill:COL[pos]+'88'});
-    for(var i=0;i<4;i++){var s=stableXY(pos,i);el('circle',{cx:s[0],cy:s[1],r:13,fill:'rgba(0,0,0,.35)',stroke:COL[pos],'stroke-width':2})}
-    var lb=laneXY(pos,0),a2=ang(13*pos-6),nt=el('text',{x:228*Math.cos(a2)*.0+ (205*Math.cos(a2)),y:(205*Math.sin(a2))+(Math.sin(a2)>0?42:-34),'text-anchor':'middle','font-size':12,'font-weight':700,fill:COL[pos],'data-nm':k});nt.textContent=''}
-  for(var p=0;p<S.n;p++){hs[p]=[];for(var i2=0;i2<4;i2++){var gg=el('g',{class:'h'});el('circle',{r:12,class:'hh',fill:COL[S.pos[p]],stroke:'#fff','stroke-width':2},gg);el('circle',{r:4,cx:-3.5,cy:-4,fill:'rgba(255,255,255,.55)'},gg);var tx=el('text',{y:4.5,'text-anchor':'middle','font-size':12,'font-weight':800,fill:'#fff',style:'pointer-events:none'},gg);tx.textContent=i2+1;gg.dataset.p=p;gg.dataset.i=i2;gg.addEventListener('click',onHorse);hs[p][i2]=gg}}}
-function place(){for(var p=0;p<S.n;p++)for(var i=0;i<4;i++){var q=xy(p,i);hs[p][i].style.transform='translate('+q[0]+'px,'+q[1]+'px)';hs[p][i].setAttribute('transform','translate('+q[0]+','+q[1]+')')}}
+  el('rect',{x:-.15,y:-.15,width:15.3,height:15.3,rx:.5,fill:'#f4efe3'});
+  var colOfSlot=[],k,c;for(k=0;k<S.n;k++)colOfSlot[slot(k)]=COL[S.pos[k]];
+  var allCol=function(sl){var pp=S.pos.findIndex(function(_,q){return slot(q)===sl});return pp>=0?COL[S.pos[pp]]:'#c9c3b4'};
+  /* chuồng */
+  for(var sl=0;sl<4;sl++){var o=SL[sl],cl=allCol(sl);el('rect',{x:o[0],y:o[1],width:6,height:6,fill:cl});el('rect',{x:o[0]+.8,y:o[1]+.8,width:4.4,height:4.4,rx:.5,fill:'#fff'});
+    for(var i=0;i<4;i++){var y=yardPt(sl,i);el('circle',{cx:y[0]+.5,cy:y[1]+.5,r:.62,fill:cl,'fill-opacity':.28,stroke:cl,'stroke-width':.06})}}
+  /* đường đi */
+  for(c=0;c<RING;c++){var q=RINGPTS[c];el('rect',{x:q[0]+.04,y:q[1]+.04,width:.92,height:.92,rx:.12,fill:'#fff',stroke:'#c8c2b2','stroke-width':.04})}
+  /* ô xuất phát (theo vị trí hiển thị) và ngôi sao an toàn */
+  for(c=0;c<RING;c++){var qq=RINGPTS[c],start=c%13===0&&((c-39+52)%52)%13===0;if(c%13===0){var slc=[,,,][0];var sl2=c===0?0:c===13?1:c===26?2:3;var cl2=allCol(sl2);el('rect',{x:qq[0]+.04,y:qq[1]+.04,width:.92,height:.92,rx:.12,fill:cl2,stroke:'#c8c2b2','stroke-width':.04});star(qq[0]+.5,qq[1]+.5,.34,'#fff')}else if(c%13===8){star(qq[0]+.5,qq[1]+.5,.3,'#b9b2a0')}}
+  /* đường về đích */
+  for(var s3=0;s3<4;s3++){var cl3=allCol(s3);for(var j=0;j<5;j++){var l=lanePt(s3,j);el('rect',{x:l[0]+.04,y:l[1]+.04,width:.92,height:.92,rx:.12,fill:cl3,'fill-opacity':.55,stroke:'#c8c2b2','stroke-width':.04})}}
+  /* ô giữa */
+  var T=[[[6,6],[6,9],[7.5,7.5]],[[6,6],[9,6],[7.5,7.5]],[[9,6],[9,9],[7.5,7.5]],[[6,9],[9,9],[7.5,7.5]]];
+  for(var t=0;t<4;t++)el('polygon',{points:T[t].map(function(z){return z.join(',')}).join(' '),fill:allCol(t)});
+  /* tên người chơi */
+  for(k=0;k<S.n;k++){var sl4=slot(k),o2=SL[sl4];var nt=el('text',{x:o2[0]+3,y:o2[1]+(sl4>=2?5.75:.55),'text-anchor':'middle','font-size':.5,'font-weight':800,fill:'#fff','data-nm':k});nt.textContent=''}
+  gd=el('g',{});
+  for(var p=0;p<S.n;p++){hs[p]=[];for(var i2=0;i2<4;i2++){var gg=el('g',{class:'h'});el('ellipse',{cx:0,cy:.2,rx:.3,ry:.15,fill:'rgba(0,0,0,.3)'},gg);el('circle',{r:.38,class:'hh',fill:COL[S.pos[p]],stroke:'#fff','stroke-width':.07},gg);el('circle',{r:.12,cx:-.12,cy:-.14,fill:'rgba(255,255,255,.6)',style:'pointer-events:none'},gg);gg.dataset.p=p;gg.dataset.i=i2;gg.addEventListener('click',onHorse);hs[p][i2]=gg}}}
+function place(){var cnt={};for(var p=0;p<S.n;p++)for(var i=0;i<4;i++){var q=xy(p,i),key=q[0].toFixed(2)+','+q[1].toFixed(2),n=cnt[key]||0;cnt[key]=n+1;var s=S.h[p][i],dx=s===-1||s===GOAL?0:(n%2?.16:-.12)*(n?1:0),dy=s===-1||s===GOAL?0:n>1?.14:n?-.1:0;
+  hs[p][i].style.transform='translate('+(q[0]+dx)+'px,'+(q[1]+dy)+'px)';hs[p][i].setAttribute('transform','translate('+(q[0]+dx)+','+(q[1]+dy)+')')}}
 function nameOf(p){return p===me?'Bạn':(S.names[p]||'Máy')+' ('+CN[S.pos[p]]+')'}
 function myMoves(){return(S&&S.phase==='move'&&S.turn===me&&!S.bot[me])?moves(S,me,S.roll):[]}
 function render(){
-  if(!S)return;rot=13*S.pos[me];var key=S.n+'|'+S.pos.join()+'|'+rot;if(key!==boardKey){boardKey=key;build()}
+  if(!S)return;var key=S.n+'|'+S.pos.join()+'|'+S.pos[me];if(key!==boardKey){boardKey=key;build()}
   place();Array.prototype.forEach.call(sv.querySelectorAll('text[data-nm]'),function(t){t.textContent=S.names[+t.getAttribute('data-nm')]||''});
   var can=myMoves();for(var p=0;p<S.n;p++)for(var i=0;i<4;i++)hs[p][i].classList.toggle('can',p===me&&can.indexOf(i)>=0&&S.win<0);
+  gd.innerHTML='';if(S.win<0)can.forEach(function(i){var d=destXY(me,i,S.roll),r=el('circle',{cx:d[0],cy:d[1],r:.42,fill:'rgba(255,255,255,.35)',stroke:'#222','stroke-width':.07,'stroke-dasharray':'.18 .12',class:'dst',style:'cursor:pointer'},gd);r.addEventListener('click',function(){act({t:'move',i:i})})});
+  sv.querySelectorAll('.hh').forEach(function(e){e.removeAttribute('data-turn')});
   $('bRoll').disabled=!(S.phase==='roll'&&S.turn===me&&!S.bot[me]&&S.win<0&&!dieBusy);
   if(S.rid!==lastRid){var first=lastRid===-1;lastRid=S.rid;if(!first&&S.roll)animDie(S.roll);else if(S.roll)$('die').textContent=S.roll;}
   $('msg').textContent=S.msg||'';
@@ -152,7 +172,7 @@ Room.init({app:'cangua',title:'Cờ cá ngựa',max:4,defTotal:4,
   onSeatFree:function(name){if(!ON||!S)return -1;for(var j=1;j<S.n;j++)if(S.bot[j]&&/\(máy\)$/.test(S.names[j])){S.bot[j]=false;S.names[j]=name;push(name+' vào chơi thay máy.');return j}return -1},
   onRejoin:function(){if(S)push(S.msg)},
   onLeave:function(){if(ON){ON=null;solo()}}});
-function menu(){var c=$('ovc');c.innerHTML='<h2>Cờ cá ngựa</h2><label>Số người chơi (chơi một mình)<select id="mN">'+[2,3,4].map(function(n){return '<option value="'+n+'"'+(n===cfg.n?' selected':'')+'>'+n+' người (bạn + '+(n-1)+' máy)</option>'}).join('')+'</select></label><label>Tốc độ máy<select id="mF"><option value="0"'+(cfg.fast?'':' selected')+'>Bình thường</option><option value="1"'+(cfg.fast?' selected':'')+'>Nhanh</option></select></label><h3 style="margin:4px 0 0">Luật chơi</h3><ul class="small"><li>Mỗi người 4 ngựa. Tung ra 6 mới được xuất chuồng.</li><li>Tung được 6 thì tung thêm lượt nữa (3 lần 6 liên tiếp thì mất lượt).</li><li>Đi một vòng bàn cờ rồi rẽ vào đường về đích; phải tung đúng số bước để vào ô đích.</li><li>Đáp xuống ô có ngựa đối phương thì đá văng về chuồng (trừ các ô xuất phát có tô màu).</li><li>Ai đưa đủ 4 ngựa về đích trước là thắng.</li><li>Online: mỗi lượt 25 giây, quá giờ máy đi thay.</li></ul><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" id="mOk" type="button" style="flex:1">Ván mới (một mình)</button><button class="btn" id="mOn" type="button" style="flex:1">🌐 Chơi online</button><button class="btn" id="mX" type="button" style="flex:1">Đóng</button></div>';$('ov').hidden=false;
+function menu(){var c=$('ovc');c.innerHTML='<h2>Cờ cá ngựa</h2><label>Số người chơi (chơi một mình)<select id="mN">'+[2,3,4].map(function(n){return '<option value="'+n+'"'+(n===cfg.n?' selected':'')+'>'+n+' người (bạn + '+(n-1)+' máy)</option>'}).join('')+'</select></label><label>Tốc độ máy<select id="mF"><option value="0"'+(cfg.fast?'':' selected')+'>Bình thường</option><option value="1"'+(cfg.fast?' selected':'')+'>Nhanh</option></select></label><h3 style="margin:4px 0 0">Luật chơi</h3><ul class="small"><li>Mỗi người 4 ngựa nằm trong chuồng cùng màu ở góc bàn. Tung ra 6 mới được đưa ngựa ra ô xuất phát (ô màu có ★).</li><li>Ngựa đi theo chiều kim đồng hồ, đi hết một vòng rồi rẽ vào đường về đích cùng màu, tới tam giác giữa bàn. Khi tới lượt, ngựa nhấp nháy và vòng nét đứt là ô sẽ đến — chạm vào ngựa hoặc vòng đó để đi.</li><li>Tung được 6 thì tung thêm lượt nữa (3 lần 6 liên tiếp thì mất lượt).</li><li>Đi một vòng bàn cờ rồi rẽ vào đường về đích; phải tung đúng số bước để vào ô đích.</li><li>Đáp xuống ô có ngựa đối phương thì đá văng về chuồng (trừ ô xuất phát có màu và ô có ngôi sao ★ là ô an toàn).</li><li>Ai đưa đủ 4 ngựa về đích trước là thắng.</li><li>Online: mỗi lượt 25 giây, quá giờ máy đi thay.</li></ul><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" id="mOk" type="button" style="flex:1">Ván mới (một mình)</button><button class="btn" id="mOn" type="button" style="flex:1">🌐 Chơi online</button><button class="btn" id="mX" type="button" style="flex:1">Đóng</button></div>';$('ov').hidden=false;
   function sv2(){cfg.n=+$('mN').value;cfg.fast=$('mF').value==='1';lsS('cc.cfg',cfg)}
   $('mX').onclick=function(){sv2();$('ov').hidden=true};$('mOk').onclick=function(){sv2();if(ON&&!confirm('Rời phòng online?'))return;if(ON){try{Room.leave()}catch(e){}ON=null}solo()};$('mOn').onclick=function(){sv2();$('ov').hidden=true;Room.show()}}
 $('bMenu').onclick=menu;$('ov').addEventListener('click',function(e){if(e.target===$('ov'))$('ov').hidden=true});
