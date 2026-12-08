@@ -12,7 +12,19 @@
 <script src="net/ui.js"></script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
-<link rel="icon" href="icons/icon-192.png">
+<link rel="icon" type="image/png" sizes="96x96" href="icons/favicon-96.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Phòng game">
+<meta property="og:title" content="Phòng game">
+<meta property="og:description" content="Cờ, bài, Line 98, Rubik và nhiều game khác. Chơi ngay trên trình duyệt, chơi online cùng bạn bè qua link.">
+<meta property="og:url" content="https://quangmorehome.github.io/Game/">
+<meta property="og:image" content="https://quangmorehome.github.io/Game/icons/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://quangmorehome.github.io/Game/icons/og.jpg">
+<meta name="description" content="Cờ, bài, Line 98, Rubik và nhiều game khác. Chơi ngay trên trình duyệt, chơi online cùng bạn bè qua link.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
 <style>
 :root { --bg:#0b0d14; --panel:#161a26; --panel2:#1d2233; --ink:#eceef4; --muted:#9aa2b6; --line:#2a3042; --accent:#8aa8ff; --shadow:0 2px 4px rgba(0,0,0,.5),0 16px 40px rgba(0,0,0,.5); --font-display:'Space Grotesk','Inter',system-ui,sans-serif; --font-body:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif; color-scheme: dark; }
@@ -104,7 +116,7 @@ footer { margin-top: 30px; color: var(--muted); font-size: .88rem; display: flex
 <div class="wrap">
   <div class="strip" aria-hidden="true"><i style="background:#f6d11a"></i><i style="background:#f3f3ee"></i><i style="background:#1faa59"></i><i style="background:#1d5fd0"></i><i style="background:#ff7a1a"></i><i style="background:#d62b3b"></i></div>
   <header>
-    <h1>Phòng <span>game</span></h1>
+    <h1 style="display:flex;align-items:center;gap:12px"><img src="gameart/logo.webp" alt="" width="64" height="64" style="width:clamp(48px,12vw,72px);height:auto;flex:none"><span style="background:none;color:inherit;-webkit-text-fill-color:currentColor">Phòng <span>game</span></span></h1>
     <p class="sub">Chọn một trò để học hoặc chơi. Mọi thứ chạy ngay trong trình duyệt, không cần đăng nhập, dùng được cả khi không có mạng. <span class="offline" id="off">Đang ngoại tuyến.</span> <a href="diag/" style="color:inherit">Kiểm tra kết nối online</a></p>
   </header>
 
