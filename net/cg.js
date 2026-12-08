@@ -182,6 +182,15 @@
 
   /* ---------- máy đánh ---------- */
   function grp(hand) { var by = {}; hand.forEach(function (c) { by[rk(c)] = (by[rk(c)] || 0) + 1; }); return by; }
+  var TM = {}, TMN = 0;
+  function planTurns(hand, R) {  /* số lượt ít nhất để đánh hết bài (chia bộ tối ưu) */
+    if (!hand.length) return 0;
+    var key = hand.slice().sort(function (a, b) { return a - b; }).join(','), cached = TM[key]; if (cached != null) return cached;
+    var low = hand.reduce(function (m, c) { return c < m ? c : m; }, 99), lowR = rk(low), best = 99;
+    var cs = combos(hand, R).filter(function (c) { return c.cards.some(function (x) { return rk(x) === lowR; }) && c.cards.indexOf(low) >= 0; });
+    for (var i = 0; i < cs.length; i++) { var cd = cs[i].cards, t = 1 + planTurns(hand.filter(function (x) { return cd.indexOf(x) < 0; }), R); if (t < best) best = t; }
+    if (TMN++ > 60000) { TM = {}; TMN = 0; } TM[key] = best; return best;
+  }
   function bot(S, seat, R) {
     R = eff(S, R); var lv = (S.opt && S.opt.lv) || 2, hand = S.hands[seat], by = grp(hand);
     if (S.phase === 'bao') {
@@ -197,6 +206,8 @@
       if (c.t === 'S' || c.t === 'P' || c.t === 'T') { var r = rk(c.key); if (by[r] > c.len) br = 1; }
       return rk(c.key) + br * (lv === 3 ? 9 : 4) + tw * 6 + (c.t === 'Q' ? 6 : 0) - (c.len > 1 ? c.cards.length * 2.5 : 0) + (c.t === 'D' ? 0 : 0) + lowR * 0;
     }
+    function rest(c) { return hand.filter(function (x) { return c.cards.indexOf(x) < 0; }); }
+    function sc3(c) { return planTurns(rest(c), R) * 10 + cost(c) * 0.6; }
     if (!S.last) {
       var cand = all; if (S.first) cand = all.filter(function (c) { return c.cards.indexOf(S.low) >= 0; });
       var fin = cand.filter(function (c) { return c.cards.length === hand.length; }); if (fin.length) return { t: 'play', cards: fin[0].cards };
@@ -206,7 +217,7 @@
         var ns = cand.filter(function (c) { return c.t !== 'S'; });
         if (ns.length) cand = ns; else { var sg = cand.slice().sort(function (a, b) { return b.key - a.key; }); return { t: 'play', cards: sg[0].cards }; }
       }
-      cand.sort(function (a, b) { return cost(a) - cost(b); });
+      if (lv === 3) { var sc = {}; cand.forEach(function (c) { sc[c.cards.join()] = sc3(c); }); cand.sort(function (a, b) { return sc[a.cards.join()] - sc[b.cards.join()]; }); } else cand.sort(function (a, b) { return cost(a) - cost(b); });
       if (lv === 1) return { t: 'play', cards: cand[rnd(Math.min(3, cand.length))].cards };
       if (minOpp <= 2) {  // đối thủ sắp hết: dẫn bằng bộ lớn
         var big = cand.slice().sort(function (a, b) { return b.cards.length - a.cards.length || b.key - a.key; }); return { t: 'play', cards: big[0].cards };
@@ -220,14 +231,14 @@
     var plain = leg.filter(function (c) { return !isChop(S.last, c); }), chops = lv === 1 ? [] : leg.filter(function (c) { return isChop(S.last, c); }), danger = minOpp <= 3 || hand.length <= 4 || (lv === 3 && S.hands[S.last.seat].length <= 4);
     var heoTarget = S.last.t === 'S' && rk(S.last.key) === 12 || S.last.t === 'P' && rk(S.last.key) === 12;
     if (plain.length) {
-      plain.sort(function (a, b) { return cost(a) - cost(b); });
+      if (lv === 3) { var sp = {}; plain.forEach(function (c) { sp[c.cards.join()] = sc3(c); }); plain.sort(function (a, b) { return sp[a.cards.join()] - sp[b.cards.join()]; }); } else plain.sort(function (a, b) { return cost(a) - cost(b); });
       if (lv === 3 && minOpp <= 2 && S.last.t === 'S') {  // đối thủ sắp hết bài: chặn bằng lá lớn nhất, không để họ ra nốt
         var seenU = {}, ii; hand.forEach(function (x) { seenU[x] = 1; }); (S.seen || []).forEach(function (x) { seenU[x] = 1; });
         var mxu = -1; for (ii = 51; ii >= 0; ii--) if (!seenU[ii]) { mxu = ii; break; }
         var top = plain.slice().sort(function (x, y) { return y.key - x.key; })[0]; if (top.key > mxu || others.some(function (o) { return o === 1; })) return { t: 'play', cards: top.cards };
       }
       var pk = plain[0], usesTwo = pk.cards.some(function (x) { return rk(x) === 12; });
-      if (lv === 3 && !danger && hand.length > 6 && pk.cards.some(function (x) { return by[rk(x)] > pk.len; }) && rk(pk.key) >= 8) return { t: 'pass' };  // không phá đôi/sám để chặn bài nhỏ
+      if (lv === 3 && !danger && hand.length > 6 && rk(pk.key) >= 8 && planTurns(rest(pk), R) >= planTurns(hand, R)) return { t: 'pass' };  // không phá đôi/sám để chặn bài nhỏ
       if (!usesTwo || danger || hand.length <= 6 || rk(S.last.key) >= 10) return { t: 'play', cards: pk.cards };
       var nonTwo = plain.filter(function (c) { return !c.cards.some(function (x) { return rk(x) === 12; }); }); if (nonTwo.length) return { t: 'play', cards: nonTwo[0].cards };
     }

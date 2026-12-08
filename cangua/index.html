@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#14243f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cờ cá ngựa">
+<title>Cờ cá ngựa</title>
+<script src="../net/ui.js"></script>
+<link rel="apple-touch-icon" href="../icons/icon-180.png">
+<link rel="icon" href="../icons/icon-192.png">
+<style>
+:root{--bg:#0e1626;--panel:#172238;--ink:#eef2fa;--muted:#9fb0cc;--line:#2a3a5a;--accent:#2fa866;--gold:#f2b84b;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{background:radial-gradient(ellipse 90% 60% at 50% 20%,#1d2f55,var(--bg));color:var(--ink);font:15px/1.4 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;padding:8px max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));display:flex;justify-content:center;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+[hidden]{display:none!important}
+.wrap{width:min(560px,100%);display:flex;flex-direction:column;gap:8px;height:calc(100dvh - 18px)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:none}
+.back{white-space:nowrap;text-decoration:none;color:var(--muted);font-weight:600;font-size:.9rem;padding:6px 12px;border-radius:999px;background:var(--panel)}
+h1{font-size:1.15rem;margin:0}
+button{font:inherit;color:var(--ink)}
+.btn{white-space:nowrap;border:0;background:#26375a;border-radius:14px;padding:9px 14px;font-weight:700;min-height:44px;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.btn:active{transform:scale(.97)}.btn:disabled{opacity:.4}.btn.primary{background:var(--accent);color:#fff}
+.bd{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+svg{width:100%;height:100%;max-height:calc(100vw - 20px);display:block}
+.info{display:flex;align-items:center;gap:10px;flex:none;background:var(--panel);border-radius:16px;padding:8px 12px}
+#die{width:56px;height:56px;border-radius:12px;background:#fff;color:#111;display:grid;place-items:center;font-size:2.1rem;font-weight:800;box-shadow:0 3px 8px rgba(0,0,0,.5);flex:none}
+#die.roll{animation:rl .1s linear infinite}@keyframes rl{50%{transform:rotate(12deg) scale(1.06)}}
+#msg{flex:1;font-weight:700;line-height:1.25}
+.cell{stroke:rgba(255,255,255,.25);stroke-width:1}
+.h{cursor:default;transition:transform .32s cubic-bezier(.4,0,.2,1)}
+.h.can{cursor:pointer}.h.can circle.hh{animation:pu .55s ease-in-out infinite alternate}
+@keyframes pu{to{r:15;stroke:#fff}}
+.ovl{position:fixed;inset:0;background:rgba(0,0,0,.65);display:grid;place-items:center;padding:12px;z-index:50}
+.ovc{width:min(440px,100%);max-height:90dvh;overflow:auto;background:#162338;border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.ovc h2{margin:0}.ovc ul{margin:0;padding-left:1.1em}.muted{color:var(--muted)}.small{font-size:.85rem}
+.ovc label{display:flex;flex-direction:column;gap:4px;font-weight:600}.ovc select{font-size:16px;padding:9px;border-radius:10px;border:1px solid var(--line);background:#0e1a2c;color:var(--ink)}
+@media(prefers-reduced-motion:reduce){.h{transition:none}#die.roll,.h.can circle.hh{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a class="back" href="../">← Trang chủ</a><h1>Cờ cá ngựa</h1><button class="btn" id="bMenu" type="button">☰</button></div>
+  <div class="bd"><svg id="sv" viewBox="-235 -235 470 470" role="img" aria-label="Bàn cờ cá ngựa"></svg></div>
+  <div class="info"><div id="die">🎲</div><div id="msg"></div><button class="btn primary" id="bRoll" type="button">Tung</button></div>
+</div>
+<div class="ovl" id="ov" hidden><div class="ovc" id="ovc"></div></div>
+<script src="../net/sfx.js"></script>
+<script>
+(function(){'use strict';
+var $=function(id){return document.getElementById(id)};
+function lsG(k,d){try{var v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}}
+function lsS(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function snd(k){try{SFX.play(k)}catch(e){}}
+function rnd(n){return Math.floor(Math.random()*n)}
+var COL=['#e5483c','#2f8fee','#f2b21a','#2fb548'],CN=['Đỏ','Xanh dương','Vàng','Xanh lá'],POS={2:[0,2],3:[0,1,2],4:[0,1,2,3]};
+var GOAL=56,RING=52;
+/* ---- engine ---- */
+function mk(n){var ps=POS[n];return{n:n,pos:ps.slice(),h:ps.map(function(){return[-1,-1,-1,-1]}),turn:0,roll:0,sixes:0,phase:'roll',win:-1,log:''}}
+function cellOf(S,p,s){return(13*S.pos[p]+s)%RING}
+function moves(S,p,r){var o=[];for(var i=0;i<4;i++){var s=S.h[p][i];if(s===-1){if(r===6)o.push(i)}else if(s<GOAL&&s+r<=GOAL)o.push(i)}return o}
+function apply(S,p,i,r){var s=S.h[p][i],ns=s===-1?0:s+r,cap=0;S.h[p][i]=ns;
+  if(ns<=50&&ns%13!==0||ns<=50&&false){}
+  if(ns<=50){var c=cellOf(S,p,ns);if(c%13!==0){for(var q=0;q<S.n;q++){if(q===p)continue;for(var j=0;j<4;j++){var t=S.h[q][j];if(t>=0&&t<=50&&cellOf(S,q,t)===c){S.h[q][j]=-1;cap++}}}}}
+  var done=S.h[p].every(function(x){return x===GOAL});if(done){S.win=p;S.phase='over'}return{cap:cap,home:ns===GOAL}}
+function next(S,extra){if(S.phase==='over')return;if(extra&&S.sixes<3){S.phase='roll';return}S.sixes=0;S.turn=(S.turn+1)%S.n;S.phase='roll'}
+function pick(S,p,r){var m=moves(S,p,r);if(!m.length)return -1;var best=-1,bs=-1e9;
+  m.forEach(function(i){var s=S.h[p][i],ns=s===-1?0:s+r,sc=Math.random();
+    if(ns===GOAL)sc+=60;if(s===-1)sc+=45;
+    if(ns<=50){var c=cellOf(S,p,ns);if(c%13!==0)for(var q=0;q<S.n;q++){if(q===p)continue;for(var j=0;j<4;j++){var t=S.h[q][j];if(t>=0&&t<=50&&cellOf(S,q,t)===c)sc+=70+t}}
+      /* nguy hiểm: có địch ngay sau lưng 1-6 ô */
+      var danger=0;for(var q2=0;q2<S.n;q2++){if(q2===p)continue;for(var j2=0;j2<4;j2++){var t2=S.h[q2][j2];if(t2>=0&&t2<=50){var d=(c-cellOf(S,q2,t2)+RING)%RING;if(d>=1&&d<=6&&c%13!==0)danger++}}}sc-=danger*14;
+      if(s>=0&&s<=50){var c0=cellOf(S,p,s);var d0=0;for(var q3=0;q3<S.n;q3++){if(q3===p)continue;for(var j3=0;j3<4;j3++){var t3=S.h[q3][j3];if(t3>=0&&t3<=50){var dd=(c0-cellOf(S,q3,t3)+RING)%RING;if(dd>=1&&dd<=6&&c0%13!==0)d0++}}}sc+=d0*10}}
+    if(ns>50)sc+=25;sc+=ns*.4;if(sc>bs){bs=sc;best=i}});return best}
+window.CC={mk:mk,moves:moves,apply:apply,next:next,pick:pick,cellOf:cellOf};
+/* ---- UI ---- */
+var cfg=lsG('cc.cfg',{n:4,fast:false}),st=lsG('cc.st',{w:0,g:0}),S=null,busy=false,NM=['Bạn','Lan','Hùng','Mai'];
+var sv=$('sv'),NS='http://www.w3.org/2000/svg',R_RING=160;
+function ang(c){return c*2*Math.PI/RING+Math.PI/2}
+function ringXY(c){var a=ang(c);return[R_RING*Math.cos(a),R_RING*Math.sin(a)]}
+function laneXY(pos,k){var a=ang(13*pos-1),r=[135,115,95,75,55][k];return[r*Math.cos(a),r*Math.sin(a)]}
+function goalXY(pos){var a=ang(13*pos-1);return[32*Math.cos(a),32*Math.sin(a)]}
+function stableXY(pos,i){var a=ang(13*pos-6),bx=205*Math.cos(a),by=205*Math.sin(a),ox=(i%2?1:-1)*15,oy=(i<2?-1:1)*15;return[bx+ox,by+oy]}
+function xy(p,i){var s=S.h[p][i],pos=S.pos[p];if(s===-1)return stableXY(pos,i);if(s<=50)return ringXY(cellOf(S,p,s));if(s<GOAL)return laneXY(pos,s-51);var g=goalXY(pos);return[g[0]+(i%2?5:-5),g[1]+(i<2?-5:5)]}
+function el(t,a,p){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);(p||sv).appendChild(e);return e}
+var hs=[];
+function build(){sv.innerHTML='';hs=[];
+  for(var c=0;c<RING;c++){var q=ringXY(c),st0=c%13===0;el('circle',{cx:q[0],cy:q[1],r:10,class:'cell',fill:st0?COL[c/13]+'66':'#22304f'})}
+  for(var k=0;k<S.n;k++){var pos=S.pos[k];for(var j=0;j<5;j++){var l=laneXY(pos,j);el('circle',{cx:l[0],cy:l[1],r:9,class:'cell',fill:COL[pos]+'44'})}var g=goalXY(pos);el('circle',{cx:g[0],cy:g[1],r:18,class:'cell',fill:COL[pos]+'88'});
+    for(var i=0;i<4;i++){var s=stableXY(pos,i);el('circle',{cx:s[0],cy:s[1],r:13,fill:'rgba(0,0,0,.35)',stroke:COL[pos],'stroke-width':2})}}
+  for(var p=0;p<S.n;p++){hs[p]=[];for(var i2=0;i2<4;i2++){var gg=el('g',{class:'h'});var cc=el('circle',{r:12,class:'hh',fill:COL[S.pos[p]],stroke:'#fff','stroke-width':2},gg);el('circle',{r:4,cx:-3.5,cy:-4,fill:'rgba(255,255,255,.55)'},gg);var tx=el('text',{y:4.5,'text-anchor':'middle','font-size':12,'font-weight':800,fill:'#fff',style:'pointer-events:none'},gg);tx.textContent=i2+1;gg.dataset.p=p;gg.dataset.i=i2;gg.addEventListener('click',onHorse);hs[p][i2]=gg}}}
+function place(){for(var p=0;p<S.n;p++)for(var i=0;i<4;i++){var q=xy(p,i);hs[p][i].style.transform='translate('+q[0]+'px,'+q[1]+'px)';hs[p][i].setAttribute('transform','translate('+q[0]+','+q[1]+')')}}
+function setMsg(t){$('msg').textContent=t}
+function mark(){var can=[];if(S&&S.phase==='move'&&S.turn===0&&!busy)can=moves(S,0,S.roll);for(var p=0;p<S.n;p++)for(var i=0;i<4;i++)hs[p][i].classList.toggle('can',p===0&&can.indexOf(i)>=0);
+  $('bRoll').disabled=!(S&&S.phase==='roll'&&S.turn===0&&!busy&&S.win<0)}
+function who(p){return p===0?'Bạn':NM[p]+' ('+CN[S.pos[p]]+')'}
+function newGame(){S=mk(cfg.n);busy=false;build();place();$('die').textContent='🎲';setMsg('Bạn đi trước. Cần tung ra 6 để xuất chuồng.');mark()}
+function wait(ms){return new Promise(function(r){setTimeout(r,cfg.fast?ms/3:ms)})}
+async function doRoll(){
+  if(busy||S.phase!=='roll'||S.win>=0)return;busy=true;mark();var d=$('die');d.classList.add('roll');snd('tick');await wait(450);d.classList.remove('roll');
+  var r=1+rnd(6);S.roll=r;d.textContent=r;S.phase='move';var p=S.turn,m=moves(S,p,r);
+  if(r===6)S.sixes++;
+  if(S.sixes>=3&&r===6){setMsg(who(p)+' tung 3 lần 6: mất lượt!');S.sixes=3;await wait(700);busy=false;S.sixes=0;next(S,false);return cont()}
+  if(!m.length){setMsg(who(p)+' tung '+r+': không đi được.');await wait(600);busy=false;next(S,false);return cont()}
+  if(p===0){if(m.length===1){setMsg('Bạn tung '+r+'.');await wait(350);return go(p,m[0])}setMsg('Bạn tung '+r+': chọn một ngựa đang nhấp nháy.');busy=false;mark();return}
+  setMsg(who(p)+' tung '+r+'.');await wait(500);go(p,pick(S,p,r));
+}
+async function go(p,i){busy=true;var r=S.roll,res=apply(S,p,i,r);S.phase='roll';place();snd(res.cap?'boom':res.home?'win':'pop');
+  if(res.cap)setMsg(who(p)+' đá văng '+res.cap+' ngựa!');else if(res.home)setMsg(who(p)+' đưa một ngựa về đích!');
+  await wait(res.cap||res.home?800:450);
+  if(S.win>=0){over();return}
+  busy=false;next(S,r===6);cont()}
+function onHorse(e){var g=e.currentTarget;if(+g.dataset.p!==0||busy||S.phase!=='move'||S.turn!==0)return;var i=+g.dataset.i;if(moves(S,0,S.roll).indexOf(i)<0)return;go(0,i)}
+function cont(){mark();if(S.win>=0)return;if(S.turn!==0){busy=true;mark();setTimeout(function(){busy=false;doRoll()},cfg.fast?150:500)}else{setMsg('Tới lượt bạn: bấm Tung.');}}
+function over(){st.g++;if(S.win===0)st.w++;lsS('cc.st',st);snd(S.win===0?'jackpot':'lose');if(S.win===0){try{SFX.confetti(['🐎','🎉','✨'])}catch(e){}}
+  setMsg(S.win===0?'Bạn thắng! 🎉':who(S.win)+' thắng.');mark();var c=$('ovc');c.innerHTML='<h2>'+(S.win===0?'Bạn thắng! 🎉':who(S.win)+' thắng')+'</h2><p class="muted">Đã thắng '+st.w+'/'+st.g+' ván.</p><button class="btn primary" id="oAg" type="button">Ván mới</button>';$('ov').hidden=false;$('oAg').onclick=function(){$('ov').hidden=true;newGame()}}
+$('bRoll').onclick=doRoll;
+function menu(){var c=$('ovc');c.innerHTML='<h2>Cờ cá ngựa</h2><label>Số người chơi<select id="mN">'+[2,3,4].map(function(n){return '<option value="'+n+'"'+(n===cfg.n?' selected':'')+'>'+n+' người (bạn + '+(n-1)+' máy)</option>'}).join('')+'</select></label><label>Tốc độ máy<select id="mF"><option value="0"'+(cfg.fast?'':' selected')+'>Bình thường</option><option value="1"'+(cfg.fast?' selected':'')+'>Nhanh</option></select></label><h3 style="margin:4px 0 0">Luật chơi</h3><ul class="small"><li>Mỗi người 4 ngựa. Tung ra 6 mới được xuất chuồng.</li><li>Tung được 6 thì tung thêm lượt nữa (3 lần 6 liên tiếp thì mất lượt).</li><li>Đi một vòng bàn cờ rồi rẽ vào đường về đích; phải tung đúng số bước để vào ô đích.</li><li>Đáp xuống ô có ngựa đối phương thì đá văng về chuồng (trừ các ô xuất phát có tô màu).</li><li>Ai đưa đủ 4 ngựa về đích trước là thắng.</li></ul><div style="display:flex;gap:8px"><button class="btn primary" id="mOk" type="button" style="flex:1">Ván mới</button><button class="btn" id="mX" type="button" style="flex:1">Đóng</button></div>';$('ov').hidden=false;
+  $('mX').onclick=function(){$('ov').hidden=true};$('mOk').onclick=function(){cfg.n=+$('mN').value;cfg.fast=$('mF').value==='1';lsS('cc.cfg',cfg);$('ov').hidden=true;newGame()}}
+$('bMenu').onclick=menu;$('ov').addEventListener('click',function(e){if(e.target===$('ov'))$('ov').hidden=true});
+window.__cc={S:function(){return S},doRoll:doRoll,cfg:cfg};
+try{SFX.mount()}catch(e){}
+newGame();
+})();
+</script>
+</body>
+</html>

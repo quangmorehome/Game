@@ -216,3 +216,8 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 - Bóng cầu vồng (thay mọi màu) và bom (nổ 3×3 khi di chuyển) – bật/tắt được.
 - Bảng ⚙: thống kê (số ván, combo dài nhất, ăn nhiều nhất), top 10; kiểu bóng (thủy tinh/kim loại/ngọc trai/kẹo); nền bàn (4 kiểu).
 - Hoàn tác tối đa 20 nước.
+
+### v67 – Bot Khó mạnh hơn, Bài cào 3 lá, Cờ cá ngựa
+- Tiến lên/Sâm: bot cấp Khó chia bài thành ít bộ nhất rồi chọn nước đánh theo số lượt còn lại (thắng ~33–35% ván khi đấu 1 Khó + 3 Thường, cũ ~25%).
+- Bài cào 3 lá: 2–9 người cùng bàn đấu nhà cái, ba cào ×3, 9 điểm ×2, so lá lớn khi bằng điểm.
+- Cờ cá ngựa: 2–4 người, bot tự chơi (ưu tiên đá ngựa, về đích, xuất chuồng, tránh bị đá).
