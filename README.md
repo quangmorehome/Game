@@ -233,3 +233,6 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 
 ### v70 – Tiến lên / Sâm: xếp người chơi quanh bàn trên màn hình rộng
 - Màn hình ≥ 820×520 (máy tính, tablet ngang): bạn ở dưới, 1 đối thủ ở trên (2 người), trái–phải (3 người), trái–trên–phải (4 người), trái–2 góc trên–phải (5 người). Màn hình nhỏ giữ bố cục cũ.
+
+### v71 – Bình xập xám: người chơi về hai bên bàn trên máy tính
+- Bố cục desktop: đối thủ giữa ở trên, hai đối thủ còn lại ở hai bên (giữa chiều cao bàn), bạn ở dưới.

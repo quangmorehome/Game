@@ -266,10 +266,10 @@ nav button, .btn.sm, .wal { white-space: nowrap; }
 .ovf .betrow { flex-wrap: nowrap; gap: 6px; } @media (max-width: 430px) { .ovf .betrow .muted { display: none; } }
 
 /* ===== kiểu Zing: bàn 4 chỗ quanh ===== */
-.felt.around { grid-template-columns: minmax(0,1fr) minmax(0,1.5fr) minmax(0,1fr); grid-template-rows: auto minmax(112px,1fr) auto; grid-template-areas: "L T R" "L mid R" "me me me"; column-gap: 10px; }
+.felt.around { grid-template-columns: minmax(0,1fr) minmax(0,1.5fr) minmax(0,1fr); grid-template-rows: auto minmax(112px,1fr) auto; grid-template-areas: ". T ." "L mid R" "me me me"; column-gap: 10px; }
 .felt.around #seats { display: contents; }
 .felt.around .seat { max-width: none; flex: none; overflow: visible; }
-.felt.around .seat.sp-L { grid-area: L; align-self: start; } .felt.around .seat.sp-R { grid-area: R; align-self: start; }
+.felt.around .seat.sp-L { grid-area: L; align-self: center; } .felt.around .seat.sp-R { grid-area: R; align-self: center; }
 .felt.around .seat.sp-T { grid-area: T; align-self: start; justify-self: center; width: 100%; max-width: 520px; }
 .felt.around .seat.sp-T { display: grid; grid-template-columns: auto minmax(0,1fr); grid-template-areas: "sh b3" "st b3"; column-gap: 12px; align-items: center; }
 .felt.around .seat.sp-T .sh { grid-area: sh; flex-direction: column; } .felt.around .seat.sp-T .b3 { grid-area: b3; } .felt.around .seat.sp-T .st { grid-area: st; }
