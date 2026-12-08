@@ -34,3 +34,15 @@
   apply();
   g.UI = { apply: apply, panel: panel, set: set };
 })(window);
+
+/* Giữ màn hình sáng khi đang chơi (trang game), tự xin lại khi quay về tab. Không hỗ trợ thì bỏ qua. */
+(function () {
+  try {
+    if (!('wakeLock' in navigator)) return;
+    var lock = null;
+    function want() { if (document.visibilityState !== 'visible' || lock) return; navigator.wakeLock.request('screen').then(function (l) { lock = l; l.addEventListener('release', function () { lock = null; }); }).catch(function () { }); }
+    // trang chủ có các nhóm game (.grp) nên bỏ qua
+    function init() { if (document.querySelector('.grp')) return; want(); document.addEventListener('visibilitychange', want); document.addEventListener('pointerdown', want, { passive: true }); }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+  } catch (e) { }
+})();

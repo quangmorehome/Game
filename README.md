@@ -254,3 +254,5 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 - v77: Logo phòng game mới (ảnh Hoành Tâm Điện, giữ nguyên ảnh, chỉ làm trong suốt viền trắng ngoài khung): icon cài màn hình chính (180/192/512/maskable), favicon, logo ở đầu trang và ảnh xem trước khi gửi link (og:image 1200x630).
 
 - v78: Đổi tên "Phòng game" thành "Hoành Tâm Điện" (tiêu đề, tên shortcut, manifest, link xem trước, nút quay lại).
+
+- v79: Rà lỗi giao diện 20 game x 7 cỡ màn hình (không lỗi JS). Sửa thanh tiêu đề Tiến lên bị cắt nút Menu trên điện thoại nhỏ. Thêm giữ màn hình sáng khi chơi (Wake Lock, tự xin lại khi quay lại tab).
