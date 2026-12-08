@@ -241,3 +241,6 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 - Luật Việt Nam: 2 xúc xắc, mỗi viên đi riêng một ngựa (chạm viên xúc xắc rồi chạm ngựa), ra 6 mới xuất chuồng, tung đôi được tung thêm (3 đôi liên tiếp mất lượt), đá ngựa, phải đi đúng số bước vào đích.
 - Giao diện: 4 avatar ở 4 góc kèm tiến độ ngựa về đích và vòng đếm giờ, xúc xắc nổi có hiệu ứng lắc, ngựa ♞ nhấp nháy + vòng nét đứt báo ô đến; bàn tự co theo màn hình rộng.
 - Online (2–4 người) đồng bộ theo luật mới.
+
+### v73 – Bình xập xám: nút thao tác ở dưới bảng xếp bài trên máy tính
+- Bảng xếp bài (màn ngang/máy tính): "Kiểu khác", "Xếp nốt 13 lá"… chuyển xuống dưới cùng như trên điện thoại thay vì nằm ở thanh trên.

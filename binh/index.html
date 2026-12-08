@@ -387,8 +387,8 @@ nav button, .btn.sm, .wal { white-space: nowrap; }
 .felt.arr .tray .ts { flex-wrap: nowrap; padding-left: calc(var(--tw) * .3); } .felt.arr .tray .ts .cd { width: var(--tw); margin-left: calc(var(--tw) * -.3); }
 @media (max-width: 520px) { .felt.arr .tray .th .tt { display: none; } .felt.arr .tray .th { justify-content: center; } }
 
-.felt.arr .me.arrL { grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: "amid id acts" "board board board"; align-items: center; }
-.felt.arr .me.arrL .acts { flex-direction: row; } .felt.arr .me.arrL .acts .btn { min-height: 44px; max-width: 200px; padding: 6px 14px; font-size: .95rem; }
+.felt.arr .me.arrL { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "amid id" "board board" "acts acts"; align-items: center; }
+.felt.arr .me.arrL .acts { flex-direction: row; justify-content: center; } .felt.arr .me.arrL .acts .btn { flex: 1 1 0; max-width: 260px; } .felt.arr .me.arrL .acts .btn { min-height: 44px; max-width: 200px; padding: 6px 14px; font-size: .95rem; }
 .felt.arr .me.arrL .amid { justify-content: flex-start; } .felt.arr .me.arrL .amid .al { flex: 1 1 200px; }
 
 /* bài xếp chồng nhỏ như Zing: các lá và các hàng chồng lên nhau */
@@ -1219,7 +1219,7 @@ nav button, .btn.sm, .wal { white-space: nowrap; }
   function arrOn() { return !!(S && mode === 'play' && !lobbyOn && S.phase === 'arrange' && !me().ready); }
   function fitModal() {
     var m = $('me'), Wm = Math.min(window.innerWidth - 12, 920), Hm = Math.min(window.innerHeight - 12, 1040), land = window.innerWidth > window.innerHeight * 1.15 && window.innerHeight >= 520;
-    var cwH = (Hm - (land ? 282 : 372)) / (land ? 5.3 : 5.2), cwW = (Wm - 52) / 5.6, cw = Math.floor(Math.max(30, Math.min(150, cwH, cwW))), tw = Math.floor(Math.min(cw * .8, (Wm - 64) / 9.4));
+    var cwH = (Hm - (land ? 340 : 372)) / (land ? 5.3 : 5.2), cwW = (Wm - 52) / 5.6, cw = Math.floor(Math.max(30, Math.min(150, cwH, cwW))), tw = Math.floor(Math.min(cw * .8, (Wm - 64) / 9.4));
     m.style.setProperty('--cw', cw + 'px'); m.style.setProperty('--tw', tw + 'px'); m.classList.toggle('arrL', land); m.style.width = Wm + 'px'; m.style.maxHeight = Hm + 'px';
   }
   function capRects() { var r = {}; Array.prototype.forEach.call(document.querySelectorAll('#me .board .cd[data-c]'), function (e) { var b = e.getBoundingClientRect(); r[e.dataset.c] = b; }); return r; }
