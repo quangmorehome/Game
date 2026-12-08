@@ -1,4 +1,4 @@
-# Phòng game
+# Hoành Tâm Điện
 
 Trang tổng hợp các trò chơi chạy thẳng trong trình duyệt, dùng được ngoại tuyến (PWA).
 
@@ -252,3 +252,5 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 - v76: Thay logo 20 game bằng ảnh do người dùng cung cấp (thư mục gameart/, giữ nguyên ảnh, chỉ thu về 512px WebP; Sudoku và 2048 giữ nền gốc). Khôi phục sw.js (bị rỗng từ v68, nên service worker không hoạt động) và thêm gameart vào danh sách lưu offline.
 
 - v77: Logo phòng game mới (ảnh Hoành Tâm Điện, giữ nguyên ảnh, chỉ làm trong suốt viền trắng ngoài khung): icon cài màn hình chính (180/192/512/maskable), favicon, logo ở đầu trang và ảnh xem trước khi gửi link (og:image 1200x630).
+
+- v78: Đổi tên "Phòng game" thành "Hoành Tâm Điện" (tiêu đề, tên shortcut, manifest, link xem trước, nút quay lại).
