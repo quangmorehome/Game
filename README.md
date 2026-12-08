@@ -244,3 +244,5 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 
 ### v73 – Bình xập xám: nút thao tác ở dưới bảng xếp bài trên máy tính
 - Bảng xếp bài (màn ngang/máy tính): "Kiểu khác", "Xếp nốt 13 lá"… chuyển xuống dưới cùng như trên điện thoại thay vì nằm ở thanh trên.
+
+- v74: Line 98 chỉnh hình ảnh: bóng di chuyển nhanh hơn (38ms/ô) và mượt hơn (ease sin), bóng nhỏ hơn, màu lì và tối hơn, nổi khối 3D và đổ bóng đậm hơn, bàn sáng xám hơn.
