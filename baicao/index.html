@@ -16,7 +16,7 @@
 :root{--bg:#0a2a1c;--panel:rgba(0,0,0,.28);--ink:#f2f6f3;--muted:#b6cfc2;--line:rgba(255,255,255,.18);--accent:#2fa866;--gold:#f2b84b;--good:#7dffb2;--bad:#ff8a7f;color-scheme:dark}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0}
-body{background:radial-gradient(ellipse 90% 60% at 50% 20%,#1f7a4a,var(--bg));min-height:100dvh;color:var(--ink);font:15px/1.4 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;padding:8px max(10px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));display:flex;justify-content:center}
+body{background:radial-gradient(ellipse 90% 60% at 50% 20%,#1f7a4a,var(--bg));min-height:100dvh;color:var(--ink);font:15px/1.4 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;padding:8px max(10px,env(safe-area-inset-right)) max(64px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));display:flex;justify-content:center}
 [hidden]{display:none!important}
 .wrap{width:min(560px,100%);display:flex;flex-direction:column;gap:10px}
 .top{display:flex;align-items:center;justify-content:space-between;gap:8px}
@@ -65,6 +65,8 @@ button{font:inherit;color:var(--ink)}
   <div class="hist" id="hist"></div>
 </div>
 <div class="ovl" id="ov" hidden><div class="ovc" id="ovc"></div></div>
+<script src="../net/net.js"></script>
+<script src="../net/room.js"></script>
 <script src="../net/sfx.js"></script>
 <script>
 (function(){'use strict';
@@ -84,57 +86,93 @@ function name(h){return ba(h)?'Ba cào ×3':pts(h)===9?'9 điểm ×2':pts(h)===
 function settle(p,d){var sp=strength(p),sd=strength(d);return sp>sd?mult(p):-mult(d)}
 function deck(){var a=[],i,j,t;for(i=0;i<52;i++)a.push(i);for(i=51;i>0;i--){j=Math.floor(Math.random()*(i+1));t=a[i];a[i]=a[j];a[j]=t}return a}
 window.BC={pts:pts,ba:ba,strength:strength,mult:mult,settle:settle,name:name};
-/* ---- state ---- */
+/* ---- state: chủ phòng (hoặc chơi một mình) giữ G; khách nhận bản nhìn xoay để mình luôn là ghế 0 ---- */
 var O=lsG('bcao.o',{bots:5,bet:1000}),W=lsG('bcao.w',null);if(!W||typeof W.me!=='number')W={me:100000};if(!BETS.includes(O.bet))O.bet=1000;
-var names=['Bạn','Lan','Hùng','Mai','Tuấn','Hoa','Nam','Linh','Phúc'];
-var G=null,flipped=[false,false,false],hist=lsG('bcao.h',[]);
+var NM=['Bạn','Lan','Hùng','Mai','Tuấn','Hoa','Nam','Linh','Phúc'],START=100000,TURN_MS=30000;
+var G=null,ON=null,flipped=[false,false,false],hist=lsG('bcao.h',[]),lastRound=-1,tk=0;
+function isHost(){return !ON||ON.role==='host'}
 function save(){lsS('bcao.o',O);lsS('bcao.w',W);lsS('bcao.h',hist.slice(-12))}
 function cardHtml(c,i){if(c<0)return '<div class="cd bk" style="--i:'+i+'"></div>';var r=suit(c)>=2?' r':'';return '<div class="cd'+r+'" style="--i:'+i+'"><b>'+RN[rank(c)]+'</b><i>'+ST[suit(c)]+'</i></div>'}
-function setBet(d){var i=BETS.indexOf(O.bet)+d;if(i<0||i>=BETS.length)return;O.bet=BETS[i];save();render()}
+function setBet(d){if(ON&&!isHost())return;var i=BETS.indexOf(O.bet)+d;if(i<0||i>=BETS.length)return;O.bet=BETS[i];save();if(G&&G.phase!=='play')G.bet=O.bet;render()}
+function mkGame(names,hu,chips,bet){var n=names.length;return{n:n,names:names,hu:hu,h:hu.slice(),chips:chips,bet:bet,hands:null,dealer:null,opened:null,res:null,phase:'idle',round:0,dead:0}}
 function deal(){
-  if(W.me<O.bet){W.me=100000;msg('Hết xu, đã tặng lại 100.000đ. Bấm Chia bài.');save();render();return}
-  var d=deck(),n=O.bots+1,hs=[],i;for(i=0;i<=n;i++)hs.push([d.pop(),d.pop(),d.pop()]);
-  G={hands:hs.slice(0,n),dealer:hs[n],open:false,res:null};flipped=[false,false,false];snd('deal');render();
+  if(!isHost())return;tk++;
+  G.chips=G.chips.map(function(c,i){return c<G.bet?START:c});
+  var d=deck(),n=G.n;G.hands=[];for(var i=0;i<n;i++)G.hands.push([d.pop(),d.pop(),d.pop()]);G.dealer=[d.pop(),d.pop(),d.pop()];
+  G.opened=G.hands.map(function(_,k){return !(G.hu[k]&&G.h[k])});G.res=null;G.phase='play';G.round++;G.bet=O.bet;
+  G.dead=ON?Date.now()+TURN_MS:0;snd('deal');
+  if(ON){var t=tk,r=G.round;setTimeout(function(){if(t===tk&&G.phase==='play'&&G.round===r)forceOpen()},TURN_MS+80)}
+  checkAll();push();render();
 }
-function reveal(){
-  if(!G||G.open)return;G.open=true;var n=G.hands.length,nets=[];
-  G.res=G.hands.map(function(h,i){return settle(h,G.dealer)});
-  W.me+=G.res[0]*O.bet;var big=ba(G.hands[0])||ba(G.dealer);
-  hist.push(G.res[0]*O.bet);save();
-  var r=G.res[0];snd(r>0?(mult(G.hands[0])>1?'jackpot':'win'):'lose');if(r>0&&mult(G.hands[0])>1){try{SFX.confetti(['🃏','✨','🎉'])}catch(e){}}
-  render();
+function forceOpen(){G.opened=G.opened.map(function(){return true});checkAll()}
+function open(i){if(!G||G.phase!=='play'||G.opened[i])return;G.opened[i]=true;checkAll();push();render()}
+function checkAll(){if(G.phase==='play'&&G.opened.every(Boolean))finish()}
+function finish(){
+  G.phase='over';G.dead=0;G.res=G.hands.map(function(h){return settle1(h,G.dealer)});
+  G.res.forEach(function(r,i){G.chips[i]+=r*G.bet});
+  if(!ON){W.me=G.chips[0];hist.push(G.res[0]*G.bet);save()}
 }
+function settle1(h,d){return settle(h,d)}
+function viewFor(s){var n=G.n,over=G.phase==='over',v={n:n,bet:G.bet,round:G.round,phase:G.phase,tl:G.dead?Math.max(0,G.dead-Date.now()):0},k;
+  function R(A){var o=[];for(k=0;k<n;k++)o.push(A[(s+k)%n]);return o}
+  v.names=R(G.names);v.hu=R(G.hu);v.h=R(G.h);v.chips=R(G.chips);v.opened=G.opened?R(G.opened):R(G.names.map(function(){return false}));v.res=over?R(G.res):null;
+  v.hands=G.hands?R(G.hands).map(function(h,k2){return k2===0||over?h.slice():h.map(function(){return -1})}):null;v.dealer=G.dealer?(over?G.dealer.slice():[-1,-1,-1]):null;return v}
+function push(){if(!ON||ON.role!=='host')return;for(var s=1;s<G.n;s++)if(G.hu[s]&&G.h[s])Room.send({t:'st',g:viewFor(s)},s)}
 function msg(t){$('msg').textContent=t}
 function render(){
-  $('wal').textContent=fmt(W.me)+'đ';$('betv').textContent=fmt(O.bet)+'đ';
-  $('bGo').textContent=G&&!G.open?'Mở bài':'Chia bài';$('bFlip').disabled=!G||G.open;
-  $('betD').disabled=$('betU').disabled=!!(G&&!G.open);
-  if(!G){$('dl').innerHTML='';$('gr').innerHTML='';$('me').innerHTML='';msg('Chọn mức cược rồi bấm Chia bài. Chạm vào lá bài của bạn để lật.');$('hist').innerHTML=histHtml();return}
-  var o=G.open,hm=G.hands[0],dh=G.dealer;
+  if(!G||!G.hands){var cb=ON?(isHost()?'Bạn là chủ phòng: bấm Chia bài.':'Chờ chủ phòng chia bài…'):'Chọn mức cược rồi bấm Chia bài. Chạm vào lá bài của bạn để lật.';
+    $('wal').textContent=fmt(G?G.chips[0]:W.me)+'đ';$('betv').textContent=fmt(ON&&!isHost()&&G?G.bet:O.bet)+'đ';$('dl').innerHTML='';$('gr').innerHTML='';$('me').innerHTML='';msg(cb);$('bGo').textContent='Chia bài';$('bGo').disabled=ON&&!isHost();$('bFlip').disabled=true;$('betD').disabled=$('betU').disabled=!!ON&&!isHost();$('hist').innerHTML=histHtml();return}
+  if(G.round!==lastRound){lastRound=G.round;flipped=[false,false,false]}
+  var o=G.phase==='over',hm=G.hands[0],dh=G.dealer,host=isHost(),pl=G.phase==='play';
+  $('wal').textContent=fmt(G.chips[0])+'đ';$('betv').textContent=fmt(host?O.bet:G.bet)+'đ'+(host&&O.bet!==G.bet&&!o&&false?'*':'');
+  $('bFlip').disabled=!pl||G.opened[0];
+  $('bGo').textContent=pl?(G.opened[0]?'Chờ mọi người…':'Mở bài'):'Chia bài';$('bGo').disabled=pl?G.opened[0]:!host;
+  $('betD').disabled=$('betU').disabled=!host||pl;
   $('dl').innerHTML='<div class="seat dl'+(o&&G.res[0]<0?' win':'')+'"><div class="nm">🏦 Nhà cái</div><div class="hd">'+dh.map(function(c,i){return cardHtml(o?c:-1,i)}).join('')+'</div><div class="sc'+(o&&(ba(dh)||pts(dh)>=9)?' big':'')+'">'+(o?name(dh):'?')+'</div></div>';
-  $('gr').innerHTML=G.hands.slice(1).map(function(h,k){var i=k+1,cl=o?(G.res[i]>0?' win':' lose'):'';return '<div class="seat'+cl+'"><div class="nm">'+names[i]+'</div><div class="hd">'+h.map(function(c,j){return cardHtml(o?c:-1,j)}).join('')+'</div><div class="sc">'+(o?name(h)+'<br><span class="'+(G.res[i]>0?'pos':'neg')+'">'+(G.res[i]>0?'+':'−')+Math.abs(G.res[i])+' cược</span>':'…')+'</div></div>'}).join('');
+  $('gr').innerHTML=G.hands.slice(1).map(function(h,k){var i=k+1,cl=o?(G.res[i]>0?' win':' lose'):'';var st=o?name(h)+'<br><span class="'+(G.res[i]>0?'pos':'neg')+'">'+(G.res[i]>0?'+':'−')+Math.abs(G.res[i])+' cược</span>':(G.opened[i]?'✔ sẵn sàng':'…');
+    return '<div class="seat'+cl+'"><div class="nm">'+G.names[i]+(ON&&G.hu[i]&&!G.h[i]?' 🤖':'')+'</div><div class="hd">'+h.map(function(c,j){return cardHtml(o?c:-1,j)}).join('')+'</div><div class="sc">'+st+'</div></div>'}).join('');
   var allf=flipped.every(Boolean),show=o||allf;
   $('me').innerHTML='<div class="seat me'+(o?(G.res[0]>0?' win':' lose'):'')+'"><div class="nm">Bạn</div><div class="hd" id="mh">'+hm.map(function(c,j){return cardHtml(o||flipped[j]?c:-1,j).replace('class="cd','data-j="'+j+'" class="cd')}).join('')+'</div><div class="sc'+(show&&(ba(hm)||pts(hm)>=9)?' big':'')+'">'+(show?name(hm):'Chạm lá để lật')+'</div></div>';
-  if(o){var r=G.res[0];msg(r>0?'Bạn thắng '+fmt(r*O.bet)+'đ 🎉':'Bạn thua '+fmt(-r*O.bet)+'đ');}
-  else msg('Mở bài khi bạn sẵn sàng.');
+  if(o){var r=G.res[0];msg((r>0?'Bạn thắng '+fmt(r*G.bet)+'đ 🎉':'Bạn thua '+fmt(-r*G.bet)+'đ')+(ON&&!host?' — chờ chủ phòng chia ván mới':''))}
+  else msg(G.opened[0]?'Đã mở bài. Chờ những người khác…':'Lật bài rồi bấm Mở bài.');
   Array.prototype.forEach.call($('mh').querySelectorAll('.cd.bk'),function(e){e.onclick=function(){flipped[+e.dataset.j]=true;snd('flip');render()}});
   $('hist').innerHTML=histHtml();
+  if(o&&G.fx!==G.round){G.fx=G.round;var r2=G.res[0];snd(r2>0?(mult(G.hands[0])>1?'jackpot':'win'):'lose');if(r2>0&&mult(G.hands[0])>1){try{SFX.confetti(['🃏','✨','🎉'])}catch(e){}}}
 }
 function histHtml(){return hist.slice(-10).map(function(v){return '<span class="'+(v>0?'pos':'neg')+'">'+(v>0?'+':'−')+fmt(Math.abs(v))+'</span>'}).join('')}
-$('bGo').onclick=function(){if(G&&!G.open)reveal();else deal()};
+function mineOpen(){if(isHost())open(0);else Room.send({t:'act',a:'open'})}
+$('bGo').onclick=function(){if(G&&G.phase==='play'){mineOpen()}else if(isHost())deal()};
 $('bFlip').onclick=function(){flipped=[true,true,true];snd('flip');render()};
 $('betD').onclick=function(){setBet(-1)};$('betU').onclick=function(){setBet(1)};
+function solo(){tk++;ON=null;var n=O.bots+1,names=['Bạn'],hu=[true],chips=[W.me];for(var i=1;i<n;i++){names.push(NM[i]);hu.push(false);chips.push(START)}G=mkGame(names,hu,chips,O.bet);lastRound=-1;render()}
+function onlineStart(i){$('ov').hidden=true;tk++;ON={role:i.seat===0?'host':'guest',seat:i.seat};
+  if(ON.role==='guest'){G=null;lastRound=-1;render();return}
+  var st=i.settings||{},total=Math.min(9,Math.max(2,i.total,i.names.length)),names=[],hu=[],chips=[],k;
+  for(k=0;k<total;k++){if(k<i.names.length){names.push(i.names[k]);hu.push(true)}else{names.push('Máy '+(k-i.names.length+1));hu.push(false)}chips.push(START)}
+  if(st.bet&&BETS.includes(st.bet))O.bet=st.bet;G=mkGame(names,hu,chips,O.bet);lastRound=-1;render()}
+Room.init({app:'baicao',title:'Bài cào 3 lá',max:9,defTotal:5,
+  getSettings:function(){return{bet:O.bet}},onStart:onlineStart,
+  getSave:function(){return ON&&ON.role==='host'&&G?G:null},
+  onRestore:function(d){ON={role:'host',seat:0};G=d;G.h=G.hu.map(function(x,k){return k===0});lastRound=-1;if(G.phase==='play'&&G.opened){G.opened=G.opened.map(function(o,k){return o||!G.h[k]});checkAll()}push();render()},
+  onMsg:function(m,seat){if(!ON)return;
+    if(ON.role==='guest'){if(m.t==='st'&&m.g){var pv=G;G=m.g;if(G.fx==null&&pv&&pv.fx===G.round)G.fx=pv.fx;render()}return}
+    if(m.t==='act'&&G&&G.hu[seat]&&G.h[seat]&&m.a==='open')open(seat)},
+  onSeatLeft:function(seat,name){if(!ON||!G)return;G.h[seat]=false;G.names[seat]=name+' (máy)';if(G.opened)G.opened[seat]=true;if(G.phase==='play')checkAll();push();render()},
+  onSeatFree:function(name){if(!ON||!G)return -1;for(var j=1;j<G.n;j++)if(G.hu[j]&&!G.h[j]){G.h[j]=true;G.names[j]=name;if(G.opened&&G.phase==='play')G.opened[j]=false;push();render();return j}return -1},
+  onRejoin:function(){push()},
+  onLeave:function(){if(ON){ON=null;solo()}}});
 function menu(){
   var ov=$('ov'),c=$('ovc');
-  c.innerHTML='<h2>Bài cào 3 lá</h2><label>Số người chơi cùng bàn (tính cả bạn)<select id="mN">'+[2,3,4,5,6,7,8,9].map(function(n){return '<option value="'+n+'"'+(n===O.bots+1?' selected':'')+'>'+n+' người</option>'}).join('')+'</select></label><h3 style="margin:4px 0 0">Luật chơi</h3><ul class="small"><li>Mỗi người nhận 3 lá, đấu với nhà cái.</li><li>Điểm = tổng điểm các lá chia lấy dư cho 10. A = 1; 2–9 tính theo số; 10, J, Q, K = 0.</li><li><b>Ba cào</b> (3 lá J/Q/K) thắng tất cả, ăn ×3. <b>9 điểm</b> ăn ×2. Còn lại ×1.</li><li>Bằng điểm thì so lá lớn nhất: 2 &lt; … &lt; 10 &lt; J &lt; Q &lt; K &lt; A, cùng số thì ♠ &lt; ♣ &lt; ♦ &lt; ♥. Thắng nhà cái nếu bài mạnh hơn.</li><li>Hết xu sẽ được tặng lại 100.000đ.</li></ul><div style="display:flex;gap:8px"><button class="btn" id="mRs" type="button" style="flex:1">Đặt lại ví</button><button class="btn primary" id="mOk" type="button" style="flex:1">Lưu</button></div>';
+  c.innerHTML='<h2>Bài cào 3 lá</h2><label>Số người chơi cùng bàn (chơi một mình, tính cả bạn)<select id="mN">'+[2,3,4,5,6,7,8,9].map(function(n){return '<option value="'+n+'"'+(n===O.bots+1?' selected':'')+'>'+n+' người</option>'}).join('')+'</select></label><h3 style="margin:4px 0 0">Luật chơi</h3><ul class="small"><li>Mỗi người nhận 3 lá, đấu với nhà cái.</li><li>Điểm = tổng điểm các lá chia lấy dư cho 10. A = 1; 2–9 tính theo số; 10, J, Q, K = 0.</li><li><b>Ba cào</b> (3 lá J/Q/K) thắng tất cả, ăn ×3. <b>9 điểm</b> ăn ×2. Còn lại ×1.</li><li>Bằng điểm thì so lá lớn nhất: 2 &lt; … &lt; 10 &lt; J &lt; Q &lt; K &lt; A, cùng số thì ♠ &lt; ♣ &lt; ♦ &lt; ♥. Thắng nhà cái nếu bài mạnh hơn.</li><li>Hết xu sẽ được tặng lại 100.000đ.</li><li>Online: quá 30 giây ai chưa mở bài sẽ được mở tự động.</li></ul><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="mRs" type="button" style="flex:1">Đặt lại ví</button><button class="btn" id="mOn" type="button" style="flex:1">🌐 Chơi online</button><button class="btn primary" id="mOk" type="button" style="flex:1">Lưu</button></div>';
   ov.hidden=false;
-  $('mOk').onclick=function(){var nb=+$('mN').value-1;if(nb!==O.bots){O.bots=nb;G=null}save();ov.hidden=true;render()};
-  $('mRs').onclick=function(){if(confirm('Đặt lại ví về 100.000đ?')){W.me=100000;hist=[];save();ov.hidden=true;render()}};
+  $('mOk').onclick=function(){var nb=+$('mN').value-1;ov.hidden=true;if(nb!==O.bots){O.bots=nb;save();if(!ON)solo()}else save();render()};
+  $('mOn').onclick=function(){var nb=+$('mN').value-1;O.bots=nb;save();ov.hidden=true;Room.show()};
+  $('mRs').onclick=function(){if(confirm('Đặt lại ví về 100.000đ?')){W.me=START;hist=[];save();ov.hidden=true;if(!ON)solo();else render()}};
 }
 $('bMenu').onclick=menu;$('ov').addEventListener('click',function(e){if(e.target===$('ov'))$('ov').hidden=true});
-window.__bc={G:function(){return G},O:O,W:W,deal:deal,reveal:reveal};
+window.__bc={G:function(){return G},ON:function(){return ON},O:O,deal:deal,open:open};
 try{SFX.mount()}catch(e){}
-render();
+if(!/[?&]room=/.test(location.search))solo();
 })();
 </script>
 </body>

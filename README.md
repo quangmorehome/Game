@@ -221,3 +221,8 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 - Tiến lên/Sâm: bot cấp Khó chia bài thành ít bộ nhất rồi chọn nước đánh theo số lượt còn lại (thắng ~33–35% ván khi đấu 1 Khó + 3 Thường, cũ ~25%).
 - Bài cào 3 lá: 2–9 người cùng bàn đấu nhà cái, ba cào ×3, 9 điểm ×2, so lá lớn khi bằng điểm.
 - Cờ cá ngựa: 2–4 người, bot tự chơi (ưu tiên đá ngựa, về đích, xuất chuồng, tránh bị đá).
+
+### v68 – Bài cào 3 lá và Cờ cá ngựa chơi online
+- Dùng Room (net/room.js): chủ phòng giữ trạng thái, khách nhận bản nhìn riêng (Bài cào ẩn bài người khác); chỗ trống do máy chơi, người rời phòng thì máy chơi thay.
+- Bài cào: 2–9 người, quá 30 giây ai chưa mở bài sẽ mở tự động. Cờ cá ngựa: 2–4 người, mỗi lượt 25 giây rồi máy đi thay; mỗi người thấy mình ở dưới bàn.
+- Chặn nút 💬 chat đè lên nút bấm ở cuối trang.
