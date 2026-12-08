@@ -324,14 +324,30 @@
       if (my && !pv.my && S.phase !== 'over') { snd('turn'); buzz(15); }
       pv = { g: S.game, lk: S.last ? S.last.seat + ':' + S.last.cards.join(',') : '', ph: S.phase, my: my };
     }
+    /* ----- bố cục quanh bàn trên màn hình rộng (máy tính / máy tính bảng ngang) ----- */
+    (function () {
+      var st = document.createElement('style');
+      st.textContent = '@media (min-width:820px) and (min-height:520px){' +
+        '#table{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) minmax(0,1.5fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;gap:10px 14px;align-items:center}' +
+        '#table .opps{display:contents}#table .opp{min-width:0;padding:10px 14px;align-self:center;justify-self:center;width:min(200px,100%)}' +
+        '#table .opp .av{font-size:2rem}#table .mid{grid-area:m}#table .me{grid-area:me}' +
+        '#table .p-T{grid-area:t}#table .p-L{grid-area:L}#table .p-R{grid-area:R}#table .p-tl{grid-area:tl}#table .p-tr{grid-area:tr}' +
+        '#table[data-n="2"]{grid-template-areas:"t t t t" "m m m m" "me me me me"}' +
+        '#table[data-n="3"]{grid-template-areas:"L m m R" "me me me me";grid-template-rows:minmax(0,1fr) auto}' +
+        '#table[data-n="4"]{grid-template-areas:". t t ." "L m m R" "me me me me"}' +
+        '#table[data-n="5"]{grid-template-areas:"tl tl tr tr" "L m m R" "me me me me"}' +
+        '#table[data-n="2"] .p-T,#table[data-n="4"] .p-T{justify-self:center}}';
+      document.head.appendChild(st);
+    })();
     /* ----- vẽ ----- */
     function render() {
       if (!S) { $('table').innerHTML = '<div class="wait">Đang chờ chủ phòng chia bài…</div>'; return; }
+      $('table').setAttribute('data-n', S.n);
       var n = S.n, k, h = '', act = CG.eng.actor(S), lk = S.last ? S.last.seat + ':' + S.last.cards.join(',') : '', newLast = lk && lk !== pv.lk, newGame_ = S.game !== pv.g;
       h += '<div class="opps">';
       for (k = 1; k < n; k++) {
         var i = (me + k) % n, nm = S.names[i], cnt = S.hands[i].length, isT = act === i && S.phase !== 'over', pas = S.passed[i] && S.phase === 'play';
-        h += '<div class="opp' + (isT ? ' turn' : '') + (pas ? ' pas' : '') + '"><div class="av">' + AV[i % 5] + '</div><div class="nm">' + esc(nm) + '</div>' +
+        h += '<div class="opp p-' + (({ 2: ['T'], 3: ['L', 'R'], 4: ['L', 'T', 'R'], 5: ['L', 'tl', 'tr', 'R'] }[n] || [])[k - 1] || 'x') + (isT ? ' turn' : '') + (pas ? ' pas' : '') + '"><div class="av">' + AV[i % 5] + '</div><div class="nm">' + esc(nm) + '</div>' +
           '<div class="ct"><span class="bk"></span>×' + cnt + '</div><div class="sc">' + (S.scores[i] > 0 ? '+' : '') + S.scores[i] + ' đ</div>' +
           '<div class="tg">' + (S.sam === i ? '<em>SÂM</em>' : '') + (pas ? '<span>bỏ lượt</span>' : '') + (cnt === 1 && S.phase !== 'over' ? '<em>1 lá!</em>' : '') + '</div></div>';
       }

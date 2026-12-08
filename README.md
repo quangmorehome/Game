@@ -230,3 +230,6 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 ### v69 – Cờ cá ngựa: vẽ lại bàn cờ chữ thập kiểu Ludo
 - Bàn 15×15: 4 chuồng ở góc, đường đi chữ thập 52 ô theo chiều kim đồng hồ, đường về đích 5 ô + tam giác giữa; ô xuất phát có màu và ô ★ an toàn.
 - Mỗi người luôn thấy chuồng mình ở góc dưới-trái. Ngựa chọn được nhấp nháy kèm vòng nét đứt báo ô sẽ đến.
+
+### v70 – Tiến lên / Sâm: xếp người chơi quanh bàn trên màn hình rộng
+- Màn hình ≥ 820×520 (máy tính, tablet ngang): bạn ở dưới, 1 đối thủ ở trên (2 người), trái–phải (3 người), trái–trên–phải (4 người), trái–2 góc trên–phải (5 người). Màn hình nhỏ giữ bố cục cũ.
