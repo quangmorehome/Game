@@ -15,7 +15,13 @@
     s.onerror = function () { var q = BUNDLE; BUNDLE = null; q.forEach(function (f) { f(new Error('Không tải được thư viện mạng')); }); };
     document.head.appendChild(s);
   }
-  var TURN = [{ urls: ['turn:openrelay.metered.ca:80', 'turn:openrelay.metered.ca:443', 'turn:openrelay.metered.ca:443?transport=tcp', 'turns:openrelay.metered.ca:443?transport=tcp'], username: 'openrelayproject', credential: 'openrelayproject' }];
+  /* TURN: openrelay.metered.ca đã ngừng; dùng freestun/freeturn công cộng + máy chủ riêng nếu có (localStorage 'net.turn' = JSON mảng iceServers) */
+  var TURN = [
+    { urls: ['turn:freestun.net:3478', 'turn:freestun.net:5349', 'turns:freestun.net:5349'], username: 'free', credential: 'free' },
+    { urls: ['turn:freeturn.net:3478', 'turns:freeturn.net:5349'], username: 'free', credential: 'free' }
+  ];
+  try { var cu = JSON.parse(localStorage.getItem('net.turn') || 'null'); if (cu && cu.length) TURN = cu.concat(TURN); } catch (e) { }
+  g.NetTURN = TURN;
   function rid() { return Math.random().toString(36).slice(2, 10); }
 
   function bcBackend(room, app, h) {

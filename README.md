@@ -263,3 +263,4 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 
 - v82: Cờ tỷ phú đổi giao diện theo bản mẫu — tông kem + xanh ngọc lục bảo, khung bàn xanh, ô thẻ bo góc có dải màu dày hơn, giá chữ mono, khu trung tâm xanh nhạt, nút tung xúc xắc viền vàng, thẻ người chơi kem; máy (bot) dùng avatar robot steampunk (`gameart/tycoon-bot.webp`). Luật chơi/online giữ nguyên.
 - v83: sửa chữ thẻ người chơi Cờ tỷ phú bị chìm trên nền kem khi điện thoại ở chế độ tối.
+- v84: TURN openrelay.metered.ca đã chết (trang Kiểm tra báo 4/4 lỗi) → thay bằng freestun/freeturn công cộng; có thể thêm TURN riêng qua localStorage 'net.turn'; trang diag đo cùng danh sách.
