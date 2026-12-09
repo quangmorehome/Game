@@ -262,3 +262,4 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 - v81: Bấm vào chip "Cược" ngay trên bàn để đổi mức cược (Tiến lên/Sâm: đổi vòng, áp dụng từ ván sau; Tá lả: mở Menu). Tá lả: lá gửi được hiện nhãn "Gửi"; đổi cược giữa ván không còn làm lệch tiền ván đang chơi.
 
 - v82: Cờ tỷ phú đổi giao diện theo bản mẫu — tông kem + xanh ngọc lục bảo, khung bàn xanh, ô thẻ bo góc có dải màu dày hơn, giá chữ mono, khu trung tâm xanh nhạt, nút tung xúc xắc viền vàng, thẻ người chơi kem; máy (bot) dùng avatar robot steampunk (`gameart/tycoon-bot.webp`). Luật chơi/online giữ nguyên.
+- v83: sửa chữ thẻ người chơi Cờ tỷ phú bị chìm trên nền kem khi điện thoại ở chế độ tối.
