@@ -260,3 +260,5 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 - v80: Tiến lên/Sâm lốc viết lại giao diện kiểu ZingPlay: bàn nỉ, người chơi ngồi 4 cạnh ngược chiều kim đồng hồ (phải → trên → trái), xu + mức cược/điểm, trả tiền ngay khi chặt, người thua chỉ trả tối đa số xu đang có, nút Xếp bài (theo số/chất/bộ), Tự bỏ lượt, Tự đánh, Gợi ý, Rời bàn, nhận xu hỗ trợ. Tá lả: đổi chỗ ngồi ngược chiều kim đồng hồ, thêm Gợi ý và Tự động, Rời bàn, cân bằng tiền khi người thua hết xu, máy mặc định Vừa→Khó.
 
 - v81: Bấm vào chip "Cược" ngay trên bàn để đổi mức cược (Tiến lên/Sâm: đổi vòng, áp dụng từ ván sau; Tá lả: mở Menu). Tá lả: lá gửi được hiện nhãn "Gửi"; đổi cược giữa ván không còn làm lệch tiền ván đang chơi.
+
+- v82: Cờ tỷ phú đổi giao diện theo bản mẫu — tông kem + xanh ngọc lục bảo, khung bàn xanh, ô thẻ bo góc có dải màu dày hơn, giá chữ mono, khu trung tâm xanh nhạt, nút tung xúc xắc viền vàng, thẻ người chơi kem; máy (bot) dùng avatar robot steampunk (`gameart/tycoon-bot.webp`). Luật chơi/online giữ nguyên.
