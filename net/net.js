@@ -21,6 +21,13 @@
     { urls: ['turn:freeturn.net:3478', 'turns:freeturn.net:5349'], username: 'free', credential: 'free' }
   ];
   try { var cu = JSON.parse(localStorage.getItem('net.turn') || 'null'); if (cu && cu.length) TURN = cu.concat(TURN); } catch (e) { }
+  /* Metered.ca (free 20GB/tháng): lưu 'net.turnUrl' = https://TÊN.metered.live/api/v1/turn/credentials?apiKey=KEY ; hoặc điền DEFAULT_TURN_URL để mọi máy dùng chung */
+  var DEFAULT_TURN_URL = '';
+  var tu = ''; try { tu = localStorage.getItem('net.turnUrl') || DEFAULT_TURN_URL; } catch (e) { tu = DEFAULT_TURN_URL; }
+  if (tu) {
+    try { var cc = JSON.parse(localStorage.getItem('net.turnCache') || 'null'); if (cc && cc.length) TURN = cc.concat(TURN); } catch (e) { }
+    try { fetch(tu).then(function (r) { return r.json(); }).then(function (a) { if (a && a.length) { localStorage.setItem('net.turnCache', JSON.stringify(a)); a.forEach(function (x) { if (TURN.indexOf(x) < 0) TURN.unshift(x); }); } }).catch(function () { }); } catch (e) { }
+  }
   g.NetTURN = TURN;
   function rid() { return Math.random().toString(36).slice(2, 10); }
 
