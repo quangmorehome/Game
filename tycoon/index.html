@@ -941,7 +941,7 @@ nav button[aria-selected="true"], .btn.primary, .seg button[aria-pressed="true"]
     Array.prototype.forEach.call(root.querySelectorAll('[data-m]'), function (b) { b.onclick = function (e) { e.stopPropagation(); var m = b.dataset.m, t = +b.dataset.t; act(function () { return m === 'build' ? T.build(S, t) : m === 'sell' ? T.sell(S, t) : m === 'mort' ? T.mortgage(S, t) : T.unmortgage(S, t); }); }; });
   }
   function pop(el, d) { var x = document.createElement('span'); x.className = 'pop ' + (d > 0 ? 'up' : 'dn'); x.textContent = (d > 0 ? '+' : '−') + fmt(Math.abs(d)); el.appendChild(x); setTimeout(function () { if (x.parentNode) x.parentNode.removeChild(x); }, 1700); }
-  function toastNew() {
+  function toastNew() { seenN = S.logN || S.log.length; return; /* v86: bỏ thông báo nổi, nhật ký đã hiện ở giữa bàn */
     var n = S.logN || S.log.length, box = $('toasts'); if (seenN === null || n < seenN) { seenN = n; return; }
     var k = Math.min(n - seenN, 3, S.log.length); seenN = n; if (k <= 0) return;
     S.log.slice(-k).forEach(function (t) { var d = document.createElement('div'); d.className = 'toast'; d.textContent = t; box.appendChild(d); setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); }, 3000); });

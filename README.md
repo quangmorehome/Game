@@ -265,3 +265,4 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 - v83: sửa chữ thẻ người chơi Cờ tỷ phú bị chìm trên nền kem khi điện thoại ở chế độ tối.
 - v84: TURN openrelay.metered.ca đã chết (trang Kiểm tra báo 4/4 lỗi) → thay bằng freestun/freeturn công cộng; có thể thêm TURN riêng qua localStorage 'net.turn'; trang diag đo cùng danh sách.
 - v85: trang Kiểm tra kết nối có ô nhập Metered.ca (tên app + API key) để dùng TURN riêng; net.js tự lấy thông tin TURN từ đó (hoặc DEFAULT_TURN_URL dùng chung).
+- v86: Cờ tỷ phú bỏ thông báo nổi nền đen (che ô, trùng nhật ký giữa bàn).
