@@ -342,6 +342,7 @@
       var win = S.res ? S.res.win : -1, sc = S.scores, names = S.names, hu = S.hu, gone = S.gone, gm = S.game, coin = S.coin.slice(), bet = S.bet;
       coin.forEach(function (c, i) { if (!(S.hu[i] && !S.gone[i] && !ON) && c < bet * (NEED + 5)) coin[i] = bet * (40 + rnd(60)); else if (ON && c < bet * NEED) coin[i] = bet * 50; });
       if (!ON && coin[0] < BETS[0] * NEED) { coin[0] = 5000; }
+      if (!ON) { bet = cfg.bet; while (bet > BETS[0] && !canBet(coin[0], bet)) bet = BETS[BETS.indexOf(bet) - 1]; }
       S = CG.eng.create(R, names, hu, win, sc, S.opt, coin, bet); S.gone = gone; S.game = gm + 1; sel = []; note = ''; hint = ''; after();
     }
     function after() { render(); push(); sched(); mine(); }
@@ -430,7 +431,7 @@
       $('table').setAttribute('data-n', S.n);
       var n = S.n, k, h = '', act = CG.eng.actor(S), lk = S.last ? S.last.seat + ':' + S.last.cards.join(',') : '', newLast = lk && lk !== pv.lk, newGame_ = S.game !== pv.g;
       for (k = 1; k < n; k++) h += seatHTML((me + k) % n, k, act);
-      h += '<div class="mid"><div class="zinfo">Ván ' + S.game + ' · Cược <i class="cn"></i>' + fmt(S.bet) + '/điểm</div>';
+      h += '<div class="mid"><div class="zinfo"' + (ON ? '' : ' data-a="betcyc" style="cursor:pointer" title="Đổi mức cược (áp dụng từ ván sau)"') + '>Ván ' + S.game + ' · Cược <i class="cn"></i>' + fmt(S.bet) + '/điểm' + (!ON && cfg.bet !== S.bet ? ' → ' + fmt(cfg.bet) : '') + (ON ? '' : ' ▾') + '</div>';
       if (S.phase === 'bao') h += '<div class="info">' + (act === me ? 'Bạn có muốn <b>báo sâm</b> (đánh hết ' + R.hand + ' lá, không ai chặn được)?' : esc(S.names[act]) + ' đang cân nhắc báo sâm…') + '</div>';
       else if (S.last) h += '<div class="lastw"><div class="who">' + esc(S.names[S.last.seat]) + (S.last.seat === me ? ' (bạn)' : '') + ' đánh</div><div class="cards' + (newLast ? ' pop' : '') + '">' + S.last.cards.map(function (c) { return card(c, 'big'); }).join('') + '</div></div>';
       else h += '<div class="info">' + (S.phase === 'over' ? '' : (act === me ? 'Bạn dẫn lượt — đánh bất kỳ bộ nào' : esc(S.names[act]) + ' dẫn lượt')) + '</div>';
@@ -477,6 +478,7 @@
         else if (a === 'pass') { doAct({ t: 'pass' }); }
         else if (a === 'bao' || a === 'nobao') doAct({ t: a });
         else if (a === 'clr') { sel = []; note = ''; render(); }
+        else if (a === 'betcyc') { var bi = BETS.indexOf(cfg.bet), q = 0; do { bi = (bi + 1) % BETS.length; q++; } while (!canBet(S.coin[me], BETS[bi]) && q < 8); cfg.bet = BETS[bi]; lsS(KEY + '.cfg', cfg); note = 'Mức cược ' + fmt(cfg.bet) + ' xu/điểm — áp dụng từ ván sau'; render(); }
         else if (a === 'sort') { cfg.sort = cfg.sort === 'asc' ? 'suit' : cfg.sort === 'suit' ? 'combo' : 'asc'; lsS(KEY + '.cfg', cfg); render(); }
         else if (a === 'autop') { cfg.autoPass = !cfg.autoPass; lsS(KEY + '.cfg', cfg); render(); mine(); }
         else if (a === 'autoa') { cfg.autoPlay = !cfg.autoPlay; render(); mine(); }

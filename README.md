@@ -258,3 +258,5 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 - v79: Rà lỗi giao diện 20 game x 7 cỡ màn hình (không lỗi JS). Sửa thanh tiêu đề Tiến lên bị cắt nút Menu trên điện thoại nhỏ. Thêm giữ màn hình sáng khi chơi (Wake Lock, tự xin lại khi quay lại tab).
 
 - v80: Tiến lên/Sâm lốc viết lại giao diện kiểu ZingPlay: bàn nỉ, người chơi ngồi 4 cạnh ngược chiều kim đồng hồ (phải → trên → trái), xu + mức cược/điểm, trả tiền ngay khi chặt, người thua chỉ trả tối đa số xu đang có, nút Xếp bài (theo số/chất/bộ), Tự bỏ lượt, Tự đánh, Gợi ý, Rời bàn, nhận xu hỗ trợ. Tá lả: đổi chỗ ngồi ngược chiều kim đồng hồ, thêm Gợi ý và Tự động, Rời bàn, cân bằng tiền khi người thua hết xu, máy mặc định Vừa→Khó.
+
+- v81: Bấm vào chip "Cược" ngay trên bàn để đổi mức cược (Tiến lên/Sâm: đổi vòng, áp dụng từ ván sau; Tá lả: mở Menu). Tá lả: lá gửi được hiện nhãn "Gửi"; đổi cược giữa ván không còn làm lệch tiền ván đang chơi.
