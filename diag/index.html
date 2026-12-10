@@ -90,12 +90,13 @@ async function run(){
   var a=await Promise.all(NOSTR.map(function(u){return ws(u,6000)})),b=await Promise.all(MQTT.map(function(u){return ws(u,6000)}));
   S.nostrT=NOSTR.length;S.mqttT=MQTT.length;a.forEach(function(r){if(r.ok)S.nostr++});b.forEach(function(r){if(r.ok)S.mqtt++});
   add(S.nostr?'✓':'✗',S.nostr?'ok':'no','Relay Nostr (kênh tìm phòng): '+S.nostr+'/'+S.nostrT+' kết nối được');
-  add(S.mqtt?'✓':'✗',S.mqtt?'ok':'no','Máy chủ MQTT (kênh dự phòng): '+S.mqtt+'/'+S.mqttT+' kết nối được');
+  add(S.mqtt?'✓':'✗',S.mqtt?'ok':'no','Máy chủ MQTT (kênh chuyển tiếp chính — không cần TURN): '+S.mqtt+'/'+S.mqttT+' kết nối được');
   finish(S);
 }
 function finish(S){
   var sig=S.nostr>0||S.mqtt>0,direct=S.stun>0&&!S.sym,relay=S.turn>0,msg,cls;
   if(!S.rtc||!sig){cls='no';msg='Chưa chơi online được trên mạng/máy này: '+(!S.rtc?'thiếu WebRTC.':'không nối được kênh tìm phòng (relay/MQTT bị chặn). Thử đổi Wi‑Fi/4G, tắt VPN hoặc chặn quảng cáo/DNS riêng.')}
+  else if(S.mqtt>0){cls='ok';msg='Tốt: chơi online được trên mọi mạng (4G, Wi‑Fi, khác mạng) nhờ kênh chuyển tiếp MQTT ('+S.mqtt+'/'+S.mqttT+' máy chủ kết nối được)'+(direct?', ngoài ra còn nối trực tiếp được.':'.')}
   else if(direct&&relay){cls='ok';msg='Tốt: chơi online được, ưu tiên nối trực tiếp, có TURN dự phòng.'}
   else if(direct){cls='wa';msg='Chơi được nếu hai máy đều thân thiện NAT; nếu một bên NAT đối xứng mà TURN không dùng được thì có thể không nối được.'}
   else if(relay){cls='wa';msg='Chơi được nhờ TURN chuyển tiếp (độ trễ cao hơn). Nối trực tiếp khó trên mạng này.'}
