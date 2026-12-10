@@ -285,3 +285,7 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 ### v98 — Cờ cá ngựa theo luật Ludo quốc tế, thuật ngữ tiếng Việt, xúc xắc kim cương
 - Luật: 1 xúc xắc; gieo 6 để xuất quân; chưa có ngựa ngoài chuồng được gieo tối đa 3 lần; 6 thêm lượt, 6 lần thứ ba liên tiếp hủy nước đi và mất lượt; đá ngựa; ô an toàn (ô xuất phát + ★); phải đúng số bước để vào đích; có nước đi hợp lệ thì bắt buộc đi.
 - Giao diện: bàn viền vàng, chuồng/đường về đích chuyển sắc, ngựa dạng ngọc, tâm bàn hình kim cương; xúc xắc pha lê xanh đêm viền vàng, chấm kim cương, hiệu ứng lăn/rơi, mặt 6 ánh vàng; nút "Tung xúc xắc" vàng.
+
+### v99 — Cờ cá ngựa: vẽ lại bàn cờ và quân cờ phong cách diamond luxury
+- Bàn nền đêm xanh thẫm, khung vàng hai lớp có đính kim cương; chuồng là mặt ngọc có lưới kim cương, ổ đặt quân viền vàng; ô đường đi là kính tối viền vàng mảnh; ô xuất phát có kim cương trắng; ô an toàn là kim cương vàng; tâm bàn là viên kim cương nhiều mặt.
+- Quân cờ: ngọc cắt kim cương (8 mặt, ánh sáng) trên đế vàng, biểu tượng con ngựa; ô sẽ đi tới đánh dấu vàng.
