@@ -68,6 +68,7 @@ button{font:inherit;color:var(--ink)}
 .chips{display:flex;gap:6px;flex-wrap:wrap}.chips .btn{min-height:40px;padding:4px 10px}
 @keyframes dl{from{transform:translateY(-50px) scale(.6);opacity:0}to{transform:none;opacity:1}}.cd{animation:dl .3s ease-out both;animation-delay:calc(var(--i,0)*70ms)}
 @keyframes up{from{transform:translate(-50%,0);opacity:1}to{transform:translate(-50%,-30px);opacity:0}}
+body.noanim .cd{animation:none}
 @media(prefers-reduced-motion:reduce){.cd{animation:none}}
 @media(max-width:380px){.sp{width:74px}.av{width:40px;height:40px;font-size:21px}.me .cd{width:68px}}
 </style>
@@ -117,7 +118,7 @@ function deck(){var a=[],i,j,t;for(i=0;i<52;i++)a.push(i);for(i=51;i>0;i--){j=Ma
 window.LI={cat:cat,strength:strength,name:name};
 var O=lsG('lieng.o',{bots:4,bet:1000}),W=lsG('lieng.w',null);if(!W||typeof W.me!=='number')W={me:100000};if(!BETS.includes(O.bet))O.bet=1000;
 var NM=['Bạn','Lan','Hùng','Mai','Tuấn','Hoa'],AV=['😎','🙂','🤠','😺','🦊','🐼'],COL=['#f2b84b','#5ab0ff','#ff7a8a','#7be0a0','#c79bff','#ffa35a'],START=100000,TURN_MS=25000;
-var G=null,ON=null,hist=lsG('lieng.h',[]),bt=null,tt=null,flipped=[false,false,false],ord=null,auto=false,lastR=-1,rzOpen=false;
+var dealt=-1,G=null,ON=null,hist=lsG('lieng.h',[]),bt=null,tt=null,flipped=[false,false,false],ord=null,auto=false,lastR=-1,rzOpen=false;
 function isHost(){return !ON||ON.role==='host'}
 function save(){lsS('lieng.o',O);lsS('lieng.w',W);lsS('lieng.h',hist.slice(-12))}
 /* ---- engine (chủ phòng/solo giữ G) ---- */
@@ -161,7 +162,7 @@ function botMove(i){
   if(t<.3+.05*f&&!bluff)return ['fold'];return ['call']}
 function sched(){
   clearTimeout(bt);clearTimeout(tt);if(!G||G.phase!=='bet'||!isHost())return;var i=G.cur,t0=G.round;G.dl=0;
-  if(!G.hu[i]||!G.h[i]){bt=setTimeout(function(){if(G&&G.phase==='bet'&&G.cur===i&&G.round===t0){var m=botMove(i);act(i,m[0],m[1])}},800+Math.random()*700)}
+  if(!G.hu[i]||!G.h[i]){bt=setTimeout(function(){if(G&&G.phase==='bet'&&G.cur===i&&G.round===t0){var m=botMove(i);act(i,m[0],m[1])}},380+Math.random()*320)}
   else if(ON){G.dl=Date.now()+TURN_MS;tt=setTimeout(function(){if(G&&G.phase==='bet'&&G.cur===i&&G.round===t0)act(i,G.cb-G.paid[i]?'fold':'call')},TURN_MS)}}
 function viewFor(s){var n=G.n,over=G.phase==='show',k;function R(A){var o=[];for(k=0;k<n;k++)o.push(A[(s+k)%n]);return o}var fo=R(G.folded);
   return{n:n,bet:G.bet,round:G.round,phase:G.phase,cb:G.cb,pot:G.pot,raises:G.raises,cur:G.cur<0?-1:(G.cur-s+n)%n,names:R(G.names),hu:R(G.hu),h:R(G.h),chips:R(G.chips),folded:fo,paid:R(G.paid),lt:R(G.lt),
@@ -196,6 +197,7 @@ function render(){
   if(G.round!==lastR){lastR=G.round;flipped=[false,false,false];ord=null;G.fx=G.fx}
   var over=G.phase==='show',mine=G.phase==='bet'&&G.cur===0,hm=G.hands[0],n=G.n,tc=G.cb-G.paid[0];
   $('wal').textContent=fmt(G.chips[0])+'đ';$('betv').textContent=fmt(host?O.bet:G.bet)+'đ';$('betD').disabled=$('betU').disabled=!host||G.phase==='bet';
+  document.body.classList.toggle('noanim',dealt===G.round);dealt=G.round;
   var sp='';for(var i=0;i<n;i++)sp+=seatHtml(i,n);
   $('tbl').innerHTML='<div class="pot"><small>Ván '+G.round+'</small><b>🪙 '+fmt(G.pot)+'</b>'+(G.phase==='bet'&&G.cb?'<small>cược đang +'+fmt(G.cb)+'</small>':'')+'</div>'+sp;
   var order=ord||[0,1,2],show=over||flipped.every(Boolean);
