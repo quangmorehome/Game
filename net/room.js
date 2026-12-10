@@ -82,6 +82,7 @@
     ol = { role: role, room: room, name: name, peer: null, guest: null, guests: [], total: Math.min(maxN(), (cfg && cfg.defTotal) || maxN()), started: false, status: 'Đang kết nối…', first: 0 };
     ol.mvlog = [];
     connect();
+    if (role === 'host' && window.Lobby) { var mine = ol; ol.lob = Lobby.announce((cfg && cfg.title) || (cfg && cfg.app) || 'Game', link(), function () { return ol === mine && !mine.started; }); }
     if (role === 'guest') ol.hello = setInterval(function () { if (ol && !ol.peer) ol.net.send({ t: 'hello', name: ol.name }); }, 3000);
     render();
   }
@@ -118,7 +119,7 @@
   });
   function leave(silent) {
     if (!ol) return; try { ol.net.send({ t: 'bye' }, ol.peer || null); } catch (e) { }
-    clearInterval(ol.hello); clearTimeout(ol.reco); try { ol.net.close(); } catch (e) { } var was = ol.started; ol = null;
+    clearInterval(ol.hello); clearTimeout(ol.reco); try { ol.lob && ol.lob(); } catch (e) { } try { ol.net.close(); } catch (e) { } var was = ol.started; ol = null;
     if (!silent) { clearSave(); hide(); if (cfg.onLeave) cfg.onLeave(was); }
   }
   function onMsg(m, pid) {

@@ -271,3 +271,4 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 - v89: bỏ các TURN công cộng đã chết khỏi mạng + trang kiểm tra (không còn dòng ✗ TURN gây hiểu nhầm); đo 4 broker MQTT.
 - v90: Online bền hơn: quay lại từ nền / đổi mạng (visibilitychange, pageshow, online) → nối lại ngay kênh MQTT và khách tự nối lại chủ phòng; phát hiện socket chết ngầm sau 50s; ping 15s. Thử: broker khởi động lại giữa ván Tiến lên, ván vẫn tiếp tục, 2 bên khớp.
 - v91: rà Poker/Xì dách/Bài cào: Poker thử 80 ván bot, tiền bảo toàn (side pot đúng); Poker tiêu đề ngắn '1k/2k' hết bị cắt; Bài cào hiện sẵn bàn (nhà cái + máy + bạn úp bài) trước khi chia.
+- v92: Phòng chờ chung: nút 👥 ở trang chủ, nhập 'mã nhà' + tên để thấy ai đang online; khi chủ phòng mở phòng ở bất kỳ game nào, mọi người cùng mã nhà thấy lời mời có nút Vào (net/lobby.js, qua kênh MQTT). Tycoon đã có sẵn âm thanh, lưu/tiếp tục ván, bot nhiều mức nên không đổi.

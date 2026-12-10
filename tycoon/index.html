@@ -466,6 +466,7 @@ nav button[aria-selected="true"], .btn.primary, .seg button[aria-pressed="true"]
 
 </div></div>
 <script src="../net/net.js"></script>
+<script src="../net/lobby.js"></script>
 <script src="../net/room.js"></script>
 <script>
 /* Engine Cờ tỷ phú (bản đồ Việt Nam). Trạng thái là JSON thuần để lưu/khôi phục. Tiền tính bằng "triệu". */
@@ -1517,13 +1518,14 @@ var Art = (function () {
     if (role === 'host') ol.humans.push({ n: name, pid: null });
     try { sessionStorage.setItem('ct.ol', JSON.stringify({ room: room, name: name, role: role })); } catch (e) { }
     olConnect(); chatInit();
+    if (role === 'host' && window.Lobby) { var mine = ol; ol.lob = Lobby.announce('Cờ tỷ phú', location.origin + location.pathname + '?room=' + room, function () { return ol === mine && !mine.started; }); }
     if (role === 'guest') { ol.hello = setInterval(function () { if (ol && !ol.lobby) ol.net.send({ t: 'hello', name: ol.name }); }, 3000); }
     olRender();
   }
   function olLeave(silent) {
     if (!ol) return; try { if (ol.role === 'guest') olSend({ t: 'bye' }); else olBcast({ t: 'closed' }); } catch (e) { }
     if (!silent && ol.role === 'host') try { localStorage.removeItem('ct.host'); } catch (e) { }
-    clearInterval(ol.hello); clearTimeout(ol.reco); try { ol.net.close(); } catch (e) { } ol = null; olPending = null; try { sessionStorage.removeItem('ct.ol'); } catch (e) { }
+    clearInterval(ol.hello); clearTimeout(ol.reco); try { ol.lob && ol.lob(); } catch (e) { } try { ol.net.close(); } catch (e) { } ol = null; olPending = null; try { sessionStorage.removeItem('ct.ol'); } catch (e) { }
     if (!silent) setMode('online');
   }
   function olBcast(m) { if (ol && ol.net) ol.net.send(m, null); }

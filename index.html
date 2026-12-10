@@ -120,7 +120,7 @@ footer { margin-top: 30px; color: var(--muted); font-size: .88rem; display: flex
     <p class="sub">Chọn một trò để học hoặc chơi. Mọi thứ chạy ngay trong trình duyệt, không cần đăng nhập, dùng được cả khi không có mạng. <span class="offline" id="off">Đang ngoại tuyến.</span> <a href="diag/" style="color:inherit">Kiểm tra kết nối online</a></p>
   </header>
 
-  <div class="srch" style="display:flex;gap:8px;align-items:center"><input id="q" type="search" placeholder="🔍 Tìm game (vd: cờ, bài, online, 2 người…)" autocomplete="off" aria-label="Tìm game"><button type="button" id="uiBtn" aria-label="Giao diện: sáng/tối, cỡ chữ" style="flex:none;min-width:46px;min-height:46px;border-radius:14px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:1.2rem;cursor:pointer" onclick="UI.panel()">🎨</button></div>
+  <div class="srch" style="display:flex;gap:8px;align-items:center"><input id="q" type="search" placeholder="🔍 Tìm game (vd: cờ, bài, online, 2 người…)" autocomplete="off" aria-label="Tìm game"><button type="button" id="lobBtn" aria-label="Phòng chờ chung" style="flex:none;min-width:46px;min-height:46px;border-radius:14px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:1.2rem;cursor:pointer;position:relative">👥<span id="lobDot" hidden style="position:absolute;top:6px;right:6px;width:10px;height:10px;border-radius:50%;background:#e5484d"></span></button><button type="button" id="uiBtn" aria-label="Giao diện: sáng/tối, cỡ chữ" style="flex:none;min-width:46px;min-height:46px;border-radius:14px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:1.2rem;cursor:pointer" onclick="UI.panel()">🎨</button></div>
 <div class="recent" id="recent" hidden><span>🕘 Gần đây</span><div id="recentList"></div></div>
 <nav class="chips" id="chips" aria-label="Nhóm game"><button type="button" class="chip on" data-g="all">Tất cả</button><button type="button" class="chip" data-g="bai">🃏 Game bài</button><button type="button" class="chip" data-g="co">♟ Cờ</button><button type="button" class="chip" data-g="khac">🎲 Giải trí</button></nav>
 <main>
@@ -300,6 +300,33 @@ q.addEventListener('input',function(){
   Array.prototype.forEach.call(document.querySelectorAll('.grp'),function(g){var vis=Array.prototype.some.call(g.querySelectorAll('a.card'),function(c){return !c.hidden});g.hidden=!vis&&!!v;if(!v){var on=document.querySelector('.chip.on');var gg=on&&on.getAttribute('data-g');g.hidden=gg&&gg!=='all'&&g.getAttribute('data-g')!==gg}});
   nr.hidden=!(v&&!any);
 });
+})();
+</script>
+<script src="net/net.js"></script>
+<script src="net/lobby.js"></script>
+<script>
+(function(){
+window.__NET_BASE='net/';
+var $=function(i){return document.getElementById(i)};
+function ls(k,d){try{var v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}}
+function lw(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+var st=document.createElement('style');st.textContent='#lob{position:fixed;inset:0;z-index:1500;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center}#lob[hidden]{display:none}#lob .bx{width:min(520px,100%);max-height:86vh;overflow:auto;background:var(--panel);color:var(--ink);border-radius:20px 20px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));box-shadow:0 -10px 40px rgba(0,0,0,.35)}#lob h2{margin:0 0 4px;font-size:1.2rem}#lob p{margin:4px 0 10px;color:var(--muted,#667);font-size:.9rem}#lob input{width:100%;box-sizing:border-box;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg,#fff);color:var(--ink);padding:0 12px;font-size:1rem;margin:4px 0}#lob .row{display:flex;gap:8px;align-items:center;margin:6px 0}#lob button.b{min-height:44px;border-radius:12px;border:0;padding:0 16px;font-weight:700;font-size:1rem;cursor:pointer;background:#0e7c5b;color:#fff}#lob button.g{background:var(--panel2,#eee);color:var(--ink)}#lob .mem{display:inline-flex;gap:6px;align-items:center;background:var(--panel2,#eee);border-radius:999px;padding:6px 12px;margin:3px 4px 3px 0;font-weight:600}#lob .mem i{width:9px;height:9px;border-radius:50%;background:#22b573}#lob .inv{display:flex;gap:10px;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:6px 0}#lob .inv a{flex:none;min-height:40px;display:inline-flex;align-items:center;border-radius:10px;background:#fdae31;color:#222;font-weight:800;padding:0 14px;text-decoration:none}';document.head.appendChild(st);
+var m=document.createElement('div');m.id='lob';m.hidden=true;m.innerHTML='<div class="bx" role="dialog" aria-label="Phòng chờ chung"><h2>👥 Phòng chờ chung</h2><p>Nhập cùng một <b>mã nhà</b> với người thân/bạn bè để thấy ai đang online và nhận lời mời vào phòng game. Chủ phòng chỉ việc tạo phòng trong game như bình thường.</p><input id="lobFam" placeholder="Mã nhà (chữ không dấu hoặc số, vd: nhaminh)" maxlength="20" autocomplete="off"><input id="lobMe" placeholder="Tên của bạn" maxlength="14" autocomplete="off"><div class="row"><button class="b" id="lobGo" type="button">Vào phòng chờ</button><button class="b g" id="lobX" type="button">Đóng</button></div><div id="lobSt" style="font-size:.85rem;color:var(--muted,#667)"></div><h3 style="margin:12px 0 4px;font-size:1rem">Đang online</h3><div id="lobMem">—</div><h3 style="margin:12px 0 4px;font-size:1rem">Lời mời</h3><div id="lobInv">Chưa có lời mời.</div></div>';document.body.appendChild(m);
+var net=null,mem={},inv={},hb=null,me='',fam='';
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function paint(){var n=Date.now(),k;for(k in mem)if(n-mem[k]>16000)delete mem[k];for(k in inv)if(n-inv[k].ts>600000||n-inv[k].got>60000)delete inv[k];
+ var ms=Object.keys(mem).sort();$('lobMem').innerHTML=ms.length?ms.map(function(x){return '<span class="mem"><i></i>'+esc(x)+(x===me?' (bạn)':'')+'</span>'}).join(''):'—';
+ var is=Object.keys(inv).filter(function(k){return inv[k].name!==me});$('lobInv').innerHTML=is.length?is.map(function(k){var v=inv[k];return '<div class="inv"><span><b>'+esc(v.name)+'</b> mời chơi <b>'+esc(v.game)+'</b></span><a href="'+esc(v.url)+'">Vào</a></div>'}).join(''):'Chưa có lời mời.';
+ $('lobDot').hidden=!is.length}
+function stop(){clearInterval(hb);hb=null;try{net&&net.close()}catch(e){}net=null;mem={};inv={}}
+function start(){fam=Lobby.fam();me=Lobby.who();if(!fam||!me)return;stop();
+ net=Lobby.open(fam,function(x){if(!x)return;if(x.t==='me'&&x.name){mem[x.name]=Date.now();paint()}else if(x.t==='inv'&&x.url&&/^https?:/.test(x.url)){inv[x.name+'|'+x.game+'|'+x.url]={name:String(x.name).slice(0,14),game:String(x.game).slice(0,24),url:x.url,ts:x.ts||Date.now(),got:Date.now()};paint()}},function(t){$('lobSt').textContent=t});
+ function beat(){mem[me]=Date.now();try{net.send({t:'me',name:me})}catch(e){}paint()}
+ setTimeout(beat,1500);hb=setInterval(beat,5000);$('lobSt').textContent='Đang kết nối…'}
+$('lobBtn').onclick=function(){$('lobFam').value=Lobby.fam();$('lobMe').value=Lobby.who();m.hidden=false;paint()};
+$('lobX').onclick=function(){m.hidden=true};m.onclick=function(e){if(e.target===m)m.hidden=true};
+$('lobGo').onclick=function(){var f=$('lobFam').value.trim().toLowerCase().replace(/[^a-z0-9]/g,''),n=$('lobMe').value.trim();if(!f||!n){$('lobSt').textContent='Nhập đủ mã nhà và tên.';return}lw('ht.family',f);lw('ht.me',n);start()};
+if(Lobby.fam()&&Lobby.who())start();
 })();
 </script>
 </body>
