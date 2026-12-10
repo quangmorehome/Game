@@ -16,10 +16,7 @@
     document.head.appendChild(s);
   }
   /* TURN: openrelay.metered.ca đã ngừng; dùng freestun/freeturn công cộng + máy chủ riêng nếu có (localStorage 'net.turn' = JSON mảng iceServers) */
-  var TURN = [
-    { urls: ['turn:freestun.net:3478', 'turn:freestun.net:5349', 'turns:freestun.net:5349'], username: 'free', credential: 'free' },
-    { urls: ['turn:freeturn.net:3478', 'turns:freeturn.net:5349'], username: 'free', credential: 'free' }
-  ];
+  var TURN = [];  // các TURN miễn phí công cộng đều đã chết; kênh MQTT chuyển tiếp ('rly') thay thế. Thêm TURN riêng nếu có.
   try { var cu = JSON.parse(localStorage.getItem('net.turn') || 'null'); if (cu && cu.length) TURN = cu.concat(TURN); } catch (e) { }
   /* Metered.ca (free 20GB/tháng): lưu 'net.turnUrl' = https://TÊN.metered.live/api/v1/turn/credentials?apiKey=KEY ; hoặc điền DEFAULT_TURN_URL để mọi máy dùng chung */
   var DEFAULT_TURN_URL = '';

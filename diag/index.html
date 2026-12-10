@@ -55,7 +55,7 @@ pre{margin:0;white-space:pre-wrap;font-size:.78rem;background:var(--panel2);bord
 var $=function(id){return document.getElementById(id)},report=[];
 function line(ic,cls,t){var d=document.createElement('div');d.className='it';d.innerHTML='<i class="'+cls+'">'+ic+'</i><span></span>';d.lastChild.textContent=t;return d}
 function add(ic,cls,t){$('res').appendChild(line(ic,cls,t));report.push((ic+' '+t))}
-var TURN=[];(function(){var L=[];try{L=JSON.parse(localStorage.getItem('net.turn')||'[]')||[]}catch(e){}try{L=L.concat(JSON.parse(localStorage.getItem('net.turnCache')||'[]')||[])}catch(e){}L=L.concat([{urls:['turn:freestun.net:3478','turn:freestun.net:5349','turns:freestun.net:5349'],username:'free',credential:'free'},{urls:['turn:freeturn.net:3478','turns:freeturn.net:5349'],username:'free',credential:'free'}]);L.forEach(function(o){[].concat(o.urls).forEach(function(u){TURN.push({u:u,o:o})})})})();
+var TURN=[];(function(){var L=[];try{L=JSON.parse(localStorage.getItem('net.turn')||'[]')||[]}catch(e){}try{L=L.concat(JSON.parse(localStorage.getItem('net.turnCache')||'[]')||[])}catch(e){}L.forEach(function(o){[].concat(o.urls).forEach(function(u){TURN.push({u:u,o:o})})})})();
 function gather(cfg,ms){
   return new Promise(function(res){
     var out=[],pc,done=false,t0=Date.now();
@@ -86,7 +86,7 @@ async function run(){
   var tr=await Promise.all(TURN.map(function(u){return gather({iceServers:[{urls:u.u,username:u.o.username,credential:u.o.credential}],iceTransportPolicy:'relay'},8000)}));
   tr.forEach(function(r,i){var ok=r.c.some(function(x){return x.t==='relay'});if(ok)S.turn++;add(ok?'✓':'✗',ok?'ok':'no','TURN '+TURN[i].u+': '+(ok?'dùng được ('+r.ms+' ms)':'không cấp được đường chuyển tiếp'))});
   /* Signalling */
-  var NOSTR=['wss://relay.primal.net','wss://relay.snort.social','wss://relay.nostr.net','wss://relay.ditto.pub','wss://nostr.data.haus','wss://relay.nostr.com','wss://yabu.me','wss://relay.angor.io'],MQTT=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];
+  var NOSTR=['wss://relay.primal.net','wss://relay.snort.social','wss://relay.nostr.net','wss://relay.ditto.pub','wss://nostr.data.haus','wss://relay.nostr.com','wss://yabu.me','wss://relay.angor.io'],MQTT=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt','wss://mqtt.eclipseprojects.io:443/mqtt'];
   var a=await Promise.all(NOSTR.map(function(u){return ws(u,6000)})),b=await Promise.all(MQTT.map(function(u){return ws(u,6000)}));
   S.nostrT=NOSTR.length;S.mqttT=MQTT.length;a.forEach(function(r){if(r.ok)S.nostr++});b.forEach(function(r){if(r.ok)S.mqtt++});
   add(S.nostr?'✓':'✗',S.nostr?'ok':'no','Relay Nostr (kênh tìm phòng): '+S.nostr+'/'+S.nostrT+' kết nối được');
