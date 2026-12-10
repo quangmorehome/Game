@@ -281,3 +281,7 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 - Luật: burn card trước Flop/Turn/River, chia bài từng lá bắt đầu từ bên trái Button, chip lẻ trao cho người thắng đầu tiên bên trái Button, short all-in (raise thiếu) không mở lại quyền Raise, uncalled bet được trả lại, Main pot/Side pot hiển thị.
 - Thuật ngữ: Fold/Check/Call/Bet/Raise to/All-in, Pre-flop/Flop/Turn/River/Showdown, Button/SB/BB/UTG, Hand #N, Pot odds; tên bài High Card…Royal Flush kèm mô tả ("Full House, Kings over Fives"); bảng thuật ngữ Việt–Anh trong menu Luật.
 - Giao diện: bàn rail gỗ, ghế dạng thẻ, chip màu theo mệnh giá, tô sáng 5 lá thắng ở Showdown, nút hành động hai dòng.
+
+### v98 — Cờ cá ngựa theo luật Ludo quốc tế, thuật ngữ tiếng Việt, xúc xắc kim cương
+- Luật: 1 xúc xắc; gieo 6 để xuất quân; chưa có ngựa ngoài chuồng được gieo tối đa 3 lần; 6 thêm lượt, 6 lần thứ ba liên tiếp hủy nước đi và mất lượt; đá ngựa; ô an toàn (ô xuất phát + ★); phải đúng số bước để vào đích; có nước đi hợp lệ thì bắt buộc đi.
+- Giao diện: bàn viền vàng, chuồng/đường về đích chuyển sắc, ngựa dạng ngọc, tâm bàn hình kim cương; xúc xắc pha lê xanh đêm viền vàng, chấm kim cương, hiệu ứng lăn/rơi, mặt 6 ánh vàng; nút "Tung xúc xắc" vàng.
