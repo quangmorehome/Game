@@ -28,11 +28,11 @@ button{font:inherit;color:var(--ink)}
 .btn:active{transform:scale(.97)}.btn:disabled{opacity:.38}.btn.primary{background:var(--accent);color:#fff}.btn.gold{background:var(--gold);color:#2a1d00}.btn.red{background:#c9453b;color:#fff}.btn.sm{min-height:36px;padding:4px 10px;font-size:.85rem}
 .btn.on{outline:2px solid var(--gold)}
 /* bàn */
-.tbl{position:relative;width:100%;height:clamp(290px,45dvh,420px);border-radius:46%/36%;background:radial-gradient(ellipse at 50% 40%,#1f8a55,#0f5a37 70%,#0b4229);border:9px solid #6a4423;box-shadow:inset 0 0 40px rgba(0,0,0,.45),0 6px 18px rgba(0,0,0,.45)}
+.tbl{margin-top:34px;position:relative;width:100%;height:clamp(290px,45dvh,420px);border-radius:46%/36%;background:radial-gradient(ellipse at 50% 40%,#1f8a55,#0f5a37 70%,#0b4229);border:9px solid #6a4423;box-shadow:inset 0 0 40px rgba(0,0,0,.45),0 6px 18px rgba(0,0,0,.45)}
 .pot{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);text-align:center;font-weight:800;color:var(--gold);text-shadow:0 1px 3px #000;line-height:1.2}
 .pot small{display:block;font-weight:600;color:var(--muted);font-size:.72rem}
 .pot b{font-size:1.1rem}
-.sp{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:1px;width:84px;text-align:center}
+.sp{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:1px;width:84px;height:152px;justify-content:flex-start;text-align:center}.sp>*{flex:none}.sp.mine{height:100px}
 .av{position:relative;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:25px;background:#244;border:3px solid var(--c,#fff);box-shadow:0 2px 6px rgba(0,0,0,.5);background-size:cover;background-position:50% 25%}
 .av.bot{background-image:url(../gameart/tycoon-bot.webp);background-size:150%;color:transparent}
 .sp.cur .av{box-shadow:0 0 0 3px var(--gold),0 0 14px 3px rgba(242,184,75,.7)}
@@ -41,9 +41,9 @@ button{font:inherit;color:var(--ink)}
 .tm{position:absolute;inset:-6px;border-radius:50%;background:conic-gradient(var(--gold) var(--p,0%),transparent 0);-webkit-mask:radial-gradient(circle,transparent 21px,#000 22px);mask:radial-gradient(circle,transparent 21px,#000 22px)}
 .sp .nm{font-weight:700;font-size:.76rem;max-width:84px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 2px #000}
 .sp .cn{font-size:.72rem;color:var(--gold);font-weight:700;text-shadow:0 1px 2px #000}
-.sp .lb{font-size:.72rem;font-weight:800;min-height:1.1em;background:rgba(0,0,0,.45);border-radius:8px;padding:0 6px}
+.sp .lb{min-height:20px;font-size:.72rem;font-weight:800;min-height:1.1em;background:rgba(0,0,0,.45);border-radius:8px;padding:0 6px}
 .lb.pos{color:var(--good)}.lb.neg{color:var(--bad)}
-.mc{display:flex;margin-top:6px;margin-bottom:2px}.mc .cd{width:24px;margin-left:-9px;border-radius:4px;box-shadow:0 1px 3px rgba(0,0,0,.5)}.mc .cd:first-child{margin-left:0}
+.mc{display:flex;margin-top:3px;height:44px;align-items:flex-start}.mc.big .cd{width:31px;margin-left:-6px}.mc.big .cd b,.mc.big .cd i{font-size:12px}.mc.big .cd:first-child{margin-left:0}.mc .cd{width:24px;margin-left:-9px;border-radius:4px;box-shadow:0 1px 3px rgba(0,0,0,.5)}.mc .cd:first-child{margin-left:0}
 .mc .cd b,.mc .cd i{font-size:9px}
 .bc{position:absolute;transform:translate(-50%,-50%);background:rgba(0,0,0,.55);color:var(--gold);font-weight:800;font-size:.72rem;border-radius:999px;padding:1px 8px;white-space:nowrap;border:1px solid rgba(242,184,75,.6)}
 .cd{width:44px;aspect-ratio:5/7;background:#fbfaf5;color:#16181d;border-radius:6px;border:1px solid #222;display:flex;flex-direction:column;align-items:flex-start;padding:2px 3px;font-weight:800;line-height:1;box-shadow:0 2px 5px rgba(0,0,0,.4)}
@@ -71,6 +71,7 @@ button{font:inherit;color:var(--ink)}
 body.noanim .cd{animation:none}
 @media(prefers-reduced-motion:reduce){.cd{animation:none}}
 @media(max-width:380px){.sp{width:74px}.av{width:40px;height:40px;font-size:21px}.me .cd{width:68px}}
+.rs{display:flex;flex-direction:column;gap:4px;background:var(--panel);border-radius:14px;padding:8px}.rr{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;font-size:.85rem;border-radius:10px;padding:3px 6px}.rr.win{background:rgba(125,255,178,.15)}.rr .rn{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rr .rc{display:flex;gap:2px}.rr .rc .cd{width:26px;padding:1px 2px;animation:none}.rr .rc .cd b,.rr .rc .cd i{font-size:10px}.rr .rh{text-align:right;font-weight:800;white-space:nowrap}
 </style>
 </head><body>
 <div class="wrap">
@@ -81,6 +82,7 @@ body.noanim .cd{animation:none}
   <div class="me" id="me"></div>
   <div class="acts" id="acts"><button class="btn" id="bFold" type="button">Úp bài</button><button class="btn primary" id="bCall" type="button">Xem</button><button class="btn gold" id="bRz" type="button">Tố ▴</button></div>
   <div class="acts"><button class="btn primary" id="bGo" type="button" style="font-size:1.05rem">Chia bài</button></div>
+  <div class="rs" id="rs" hidden></div>
   <div class="sub"><button class="btn sm" id="bFlip" type="button">👁 Xem bài</button><button class="btn sm" id="bSort" type="button">⇅ Xếp bài</button><button class="btn sm" id="bAuto" type="button">Tự động: Tắt</button></div>
   <div class="hist" id="hist"></div>
 </div>
@@ -178,9 +180,9 @@ function seatHtml(i,n,v){
   var p=POS[n][i],x=p[0],y=p[1],bx=x+(50-x)*.52,by=y+(46-y)*.52,hum=G&&G.hu?(G.hu[i]&&G.h[i]):false,over=G.phase==='show';
   var cl=(G.cur===i?' cur':'')+(G.folded[i]?' fold':'')+(over&&G.win&&G.win.indexOf(i)>=0?' win':'');
   var lb=over?(G.folded[i]?'Úp bài':(vis(i)&&i?name(G.hands[i]):'')+(G.res[i]&&i?' <span class="'+(G.res[i]>0?'pos':'neg')+'">'+(G.res[i]>0?'+':'−')+fmt(Math.abs(G.res[i]))+'</span>':'')):(G.cur===i?'Đang nghĩ…':G.lt[i]||'');
-  var cards=i&&G.hands?'<div class="mc">'+G.hands[i].map(function(c,j){return cardHtml(vis(i)?c:-1,j)}).join('')+'</div>':'';
+  var cards=i?'<div class="mc'+(vis(i)?' big':'')+'">'+(G.hands?G.hands[i].map(function(c,j){return cardHtml(vis(i)?c:-1,j)}).join(''):'')+'</div>':'';
   var bet=G.phase!=='idle'&&G.hands?G.bet+G.paid[i]:0;
-  return '<div class="sp'+cl+'" data-i="'+i+'" style="left:'+x+'%;top:'+y+'%"><div class="av'+(hum?'':' bot')+'" style="--c:'+COL[(G.dealer>=0?i:i)%6]+'">'+(hum?AV[i%6]:'🤖')+(G.dealer===i?'<span class="dB">D</span>':'')+(G.cur===i&&G.phase==='bet'?'<i class="tm" id="tm'+i+'"></i>':'')+'</div><div class="nm">'+G.names[i]+(ON&&G.hu[i]&&!G.h[i]?' 🤖':'')+'</div><div class="cn">'+fmt(G.chips[i])+'</div>'+(i?cards:'')+(lb?'<div class="lb">'+lb+'</div>':'')+'</div>'+
+  return '<div class="sp'+cl+(i?'':' mine')+'" data-i="'+i+'" style="left:'+x+'%;top:'+y+'%"><div class="av'+(hum?'':' bot')+'" style="--c:'+COL[(G.dealer>=0?i:i)%6]+'">'+(hum?AV[i%6]:'🤖')+(G.dealer===i?'<span class="dB">D</span>':'')+(G.cur===i&&G.phase==='bet'?'<i class="tm" id="tm'+i+'"></i>':'')+'</div><div class="nm">'+G.names[i]+(ON&&G.hu[i]&&!G.h[i]?' 🤖':'')+'</div><div class="cn">'+fmt(G.chips[i])+'</div>'+(i?cards:'')+'<div class="lb" style="'+(lb?'':'visibility:hidden')+'">'+(lb||'·')+'</div></div>'+
    (bet&&!over?'<div class="bc" style="left:'+bx+'%;top:'+by+'%">🪙 '+fmt(bet)+'</div>':'');
 }
 var tmr=null;
@@ -208,14 +210,22 @@ function render(){
   var ro=rzOpts();$('bRz').disabled=!mine||!ro.length;
   $('bGo').hidden=!over;$('bGo').textContent='Ván mới';$('bGo').disabled=ON&&!host;
   $('bFlip').disabled=over||flipped.every(Boolean);$('bSort').disabled=false;$('bAuto').textContent='Tự động: '+(auto?'Xem/Úp':'Tắt');$('bAuto').classList.toggle('on',auto);
-  if(over){msg(G.res[0]>0?'Bạn thắng '+fmt(G.res[0])+'đ 🎉':G.folded[0]?'Bạn úp bài, mất '+fmt(-G.res[0])+'đ':'Bạn thua '+fmt(-G.res[0])+'đ'+(ON&&!host?' — chờ chủ phòng chia ván mới':''))}
+  if(over){var wn=G.win?G.win.map(function(w){return w?G.names[w]:'Bạn'}).join(' & '):'',wh=G.win&&G.shown&&G.hands[G.win[0]][0]>=0?' ('+name(G.hands[G.win[0]])+')':'';msg((G.res[0]>0?'Bạn thắng '+fmt(G.res[0])+'đ 🎉':G.folded[0]?'Bạn úp bài, mất '+fmt(-G.res[0])+'đ':'Bạn thua '+fmt(-G.res[0])+'đ')+' — '+wn+' thắng'+wh+(ON&&!host&&G.res[0]<=0?' · chờ chủ phòng chia ván mới':''))}
   else msg(mine?(tc?'Đến lượt bạn: theo '+fmt(tc)+'đ, tố thêm hoặc úp bài.':'Đến lượt bạn: xem hoặc tố.'):G.folded[0]?'Bạn đã úp bài, chờ kết quả…':'Chờ '+G.names[G.cur]+'…');
   $('hist').innerHTML=histHtml();
+  var rs=$('rs');if(over){rs.hidden=false;rs.innerHTML=resHtml()}else rs.hidden=true;
   if(!mine||ro.length===0)closeRz();
   if(over&&G.fx!==G.round){G.fx=G.round;var r=G.res[0];snd(r>0?'win':'lose');if(r>0&&cat(hm).c>=2){snd('jackpot');try{SFX.confetti(['🃏','✨','🎉'])}catch(e){}}}
   if(mine&&G._t!==G.round+':'+G.cur+':'+G.cb){G._t=G.round+':'+G.cur+':'+G.cb;snd('turn');if(auto){var rr=G.round;setTimeout(function(){if(G&&G.round===rr&&G.phase==='bet'&&G.cur===0&&auto)mineAct(G.cb-G.paid[0]?'fold':'call')},650)}}
   tick();
 }
+function resHtml(){var rows=[],i,best=null;
+  for(i=0;i<G.n;i++)rows.push(i);rows.sort(function(a,b){var wa=G.win&&G.win.indexOf(a)>=0?1:0,wb=G.win&&G.win.indexOf(b)>=0?1:0;return wb-wa||G.res[b]-G.res[a]});
+  var h='<div class="small muted" style="text-align:center">Kết quả ván '+G.round+(G.shown?' · so bài':' · mọi người khác đã úp')+'</div>';
+  rows.forEach(function(i){var w=G.win&&G.win.indexOf(i)>=0,shown=i===0||vis(i)||(G.hands&&G.hands[i]&&G.hands[i][0]>=0&&!G.folded[i]);
+    var cards=G.folded[i]?'':'<span class="rc">'+(G.hands[i]||[]).map(function(c,j){return cardHtml(shown?c:-1,j)}).join('')+'</span>';
+    h+='<div class="rr'+(w?' win':'')+'"><span class="rn">'+(w?'🏆 ':'')+(i?G.names[i]:'Bạn')+'</span>'+(cards||'<span></span>')+'<span class="rh">'+(G.folded[i]?'Úp bài':(shown?name(G.hands[i]):'?'))+' <span class="'+(G.res[i]>0?'pos':'neg')+'">'+(G.res[i]>0?'+':'−')+fmt(Math.abs(G.res[i]))+'</span></span></div>'});
+  return h}
 function mineAct(a,k){closeRz();if(isHost())act(0,a,k);else Room.send({t:'act',a:a,k:k})}
 function closeRz(){rzOpen=false;$('rz').hidden=true}
 function openRz(){var o=rzOpts();if(!o.length)return;rzOpen=true;var z=$('rz');z.hidden=false;
