@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Poker">
-<title>Poker Texas Hold'em</title>
+<title>Poker · Texas Hold'em</title>
 <script src="../net/ui.js"></script>
 <link rel="apple-touch-icon" href="../icons/icon-180.png">
 <link rel="icon" href="../icons/icon-192.png">
@@ -71,6 +71,51 @@ h1 { margin: 0 auto 0 4px; font-size: 1.15rem; white-space: nowrap; overflow: hi
 .tbl.short .seat .sx { display: flex; flex-direction: column; align-items: flex-start; gap: 0; } .tbl.short .seat .av { width: 34px; height: 34px; font-size: 1.05rem; border-width: 2px; }
 .tbl.short .seat .hc { min-height: 0; } .tbl.short .seat .nm { font-size: .72rem; } .tbl.short .seat .ch { padding: 0 6px; font-size: .68rem; } .tbl.short .seat .st { font-size: .62rem; padding: 0 5px; min-height: 0; }
 .tbl.short.seatfix .seat.pT .sbet { top: 100%; }
+/* ===== v97: giao diện mới ===== */
+.tbl { border-radius: 44px; border: 0; background:
+  radial-gradient(ellipse at 50% 42%, rgba(255,255,255,.10), transparent 55%),
+  radial-gradient(ellipse at 50% 45%, #1c8a57, #0e5233 66%, #072f1e);
+  box-shadow: 0 0 0 3px #1b1109, 0 0 0 9px #6a4420, 0 0 0 11px #2a1a0a, inset 0 0 0 2px rgba(255,214,120,.35), inset 0 0 46px rgba(0,0,0,.6), 0 12px 34px rgba(0,0,0,.55); margin: 9px 11px; }
+.tbl:not(.port) { border-radius: 110px / 90px; }
+.tbl::before { content: 'HOÀNH TÂM'; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font-weight: 900; letter-spacing: .5em; font-size: .8rem; color: rgba(255,255,255,.05); pointer-events: none; }
+.tbl::after { content: ''; position: absolute; inset: 12px; border-radius: inherit; border: 1.5px solid rgba(255,255,255,.1); pointer-events: none; }
+.stg { position: absolute; left: 12px; top: 9px; display: flex; flex-direction: column; gap: 0; font-size: .66rem; line-height: 1.25; color: #d6e8dc; text-shadow: 0 1px 3px #000; z-index: 2; pointer-events: none; }
+.stg b { font-weight: 800; opacity: .8; } .stg span { font-weight: 900; font-size: .76rem; color: #ffe08a; text-transform: uppercase; letter-spacing: .06em; }
+.spots { position: absolute; right: 12px; top: 9px; display: flex; flex-direction: column; align-items: flex-end; gap: 1px; font-size: .64rem; color: #d6e8dc; z-index: 2; pointer-events: none; text-shadow: 0 1px 3px #000; } .spots b { color: #ffe08a; }
+.seat .av { width: 50px; height: 50px; background: radial-gradient(circle at 35% 30%, #3a4a7e, #1b2444); border: 3px solid #5a6a9c; box-shadow: 0 3px 8px rgba(0,0,0,.55); }
+.seat.turn .av { border-color: var(--accent); animation: pulse 1.2s ease-in-out infinite; }
+@keyframes pulse { 0%, 100% { box-shadow: 0 0 0 3px rgba(242,184,75,.5), 0 0 12px rgba(242,184,75,.4); } 50% { box-shadow: 0 0 0 7px rgba(242,184,75,.15), 0 0 20px rgba(242,184,75,.6); } }
+.seat.out { opacity: .4; filter: grayscale(.8); } .seat.ai .av { border-color: #ef6b5d; }
+.seat .sx { background: linear-gradient(180deg, rgba(10,14,24,.82), rgba(10,14,24,.66)); border: 1px solid rgba(255,255,255,.12); border-radius: 12px; padding: 2px 8px 3px; max-width: 100%; align-items: center; gap: 0; }
+.seat:not(.pL):not(.pR) .sx, .seat .sx { display: flex; flex-direction: column; align-items: center; }
+.seat .nm { font-size: .74rem; } .seat .ch { background: none; padding: 0; font-size: .76rem; }
+.pos { font-style: normal; font-size: .58rem; font-weight: 900; letter-spacing: .04em; padding: 0 5px; border-radius: 5px; background: #e8d9a8; color: #2a1d05; vertical-align: 1px; }
+.seat .st { background: none; padding: 0; font-size: .66rem; min-height: 0; text-transform: none; }
+.seat .st.r { color: #ffd166; } .seat .st.b { color: #9fb4d6; } .seat .st.w { color: #7ff0ae; }
+.dbtn { right: -9px; top: -6px; width: 22px; height: 22px; background: radial-gradient(circle at 35% 30%, #fff, #d9d4c4); border: 2px solid #c9a24a; box-shadow: 0 2px 5px #000a; } .dbtn.in { position: static; display: inline-flex; width: 18px; height: 18px; font-size: .62rem; vertical-align: middle; }
+.seat.win .av { border-color: #7ff0ae; box-shadow: 0 0 0 4px rgba(70,194,124,.5), 0 0 22px rgba(70,194,124,.6); } .seat.win .sx { border-color: #46c27c; }
+.chp { display: inline-block; width: 15px; height: 15px; border-radius: 50%; flex: 0 0 auto; --c: #f4f4f0; --c2: #c9c9c2; background: radial-gradient(circle, var(--c) 0 32%, transparent 34%), repeating-conic-gradient(var(--c2) 0 22.5deg, var(--c) 22.5deg 45deg); border: 1.5px solid rgba(0,0,0,.45); box-shadow: 0 2px 0 rgba(0,0,0,.45); }
+.chp.t1 { --c: #d9433a; --c2: #fff; } .chp.t2 { --c: #2f6fdc; --c2: #fff; } .chp.t3 { --c: #2faa5f; --c2: #fff; } .chp.t4 { --c: #232323; --c2: #e0b44c; }
+.chp.n2 { box-shadow: 0 -2px 0 -1px var(--c), 0 2px 0 rgba(0,0,0,.45), 0 -2px 0 rgba(0,0,0,.4); } .chp.n3 { box-shadow: 0 -2px 0 -1px var(--c), 0 -4px 0 -1px var(--c), 0 2px 0 rgba(0,0,0,.45), 0 -4px 0 rgba(0,0,0,.4); }
+.sbet { background: rgba(0,0,0,.6); border: 1px solid rgba(255,224,138,.35); padding: 2px 10px 2px 6px; gap: 5px; } .sbet::before { display: none; }
+.sbet.mine { left: 50%; bottom: 5%; transform: translateX(-50%); }
+.pot { background: linear-gradient(180deg, rgba(0,0,0,.62), rgba(0,0,0,.45)); border: 1px solid rgba(255,224,138,.35); padding: 3px 14px 3px 9px; font-size: .95rem; }
+.pot span { color: #fff; }
+.cd { background: linear-gradient(160deg, #ffffff, #ecebe3); border-radius: 8px; border: 1px solid rgba(0,0,0,.25); font-family: Georgia, 'Times New Roman', serif; font-weight: 700; }
+.cd i { font-size: 1.05em; margin-top: 0; }
+.cd.back { background: repeating-linear-gradient(45deg, #7a1f2b 0 5px, #5d1620 5px 10px); border: 2px solid #f1e6d0; }
+.cd.slot { background: rgba(0,0,0,.18); box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.12); border: 0; }
+.cd.hl { box-shadow: 0 0 0 3px #ffd166, 0 6px 14px rgba(0,0,0,.6); transform: translateY(-5px); } .cd.dim { opacity: .5; filter: saturate(.6); }
+.msg { white-space: pre-line; line-height: 1.3; } .msg.res { background: linear-gradient(180deg, rgba(8,12,20,.9), rgba(8,12,20,.78)); border: 1px solid rgba(255,214,120,.55); border-radius: 14px; padding: 6px 14px; color: #ffe9b0; box-shadow: 0 6px 20px rgba(0,0,0,.55); font-size: .86rem; }
+.me { border-radius: 20px; background: linear-gradient(180deg, #1a1f30, #141824); box-shadow: 0 -2px 14px rgba(0,0,0,.35); }
+.minfo .po { color: #9fd3ff; font-size: .74rem; font-weight: 600; }
+.acts .btn { height: 54px; flex-direction: column; line-height: 1.15; font-size: 1.02rem; border-radius: 14px; }
+.acts .btn small { font-size: .74rem; font-weight: 700; opacity: .85; }
+.acts .fold { background: linear-gradient(180deg, #6a2a2a, #4a1c1c); border-color: #9a4141; } .acts .call { background: linear-gradient(180deg, #23694a, #174832); border-color: #3f9a70; } .acts .rais { background: linear-gradient(180deg, #8a6618, #5f4410); border-color: #c79a2d; color: #fff1c8; }
+.big { background: linear-gradient(180deg, #ffd166, #f0a932) !important; box-shadow: 0 2px 10px rgba(240,169,50,.35); }
+.gl { display: grid; grid-template-columns: auto 1fr; gap: 3px 10px; font-size: .82rem; color: var(--muted); } .gl b { color: var(--ink); white-space: nowrap; } .sheet h3 { margin: 4px 0 0; font-size: .95rem; color: var(--accent); }
+@media (orientation: landscape) and (max-height: 560px) { .acts .btn { height: 46px; } .seat .av { width: 38px; height: 38px; } .stg { left: 22px; top: 6px; } .spots { right: 22px; top: 6px; } }
+@media (max-width: 420px) { .tbl { margin: 8px 9px; } .seat .sx { padding: 2px 6px 3px; } }
 </style>
 </head>
 <body>
@@ -93,7 +138,28 @@ h1 { margin: 0 auto 0 4px; font-size: 1.15rem; white-space: nowrap; overflow: hi
   function rnd(n) { return Math.floor(Math.random() * n); }
   var START = 200000, SB = [[1000, 2000], [2000, 4000], [5000, 10000], [10000, 20000], [50000, 100000]];
   var RN = ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A'], SS = ['♠', '♥', '♦', '♣'];
-  var HN = ['Mậu thầu', 'Đôi', 'Thú', 'Sám cô', 'Sảnh', 'Thùng', 'Cù lũ', 'Tứ quý', 'Thùng phá sảnh'];
+  var HN = ['High Card', 'Pair', 'Two Pair', 'Three of a Kind', 'Straight', 'Flush', 'Full House', 'Four of a Kind', 'Straight Flush'];
+  var RNM = ['Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Jack', 'Queen', 'King', 'Ace'];
+  function rpl(r) { return r === 4 ? 'Sixes' : RNM[r] + 's'; }
+  function keysOf(sc) { var k = [], i; for (i = 0; i < 5; i++) { k.unshift(sc % 13); sc = Math.floor(sc / 13); } return k; }
+  /* tên hạng bài ngắn (Royal Flush tách riêng) */
+  function hname(sc) { var c = catOf(sc); return c === 8 && keysOf(sc)[0] === 12 ? 'Royal Flush' : HN[c]; }
+  /* mô tả đầy đủ theo chuẩn: "Pair of Kings", "Full House, Kings over Fives" ... */
+  function hdesc(sc) { var c = catOf(sc), k = keysOf(sc);
+    if (c === 0) return RNM[k[0]] + '-high';
+    if (c === 1) return 'Pair of ' + rpl(k[0]);
+    if (c === 2) return 'Two Pair, ' + rpl(k[0]) + ' and ' + rpl(k[1]);
+    if (c === 3) return 'Three of a Kind, ' + rpl(k[0]);
+    if (c === 4) return RNM[k[0]] + '-high Straight';
+    if (c === 5) return RNM[k[0]] + '-high Flush';
+    if (c === 6) return 'Full House, ' + rpl(k[0]) + ' over ' + rpl(k[1]);
+    if (c === 7) return 'Four of a Kind, ' + rpl(k[0]);
+    return k[0] === 12 ? 'Royal Flush' : RNM[k[0]] + '-high Straight Flush'; }
+  /* 5 lá tạo nên bài tốt nhất trong 5–7 lá (để tô sáng ở showdown) */
+  function best5(cs) { var b = -1, bs = null, n = cs.length, i, j, a, v; if (n <= 5) return cs.slice();
+    for (i = 0; i < n; i++) for (j = (n === 6 ? i : i + 1); j < n; j++) { a = cs.filter(function (_, x) { return x !== i && (n === 6 || x !== j); }); v = eval5(a); if (v > b) { b = v; bs = a; } if (n === 6) break; }
+    return bs; }
+  function stName(G) { return G.phase === 'show' ? (G.res && G.res.sd ? 'Showdown' : 'Hand over') : ['Pre-flop', 'Flop', 'Turn', 'River'][G.stage] || ''; }
   function rk(c) { return c % 13; } function su(c) { return (c / 13) | 0; }
   /* ===== đánh giá bài ===== */
   function eval5(a) { /* a: 5 lá → điểm số */
@@ -144,18 +210,19 @@ h1 { margin: 0 auto 0 4px; font-size: 1.15rem; white-space: nowrap; overflow: hi
   function nextIdx(i, f) { var n = G.pl.length; for (var k = 1; k <= n; k++) { var j = (i + k) % n; if (f(G.pl[j], j)) return j; } return -1; }
   function startHand() {
     token++; tm.forEach(clearTimeout); tm = []; rbOpen = false; lastWin = null;
-    G.pl.forEach(function (p, i) { if ((!p.h || ON) && p.chips < bb() * 2) { p.chips = bb() * 100; p.rebuy = true; } });
+    G.pl.forEach(function (p, i) { p.rebuy = false; if ((!p.h || ON) && p.chips < bb() * 2) { p.chips = bb() * 100; p.rebuy = true; } });
     if (!ON && G.pl[0].chips <= 0) { render(); sheetBroke(); return; }
     G.hand++; G.board = []; G.stage = 0; G.res = null; G.phase = 'bet';
     var d = []; for (var i = 0; i < 52; i++) d.push(i); for (i = 51; i > 0; i--) { var j = rnd(i + 1), t = d[i]; d[i] = d[j]; d[j] = t; } G.deck = d;
-    G.pl.forEach(function (p) { p.hole = []; p.bet = 0; p.tot = 0; p.folded = p.chips <= 0; p.allin = false; p.acted = false; p.last = ''; p.show = false; p.win = false; p.hn = ''; });
+    G.pl.forEach(function (p) { p.hole = []; p.bet = 0; p.tot = 0; p.folded = p.chips <= 0; p.allin = false; p.acted = false; p.cr = false; p.last = ''; p.show = false; p.win = false; p.hn = ''; p.hd = '';  });
     G.dealer = nextIdx(G.dealer, function (p) { return !p.folded; });
-    G.pl.forEach(function (p) { if (!p.folded) { p.hole = [G.deck.pop(), G.deck.pop()]; } });
+    (function () { var r, k, q; for (r = 0; r < 2; r++) for (k = 1; k <= G.pl.length; k++) { q = G.pl[(G.dealer + k) % G.pl.length]; if (!q.folded) q.hole.push(G.deck.pop()); } })();
     var act = G.pl.filter(function (p) { return !p.folded; }).length, sbI, bbI;
     if (act === 2) { sbI = G.dealer; bbI = nextIdx(sbI, function (p) { return !p.folded; }); } else { sbI = nextIdx(G.dealer, function (p) { return !p.folded; }); bbI = nextIdx(sbI, function (p) { return !p.folded; }); }
-    post(sbI, sbv()); post(bbI, bb()); G.maxBet = bb(); G.minRaise = bb();
+    post(sbI, sbv()); post(bbI, bb()); G.maxBet = bb(); G.minRaise = bb(); G.sbI = sbI; G.bbI = bbI; G.hl = null;
+    G.pl[sbI].last = 'SB'; G.pl[bbI].last = 'BB';
     G.cur = nextIdx(bbI, function (p) { return !p.folded && !p.allin; });
-    G.msg = 'Ván ' + G.hand + ' · Chia bài'; G.dealAnim = true; render(); G.dealAnim = false;
+    G.msg = ''; G.dealAnim = true; render(); G.dealAnim = false;
     after(700, turn);
   }
   function post(i, a) { var p = G.pl[i]; a = Math.min(a, p.chips); p.chips -= a; p.bet += a; p.tot += a; if (p.chips === 0) p.allin = true; }
@@ -174,38 +241,48 @@ h1 { margin: 0 auto 0 4px; font-size: 1.15rem; white-space: nowrap; overflow: hi
   function act(i, type, to) {
     if (ON && ON.role === 'guest') { Room.send({ t: 'act', type: type, to: to || 0 }); rbOpen = false; return; }
     var p = G.pl[i]; if (G.phase !== 'bet' || G.cur !== i) return;
-    if (type === 'fold') { p.folded = true; p.last = 'Bỏ bài'; }
-    else if (type === 'call') { var c = toCall(p); p.chips -= c; p.bet += c; p.tot += c; p.last = c === 0 ? 'Xem bài' : 'Theo'; if (p.chips === 0) { p.allin = true; p.last = 'Tất tay'; } p.acted = true; }
-    else { /* raise tới `to` */
-      var mx = p.bet + p.chips; to = Math.min(Math.max(to, G.maxBet + G.minRaise), mx); if (mx < G.maxBet + G.minRaise) to = mx;
+    var tc0 = toCall(p); if (type === 'raise' && (p.cr || p.chips <= tc0)) type = 'call'; /* TDA: raise thiếu không mở lại action */
+    if (type === 'fold') { p.folded = true; p.last = 'Fold'; }
+    else if (type === 'call') { var c = tc0; p.chips -= c; p.bet += c; p.tot += c; p.last = c === 0 ? 'Check' : 'Call'; if (p.chips === 0) { p.allin = true; p.last = 'All-in'; } p.acted = true; }
+    else { /* bet / raise tới `to` */
+      var mx = p.bet + p.chips, wasBet = G.maxBet === 0 || (G.stage === 0 && false); to = Math.min(Math.max(to, G.maxBet + G.minRaise), mx);
       var add = to - p.bet, rs = to - G.maxBet; p.chips -= add; p.bet = to; p.tot += add; p.acted = true;
-      if (rs >= G.minRaise) { G.minRaise = rs; G.pl.forEach(function (q, j) { if (j !== i && !q.folded && !q.allin) q.acted = false; }); }
-      G.maxBet = Math.max(G.maxBet, to); p.last = G.maxBet === to && rs > 0 ? (G.stage === 0 && G.maxBet <= bb() ? 'Tố' : 'Tố ' + fmt(to)) : 'Theo'; if (p.chips === 0) { p.allin = true; p.last = 'Tất tay'; }
+      if (rs >= G.minRaise) { G.minRaise = rs; G.pl.forEach(function (q, j) { if (j !== i && !q.folded && !q.allin) { q.acted = false; q.cr = false; } }); }
+      else if (rs > 0) { G.pl.forEach(function (q, j) { if (j !== i && !q.folded && !q.allin && q.acted) q.cr = true; }); }
+      G.maxBet = Math.max(G.maxBet, to); p.last = (wasBet ? 'Bet ' : 'Raise ') + fmt(to); if (p.chips === 0) { p.allin = true; p.last = 'All-in'; }
     }
     G.cur = nextIdx(i, function (q) { return !q.folded && !q.allin; });
     rbOpen = false; render(); after(type === 'fold' ? 350 : 450, turn);
   }
+  /* burn card rồi chia: flop 3 lá, turn/river 1 lá */
+  function street() { G.deck.pop(); if (G.board.length === 0) G.board.push(G.deck.pop(), G.deck.pop(), G.deck.pop()); else G.board.push(G.deck.pop()); }
   function advance() {
-    G.pl.forEach(function (p) { p.bet = 0; p.acted = false; p.last = p.allin ? 'Tất tay' : ''; }); G.maxBet = 0; G.minRaise = bb();
+    G.pl.forEach(function (p) { p.bet = 0; p.acted = false; p.cr = false; p.last = p.allin && !p.folded ? 'All-in' : ''; }); G.maxBet = 0; G.minRaise = bb();
     G.stage++; var able = G.pl.filter(function (p) { return !p.folded && !p.allin; }).length;
-    if (G.stage === 1) { G.board.push(G.deck.pop(), G.deck.pop(), G.deck.pop()); G.msg = 'Flop'; } else if (G.stage === 2) { G.board.push(G.deck.pop()); G.msg = 'Turn'; } else if (G.stage === 3) { G.board.push(G.deck.pop()); G.msg = 'River'; } else return finish();
+    if (G.stage <= 3) { street(); G.msg = ''; } else return finish();
     G.cur = nextIdx(G.dealer, function (p) { return !p.folded && !p.allin; }); G.newFrom = G.board.length - (G.stage === 1 ? 3 : 1); render(); G.newFrom = null;
     after(able <= 1 ? 1100 : 600, turn);
   }
   function finish() {
-    G.phase = 'show'; var alv = G.pl.filter(function (p) { return !p.folded; }), total = pot();
-    var scores = {}; var showAll = alv.length > 1;
-    if (showAll) { while (G.board.length < 5) G.board.push(G.deck.pop()); alv.forEach(function (p) { p.show = true; var sc = best7(p.hole.concat(G.board)); scores[G.pl.indexOf(p)] = sc; p.hn = HN[catOf(sc)]; }); }
-    var lv = G.pl.map(function (p) { return p.tot; }).filter(function (v, i, a) { return v > 0 && a.indexOf(v) === i; }).sort(function (a, b) { return a - b; }), prev = 0, won = G.pl.map(function () { return 0; });
-    lv.forEach(function (L) { var potL = 0; G.pl.forEach(function (p) { potL += Math.max(0, Math.min(p.tot, L) - prev); }); prev = L;
-      var el = G.pl.map(function (p, i) { return i; }).filter(function (i) { return !G.pl[i].folded && G.pl[i].tot >= L; }); if (!el.length) { /* mọi người đều bỏ: trả cho người cuối còn lại */ el = G.pl.map(function (p, i) { return i; }).filter(function (i) { return !G.pl[i].folded; }); }
-      var bs = -1; el.forEach(function (i) { var s = showAll ? scores[i] : 0; if (s > bs) bs = s; }); var w = el.filter(function (i) { return (showAll ? scores[i] : 0) === bs; }), sh = Math.floor(potL / w.length), rem = potL - sh * w.length;
-      w.forEach(function (i, k) { won[i] += sh + (k < rem ? 1 : 0); }); });
-    G.pl.forEach(function (p, i) { p.chips += won[i]; p.win = won[i] > 0 && (alv.indexOf(p) >= 0); });
+    G.phase = 'show'; var alv = G.pl.filter(function (p) { return !p.folded; }), n = G.pl.length;
+    var scores = {}, showAll = alv.length > 1, rank = function (i) { return (i - G.dealer - 1 + n * 2) % n; };
+    if (showAll) { while (G.board.length < 5) street(); alv.forEach(function (p) { p.show = true; var sc = best7(p.hole.concat(G.board)); scores[G.pl.indexOf(p)] = sc; p.hn = hname(sc); p.hd = hdesc(sc); }); }
+    var lv = G.pl.map(function (p) { return p.tot; }).filter(function (v, i, a) { return v > 0 && a.indexOf(v) === i; }).sort(function (a, b) { return a - b; }), prev = 0, won = G.pl.map(function () { return 0; }), ret = won.slice();
+    lv.forEach(function (L) { var potL = 0, who = []; G.pl.forEach(function (p, i) { var c = Math.max(0, Math.min(p.tot, L) - prev); potL += c; if (c > 0) who.push(i); }); prev = L;
+      var el = G.pl.map(function (p, i) { return i; }).filter(function (i) { return !G.pl[i].folded && G.pl[i].tot >= L; }); if (!el.length) el = G.pl.map(function (p, i) { return i; }).filter(function (i) { return !G.pl[i].folded; });
+      if (who.length === 1 && el.length === 1 && el[0] === who[0]) { won[who[0]] += potL; ret[who[0]] += potL; return; } /* uncalled bet: trả lại */
+      var bs = -1; el.forEach(function (i) { var sc = showAll ? scores[i] : 0; if (sc > bs) bs = sc; });
+      var w = el.filter(function (i) { return (showAll ? scores[i] : 0) === bs; }).sort(function (a, b) { return rank(a) - rank(b); }), sh = Math.floor(potL / w.length), rem = potL - sh * w.length;
+      w.forEach(function (i, k) { won[i] += sh + (k < rem ? 1 : 0); }); /* chip lẻ: người thắng đầu tiên bên trái nút Button */ });
+    G.pl.forEach(function (p, i) { p.chips += won[i]; p.win = won[i] - ret[i] > 0 && (alv.indexOf(p) >= 0); });
     var me = G.pl[0], net = won[0] - me.tot; if (!ON) { wallet = me.chips; lss('pk.wallet', wallet); }
-    var wn = G.pl.filter(function (p) { return p.win; }).map(function (p) { return p.n; });
-    G.res = { won: won, net: net }; if (ON && ON.role === 'host') after(9000, startHand);
-    G.msg = (wn.length ? wn.join(' & ') + ' thắng ' + fmt(Math.max.apply(null, won)) + 'đ' : '') + (showAll && wn.length === 1 ? ' · ' + G.pl.filter(function (p) { return p.win; })[0].hn : (!showAll ? ' (mọi người bỏ bài)' : ''));
+    var top = -1, ti = -1; if (showAll) Object.keys(scores).forEach(function (k) { if (scores[k] > top) { top = scores[k]; ti = +k; } });
+    G.hl = showAll ? best5(G.pl[ti].hole.concat(G.board)) : null;
+    G.res = { won: won, ret: ret, net: net, sd: showAll };
+    if (ON && ON.role === 'host') after(9000, startHand);
+    var parts = []; G.pl.forEach(function (p, i) { var g = won[i] - ret[i]; if (g > 0) parts.push(p.n + ' thắng ' + fmt(g) + 'đ' + (showAll ? ' · ' + p.hd : '')); });
+    var rt = []; G.pl.forEach(function (p, i) { if (ret[i] > 0 && (showAll || alv.length > 1)) rt.push(p.n + ' nhận lại ' + fmt(ret[i]) + 'đ (uncalled bet)'); });
+    G.msg = (parts.length > 1 ? 'Split pot · ' : '') + parts.join(' · ') + (!showAll ? ' (mọi người khác đã Fold)' : '') + (rt.length ? '\n' + rt.join(' · ') : '');
     render();
   }
   /* ===== AI ===== */
@@ -215,11 +292,12 @@ h1 { margin: 0 auto 0 4px; font-size: 1.15rem; white-space: nowrap; overflow: hi
     if (cfg.lv === 0) eq += (Math.random() - .5) * .22;
     var odds = tc / (potNow + tc || 1), strong = eq > (opps > 2 ? .5 : .6) / per.ag * (cfg.lv === 2 ? 1 : 1.05), huge = eq > .78;
     var bluff = Math.random() < per.bl * (cfg.lv + 1) / 2 && G.stage > 0 && opps <= 2;
+    var cantR = p.cr || p.chips <= tc; function R(i2, t, sz) { return cantR ? act(i2, 'call') : act(i2, t, sz); }
     function raiseSz(fr) { var base = Math.max(G.minRaise, Math.round(potNow * fr / bb()) * bb()); return G.maxBet + base; }
-    if (tc === 0) { if (huge || (strong && Math.random() < .6 * per.ag) || bluff) return act(i, 'raise', raiseSz(huge ? .75 : .5)); return act(i, 'call'); }
+    if (tc === 0) { if (huge || (strong && Math.random() < .6 * per.ag) || bluff) return R(i, 'raise', raiseSz(huge ? .75 : .5)); return act(i, 'call'); }
     if (p.chips <= tc) { return act(i, eq > odds + .02 ? 'call' : 'fold'); }
-    if (huge && Math.random() < .8) return act(i, 'raise', raiseSz(.7 + Math.random() * .6));
-    if (strong && Math.random() < .25 * per.ag) return act(i, 'raise', raiseSz(.6));
+    if (huge && Math.random() < .8) return R(i, 'raise', raiseSz(.7 + Math.random() * .6));
+    if (strong && Math.random() < .25 * per.ag) return R(i, 'raise', raiseSz(.6));
     if (eq > odds * (cfg.lv === 0 ? .8 : 1.08) + .02 || (G.stage === 0 && tc <= bb() && eq > .3) || Math.random() < .04) return act(i, 'call');
     return act(i, 'fold');
   }
@@ -229,7 +307,7 @@ h1 { margin: 0 auto 0 4px; font-size: 1.15rem; white-space: nowrap; overflow: hi
   function seatPos(n) { var port = window.innerHeight > window.innerWidth; var map = n === 1 ? ['T'] : n === 2 ? ['L', 'R'] : ['L', 'T', 'R']; return map; }
   function layout() {
     var t = $('tbl'), W = t.clientWidth, H = t.clientHeight, port = H > W * .9, cw = Math.max(30, Math.min(W > 700 ? 84 : 62, Math.floor((port ? W - 40 : W * .5) / 5.6)));
-    cw = Math.min(cw, Math.floor(H / (port ? 6.8 : 3.4)));
+    cw = Math.min(cw, Math.floor(H / (port ? 7.6 : 3.4)));
     t.style.setProperty('--cw', cw + 'px'); t.style.setProperty('--mcw', Math.max(22, Math.min(34, Math.floor(cw * .62))) + 'px');
     return { W: W, H: H, port: port, cw: cw };
   }
@@ -246,43 +324,61 @@ h1 { margin: 0 auto 0 4px; font-size: 1.15rem; white-space: nowrap; overflow: hi
     pv = { hand: G.hand, bd: bd, pot: pot, my: my, ph: G.phase, ch: ch, fold: fold, ai: ai };
   }
   try { SFX.mount(); } catch (e) { }
+  function posOf(i) { if (G.sbI == null) return ''; if (G.dealer === i && G.sbI === i) return 'BTN/SB'; if (G.dealer === i) return 'BTN'; if (G.sbI === i) return 'SB'; if (G.bbI === i) return 'BB'; return G.pl.length >= 4 ? 'UTG' : ''; }
+  function chipTier(v) { var b = bb(); return v < b * 2 ? 0 : v < b * 10 ? 1 : v < b * 50 ? 2 : v < b * 200 ? 3 : 4; }
+  function chipH(v) { var b = bb(); return '<i class="chp t' + chipTier(v) + ' n' + (v > b * 20 ? 3 : v > b * 4 ? 2 : 1) + '"></i>'; }
+  function stCls(p) { var l = p.last || ''; return /^All-in/.test(l) ? ' a' : /^(Bet|Raise)/.test(l) ? ' r' : /^(SB|BB)/.test(l) ? ' b' : /^Fold/.test(l) ? ' f' : ''; }
+  function holeDesc(h) { var a = rk(h[0]), c = rk(h[1]), hi = Math.max(a, c), lo = Math.min(a, c), L = function (r) { return r === 8 ? 'T' : RN[r]; };
+    if (a === c) return 'Pocket ' + rpl(a) + ' (' + L(a) + L(a) + ')';
+    var sd = su(h[0]) === su(h[1]); return L(hi) + L(lo) + (sd ? 's' : 'o') + (sd ? ' · Suited' : ' · Offsuit') + (hi - lo === 1 ? ' connectors' : ''); }
+  function potsList() { /* Main pot + Side pot(s) */
+    var live = G.pl.filter(function (p) { return !p.folded && p.tot > 0; }), lv = live.map(function (p) { return p.tot; }).filter(function (v, i, a) { return a.indexOf(v) === i; }).sort(function (a, b) { return a - b; }), prev = 0, out = [];
+    lv.forEach(function (L, k) { var top = k === lv.length - 1, sum = 0; G.pl.forEach(function (p) { sum += top ? Math.max(0, p.tot - prev) : Math.max(0, Math.min(p.tot, L) - prev); }); prev = L; out.push(sum); });
+    return out; }
+  function goLbl(v, mx) { return v >= mx ? 'All-in ' + fmt(v) + 'đ' : (G.maxBet === 0 ? 'Bet ' : 'Raise to ') + fmt(v) + 'đ'; }
   function render() {
     if (!G) return; try { sfxP(); } catch (e) { } var me = G.pl[0], t = $('tbl'), L = layout(), n = G.pl.length - 1, pos = seatPos(n), h = '', i, short = L.H < 300 && !L.port;
-    var P = {};
-    t.classList.toggle('short', short);
-    if (L.port) { P.T = [50, 12]; P.L = [17, 63]; P.R = [83, 63]; } else if (short) { P.T = [50, 14]; P.L = [14, 52]; P.R = [86, 52]; } else { P.T = [50, 15]; P.L = [12, 52]; P.R = [88, 52]; }
-    var by = L.port ? 38 : short ? 56 : 46;
-    for (i = 1; i <= n; i++) { var p = G.pl[i], sp = pos[i - 1], pp = P[sp], isT = G.cur === i && G.phase === 'bet', cls = 'seat p' + sp + (isT ? ' turn' : '') + (p.folded ? ' out' : '') + (p.win ? ' win' : '');
-      var hc = ''; if (p.hole && p.hole.length && !p.folded) hc = p.show ? p.hole.map(function (c) { return cardH(c, { mini: true }); }).join('') : p.hole.map(function () { return backH({ mini: true, deal: G.dealAnim }); }).join('');
-      var st = p.folded ? '<span class="st f">Bỏ bài</span>' : p.hn && p.show ? '<span class="st w">' + p.hn + '</span>' : p.last ? '<span class="st' + (p.allin ? ' a' : '') + '">' + p.last + '</span>' : '<span class="st"></span>';
-      h += '<div class="' + cls + '" style="left:' + pp[0] + '%;top:' + pp[1] + '%"><div class="av">' + p.av + (G.dealer === i ? '<span class="dbtn">D</span>' : '') + '</div><div class="sx"><span class="nm">' + p.n + (p.rebuy ? ' ·mới' : '') + '</span><span class="ch">' + fmt(p.chips) + 'đ</span>' + st + '</div><div class="hc">' + hc + '</div>' + (p.bet > 0 ? '<span class="sbet">' + fmt(p.bet) + '</span>' : '') + '</div>'; }
-    var bd = ''; for (i = 0; i < 5; i++) bd += G.board[i] != null ? cardH(G.board[i], { deal: G.newFrom != null && i >= G.newFrom, d: G.newFrom != null && i >= G.newFrom ? (i - G.newFrom) * 90 : 0, hl: G.phase === 'show' && inBest(G.board[i]) }) : '<div class="cd" style="background:rgba(0,0,0,.22);box-shadow:none"></div>';
-    h += '<div class="pot" style="top:' + (by - (short ? 19 : 12)) + '%">Pot <span>' + fmt(pot()) + 'đ</span></div><div class="board" style="top:' + (by - (short ? 9 : 5)) + '%;--cw:' + L.cw + 'px">' + bd + '</div>';
-    h += '<div class="msg" style="top:' + (L.port ? 52 : short ? 90 : 78) + '%">' + (G.msg || '') + '</div>';
+    var P = {}, show = G.phase === 'show';
+    t.classList.toggle('short', short); t.classList.toggle('port', L.port);
+    if (L.port) { P.T = [50, 13]; P.L = [17, 75]; P.R = [83, 75]; } else if (short) { P.T = [50, 14]; P.L = [14, 52]; P.R = [86, 52]; } else { P.T = [50, 15]; P.L = [12, 52]; P.R = [88, 52]; }
+    var by = L.port ? 42 : short ? 56 : 46;
+    h += '<div class="stg"><b>' + (G.hand ? 'Hand #' + G.hand : '') + '</b><span>' + stName(G) + '</span></div>';
+    var pl = potsList(); if (pl.length > 1) h += '<div class="spots">' + pl.map(function (v, k) { return '<span>' + (k === 0 ? 'Main' : 'Side' + (pl.length > 2 ? ' ' + k : '')) + ' <b>' + fmt(v) + '</b></span>'; }).join('') + '</div>';
+    for (i = 1; i <= n; i++) { var p = G.pl[i], sp = pos[i - 1], pp = P[sp], isT = G.cur === i && G.phase === 'bet', cls = 'seat p' + sp + (isT ? ' turn' : '') + (p.folded ? ' out' : '') + (p.win ? ' win' : '') + (p.allin && !p.folded ? ' ai' : '');
+      var hc = ''; if (p.hole && p.hole.length && !p.folded) hc = p.show ? p.hole.map(function (c) { return cardH(c, { mini: true, hl: inBest(c), dim: hasHl() && !inBest(c) }); }).join('') : p.hole.map(function () { return backH({ mini: true, deal: G.dealAnim }); }).join('');
+      var st = p.folded ? '<span class="st f">Fold</span>' : p.hn && p.show ? '<span class="st w">' + p.hn + '</span>' : p.last ? '<span class="st' + stCls(p) + '">' + p.last + '</span>' : '<span class="st"></span>', pt = posOf(i);
+      h += '<div class="' + cls + '" style="left:' + pp[0] + '%;top:' + pp[1] + '%"><div class="av">' + p.av + (G.dealer === i ? '<span class="dbtn">D</span>' : '') + '</div><div class="sx"><span class="nm">' + p.n + (p.rebuy ? ' · rebuy' : '') + (pt ? ' <em class="pos">' + pt + '</em>' : '') + '</span><span class="ch">' + fmt(p.chips) + 'đ</span>' + st + '</div><div class="hc">' + hc + '</div>' + (p.bet > 0 ? '<span class="sbet">' + chipH(p.bet) + fmt(p.bet) + '</span>' : '') + '</div>'; }
+    var bd = ''; for (i = 0; i < 5; i++) bd += G.board[i] != null ? cardH(G.board[i], { deal: G.newFrom != null && i >= G.newFrom, d: G.newFrom != null && i >= G.newFrom ? (i - G.newFrom) * 90 : 0, hl: inBest(G.board[i]), dim: hasHl() && !inBest(G.board[i]) }) : '<div class="cd slot"></div>';
+    h += '<div class="pot" style="top:' + (by - (short ? 19 : 12)) + '%">' + chipH(pot()) + 'Pot <span>' + fmt(pot()) + 'đ</span></div><div class="board" style="top:' + (by - (short ? 9 : 5)) + '%;--cw:' + L.cw + 'px">' + bd + '</div>';
+    h += '<div class="msg' + (show ? ' res' : '') + '" style="top:' + (L.port ? 80 : short ? 90 : 78) + '%">' + (G.msg || '') + '</div>';
+    if (me.bet > 0 && !short) h += '<span class="sbet mine">' + chipH(me.bet) + fmt(me.bet) + '</span>';
     t.innerHTML = h;
     if (ON && ON.role === 'host') push();
     /* khu của tôi */
-    var hole = me.hole && me.hole.length ? me.hole.map(function (c) { return cardH(c, { deal: G.dealAnim, hl: G.phase === 'show' && !me.folded && inBest(c), dim: me.folded }); }).join('') : '';
-    var hn = ''; if (me.hole && me.hole.length && !me.folded) { var cs = me.hole.concat(G.board); if (cs.length >= 5) hn = HN[catOf(best7(cs))]; else if (rk(me.hole[0]) === rk(me.hole[1])) hn = 'Đôi trên tay'; else if (su(me.hole[0]) === su(me.hole[1])) hn = 'Cùng chất'; }
-    var info = '<div class="minfo"><span class="nm">Bạn' + (G.dealer === 0 ? ' <span style="background:#fff;color:#111;border-radius:50%;padding:0 6px;font-size:.7rem">D</span>' : '') + ' · <span style="color:var(--accent)">' + fmt(me.chips) + 'đ</span></span><span class="hn">' + (me.folded ? 'Bạn đã bỏ bài' : hn) + (me.bet ? ' · đang cược ' + fmt(me.bet) : '') + '</span></div>';
+    var hole = me.hole && me.hole.length ? me.hole.map(function (c) { return cardH(c, { deal: G.dealAnim, hl: inBest(c), dim: me.folded || (hasHl() && !inBest(c)) }); }).join('') : '';
+    var hn = ''; if (me.hole && me.hole.length && !me.folded) { var cs = me.hole.concat(G.board); hn = cs.length >= 5 ? hdesc(best7(cs)) : holeDesc(me.hole); }
+    var tc = toCall(me), mx = me.bet + me.chips, minR = Math.min(G.maxBet + G.minRaise, mx), canR = mx > G.maxBet && me.chips > tc && !me.cr, pt0 = pot();
+    var mp = posOf(0), po = '';
+    if (G.cur === 0 && G.phase === 'bet' && !me.folded) { if (tc > 0 && tc < me.chips) po = 'Pot odds ' + (pt0 / tc).toFixed(1) + ' : 1 · cần equity ≥ ' + Math.round(tc / (pt0 + tc) * 100) + '%'; if (me.cr && tc > 0) po = 'Action chưa mở lại (short all-in) — chỉ Call hoặc Fold'; }
+    var info = '<div class="minfo"><span class="nm">Bạn' + (mp ? ' <em class="pos">' + mp + '</em>' : '') + ' · <span style="color:var(--accent)">' + fmt(me.chips) + 'đ</span>' + (G.dealer === 0 ? ' <span class="dbtn in">D</span>' : '') + '</span><span class="hn">' + (me.folded ? 'Bạn đã Fold' : hn) + (me.bet ? ' · đã bỏ ' + fmt(me.bet) : '') + '</span>' + (po ? '<span class="po">' + po + '</span>' : '') + '</div>';
     var a = '';
-    if (G.phase === 'show') { a = ON && ON.role === 'guest' ? '<div class="acts"><button class="btn" disabled type="button">Ván mới sắp bắt đầu…</button></div>' : '<div class="acts"><button class="btn big" id="bNext" type="button">Ván tiếp theo</button></div>'; }
+    if (show) { a = ON && ON.role === 'guest' ? '<div class="acts"><button class="btn" disabled type="button">Hand mới sắp bắt đầu…</button></div>' : '<div class="acts"><button class="btn big" id="bNext" type="button">Next Hand</button></div>'; }
     else if (G.cur === 0 && G.phase === 'bet' && !me.folded) {
-      var tc = toCall(me), mx = me.bet + me.chips, minR = Math.min(G.maxBet + G.minRaise, mx), canR = mx > G.maxBet && me.chips > tc;
       if (rbOpen && canR) {
-        if (raiseTo < minR) raiseTo = minR; if (raiseTo > mx) raiseTo = mx; var pt = pot();
-        a = '<div class="rbar on"><div class="qs"><button class="btn" data-q="min" type="button">Tối thiểu</button><button class="btn" data-q=".5" type="button">½ pot</button><button class="btn" data-q=".75" type="button">¾ pot</button><button class="btn" data-q="1" type="button">Pot</button><button class="btn" data-q="all" type="button">Tất tay</button></div><div class="sl"><input type="range" id="rg" min="' + minR + '" max="' + mx + '" step="' + (mx - minR > bb() * 4 ? sbv() : 1) + '" value="' + raiseTo + '"><b id="rv">' + fmt(raiseTo) + 'đ</b></div><div class="acts"><button class="btn" id="bCan" type="button">Hủy</button><button class="btn big" id="bGo" type="button">' + (raiseTo >= mx ? 'Tất tay' : 'Tố ' + fmt(raiseTo) + 'đ') + '</button></div></div>';
-      } else a = '<div class="acts"><button class="btn fold" data-a="fold" type="button">Bỏ bài</button><button class="btn call" data-a="call" type="button">' + (tc === 0 ? 'Xem bài' : tc >= me.chips ? 'Tất tay ' + fmt(me.chips) : 'Theo ' + fmt(tc)) + '</button>' + (canR ? '<button class="btn rais" data-a="raise" type="button">' + (G.maxBet === 0 ? 'Cược' : 'Tố') + '</button>' : '') + '</div>';
-    } else a = '<div class="acts"><button class="btn" disabled type="button">' + (me.folded ? 'Đang chờ ván kết thúc…' : G.phase === 'bet' ? 'Chờ lượt…' : '') + '</button></div>';
-    $('me').innerHTML = '<div class="mrow"><div class="mcards">' + hole + '</div>' + info + '</div>' + a; $('wal').textContent = fmt(G.pl[0].chips + (G.phase === 'show' ? 0 : 0)) + 'đ';
-    (function (k) { $('ttl').textContent = 'Poker ' + k(sbv()) + '/' + k(bb()); })(function (n) { return n >= 1000 ? (n / 1000) + 'k' : String(n); });
+        if (raiseTo < minR) raiseTo = minR; if (raiseTo > mx) raiseTo = mx;
+        a = '<div class="rbar on"><div class="qs"><button class="btn" data-q="min" type="button">Min</button><button class="btn" data-q=".5" type="button">½ Pot</button><button class="btn" data-q=".75" type="button">¾ Pot</button><button class="btn" data-q="1" type="button">Pot</button><button class="btn" data-q="all" type="button">All-in</button></div><div class="sl"><input type="range" id="rg" min="' + minR + '" max="' + mx + '" step="' + (mx - minR > bb() * 4 ? sbv() : 1) + '" value="' + raiseTo + '"><b id="rv">' + fmt(raiseTo) + 'đ</b></div><div class="acts"><button class="btn" id="bCan" type="button">Hủy</button><button class="btn big" id="bGo" type="button">' + goLbl(raiseTo, mx) + '</button></div></div>';
+      } else a = '<div class="acts">' + (tc === 0 ? '' : '<button class="btn fold" data-a="fold" type="button"><b>Fold</b></button>') + '<button class="btn call" data-a="call" type="button"><b>' + (tc === 0 ? 'Check' : tc >= me.chips ? 'All-in' : 'Call') + '</b>' + (tc > 0 ? '<small>' + fmt(Math.min(tc, me.chips)) + 'đ</small>' : '') + '</button>' + (canR ? '<button class="btn rais" data-a="raise" type="button"><b>' + (G.maxBet === 0 ? 'Bet' : 'Raise') + '</b><small>' + (G.maxBet === 0 ? 'từ ' : 'tới ') + fmt(minR) + 'đ</small></button>' : '') + '</div>';
+    } else a = '<div class="acts"><button class="btn" disabled type="button">' + (me.folded ? 'Đang chờ Hand kết thúc…' : G.phase === 'bet' ? 'Chờ lượt…' : '') + '</button></div>';
+    $('me').innerHTML = '<div class="mrow"><div class="mcards">' + hole + '</div>' + info + '</div>' + a; $('wal').textContent = fmt(G.pl[0].chips) + 'đ';
+    (function (k) { $('ttl').textContent = 'Hold\'em NL ' + k(sbv()) + '/' + k(bb()); })(function (n) { return n >= 1000 ? (n / 1000) + 'k' : String(n); });
     bind();
   }
   var bestSet = null;
-  function inBest(c) { if (G.phase !== 'show') return false; var me = G.pl[0]; return false; }
+  function hasHl() { return G.phase === 'show' && G.hl && G.hl.length > 0; }
+  function inBest(c) { return hasHl() && G.hl.indexOf(c) >= 0; }
   function bind() {
     Array.prototype.forEach.call(document.querySelectorAll('#me [data-a]'), function (b) { b.onclick = function () { var k = b.dataset.a; if (k === 'raise') { rbOpen = true; raiseTo = 0; render(); } else act(0, k); }; });
-    var rg = $('rg'); if (rg) { rg.oninput = function () { raiseTo = +rg.value; $('rv').textContent = fmt(raiseTo) + 'đ'; var mx = G.pl[0].bet + G.pl[0].chips; $('bGo').textContent = raiseTo >= mx ? 'Tất tay' : 'Tố ' + fmt(raiseTo) + 'đ'; }; }
+    var rg = $('rg'); if (rg) { rg.oninput = function () { raiseTo = +rg.value; $('rv').textContent = fmt(raiseTo) + 'đ'; var mx = G.pl[0].bet + G.pl[0].chips; $('bGo').textContent = goLbl(raiseTo, mx); }; }
     Array.prototype.forEach.call(document.querySelectorAll('#me [data-q]'), function (b) { b.onclick = function () { var me = G.pl[0], mx = me.bet + me.chips, minR = Math.min(G.maxBet + G.minRaise, mx), k = b.dataset.q, pt = pot(), v;
       if (k === 'min') v = minR; else if (k === 'all') v = mx; else v = G.maxBet + Math.max(toCall(me), 0) * 0 + Math.round(((pt + toCall(me)) * parseFloat(k)) / sbv()) * sbv();
       raiseTo = Math.max(minR, Math.min(mx, v)); render(); }; });
@@ -299,8 +395,8 @@ h1 { margin: 0 auto 0 4px; font-size: 1.15rem; white-space: nowrap; overflow: hi
     var n = G.pl.length, pl = [], k, q, c = {};
     for (k = 0; k < n; k++) { q = JSON.parse(JSON.stringify(G.pl[(s + k) % n])); if (k !== 0 && !q.show) q.hole = (q.hole || []).map(function () { return 0; }); delete q.per; pl.push(q); }
     Object.keys(G).forEach(function (key) { if (key !== 'pl' && key !== 'deck') c[key] = G[key]; });
-    c.pl = pl; c.dealer = (G.dealer - s + n) % n; c.cur = G.cur < 0 ? -1 : (G.cur - s + n) % n;
-    if (G.res) c.res = { won: pl.map(function (_, j) { return G.res.won[(s + j) % n]; }), net: G.res.won[s] - G.pl[s].tot };
+    c.pl = pl; c.dealer = (G.dealer - s + n) % n; if (G.sbI != null) { c.sbI = (G.sbI - s + n) % n; c.bbI = (G.bbI - s + n) % n; } c.cur = G.cur < 0 ? -1 : (G.cur - s + n) % n;
+    if (G.res) c.res = { won: pl.map(function (_, j) { return G.res.won[(s + j) % n]; }), ret: pl.map(function (_, j) { return (G.res.ret || [])[(s + j) % n] || 0; }), net: G.res.won[s] - G.pl[s].tot, sd: G.res.sd };
     return c;
   }
   function push() { if (!ON || ON.role !== 'host') return; for (var s = 1; s < G.pl.length; s++) if (G.pl[s].hu && G.pl[s].h) Room.send({ t: 'st', g: viewFor(s) }, s); }
@@ -327,21 +423,21 @@ h1 { margin: 0 auto 0 4px; font-size: 1.15rem; white-space: nowrap; overflow: hi
       if (ON.role === 'guest') { if (m.t === 'st' && m.g) { G = m.g; render(); } return; }
       if (m.t === 'act' && G && G.phase === 'bet' && G.cur === seat && G.pl[seat].h && ['fold', 'call', 'raise'].indexOf(m.type) >= 0) act(seat, m.type, Math.round(+m.to) || 0);
     },
-    onSeatLeft: function (seat, name) { if (!ON || !G) return; var p = G.pl[seat]; p.h = false; p.n = name + ' (máy)'; p.per = PERS[(seat % 3) + 1]; if (G.phase === 'bet') turn(); else render(); },
+    onSeatLeft: function (seat, name) { if (!ON || !G) return; var p = G.pl[seat]; p.h = false; p.n = name + ' (bot)'; p.per = PERS[(seat % 3) + 1]; if (G.phase === 'bet') turn(); else render(); },
     onSeatFree: function (name) { if (!ON || !G) return -1; for (var j = 1; j < G.pl.length; j++) if (G.pl[j].hu && !G.pl[j].h) { G.pl[j].h = true; G.pl[j].n = name; delete G.pl[j].per; return j; } return -1; },
     onRejoin: function () { render(); },
     onLeave: function () { if (ON) { ON = null; newGame(); } }
   });
   function menu() {
-    var o = SB.map(function (s, i) { var lock = wallet < s[1] * 20; return '<option value="' + i + '"' + (cfg.sb === i ? ' selected' : '') + (lock ? ' disabled' : '') + '>Mù ' + fmt(s[0]) + ' / ' + fmt(s[1]) + 'đ' + (lock ? ' (cần ' + fmt(s[1] * 20) + 'đ)' : '') + '</option>'; }).join('');
-    sheet('<h2>Poker Texas Hold\'em</h2><div class="small">Ví của bạn: <b>' + fmt(wallet) + 'đ</b></div><label>Số máy<select id="oB">' + [1, 2, 3].map(function (n) { return '<option value="' + n + '"' + (cfg.bots === n ? ' selected' : '') + '>' + n + ' máy</option>'; }).join('') + '</select></label><label>Độ khó<select id="oL">' + ['Dễ', 'Vừa', 'Khó'].map(function (n, i) { return '<option value="' + i + '"' + (cfg.lv === i ? ' selected' : '') + '>' + n + '</option>'; }).join('') + '</select></label><label>Mức cược (mù nhỏ / mù lớn)<select id="oS">' + o + '</select></label><div class="small">Cần ví ít nhất 20 lần mù lớn. Đổi tùy chọn sẽ bắt đầu bàn mới (tiền của bạn được giữ nguyên).</div><button class="btn big" id="bApply" type="button">Áp dụng &amp; bàn mới</button><button class="btn" id="bHelp" type="button">Luật chơi</button><button class="btn" id="bClose" type="button">Đóng</button>');
+    var o = SB.map(function (s, i) { var lock = wallet < s[1] * 20; return '<option value="' + i + '"' + (cfg.sb === i ? ' selected' : '') + (lock ? ' disabled' : '') + '>Blinds ' + fmt(s[0]) + ' / ' + fmt(s[1]) + 'đ' + (lock ? ' (cần ' + fmt(s[1] * 20) + 'đ)' : '') + '</option>'; }).join('');
+    sheet('<h2>Texas Hold\'em · No-Limit</h2><div class="small">Ví của bạn: <b>' + fmt(wallet) + 'đ</b></div><label>Số máy<select id="oB">' + [1, 2, 3].map(function (n) { return '<option value="' + n + '"' + (cfg.bots === n ? ' selected' : '') + '>' + n + ' máy</option>'; }).join('') + '</select></label><label>Độ khó<select id="oL">' + ['Dễ', 'Vừa', 'Khó'].map(function (n, i) { return '<option value="' + i + '"' + (cfg.lv === i ? ' selected' : '') + '>' + n + '</option>'; }).join('') + '</select></label><label>Blinds (Small Blind / Big Blind)<select id="oS">' + o + '</select></label><div class="small">Cần ví ít nhất 20 Big Blind (20 BB). Đổi tùy chọn sẽ bắt đầu bàn mới (tiền của bạn được giữ nguyên).</div><button class="btn big" id="bApply" type="button">Áp dụng &amp; bàn mới</button><button class="btn" id="bHelp" type="button">Luật chơi</button><button class="btn" id="bClose" type="button">Đóng</button>');
     var mb = document.createElement('button'); mb.className = 'btn'; mb.type = 'button'; mb.textContent = ON ? '🌐 Phòng online' : '🌐 Chơi online với bạn bè'; $('sin').appendChild(mb); mb.onclick = function () { closeSheet(); Room.show(); };
     $('bApply').onclick = function () { if (ON) { closeSheet(); return; } cfg.bots = +$('oB').value; cfg.lv = +$('oL').value; cfg.sb = +$('oS').value; lss('pk.cfg', cfg); closeSheet(); newGame(); };
-    $('bClose').onclick = closeSheet; $('bHelp').onclick = function () { sheet('<h2>Luật tóm tắt</h2><ul><li>Mỗi người nhận 2 lá riêng, 5 lá chung (flop 3, turn 1, river 1).</li><li>Ghép 5 lá tốt nhất từ 7 lá. Thứ tự: Mậu thầu &lt; Đôi &lt; Thú &lt; Sám cô &lt; Sảnh &lt; Thùng &lt; Cù lũ &lt; Tứ quý &lt; Thùng phá sảnh.</li><li>Mỗi vòng cược: Bỏ bài, Xem bài (khi chưa ai cược), Theo, Tố. Tất tay là đặt hết tiền; phần dư sẽ chia pot phụ.</li><li>Nút D là người chia; hai người sau nút D đặt mù nhỏ và mù lớn.</li><li>Hết vòng cược cuối, ai ghép bài mạnh nhất thắng pot; bằng nhau thì chia đều.</li></ul><button class="btn" id="bBack" type="button">Quay lại</button>'); $('bBack').onclick = menu; };
+    $('bClose').onclick = closeSheet; $('bHelp').onclick = function () { sheet('<h2>Luật &amp; thuật ngữ (TDA)</h2><h3>Diễn biến một Hand</h3><ul><li><b>Button (BTN)</b> là vị trí chia bài, xoay trái sau mỗi Hand. <b>Small Blind (SB)</b> và <b>Big Blind (BB)</b> là hai người ngay bên trái Button, phải đặt cược bắt buộc trước khi chia. Heads-up (2 người): Button chính là SB, SB hành động trước ở Pre-flop và sau cùng ở các vòng sau.</li><li><b>Pre-flop</b>: mỗi người nhận 2 hole cards. <b>Flop</b>: 3 lá chung. <b>Turn</b>: lá thứ 4. <b>River</b>: lá thứ 5. Trước Flop, Turn, Riverdealer đều <b>burn</b> (úp bỏ) một lá. Cuối cùng là <b>Showdown</b>: lật bài so sánh.</li><li>Ghép <b>5 lá tốt nhất</b> trong 7 lá (hole cards + board), có thể dùng 2, 1 hoặc 0 hole card.</li></ul><h3>Hành động</h3><div class="gl"><b>Fold</b><span>Bỏ bài, mất số đã đặt.</span><b>Check</b><span>Bỏ qua lượt khi chưa ai Bet (không mất thêm).</span><b>Bet</b><span>Người đầu tiên đặt cược trong vòng đó (tối thiểu 1 BB).</span><b>Call</b><span>Theo số đang có.</span><b>Raise (to)</b><span>Tố lên tới mức mới; phải tăng ít nhất bằng lần Bet/Raise đầy đủ trước đó (<i>min-raise</i>).</span><b>All-in</b><span>Đặt toàn bộ chip. All-in ít hơn mức Raise tối thiểu là <i>short all-in</i>: <u>không mở lại</u> quyền Raise cho người đã hành động, họ chỉ được Call hoặc Fold.</span></div><h3>Pot</h3><ul><li><b>Main pot</b> và <b>Side pot</b>: khi có người All-in ít hơn, phần dư tạo Side pot mà người All-in không được hưởng.</li><li><b>Uncalled bet</b>: phần cược không ai theo được trả lại.</li><li>Hòa (<b>Split pot</b>): chia đều; chip lẻ trao cho người thắng đầu tiên bên trái Button.</li><li><b>Pot odds</b> = Pot : tiền phải Call. Nếu equity của bạn lớn hơn tỉ lệ cần thiết thì Call có lời về lâu dài.</li></ul><h3>Thứ hạng bài (mạnh → yếu)</h3><div class="gl"><b>Royal Flush</b><span>A-K-Q-J-10 cùng chất</span><b>Straight Flush</b><span>5 lá liên tiếp cùng chất (Thùng phá sảnh)</span><b>Four of a Kind</b><span>Tứ quý</span><b>Full House</b><span>3 lá cùng số + 1 đôi (Cù lũ)</span><b>Flush</b><span>5 lá cùng chất (Thùng)</span><b>Straight</b><span>5 lá liên tiếp, A tính được cả đầu (A-2-3-4-5) lẫn cuối (Sảnh)</span><b>Three of a Kind</b><span>Sám cô / Set (trips)</span><b>Two Pair</b><span>Thú</span><b>Pair</b><span>Một đôi</span><b>High Card</b><span>Mậu thầu; so lá cao nhất, rồi các <i>kicker</i></span></div><h3>Ký hiệu khác</h3><div class="gl"><b>Pocket</b><span>Hai hole cards cùng số, vd Pocket Kings (KK)</span><b>Suited / Offsuit</b><span>Hai hole cards cùng chất / khác chất (AKs / AKo)</span><b>Connectors</b><span>Hai lá liền số</span><b>UTG</b><span>Under the Gun, người hành động đầu tiên Pre-flop</span><b>Stack</b><span>Số chip còn lại</span><b>BB</b><span>Big Blind, đơn vị đo mức cược</span></div><button class="btn" id="bBack" type="button">Quay lại</button>'); $('bBack').onclick = menu; };
   }
   $('bMenu').onclick = menu;
   window.addEventListener('resize', function () { if (G) render(); }); window.addEventListener('orientationchange', function () { setTimeout(function () { if (G) render(); }, 250); });
-  window.__pk = { get G() { return G; }, act: act, newGame: newGame, best7: best7, eval5: eval5, equity: equity, cfg: cfg };
+  window.__pk = { get G() { return G; }, act: act, newGame: newGame, best7: best7, eval5: eval5, equity: equity, cfg: cfg, hname: hname, hdesc: hdesc, best5: best5, startHand: startHand, finish: finish };
   newGame();
 })();
 </script>

@@ -276,3 +276,8 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 - v94: Liêng làm lại giao diện kiểu Zing: bàn oval, ghế quanh bàn theo chiều ngược kim đồng hồ (2–6 người), avatar + xu + chip cược trước mỗi ghế, nút D (cái), vòng thời gian, bài mình úp chạm để xem, Xếp bài, Tự động Xem/Úp, bảng Tố (1/2/5/10 cược hoặc Tất tay), Nhận xu, Rời bàn; bot dùng avatar robot. Luật theo bản phổ biến (không xác minh được luật chính thức của Zing).
 - v95: Liêng: khi có người theo/tố chỉ cập nhật tiền, không chia lại hoạt ảnh bài; bot đi nhanh hơn (0,4–0,7s).
 - v96: Liêng: chiều cao ghế cố định (hết nhảy bố cục), bài đối thủ lật to rõ khi so bài, bảng 'Kết quả ván' liệt kê bài + hạng + tiền từng người, dòng giải thích ai thắng nhờ hạng gì.
+
+### v97 — Poker theo luật quốc tế (TDA) + thuật ngữ chuẩn + giao diện mới
+- Luật: burn card trước Flop/Turn/River, chia bài từng lá bắt đầu từ bên trái Button, chip lẻ trao cho người thắng đầu tiên bên trái Button, short all-in (raise thiếu) không mở lại quyền Raise, uncalled bet được trả lại, Main pot/Side pot hiển thị.
+- Thuật ngữ: Fold/Check/Call/Bet/Raise to/All-in, Pre-flop/Flop/Turn/River/Showdown, Button/SB/BB/UTG, Hand #N, Pot odds; tên bài High Card…Royal Flush kèm mô tả ("Full House, Kings over Fives"); bảng thuật ngữ Việt–Anh trong menu Luật.
+- Giao diện: bàn rail gỗ, ghế dạng thẻ, chip màu theo mệnh giá, tô sáng 5 lá thắng ở Showdown, nút hành động hai dòng.
