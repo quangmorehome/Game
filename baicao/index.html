@@ -121,7 +121,9 @@ function push(){if(!ON||ON.role!=='host')return;for(var s=1;s<G.n;s++)if(G.hu[s]
 function msg(t){$('msg').textContent=t}
 function render(){
   if(!G||!G.hands){var cb=ON?(isHost()?'Bạn là chủ phòng: bấm Chia bài.':'Chờ chủ phòng chia bài…'):'Chọn mức cược rồi bấm Chia bài. Chạm vào lá bài của bạn để lật.';
-    $('wal').textContent=fmt(G?G.chips[0]:W.me)+'đ';$('betv').textContent=fmt(ON&&!isHost()&&G?G.bet:O.bet)+'đ';$('dl').innerHTML='';$('gr').innerHTML='';$('me').innerHTML='';msg(cb);$('bGo').textContent='Chia bài';$('bGo').disabled=ON&&!isHost();$('bFlip').disabled=true;$('betD').disabled=$('betU').disabled=!!ON&&!isHost();$('hist').innerHTML=histHtml();return}
+    $('wal').textContent=fmt(G?G.chips[0]:W.me)+'đ';$('betv').textContent=fmt(ON&&!isHost()&&G?G.bet:O.bet)+'đ';(function(){var bk=function(){return [0,1,2].map(function(i){return cardHtml(-1,i)}).join('')},nb=ON?0:Math.max(1,(+O.bots||3)),h='';
+      for(var k=1;k<=nb;k++)h+='<div class="seat"><div class="nm">Máy '+k+'</div><div class="hd">'+bk()+'</div><div class="sc">…</div></div>';
+      $('dl').innerHTML=ON?'':'<div class="seat dl"><div class="nm">🏦 Nhà cái</div><div class="hd">'+bk()+'</div><div class="sc">?</div></div>';$('gr').innerHTML=h;$('me').innerHTML=ON?'':'<div class="seat me"><div class="nm">Bạn</div><div class="hd">'+bk()+'</div><div class="sc">Chờ chia bài</div></div>'})();msg(cb);$('bGo').textContent='Chia bài';$('bGo').disabled=ON&&!isHost();$('bFlip').disabled=true;$('betD').disabled=$('betU').disabled=!!ON&&!isHost();$('hist').innerHTML=histHtml();return}
   if(G.round!==lastRound){lastRound=G.round;flipped=[false,false,false]}
   var o=G.phase==='over',hm=G.hands[0],dh=G.dealer,host=isHost(),pl=G.phase==='play';
   $('wal').textContent=fmt(G.chips[0])+'đ';$('betv').textContent=fmt(host?O.bet:G.bet)+'đ'+(host&&O.bet!==G.bet&&!o&&false?'*':'');

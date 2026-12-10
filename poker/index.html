@@ -274,7 +274,7 @@ h1 { margin: 0 auto 0 4px; font-size: 1.15rem; white-space: nowrap; overflow: hi
       } else a = '<div class="acts"><button class="btn fold" data-a="fold" type="button">Bỏ bài</button><button class="btn call" data-a="call" type="button">' + (tc === 0 ? 'Xem bài' : tc >= me.chips ? 'Tất tay ' + fmt(me.chips) : 'Theo ' + fmt(tc)) + '</button>' + (canR ? '<button class="btn rais" data-a="raise" type="button">' + (G.maxBet === 0 ? 'Cược' : 'Tố') + '</button>' : '') + '</div>';
     } else a = '<div class="acts"><button class="btn" disabled type="button">' + (me.folded ? 'Đang chờ ván kết thúc…' : G.phase === 'bet' ? 'Chờ lượt…' : '') + '</button></div>';
     $('me').innerHTML = '<div class="mrow"><div class="mcards">' + hole + '</div>' + info + '</div>' + a; $('wal').textContent = fmt(G.pl[0].chips + (G.phase === 'show' ? 0 : 0)) + 'đ';
-    $('ttl').textContent = 'Poker · ' + fmt(sbv()) + '/' + fmt(bb());
+    (function (k) { $('ttl').textContent = 'Poker ' + k(sbv()) + '/' + k(bb()); })(function (n) { return n >= 1000 ? (n / 1000) + 'k' : String(n); });
     bind();
   }
   var bestSet = null;
