@@ -56,33 +56,38 @@
   function remLen(n) { var o = []; do { var d = n % 128; n = Math.floor(n / 128); if (n > 0) d |= 128; o.push(d); } while (n > 0); return o; }
   function pkt(type, body) { var a = [type].concat(remLen(body.length)); var u = new Uint8Array(a.length + body.length); u.set(a, 0); u.set(body, a.length); return u; }
   function mqttConn(url, topic, cid, on) {
-    var ws = null, dead = false, up = false, ping = null, backoff = 1500, buf = [], rx = new Uint8Array(0);
+    var ws = null, dead = false, up = false, ping = null, backoff = 1500, buf = [], rx = new Uint8Array(0), rt = null, lastRx = Date.now(), wd = null;
     function connect() {
       if (dead) return; var w;
       try { w = new WebSocket(url, 'mqtt'); } catch (e) { return retry(); }
       ws = w; w.binaryType = 'arraybuffer'; rx = new Uint8Array(0);
       w.onopen = function () { var b = [].concat(str('MQTT'), [4, 2], u16(30), str(cid)); w.send(pkt(0x10, new Uint8Array(b))); };
       w.onmessage = function (e) {
-        var nb = new Uint8Array(e.data), d = new Uint8Array(rx.length + nb.length), i = 0; d.set(rx, 0); d.set(nb, rx.length);
+        lastRx = Date.now(); var nb = new Uint8Array(e.data), d = new Uint8Array(rx.length + nb.length), i = 0; d.set(rx, 0); d.set(nb, rx.length);
         while (i < d.length) {
           var t = d[i], m = 1, len = 0, k, j = i + 1, ok = false;
           while (j < d.length) { k = d[j++]; len += (k & 127) * m; m *= 128; if (!(k & 128)) { ok = true; break; } }
           if (!ok || j + len > d.length) break;   // gói chưa đủ -> chờ phần sau (broker có thể cắt nhỏ)
           var body = d.subarray(j, j + len); i = j + len;
-          if (t >> 4 === 2) { up = true; backoff = 1500; w.send(pkt(0x82, new Uint8Array([0, 1].concat(str(topic), [0])))); clearInterval(ping); ping = setInterval(function () { try { w.send(new Uint8Array([0xC0, 0])); } catch (x) { } }, 20000); on.up(url); var q = buf; buf = []; q.forEach(function (x) { send(x); }); }
+          if (t >> 4 === 2) { up = true; backoff = 1500; w.send(pkt(0x82, new Uint8Array([0, 1].concat(str(topic), [0])))); clearInterval(ping); ping = setInterval(function () { try { w.send(new Uint8Array([0xC0, 0])); } catch (x) { } }, 15000); on.up(url); var q = buf; buf = []; q.forEach(function (x) { send(x); }); }
           else if (t >> 4 === 3) { var tl = body[0] << 8 | body[1], off = 2 + tl; if (t & 6) off += 2; try { on.msg(JSON.parse(dec.decode(body.subarray(off)))); } catch (x) { } }
         }
         rx = d.slice(i);
       };
       w.onclose = w.onerror = function () { if (ws !== w) return; ws = null; up = false; clearInterval(ping); retry(); };
     }
-    function retry() { if (dead) return; setTimeout(connect, backoff); backoff = Math.min(backoff * 1.6, 15000); }
+    function retry() { if (dead || rt) return; rt = setTimeout(function () { rt = null; connect(); }, backoff); backoff = Math.min(backoff * 1.6, 15000); }
+    function kick() {  // iPhone quay lại từ nền / đổi mạng: bỏ socket cũ (có thể đã chết ngầm), nối lại ngay
+      if (dead) return; backoff = 300; clearTimeout(rt); rt = null; var w = ws; ws = null; up = false; clearInterval(ping);
+      try { w && (w.onclose = w.onerror = null, w.close()); } catch (e) { } connect();
+    }
+    wd = setInterval(function () { if (!dead && up && Date.now() - lastRx > 50000) kick(); }, 10000);  // socket chết ngầm: 50s không có gì (kể cả PINGRESP)
     function send(o) {
       if (!up || !ws) { if (buf.length < 30) buf.push(o); return; }
       try { var t = str(topic), pl = enc.encode(JSON.stringify(o)), b = new Uint8Array(t.length + pl.length); b.set(t, 0); b.set(pl, t.length); ws.send(pkt(0x30, b)); } catch (e) { }
     }
     connect();
-    return { send: send, close: function () { dead = true; clearInterval(ping); try { ws && ws.close(); } catch (e) { } } };
+    return { send: send, kick: kick, close: function () { dead = true; clearInterval(ping); clearInterval(wd); clearTimeout(rt); try { ws && ws.close(); } catch (e) { } } };
   }
   function rlyBackend(room, app, h) {
     var id = rid(), topic = 'hoanhtam/' + app + '/' + room, seen = {}, alive = true, tmr, ups = 0, readied = false, cs = [];
@@ -101,6 +106,7 @@
     tmr = setInterval(function () { hello(); var n = Date.now(); Object.keys(seen).forEach(function (k) { if (n - seen[k] > 9000) { delete seen[k]; h.leave(k); } }); }, 2500);
     return {
       send: function (d, to) { post({ k: 'd', t: to || null, d: d }); },
+      wake: function () { var n = Date.now(); Object.keys(seen).forEach(function (k) { seen[k] = n; }); cs.forEach(function (c) { c.kick(); }); },
       close: function () { alive = false; clearInterval(tmr); post({ k: 'bye' }); setTimeout(function () { cs.forEach(function (c) { c.close(); }); }, 300); }
     };
   }
@@ -174,8 +180,16 @@
         });
       },
       peers: function () { return Object.keys(peers); },
+      wake: function () { rooms.forEach(function (r) { if (r.wake) r.wake(); }); },
       close: function () { closed = true; clearTimeout(timer); clearInterval(timer); rooms.forEach(function (r) { r.close(); }); rooms = []; peers = {}; }
     };
   }
-  g.Net = { open: open, rid: rid };
+  var opened = [];
+  function wakeAll() { opened.slice().forEach(function (n) { try { n.wake(); } catch (e) { } }); g.dispatchEvent(new Event('net:wake')); }
+  if (g.addEventListener) {
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) wakeAll(); });
+    g.addEventListener('pageshow', function (e) { if (e.persisted) wakeAll(); });
+    g.addEventListener('online', wakeAll);
+  }
+  g.Net = { open: function (o) { var n = open(o), c = n.close; opened.push(n); n.close = function () { var i = opened.indexOf(n); if (i >= 0) opened.splice(i, 1); c(); }; return n; }, rid: rid };
 })(window);

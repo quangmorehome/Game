@@ -111,6 +111,11 @@
       setTimeout(function () { if (ol === me && !me.peer && me.started) reconnect(); }, 9000);
     }, 1500);
   }
+  window.addEventListener('net:wake', function () {   // quay lại từ nền/đổi mạng: khách đang mất chủ phòng thì nối lại ngay
+    var me = ol; if (!me || me.role !== 'guest' || !me.started) return;
+    if (!me.peer) { clearTimeout(me.reco); me.reco = null; me.status = 'Đang nối lại…'; try { me.net.close(); } catch (e) { } connect(); clearInterval(me.hello); me.hello = setInterval(function () { if (ol === me && !me.peer) me.net.send({ t: 'hello', name: me.name }); }, 3000); refresh(); }
+    else try { me.net.send({ t: 'hello', name: me.name }, me.peer); } catch (e) { }
+  });
   function leave(silent) {
     if (!ol) return; try { ol.net.send({ t: 'bye' }, ol.peer || null); } catch (e) { }
     clearInterval(ol.hello); clearTimeout(ol.reco); try { ol.net.close(); } catch (e) { } var was = ol.started; ol = null;
