@@ -637,7 +637,7 @@ nav button[aria-selected="true"], .btn.primary, .seg button[aria-pressed="true"]
   /* ---- trao đổi ---- */
   function tradable(s, pi, sq) { var b = B[sq]; if (!b.p || s.own[sq] !== pi) return false; if (b.g && GROUPS[b.g].some(function (q) { return s.hs[q] > 0; })) return false; return true; }
   function tradeOK(s, o) {
-    if (!o || (s.phase !== 'roll' && s.phase !== 'post') || o.from !== s.cur || o.to === o.from || !s.pl[o.to] || s.pl[o.to].out) return false;
+    if (!o || (s.phase !== 'roll' && s.phase !== 'post' && s.phase !== 'debt') || o.from !== s.cur || o.to === o.from || !s.pl[o.to] || s.pl[o.to].out) return false;
     var n = o.give.m - o.get.m; if (!(o.give.p.length + o.get.p.length) && !n) return false; if (!o.give.p.length && !o.get.p.length) return false;
     if (!o.give.p.every(function (q) { return tradable(s, o.from, q); }) || !o.get.p.every(function (q) { return tradable(s, o.to, q); })) return false;
     if (o.give.m < 0 || o.get.m < 0 || s.pl[o.from].m < o.give.m || s.pl[o.to].m < o.get.m) return false;
@@ -647,6 +647,7 @@ nav button[aria-selected="true"], .btn.primary, .seg button[aria-pressed="true"]
     var f = s.pl[o.from], t = s.pl[o.to], n = o.give.m - o.get.m;
     o.give.p.forEach(function (q) { s.own[q] = o.to; }); o.get.p.forEach(function (q) { s.own[q] = o.from; });
     f.m -= n; t.m += n;
+    recheck(s);
     log(s, 'Trao đổi: ' + f.n + ' đưa ' + (o.give.p.map(function (q) { return B[q].n; }).concat(o.give.m ? [o.give.m + 'tr'] : []).join(', ') || 'không gì') + '; ' + t.n + ' đưa ' + (o.get.p.map(function (q) { return B[q].n; }).concat(o.get.m ? [o.get.m + 'tr'] : []).join(', ') || 'không gì') + '.');
   }
   function botAccepts(s, o) {
@@ -886,7 +887,7 @@ nav button[aria-selected="true"], .btn.primary, .seg button[aria-pressed="true"]
       var cardTxt = S.card ? '<div class="small" style="opacity:.85">' + (S.card.k === 'ch' ? 'Cơ hội: ' : 'Khí vận: ') + S.card.x + '</div>' : '';
       if (S.phase === 'roll') { msg = p.n + (isMe(p) ? ' tung xúc xắc (chạm xúc xắc giữa bàn)' : ' đang nghĩ…') + (p.jail ? ' (đang trong tù, lần ' + (p.jt + 1) + '/3)' : ''); }
       else if (S.phase === 'buy') { var sq = S.pend; msg = p.n + ' đến ' + B[sq].n + ' (giá ' + B[sq].p + 'tr).'; if (isMe(p) && !busy) btn = '<button class="btn primary" data-a="buy"' + (p.m < B[sq].p ? ' disabled' : '') + '>Mua ' + fmt(B[sq].p) + '</button><button class="btn" data-a="decl">Đấu giá</button>'; }
-      else if (S.phase === 'debt') { msg = p.n + ' đang nợ ' + fmt(-p.m) + '. Hãy bán nhà hoặc thế chấp để trả nợ.'; if (isMe(p) && !busy) btn = '<button class="btn primary" data-a="bank">Tuyên bố phá sản</button>'; }
+      else if (S.phase === 'debt') { msg = p.n + ' đang nợ ' + fmt(-p.m) + '. Thế chấp, bán nhà hoặc trao đổi đất để trả nợ.'; if (isMe(p) && !busy) btn = '<button class="btn primary" data-ui="sheet">🏠 Thế chấp / bán nhà</button><button class="btn" data-ui="trade">⇄ Trao đổi đất</button><button class="btn sm" data-ui="bank" style="opacity:.7">Phá sản…</button>'; }
       else if (S.phase === 'post') { msg = p.n + (S.again ? ' được tung tiếp (đôi)' : ' xong lượt'); if (isMe(p) && !busy) btn = '<button class="btn primary" data-a="end">' + (S.again ? 'Tung tiếp' : 'Kết thúc lượt') + '</button>'; }
       msg = msg + cardTxt;
     }
@@ -1232,6 +1233,14 @@ var Art = (function () {
   }
 
   function bindCenter() {
+    Array.prototype.forEach.call(document.querySelectorAll('#ctr [data-ui], #actBar [data-ui]'), function (b) {
+      b.onclick = function (e) {
+        e.stopPropagation(); var u = b.dataset.ui;
+        if (u === 'sheet') toggleSheet(true);
+        else if (u === 'trade') { if (!trUI.open) $('bTrade').onclick(); }
+        else if (u === 'bank') { if (confirm('Tuyên bố phá sản? Bạn sẽ bị loại khỏi ván và mất toàn bộ đất.')) act(function () { return T.bankrupt(S); }); }
+      };
+    });
     Array.prototype.forEach.call(document.querySelectorAll('#ctr [data-a], #actBar [data-a], #cdice [data-a]'), function (b) {
       b.onclick = function () {
         var a = b.dataset.a, v = +b.dataset.v;
@@ -1343,7 +1352,7 @@ var Art = (function () {
   }
   function renderTrade() {
     var box = $('trBox'), h = '', i;
-    if (trUI.open && S.phase !== 'roll' && S.phase !== 'post') trUI.open = false;
+    if (trUI.open && S.phase !== 'roll' && S.phase !== 'post' && S.phase !== 'debt') trUI.open = false;
     if (S.tr || !trUI.open || mode === 'learn') { box.hidden = true; return; }
     var me = S.cur, others = []; S.pl.forEach(function (p, k) { if (k !== me && !p.out) others.push(k); });
     if (others.indexOf(trUI.to) < 0) { trUI.to = others[0]; trUI.get = {}; }
@@ -1398,7 +1407,7 @@ var Art = (function () {
       });
     };
   }
-  $('bTrade').onclick = function () { if (!S || S.tr || busy || mode === 'learn' || !isMe(S.pl[S.cur]) || (S.phase !== 'roll' && S.phase !== 'post')) return; trUI.open = !trUI.open; trUI.res = ''; renderTrade(); if (trUI.open) $('trBox').scrollIntoView({ block: 'nearest' }); };
+  $('bTrade').onclick = function () { if (!S || S.tr || busy || mode === 'learn' || !isMe(S.pl[S.cur]) || (S.phase !== 'roll' && S.phase !== 'post' && S.phase !== 'debt')) return; trUI.open = !trUI.open; trUI.res = ''; renderTrade(); if (trUI.open) $('trBox').scrollIntoView({ block: 'nearest' }); };
 
   /* ---- ván mới / lưu ---- */
   function newGame() {

@@ -266,3 +266,4 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 - v84: TURN openrelay.metered.ca đã chết (trang Kiểm tra báo 4/4 lỗi) → thay bằng freestun/freeturn công cộng; có thể thêm TURN riêng qua localStorage 'net.turn'; trang diag đo cùng danh sách.
 - v85: trang Kiểm tra kết nối có ô nhập Metered.ca (tên app + API key) để dùng TURN riêng; net.js tự lấy thông tin TURN từ đó (hoặc DEFAULT_TURN_URL dùng chung).
 - v86: Cờ tỷ phú bỏ thông báo nổi nền đen (che ô, trùng nhật ký giữa bàn).
+- v87: Cờ tỷ phú khi âm tiền: bảng giữa bàn đổi thành 'Thế chấp / bán nhà' và 'Trao đổi đất'; 'Phá sản…' là nút nhỏ phải xác nhận; cho phép trao đổi đất khi đang nợ.
