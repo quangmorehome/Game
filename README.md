@@ -297,3 +297,6 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 
 ### v101 — Cờ cá ngựa 3D: sửa quân giật/nhảy
 - Nguyên nhân: mỗi lần giao diện cập nhật (tin nhắn, đồng hồ…) giữa lúc quân đang đi, hoạt ảnh bị khởi động lại từ vị trí hiện tại và mất các ô trung gian. Nay chỉ bắt đầu hoạt ảnh khi đích thật sự đổi; nhảy thấp và chậm hơn; bản đồ bóng 1024 và DPR ≤ 1,75 cho máy yếu.
+
+### v102 — Cờ cá ngựa 3D: quân là đầu–cổ ngựa
+- Quân cờ dựng thành hình ngựa (kiểu quân mã): đầu, cổ, tai, bờm vàng răng cưa, mắt kim cương, mũi, trên đế vàng và bệ ngọc; thân ngọc có khối má/cổ nổi. Ngựa quay mặt về tâm bàn khi đứng và tự xoay theo hướng đi khi di chuyển. Camera nghiêng thấp hơn (50°) để thấy rõ dáng ngựa.

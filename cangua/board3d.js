@@ -29,6 +29,23 @@
   }
   function jewel(c, map) { return new T.MeshPhysicalMaterial({ color: new T.Color(c), map: map || null, metalness: .05, roughness: .3, clearcoat: .7, clearcoatRoughness: .12, emissive: new T.Color(c), emissiveIntensity: .32, envMapIntensity: .55 }); }
   function add(geo, mat, x, y, z, noCast, parent) { var m = new T.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = !noCast; m.receiveShadow = true; (parent || world).add(m); return m; }
+  /* hình ngựa (đầu và cổ ngựa kiểu quân mã): bóng ngựa quay mặt về +x, cao ~1 */
+  var HS = .0092, NECK = [[14, 0], [13, 14], [17, 30], [22, 44], [25, 56], [28, 68], [33, 80], [41, 90], [45, 96]];
+  function C(x, y) { return new T.Vector2((x - 50) * HS, y * HS); }
+  function horseShape() {
+    var s = new T.Shape(), v = function (a) { return a.map(function (p) { return C(p[0], p[1]); }); };
+    s.moveTo(C(14, 0).x, 0); s.splineThru(v(NECK).slice(1));
+    var e1 = C(47, 106), e2 = C(56, 97); s.lineTo(e1.x, e1.y); s.lineTo(e2.x, e2.y);
+    s.splineThru(v([[64, 92], [73, 83], [82, 70], [89, 59], [92, 52]]));
+    s.splineThru(v([[91, 46], [85, 42], [77, 44], [70, 46]]));
+    s.splineThru(v([[63, 45], [58, 40], [60, 32], [68, 22], [78, 12], [86, 0]]));
+    s.closePath(); return s;
+  }
+  function maneShape() {
+    var s = new T.Shape(), out = NECK.map(function (p, k) { return C(p[0] - (k % 2 ? 11 : 5), p[1] + (k % 2 ? 3 : 0)); }), inn = NECK.map(function (p) { return C(p[0] + 1, p[1]); }).reverse(), i;
+    s.moveTo(out[0].x, out[0].y); for (i = 1; i < out.length; i++) s.lineTo(out[i].x, out[i].y); for (i = 0; i < inn.length; i++) s.lineTo(inn[i].x, inn[i].y); s.closePath(); return s;
+  }
+  function ext(shape, depth, bev) { var g = new T.ExtrudeGeometry(shape, { depth: depth, bevelEnabled: true, bevelThickness: bev, bevelSize: bev * .8, bevelSegments: 5, curveSegments: 20 }); g.translate(0, 0, -depth / 2); return g; }
   function init(canvas) {
     try {
       R = new T.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
@@ -87,26 +104,31 @@
     var cg = add(new T.OctahedronGeometry(.62), M.diam, 0, Y0 + .55, 0); cg.scale.set(1, 1.25, 1);
     var cr = add(new T.TorusGeometry(.7, .07, 10, 32), M.gold, 0, Y0 + .26, 0); cr.rotation.x = Math.PI / 2;
     /* quân cờ: thân ngọc tiện + đế vàng + vòng cổ vàng + viên kim cương đội đầu */
-    var P = [[0, .08], [.4, .08], [.42, .04], [.4, 0]], baseG = new T.LatheGeometry([new T.Vector2(.001, 0), new T.Vector2(.41, 0), new T.Vector2(.43, .035), new T.Vector2(.41, .075), new T.Vector2(.001, .075)], 28);
-    var bodyG = new T.LatheGeometry([[.001, .06], [.33, .06], [.34, .11], [.28, .17], [.2, .27], [.145, .4], [.135, .5], [.16, .55], [.001, .56]].map(function (z) { return new T.Vector2(z[0], z[1]); }), 32);
-    var headG = new T.SphereGeometry(.2, 24, 16), colG = new T.TorusGeometry(.16, .04, 10, 24), gemG = new T.OctahedronGeometry(.14), ringG = new T.TorusGeometry(.42, .05, 10, 32), hitG = new T.CylinderGeometry(.55, .55, 1.1, 8);
-    var hitM = new T.MeshBasicMaterial({ visible: false });
+    var baseG = new T.LatheGeometry([[.001, 0], [.43, 0], [.45, .04], [.43, .09], [.001, .09]].map(function (z) { return new T.Vector2(z[0], z[1]); }), 36),
+      plinG = new T.LatheGeometry([[.001, .09], [.37, .09], [.38, .13], [.33, .19], [.001, .19]].map(function (z) { return new T.Vector2(z[0], z[1]); }), 36),
+      collarG = new T.TorusGeometry(.3, .035, 10, 36), horseG = ext(horseShape(), .16, .07), sphG = new T.SphereGeometry(1, 24, 16), maneG = ext(maneShape(), .12, .03), eyeG = new T.SphereGeometry(.04, 12, 8), gemG = new T.OctahedronGeometry(.07),
+      ringG = new T.TorusGeometry(.5, .05, 10, 32), hitG = new T.CylinderGeometry(.55, .55, 1.2, 8), hitM = new T.MeshBasicMaterial({ visible: false });
     for (var p = 0; p < o.pcol.length; p++) { var jm = jewel(COL[o.pcol[p]], null);
       for (i = 0; i < 4; i++) {
         var g = new T.Group(), inner = new T.Group(); g.add(inner);
-        add(baseG, M.gold, 0, 0, 0, false, inner); add(bodyG, jm, 0, 0, 0, false, inner);
-        var c1 = add(colG, M.gold, 0, .5, 0, false, inner); c1.rotation.x = Math.PI / 2;
-        add(headG, jm, 0, .68, 0, false, inner); var gm2 = add(gemG, M.diam, 0, .95, 0, false, inner); gm2.scale.set(.9, 1.3, .9);
+        add(baseG, M.gold, 0, 0, 0, false, inner); add(plinG, jm, 0, 0, 0, false, inner);
+        var c1 = add(collarG, M.gold, 0, .21, 0, false, inner); c1.rotation.x = Math.PI / 2; c1.scale.set(1, 1, 1);
+        var hs = new T.Group(); hs.position.y = .16; hs.scale.setScalar(1.05); inner.add(hs);
+        add(horseG, jm, 0, 0, 0, false, hs); add(maneG, M.gold, 0, 0, 0, false, hs);
+        var ch = add(sphG, jm, .147, .57, 0, false, hs); ch.scale.set(.14, .13, .165); var nk = add(sphG, jm, -.129, .386, 0, false, hs); nk.scale.set(.15, .3, .16);
+        var mz = add(sphG, jm, .32, .48, 0, false, hs); mz.scale.set(.1, .08, .13);
+        [1, -1].forEach(function (sd) { add(sphG, M.dark, .36, .5, sd * .06, true, hs).scale.set(.028, .028, .028); });
+        [1, -1].forEach(function (sd) { add(eyeG, M.diam, .19, .69, sd * .155, true, hs); var jg = add(gemG, M.diam, .11, .8, sd * .12, true, hs); jg.scale.set(.8, 1.2, .8); });
         var rg = new T.Mesh(ringG, new T.MeshBasicMaterial({ color: 0xffe39a, toneMapped: false })); rg.rotation.x = Math.PI / 2; rg.position.y = .04; rg.visible = false; g.add(rg);
-        var hit = new T.Mesh(hitG, hitM); hit.position.y = .5; hit.userData = { p: p, i: i }; g.add(hit);
-        g.scale.set(1.55, 1.6, 1.55); world.add(g);
-        pcs[p + '_' + i] = { g: g, inner: inner, ring: rg, hit: hit, x: 0, z: 0, q: [], from: null, t: 0, can: false, init: false };
+        var hit = new T.Mesh(hitG, hitM); hit.position.y = .55; hit.userData = { p: p, i: i }; g.add(hit);
+        g.scale.setScalar(1.6); world.add(g);
+        pcs[p + '_' + i] = { g: g, inner: inner, ring: rg, hit: hit, x: 0, z: 0, tx: 0, tz: 0, yaw: 0, q: [], from: null, t: 0, can: false, init: false };
       } }
     dirty = true; resize();
   }
   function piece(p, i, wps, instant) {
     var o = pcs[p + '_' + i]; if (!o) return; var last = wps[wps.length - 1], lx = X(last[0]), lz = X(last[1]);
-    if (!o.init || instant) { o.init = true; o.x = lx; o.z = lz; o.tx = lx; o.tz = lz; o.q = []; o.g.position.set(lx, Y0 + .02, lz); dirty = true; return; }
+    if (!o.init || instant) { o.init = true; o.x = lx; o.z = lz; o.tx = lx; o.tz = lz; o.q = []; o.yaw = o.tyaw = Math.atan2(lz, -lx); o.g.rotation.y = o.yaw; o.g.position.set(lx, Y0 + .02, lz); dirty = true; return; }
     if (Math.abs(o.tx - lx) < .001 && Math.abs(o.tz - lz) < .001) return; /* cùng đích: không khởi động lại hoạt ảnh */
     o.tx = lx; o.tz = lz;
     o.q = wps.map(function (w) { return [X(w[0]), X(w[1])]; }); o.from = [o.x, o.z]; o.t = performance.now(); o.leg = wps.length > 1 ? 230 : 420;
@@ -129,16 +151,17 @@
   }
   function resize() {
     if (!R || !cv) return; var w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return; W = w; H = h; R.setSize(w, h, false);
-    CAM.aspect = w / h; var e = 56 * Math.PI / 180, fov = CAM.fov * Math.PI / 180, a = w / h, dw = 8.45 / (Math.tan(fov / 2) * a), dh = (8.45 * Math.sin(e) + 1.9) / Math.tan(fov / 2), d = Math.max(dw, dh) * 1.1;
+    CAM.aspect = w / h; var e = 50 * Math.PI / 180, fov = CAM.fov * Math.PI / 180, a = w / h, dw = 8.45 / (Math.tan(fov / 2) * a), dh = (8.45 * Math.sin(e) + 1.9) / Math.tan(fov / 2), d = Math.max(dw, dh) * 1.1;
     CAM.position.set(0, d * Math.sin(e), d * Math.cos(e) + .2); CAM.lookAt(0, .2, .2); CAM.updateProjectionMatrix(); dirty = true;
   }
   function frame(now) {
     requestAnimationFrame(frame); if (!B.ok || !W) return; var act = false, k;
     for (k in pcs) { var o = pcs[k];
-      if (o.q.length) { act = true; var u = (now - o.t) / o.leg;
+      if (o.q.length) { act = true; var u = (now - o.t) / o.leg; if (o.q.length) { var q0 = o.q[0]; if (Math.abs(q0[0] - o.from[0]) + Math.abs(q0[1] - o.from[1]) > .01) o.tyaw = Math.atan2(-(q0[1] - o.from[1]), q0[0] - o.from[0]); }
         while (u >= 1 && o.q.length) { var w = o.q.shift(); o.from = [w[0], w[1]]; o.x = w[0]; o.z = w[1]; o.t += o.leg; u = (now - o.t) / o.leg; }
         if (o.q.length) { var tg = o.q[0]; o.x = o.from[0] + (tg[0] - o.from[0]) * u; o.z = o.from[1] + (tg[1] - o.from[1]) * u; o.g.position.set(o.x, Y0 + .02 + Math.sin(Math.PI * Math.min(1, u)) * .35, o.z); }
         else { o.g.position.set(o.x, Y0 + .02, o.z); } }
+      var dy = o.tyaw - o.yaw; if (Math.abs(dy) > .01) { while (dy > Math.PI) dy -= 2 * Math.PI; while (dy < -Math.PI) dy += 2 * Math.PI; o.yaw += dy * .22; o.g.rotation.y = o.yaw; act = true; }
       if (o.can) { act = true; o.inner.position.y = .1 + Math.sin(now / 160) * .09; o.ring.scale.setScalar(1 + Math.sin(now / 160) * .06); } }
     if (mk.length) { act = true; var s = 1 + Math.sin(now / 200) * .1; mk.forEach(function (g) { g.scale.set(s, 1, s); }); }
     if (act || dirty) { R.render(SC, CAM); dirty = false; }
@@ -146,6 +169,8 @@
   B.init = function (c) { var ok = init(c); if (ok && !started) { started = true; requestAnimationFrame(frame); } return ok; };
   B.project = function (gx, gy) { var v = new T.Vector3(X(gx), Y0 + .3, X(gy)).project(CAM), rc = cv.getBoundingClientRect(); return [rc.left + (v.x + 1) / 2 * rc.width, rc.top + (1 - v.y) / 2 * rc.height]; };
   B.pos = function (p, i) { var o = pcs[p + '_' + i]; return o ? [o.g.position.x, o.g.position.y, o.g.position.z] : null; };
+  B.cam = function (p, l, fov) { CAM.position.set(p[0], p[1], p[2]); CAM.lookAt(l[0], l[1], l[2]); if (fov) CAM.fov = fov; CAM.updateProjectionMatrix(); dirty = true; };
+  B.dbg = function (fn) { fn(pcs, world); dirty = true; };
   B.build = build; B.piece = piece; B.can = can; B.marks = marks; B.resize = resize; B.dirty = function () { dirty = true; };
   window.B3 = B;
 })();
