@@ -39,7 +39,7 @@ h1{font-size:1.2rem;margin:0;white-space:nowrap;order:3;flex:1 0 100%;text-align
 .tm{height:12px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden;border:1px solid var(--line)}.tm i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#4ade80,#facc15 60%,#f87171);transform-origin:left;will-change:transform}
 .tmn{font-weight:800;font-variant-numeric:tabular-nums;min-width:2.6em;text-align:right}
 .tag{display:inline-block;font-size:.76rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#2a1d05;background:var(--goldg);border-radius:99px;padding:2px 10px}
-.q{font-size:1.2rem;font-weight:800;line-height:1.35;margin:8px 0 2px}
+.q{font-size:1.2rem;font-weight:800;line-height:1.35;margin:8px 0 2px;white-space:pre-line}
 .opts{display:grid;grid-template-columns:1fr;gap:9px}
 .opt{display:flex;gap:10px;align-items:center;text-align:left;border:1px solid var(--line);background:rgba(255,255,255,.07);border-radius:16px;padding:12px 14px;min-height:54px;cursor:pointer;font-weight:600;transition:transform .15s,background .2s,border-color .2s}
 .opt b{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--goldg);color:#2a1d05;font-size:.9rem}
@@ -115,7 +115,7 @@ h1{font-size:1.2rem;margin:0;white-space:nowrap;order:3;flex:1 0 100%;text-align
 var $=function(i){return document.getElementById(i)};
 function lsG(k,d){try{var v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}}
 function lsS(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
-var N=10,TIME=20,BASE=100,COST={fifty:50,hint:30,skip:80},TOP={m:'Đố mẹo dân gian',t:'Đố tục, giảng thanh',d:'Đời thường',e:'Meme · phim · nhạc',l:'Toán · logic troll'};
+var N=10,TIME=20,BASE=100,COST={fifty:50,hint:30,skip:80},TOP={p:'Đố bằng thơ',m:'Đố mẹo dân gian',t:'Đố tục, giảng thanh',d:'Đời thường',e:'Meme · phim · nhạc',l:'Toán · logic troll'};
 var W=lsG('db.w',null);if(!W||typeof W.c!=='number')W={c:1000};
 var ST=lsG('db.st',null);if(!ST||typeof ST.best!=='number')ST={best:0,play:0,ok:0,all:0};
 var seen=lsG('db.seen',[]);if(!Array.isArray(seen))seen=[];
@@ -127,7 +127,10 @@ function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(M
 function pick(){
   var pool=[];QS.forEach(function(q,i){if(seen.indexOf(i)<0)pool.push(i)});
   if(pool.length<N){seen=[];pool=QS.map(function(q,i){return i})}
-  var ids=shuffle(pool).slice(0,N);
+  var ids=[];
+  [['p',3],['t',2]].forEach(function(r){shuffle(pool.filter(function(i){return QS[i][0]===r[0]})).slice(0,r[1]).forEach(function(i){ids.push(i)})});
+  shuffle(pool.filter(function(i){return ids.indexOf(i)<0})).slice(0,N-ids.length).forEach(function(i){ids.push(i)});
+  ids=shuffle(ids);
   return ids;
 }
 function show(v){['vMenu','vPlay','vRes'].forEach(function(x){$(x).hidden=x!==v});$('vPlay').style.display=v==='vPlay'?'flex':'none'}

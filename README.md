@@ -320,3 +320,7 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 ### v107 — Ngũ phương thập địa: logo mới, ngân hàng câu hỏi bựa hơn
 - Logo mới (rồng, phượng, thẻ dấu hỏi vàng), thu về 512×512, bốn góc trắng tô màu nền.
 - Bỏ các câu nhạt (toán đếm, kiến thức chung nhàm); thêm đố tục giảng thanh (nghe thì tục, đáp án thanh), đố mẹo dân gian, và tình huống đời thường ai cũng gặp (sếp, crush, mẹ, họp hành, hẹn "tuần sau"). Có thêm chủ đề "Đố tục, giảng thanh".
+
+### v108 — Ngũ phương thập địa: thêm câu đố bằng thơ
+- Thêm 28 câu đố bằng thơ (lục bát, thơ bốn chữ; đáp án là đồ vật, con vật, thức ăn quen thuộc), vài câu đố mẹo mới. Ngân hàng hiện có 127 câu, thêm chủ đề "Đố bằng thơ".
+- Mỗi ván luôn có ít nhất 3 câu thơ và 2 câu đố tục giảng thanh; câu hỏi hiển thị xuống dòng đúng từng câu thơ.
