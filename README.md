@@ -329,3 +329,6 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 - Bỏ các câu nhạt, nhảm, trùng ý hoặc yếu logic (29 câu); chỉ giữ câu có đáp án rõ ràng.
 - Thêm chủ đề mới: Ca dao · tục ngữ (điền chữ, đáp án sai bựa), Hỏi xoáy đáp xoay (đố mẹo kinh điển, có cả câu về cờ tỷ phú), Đảo vần · chơi chữ (nói lái, đồng âm), cùng đố tục giảng thanh, đố thơ và câu đời thường mới. Tổng 139 câu.
 - Mỗi ván luôn trộn: 2 đố thơ, 2 đố tục giảng thanh, 1 ca dao, 2 hỏi xoáy, 1 chơi chữ, còn lại ngẫu nhiên.
+
+### v110 — Ngũ phương thập địa: thêm 19 câu
+- Thêm đố mẹo kinh điển (ngày mai, bản đồ, con tem, người hói…), chơi chữ đồng âm (chín, đường), câu logic troll, truyện cổ tích (Tấm Cám, Thạch Sanh), Doraemon và tiếng lóng mạng (ghosting, FOMO, flex, red flag). Tổng 158 câu.
