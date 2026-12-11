@@ -303,3 +303,7 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 
 ### v103 — Ngựa 3D thêm chi tiết + logo Liêng mới
 - Quân ngựa: thêm tai nhọn thứ hai (có lòng tai vàng), dây cương vàng (dây má, dây đeo trán, đai mũi, hàm thiếc, dây cương buông xuống cổ). Logo Liêng thay bằng ảnh rồng–phượng do người dùng cung cấp (512×512, nền góc đã tô tối cho khớp các logo khác).
+
+### v104 — Cờ tỷ phú: giao diện diamond · luxury · heritage
+- Chỉ đổi giao diện (CSS + hình quân), giữ nguyên chữ, liên kết và logic: viền vàng bốn lớp quanh bàn, ô nổi khối, thẻ/nav/nút ánh vàng, tiêu đề gradient vàng, nền có quầng sáng.
+- Nhân vật 3D đẹp hơn: đế viền vàng, cổ áo vàng, thân có dải sáng và bóng đổ, đầu bóng, mắt có điểm sáng, lông mày. Chuyển động mượt hơn: lướt liên tục giữa các ô, nhảy mềm có co giãn, bóng đổ đồng bộ, quân đang đến lượt toả sáng nhẹ; tôn trọng chế độ giảm chuyển động.

@@ -403,6 +403,36 @@ nav button[aria-selected="true"], .btn.primary, .seg button[aria-pressed="true"]
 .hc { color: #1f2a22; --muted: #5d675f; } .hc.cur { border-color: #fdae31; }
 .hc.bot .av { background-image: url(../gameart/tycoon-bot.webp) !important; background-size: 150% !important; background-position: 50% 28% !important; background-repeat: no-repeat !important; color: transparent; border-color: var(--pc, #fff); }
 .actbar { border-color: color-mix(in srgb, #fdae31 45%, transparent); }
+
+/* ===== v104: lớp giao diện diamond · luxury · heritage (chỉ thay CSS/hình quân, giữ nguyên chữ và logic) ===== */
+:root { --gold: #e8c36a; --gold2: #b8841c; --goldg: linear-gradient(180deg, #fff1b8, #e3b448 52%, #a97a17); --hair: rgba(232,195,106,.3); }
+body { background-image: radial-gradient(120% 70% at 50% -10%, rgba(232,195,106,.11), transparent 58%), radial-gradient(90% 60% at 100% 100%, rgba(84,52,150,.16), transparent 62%); background-attachment: fixed; }
+h1, h2, h3 { letter-spacing: .015em; }
+h1 span { background: var(--goldg); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 1px 8px rgba(232,195,106,.35)); }
+.back, nav, .box, select, .chip, .btn { border: 1px solid var(--hair); }
+.box { background-image: linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,0) 42%); box-shadow: var(--shadow), inset 0 1px 0 rgba(255,255,255,.09); border-radius: 22px; }
+nav button[aria-selected="true"] { background: var(--goldg); color: #2a1d05; box-shadow: 0 4px 16px rgba(232,195,106,.38), inset 0 1px 0 rgba(255,255,255,.65); }
+.btn { transition: transform .15s cubic-bezier(.3,.9,.4,1), box-shadow .2s, filter .2s; }
+.btn:hover { filter: brightness(1.08); box-shadow: 0 6px 16px rgba(0,0,0,.3); }
+.btn.primary { background: var(--goldg); color: #2a1d05; border-color: #fff1b8; font-weight: 800; letter-spacing: .02em; box-shadow: 0 6px 18px rgba(232,195,106,.38), inset 0 1px 0 rgba(255,255,255,.7); }
+.chip[aria-pressed="true"] { background: var(--goldg); color: #2a1d05; border-color: #fff1b8; }
+select:focus { outline: 2px solid var(--gold); }
+.bdwrap { box-shadow: 0 0 0 1px rgba(255,241,184,.8), 0 0 0 5px #1b1409, 0 0 0 7px #b8841c, 0 0 0 8px #fff1b8, 0 18px 40px rgba(0,0,0,.5); }
+.bd { background: linear-gradient(135deg, #e6c667, #8a6414 48%, #e9cd78); border-color: #b8841c; }
+.sqr { box-shadow: inset 0 2px 0 rgba(255,255,255,.7), inset 0 -3px 0 rgba(0,0,0,.18), inset 1px 0 0 rgba(255,255,255,.3), inset -1px 0 0 rgba(0,0,0,.1), 0 1px 2px rgba(0,0,0,.25); }
+.ctr { box-shadow: inset 0 4px 18px rgba(0,0,0,.32), inset 0 0 0 2px rgba(232,195,106,.7); }
+/* quân nhân vật: chuyển động liền mạch, nhảy mềm, bóng thật */
+.tok3 { transition: left .13s linear, top .13s linear; will-change: left, top; }
+.tok3 .pb { filter: drop-shadow(0 1px 1.2px rgba(0,0,0,.55)) drop-shadow(0 4px 5px rgba(0,0,0,.3)); transform-origin: 50% 100%; }
+.tok3.cur .pb { animation: bob3 1.6s ease-in-out infinite; filter: drop-shadow(0 1px 1.2px rgba(0,0,0,.55)) drop-shadow(0 0 7px rgba(255,226,122,.85)); }
+.tok3.cur .ps { animation: shb3 1.6s ease-in-out infinite; }
+.tok3.mv .pb { animation: hop3 .22s cubic-bezier(.45,.05,.55,.95) infinite; }
+.tok3.mv .ps { animation: shh3 .22s cubic-bezier(.45,.05,.55,.95) infinite; }
+@keyframes bob3 { 0%, 100% { transform: translateY(0) scale(1, 1); } 50% { transform: translateY(-7%) scale(.985, 1.015); } }
+@keyframes hop3 { 0%, 100% { transform: translateY(0) scale(1.05, .93); } 50% { transform: translateY(-26%) scale(.96, 1.05); } }
+@keyframes shb3 { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(.9); opacity: .82; } }
+@keyframes shh3 { 0%, 100% { transform: scale(1.04); opacity: 1; } 50% { transform: scale(.68); opacity: .55; } }
+@media (prefers-reduced-motion: reduce) { .tok3, .tok3 .pb, .tok3 .ps { animation: none !important; transition: none !important; } }
 </style>
 </head>
 <body>
@@ -1021,6 +1051,9 @@ var Art = (function () {
     /* quân cờ */
     d += rad('caSk', .38, .3, .75, [[0, '#fff0de'], [.55, '#f6c79c'], [1, '#d38f60']]);
     d += lin('caStraw', 0, 0, 1, 1, [[0, '#f8e49c'], [.6, '#d9b45a'], [1, '#a98332']]);
+    d += rad('caGlH', .34, .26, .62, [[0, '#fff', .78], [.45, '#fff', .16], [1, '#fff', 0]]);
+    d += lin('caBG', 0, 0, 1, 0, [[0, '#fff', 0], [.28, '#fff', .34], [.5, '#fff', 0], [1, '#000', .22]]);
+    d += rad('caAO', .5, .5, .5, [[0, '#000', .34], [1, '#000', 0]]);
     PC.forEach(function (c, i) {
       d += lin('caP' + i, 0, 0, 1, 0, [[0, sh(c, 1.32)], [.42, c], [1, sh(c, .58)]]);
       d += lin('caPd' + i, 0, 0, 0, 1, [[0, sh(c, .8)], [1, sh(c, .45)]]);
@@ -1082,14 +1115,16 @@ var Art = (function () {
     else if (k === 1) hat = '<path d="M8.4 12.2C8.2 3.4 23.8 3.4 23.6 12.2Z" fill="url(#caP1)" stroke="rgba(255,255,255,.85)" stroke-width=".7"/><path d="M16 12.2L26.6 12.2Q28.6 12.4 27.6 13.9L16 13.9Z" fill="url(#caPd1)" stroke="rgba(255,255,255,.6)" stroke-width=".5"/><circle cx="16" cy="5.1" r="1" fill="#fff"/>';
     else if (k === 2) hat = '<ellipse cx="16" cy="11.4" rx="9.8" ry="2.5" fill="url(#caPd2)" stroke="rgba(255,255,255,.7)" stroke-width=".5"/><path d="M10.6 11.4V3Q16 1 21.4 3V11.4Q16 13 10.6 11.4Z" fill="url(#caP2)" stroke="rgba(255,255,255,.75)" stroke-width=".6"/><ellipse cx="16" cy="3" rx="5.4" ry="1.5" fill="' + sh(c, 1.35) + '"/><path d="M10.6 9.4Q16 11 21.4 9.4V7.8Q16 9.4 10.6 7.8Z" fill="#2b2118"/>';
     else hat = '<path d="M9.6 11.4L8.8 3.2 13 7.2 16 2 19 7.2 23.2 3.2 22.4 11.4Q16 13 9.6 11.4Z" fill="url(#caGd)" stroke="#8d5e0a" stroke-width=".6" stroke-linejoin="round"/><circle cx="16" cy="8.6" r="1.1" fill="#e5383b"/><circle cx="12.6" cy="9.4" r=".75" fill="#3b82f6"/><circle cx="19.4" cy="9.4" r=".75" fill="#2fb36a"/>';
-    s += '<path d="M5.6 41.6v2.2C5.6 46 10.2 47.4 16 47.4S26.4 46 26.4 43.8v-2.2Z" fill="url(#caPd' + k + ')"/>';
-    s += '<ellipse cx="16" cy="41.6" rx="10.4" ry="3.7" fill="url(#caP' + k + ')" stroke="rgba(255,255,255,.8)" stroke-width=".6"/>';
+    s += '<path d="M5.6 41.6v2.2C5.6 46 10.2 47.4 16 47.4S26.4 46 26.4 43.8v-2.2Z" fill="url(#caPd' + k + ')"/><path d="M5.6 43.2C6.6 46 10.6 47.4 16 47.4S25.4 46 26.4 43.2" fill="none" stroke="url(#caGd)" stroke-width="1"/>';
+    s += '<ellipse cx="16" cy="41.6" rx="10.4" ry="3.7" fill="url(#caP' + k + ')" stroke="url(#caGd)" stroke-width="1"/><ellipse cx="16" cy="41.4" rx="7.4" ry="2.4" fill="' + sh(c, 1.18) + '" opacity=".55"/><ellipse cx="14.2" cy="40.6" rx="3.6" ry=".8" fill="#fff" opacity=".4"/>';
+    s += '<ellipse cx="16" cy="41.2" rx="6.6" ry="2" fill="url(#caAO)"/>';
     s += '<path d="M9.6 41C10.2 32.6 12.4 26.6 13.7 22.8H18.3C19.6 26.6 21.8 32.6 22.4 41Q16 43.4 9.6 41Z" fill="url(#caP' + k + ')" stroke="rgba(255,255,255,.7)" stroke-width=".6" stroke-linejoin="round"/>';
     s += '<path d="M11.6 39.2C12.2 33 13.8 28.4 14.8 25" fill="none" stroke="rgba(255,255,255,.38)" stroke-width="1.5" stroke-linecap="round"/>';
-    s += '<ellipse cx="16" cy="22.8" rx="5.3" ry="2" fill="url(#caP' + k + ')" stroke="rgba(255,255,255,.6)" stroke-width=".5"/>';
+    s += '<path d="M9.6 41C10.2 32.6 12.4 26.6 13.7 22.8H18.3C19.6 26.6 21.8 32.6 22.4 41Q16 43.4 9.6 41Z" fill="url(#caBG)"/><path d="M21 39C20.8 33.6 19.8 29.6 18.8 26" fill="none" stroke="rgba(255,255,255,.2)" stroke-width="1" stroke-linecap="round"/>';
+    s += '<ellipse cx="16" cy="22.8" rx="5.3" ry="2" fill="url(#caP' + k + ')" stroke="url(#caGd)" stroke-width=".8"/><ellipse cx="16" cy="22.2" rx="4.4" ry="1.2" fill="url(#caAO)"/>';
     s += '<circle cx="16" cy="33.4" r="4.3" fill="#fff" stroke="' + sh(c, .6) + '" stroke-width=".6"/><text x="16" y="36" text-anchor="middle" font-size="7" font-weight="800" fill="' + sh(c, .72) + '" font-family="system-ui,sans-serif">' + num + '</text>';
-    s += '<circle cx="16" cy="15" r="7.4" fill="url(#caSk)" stroke="rgba(110,56,22,.45)" stroke-width=".5"/>';
-    s += '<circle cx="13.1" cy="15.4" r=".95" fill="#2b2118"/><circle cx="18.9" cy="15.4" r=".95" fill="#2b2118"/><circle cx="12.2" cy="17.6" r="1.3" fill="rgba(240,100,100,.35)"/><circle cx="19.8" cy="17.6" r="1.3" fill="rgba(240,100,100,.35)"/><path d="M13.9 18.4Q16 20.4 18.1 18.4" fill="none" stroke="#8a3b2a" stroke-width=".8" stroke-linecap="round"/>';
+    s += '<circle cx="16" cy="15" r="7.4" fill="url(#caSk)" stroke="rgba(110,56,22,.45)" stroke-width=".5"/><circle cx="16" cy="15" r="7.4" fill="url(#caGlH)"/><path d="M10.4 18.6Q16 24 21.6 18.6" fill="none" stroke="rgba(120,60,20,.22)" stroke-width="1.4" stroke-linecap="round"/>';
+    s += '<path d="M11.2 12.8Q13 11.9 14.8 12.6M17.2 12.6Q19 11.9 20.8 12.8" fill="none" stroke="#5a3a22" stroke-width=".6" stroke-linecap="round"/><circle cx="13.1" cy="15.4" r="1.05" fill="#2b2118"/><circle cx="18.9" cy="15.4" r="1.05" fill="#2b2118"/><circle cx="13.5" cy="15" r=".32" fill="#fff"/><circle cx="19.3" cy="15" r=".32" fill="#fff"/><circle cx="12.2" cy="17.6" r="1.3" fill="rgba(240,100,100,.35)"/><circle cx="19.8" cy="17.6" r="1.3" fill="rgba(240,100,100,.35)"/><path d="M13.9 18.4Q16 20.4 18.1 18.4" fill="none" stroke="#8a3b2a" stroke-width=".8" stroke-linecap="round"/>';
     s += '<ellipse cx="13.4" cy="11.6" rx="2" ry="1.2" fill="rgba(255,255,255,.4)" transform="rotate(-25 13.4 11.6)"/>';
     return '<svg class="pb" viewBox="0 0 32 48" aria-hidden="true">' + s + hat + '</svg>';
   }
