@@ -307,3 +307,7 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 ### v104 — Cờ tỷ phú: giao diện diamond · luxury · heritage
 - Chỉ đổi giao diện (CSS + hình quân), giữ nguyên chữ, liên kết và logic: viền vàng bốn lớp quanh bàn, ô nổi khối, thẻ/nav/nút ánh vàng, tiêu đề gradient vàng, nền có quầng sáng.
 - Nhân vật 3D đẹp hơn: đế viền vàng, cổ áo vàng, thân có dải sáng và bóng đổ, đầu bóng, mắt có điểm sáng, lông mày. Chuyển động mượt hơn: lướt liên tục giữa các ô, nhảy mềm có co giãn, bóng đổ đồng bộ, quân đang đến lượt toả sáng nhẹ; tôn trọng chế độ giảm chuyển động.
+
+### v105 — Sửa game bài: bộ bài tách xa, tràn ngang
+- Phỏm (tá lả): khoảng cách giữa các bộ/nhóm bài thu từ 22% xuống 8% bề rộng lá bài, nên các bộ nằm sát nhau và lá bài lớn hơn; chỉ cắt phần tràn ngang, không cắt lá bài nhấc lên.
+- Mậu binh và Sâm: thanh đầu trang không còn tràn ngang trên màn hình 320px (cho xuống dòng/thu nhỏ nút).

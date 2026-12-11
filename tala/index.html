@@ -171,7 +171,7 @@ table.t th, table.t td { padding: 5px 7px; text-align: right; border-bottom: 1px
 .tl { border: 0; background: rgba(255,255,255,.16); color: #fff; font-weight: 700; font-size: .78rem; border-radius: 999px; padding: 4px 11px; min-height: 28px; }
 .tl[aria-pressed="true"] { background: #ffd666; color: #2a1d00; } .tl:disabled { opacity: .35; }
 .rac { margin-left: auto; opacity: .95; } .rac b { color: #ffd666; }
-.hand { display: flex; align-items: flex-end; justify-content: center; gap: calc(var(--cw) * .22); min-height: calc(var(--cw) * 1.4 + 22px); padding-top: 20px; position: relative; flex-wrap: nowrap; }
+.hand { display: flex; align-items: flex-end; justify-content: center; gap: calc(var(--cw) * .08); min-height: calc(var(--cw) * 1.4 + 22px); padding-top: 20px; position: relative; flex-wrap: nowrap; }
 .gb { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 2px 3px 0; border-radius: 10px; position: relative; transition: background .15s; }
 .gc, .lb { display: flex; align-items: flex-end; }
 .gc .cd + .cd, .lb .cd + .cd { margin-left: calc(var(--cw) * -.45); }
@@ -262,7 +262,7 @@ table.t th, table.t td { padding: 5px 7px; text-align: right; border-bottom: 1px
 .chotb.neg { color: #ff8a7f; text-shadow: 0 3px 0 #5a0d06, 0 8px 24px rgba(0,0,0,.6); }
 @keyframes chb { 0% { transform: translate(-50%, -50%) scale(.3); opacity: 0; } 12% { transform: translate(-50%, -50%) scale(1.12); opacity: 1; } 22% { transform: translate(-50%, -50%) scale(1); } 85% { opacity: 1; } 100% { transform: translate(-50%, -66%) scale(1); opacity: 0; } }
 .felt.port .sh { flex-direction: column; align-items: center; gap: 2px; } .felt.port .si { align-items: center; text-align: center; max-width: 100%; } .felt.port .nm, .felt.port .coin { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.felt.port .hand { overflow: hidden; }
+.felt.port .hand { overflow-x: clip; overflow-y: visible; }
 @media (prefers-reduced-motion: reduce) { .chotb { animation: none; } }
 .felt.port .sh .av { margin-bottom: 3px; }
 .hand.picking .gnew { min-width: calc(var(--cw) * .62); font-size: .6rem; padding: 2px; }
