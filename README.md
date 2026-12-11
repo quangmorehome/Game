@@ -313,6 +313,10 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 - Mậu binh và Sâm: thanh đầu trang không còn tràn ngang trên màn hình 320px (cho xuống dòng/thu nhỏ nút).
 
 ### v106 — Game mới: Ngũ phương thập địa (câu đố bựa)
-- `dobua/`: trắc nghiệm 4 đáp án, 107 câu bựa (hơi mặn, không dành cho trẻ nhỏ) thuộc 4 chủ đề: đố mẹo, đời thường/văn hoá Việt, meme-phim-nhạc, toán/logic troll.
+- `dobua/`: trắc nghiệm 4 đáp án, câu bựa (hơi mặn, không dành cho trẻ nhỏ) thuộc 4 chủ đề: đố mẹo, đời thường/văn hoá Việt, meme-phim-nhạc, toán/logic troll.
 - Mỗi ván 10 câu, 20 giây/câu; đúng được xu, nhanh được thêm, đúng liên tiếp có thưởng chuỗi, hoàn hảo thưởng thêm. Có 50:50, gợi ý bựa, bỏ qua (tốn xu), giải thích hài hước sau mỗi câu. Chơi một mình.
 - Ví xu riêng của game này (`db.w`) như các game khác trong hub (hub chưa có ví dùng chung). Kho câu hỏi nằm ở `dobua/qs.js`, dễ thêm bớt.
+
+### v107 — Ngũ phương thập địa: logo mới, ngân hàng câu hỏi bựa hơn
+- Logo mới (rồng, phượng, thẻ dấu hỏi vàng), thu về 512×512, bốn góc trắng tô màu nền.
+- Bỏ các câu nhạt (toán đếm, kiến thức chung nhàm); thêm đố tục giảng thanh (nghe thì tục, đáp án thanh), đố mẹo dân gian, và tình huống đời thường ai cũng gặp (sếp, crush, mẹ, họp hành, hẹn "tuần sau"). Có thêm chủ đề "Đố tục, giảng thanh".

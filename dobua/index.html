@@ -29,7 +29,7 @@ h1{font-size:1.2rem;margin:0;white-space:nowrap;order:3;flex:1 0 100%;text-align
 .btn:hover{filter:brightness(1.12)}.btn:active{transform:scale(.97)}.btn:disabled{opacity:.4;cursor:default}
 .btn.primary{background:var(--goldg);color:#2a1d05;border-color:#fff1b8;box-shadow:0 6px 18px rgba(232,195,106,.35),inset 0 1px 0 rgba(255,255,255,.7);font-weight:800}
 .hero{text-align:center;display:flex;flex-direction:column;gap:10px;align-items:center}
-.hero img{width:min(180px,48vw);aspect-ratio:1;border-radius:28px;box-shadow:0 14px 34px rgba(0,0,0,.5),0 0 0 2px var(--gold)}
+.hero img{width:min(200px,52vw);height:auto;aspect-ratio:1;object-fit:cover;border-radius:28px;box-shadow:0 14px 34px rgba(0,0,0,.5),0 0 0 2px var(--gold)}
 .hero h2{margin:0;font-size:1.5rem}
 .muted{color:var(--muted)}.small{font-size:.88rem}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center}
@@ -115,7 +115,7 @@ h1{font-size:1.2rem;margin:0;white-space:nowrap;order:3;flex:1 0 100%;text-align
 var $=function(i){return document.getElementById(i)};
 function lsG(k,d){try{var v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}}
 function lsS(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
-var N=10,TIME=20,BASE=100,COST={fifty:50,hint:30,skip:80},TOP={m:'Đố mẹo',d:'Đời thường',e:'Meme · phim · nhạc',l:'Toán · logic troll'};
+var N=10,TIME=20,BASE=100,COST={fifty:50,hint:30,skip:80},TOP={m:'Đố mẹo dân gian',t:'Đố tục, giảng thanh',d:'Đời thường',e:'Meme · phim · nhạc',l:'Toán · logic troll'};
 var W=lsG('db.w',null);if(!W||typeof W.c!=='number')W={c:1000};
 var ST=lsG('db.st',null);if(!ST||typeof ST.best!=='number')ST={best:0,play:0,ok:0,all:0};
 var seen=lsG('db.seen',[]);if(!Array.isArray(seen))seen=[];
