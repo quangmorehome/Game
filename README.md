@@ -289,3 +289,8 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 ### v99 — Cờ cá ngựa: vẽ lại bàn cờ và quân cờ phong cách diamond luxury
 - Bàn nền đêm xanh thẫm, khung vàng hai lớp có đính kim cương; chuồng là mặt ngọc có lưới kim cương, ổ đặt quân viền vàng; ô đường đi là kính tối viền vàng mảnh; ô xuất phát có kim cương trắng; ô an toàn là kim cương vàng; tâm bàn là viên kim cương nhiều mặt.
 - Quân cờ: ngọc cắt kim cương (8 mặt, ánh sáng) trên đế vàng, biểu tượng con ngựa; ô sẽ đi tới đánh dấu vàng.
+
+### v100 — Cờ cá ngựa 3D (three.js)
+- Bàn và quân vẽ bằng WebGL (`cangua/board3d.js`, thư viện `vendor/three.min.js` r158, MIT): khung vàng khối có đinh tán và kim cương, chuồng bằng ngọc có lưới, ô kính xanh đêm viền vàng, tâm bàn là viên kim cương; quân cờ tiện khối (đế vàng, thân ngọc, vòng cổ vàng, viên kim cương đội đầu), đổ bóng thật, ánh sáng môi trường.
+- Quân nhảy theo từng ô khi đi; quân đi được nhấp nháy có vòng sáng, ô đích có vòng vàng bấm được.
+- Máy không hỗ trợ WebGL tự động dùng bàn SVG như cũ; thêm `?svg=1` để ép dùng SVG khi cần chẩn đoán.
