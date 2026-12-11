@@ -5,7 +5,7 @@
   if (!T) { window.B3 = { init: function () { return false; } }; return; }
   var R, SC, CAM, cv, W = 1, H = 1, dirty = true, world = null, pcs = {}, mk = [], mkG = null, ray = new T.Raycaster(), ptr = new T.Vector2(), t0 = performance.now(), M = {}, started = false;
   var B = { ok: false, onPiece: null, onMark: null };
-  var Y0 = .6; /* mặt bàn */
+  var Y0 = .6, mkKey = ''; /* mặt bàn */
   function X(g) { return g - 7.5; }
   function rr(w, r) { var h = w / 2, s = new T.Shape(); s.moveTo(-h + r, -h); s.lineTo(h - r, -h); s.absarc(h - r, -h + r, r, -Math.PI / 2, 0, false); s.lineTo(h, h - r); s.absarc(h - r, h - r, r, 0, Math.PI / 2, false); s.lineTo(-h + r, h); s.absarc(-h + r, h - r, r, Math.PI / 2, Math.PI, false); s.lineTo(-h, -h + r); s.absarc(-h + r, -h + r, r, Math.PI, Math.PI * 1.5, false); return s; }
   function slab(shape, depth, bev) { var g = new T.ExtrudeGeometry(shape, { depth: depth, bevelEnabled: bev > 0, bevelThickness: bev, bevelSize: bev, bevelSegments: 2, curveSegments: 8 }); g.rotateX(-Math.PI / 2); g.translate(0, bev, 0); return g; }
@@ -33,11 +33,11 @@
     try {
       R = new T.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
       if (!R.getContext()) return false;
-      cv = canvas; R.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap;
+      cv = canvas; R.setPixelRatio(Math.min(1.75, window.devicePixelRatio || 1)); R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap;
       R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = .72; R.outputColorSpace = T.SRGBColorSpace;
       SC = new T.Scene(); CAM = new T.PerspectiveCamera(27, 1, 1, 300); mkEnv(); mats();
       var hl = new T.HemisphereLight(0xaec4ff, 0x141a38, .55); SC.add(hl);
-      var d = new T.DirectionalLight(0xfff1d6, 2.2); d.position.set(-9, 22, 13); d.castShadow = true; d.shadow.mapSize.set(2048, 2048); var sc = d.shadow.camera; sc.left = -12; sc.right = 12; sc.top = 12; sc.bottom = -12; sc.near = 5; sc.far = 60; d.shadow.bias = -.0004; d.shadow.normalBias = .03; d.shadow.radius = 3; SC.add(d);
+      var d = new T.DirectionalLight(0xfff1d6, 2.2); d.position.set(-9, 22, 13); d.castShadow = true; d.shadow.mapSize.set(1024, 1024); var sc = d.shadow.camera; sc.left = -12; sc.right = 12; sc.top = 12; sc.bottom = -12; sc.near = 5; sc.far = 60; d.shadow.bias = -.0004; d.shadow.normalBias = .03; d.shadow.radius = 3; SC.add(d);
       var f = new T.DirectionalLight(0x8fb2ff, .6); f.position.set(12, 10, -8); SC.add(f);
       var gnd = new T.Mesh(new T.PlaneGeometry(60, 60), new T.ShadowMaterial({ opacity: .5 })); gnd.rotation.x = -Math.PI / 2; gnd.position.y = -.02; gnd.receiveShadow = true; SC.add(gnd);
       world = new T.Group(); SC.add(world); mkG = new T.Group(); SC.add(mkG);
@@ -106,12 +106,14 @@
   }
   function piece(p, i, wps, instant) {
     var o = pcs[p + '_' + i]; if (!o) return; var last = wps[wps.length - 1], lx = X(last[0]), lz = X(last[1]);
-    if (!o.init || instant) { o.init = true; o.x = lx; o.z = lz; o.q = []; o.g.position.set(lx, Y0 + .02, lz); dirty = true; return; }
-    if (o.q.length === 0 && Math.abs(o.x - lx) < .001 && Math.abs(o.z - lz) < .001) return;
-    o.q = wps.map(function (w) { return [X(w[0]), X(w[1])]; }); o.from = [o.x, o.z]; o.t = performance.now(); o.leg = wps.length > 1 ? 190 : 380;
+    if (!o.init || instant) { o.init = true; o.x = lx; o.z = lz; o.tx = lx; o.tz = lz; o.q = []; o.g.position.set(lx, Y0 + .02, lz); dirty = true; return; }
+    if (Math.abs(o.tx - lx) < .001 && Math.abs(o.tz - lz) < .001) return; /* cùng đích: không khởi động lại hoạt ảnh */
+    o.tx = lx; o.tz = lz;
+    o.q = wps.map(function (w) { return [X(w[0]), X(w[1])]; }); o.from = [o.x, o.z]; o.t = performance.now(); o.leg = wps.length > 1 ? 230 : 420;
   }
   function can(p, i, v) { var o = pcs[p + '_' + i]; if (o && o.can !== v) { o.can = v; o.ring.visible = v; if (!v) o.inner.position.y = 0; dirty = true; } }
   function marks(list) {
+    var key = JSON.stringify(list); if (key === mkKey) return; mkKey = key;
     while (mkG.children.length) mkG.remove(mkG.children[0]); mk = [];
     list.forEach(function (z, k) { var g = new T.Group(); g.position.set(X(z[0]), Y0 + .2, X(z[1])); var d = new T.Mesh(new T.CircleGeometry(.44, 28), new T.MeshBasicMaterial({ color: 0xffd45a, transparent: true, opacity: .5, toneMapped: false })); d.rotation.x = -Math.PI / 2; g.add(d);
       var r = new T.Mesh(new T.TorusGeometry(.44, .05, 8, 32), new T.MeshBasicMaterial({ color: 0xfff0b8, toneMapped: false })); r.rotation.x = Math.PI / 2; g.add(r);
@@ -135,7 +137,7 @@
     for (k in pcs) { var o = pcs[k];
       if (o.q.length) { act = true; var u = (now - o.t) / o.leg;
         while (u >= 1 && o.q.length) { var w = o.q.shift(); o.from = [w[0], w[1]]; o.x = w[0]; o.z = w[1]; o.t += o.leg; u = (now - o.t) / o.leg; }
-        if (o.q.length) { var tg = o.q[0]; o.x = o.from[0] + (tg[0] - o.from[0]) * u; o.z = o.from[1] + (tg[1] - o.from[1]) * u; o.g.position.set(o.x, Y0 + .02 + Math.sin(Math.PI * Math.min(1, u)) * .55, o.z); }
+        if (o.q.length) { var tg = o.q[0]; o.x = o.from[0] + (tg[0] - o.from[0]) * u; o.z = o.from[1] + (tg[1] - o.from[1]) * u; o.g.position.set(o.x, Y0 + .02 + Math.sin(Math.PI * Math.min(1, u)) * .35, o.z); }
         else { o.g.position.set(o.x, Y0 + .02, o.z); } }
       if (o.can) { act = true; o.inner.position.y = .1 + Math.sin(now / 160) * .09; o.ring.scale.setScalar(1 + Math.sin(now / 160) * .06); } }
     if (mk.length) { act = true; var s = 1 + Math.sin(now / 200) * .1; mk.forEach(function (g) { g.scale.set(s, 1, s); }); }
@@ -143,6 +145,7 @@
   }
   B.init = function (c) { var ok = init(c); if (ok && !started) { started = true; requestAnimationFrame(frame); } return ok; };
   B.project = function (gx, gy) { var v = new T.Vector3(X(gx), Y0 + .3, X(gy)).project(CAM), rc = cv.getBoundingClientRect(); return [rc.left + (v.x + 1) / 2 * rc.width, rc.top + (1 - v.y) / 2 * rc.height]; };
+  B.pos = function (p, i) { var o = pcs[p + '_' + i]; return o ? [o.g.position.x, o.g.position.y, o.g.position.z] : null; };
   B.build = build; B.piece = piece; B.can = can; B.marks = marks; B.resize = resize; B.dirty = function () { dirty = true; };
   window.B3 = B;
 })();

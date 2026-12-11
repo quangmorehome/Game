@@ -260,7 +260,7 @@ function menu(){var c=$('ovc');c.innerHTML='<h2>Cờ cá ngựa</h2><label>Số 
   function sv2(){cfg.n=+$('mN').value;cfg.fast=$('mF').value==='1';lsS('cc.cfg',cfg)}
   $('mX').onclick=function(){sv2();$('ov').hidden=true};$('mOk').onclick=function(){sv2();if(ON&&!confirm('Rời phòng online?'))return;if(ON){try{Room.leave()}catch(e){}ON=null}solo()};$('mOn').onclick=function(){sv2();$('ov').hidden=true;Room.show()}}
 $('bMenu').onclick=menu;$('ov').addEventListener('click',function(e){if(e.target===$('ov'))$('ov').hidden=true});
-window.__cc={S:function(){return S},ON:function(){return ON},cfg:cfg,roll:function(){act({t:'roll'})},move:function(i){act({t:'move',i:i})},dest:function(){var m=curMarks[0];if(m==null)return null;var d=destXY(me,m,S.d);return{i:m,xy:[d[0],d[1]]}}};
+window.__cc={S:function(){return S},ON:function(){return ON},cfg:cfg,roll:function(){act({t:'roll'})},move:function(i){act({t:'move',i:i})},render:function(){render()},dest:function(){var m=curMarks[0];if(m==null)return null;var d=destXY(me,m,S.d);return{i:m,xy:[d[0],d[1]]}}};
 try{SFX.mount()}catch(e){}
 if(!/[?&]room=/.test(location.search))solo();
 })();

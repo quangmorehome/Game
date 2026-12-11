@@ -294,3 +294,6 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 - Bàn và quân vẽ bằng WebGL (`cangua/board3d.js`, thư viện `vendor/three.min.js` r158, MIT): khung vàng khối có đinh tán và kim cương, chuồng bằng ngọc có lưới, ô kính xanh đêm viền vàng, tâm bàn là viên kim cương; quân cờ tiện khối (đế vàng, thân ngọc, vòng cổ vàng, viên kim cương đội đầu), đổ bóng thật, ánh sáng môi trường.
 - Quân nhảy theo từng ô khi đi; quân đi được nhấp nháy có vòng sáng, ô đích có vòng vàng bấm được.
 - Máy không hỗ trợ WebGL tự động dùng bàn SVG như cũ; thêm `?svg=1` để ép dùng SVG khi cần chẩn đoán.
+
+### v101 — Cờ cá ngựa 3D: sửa quân giật/nhảy
+- Nguyên nhân: mỗi lần giao diện cập nhật (tin nhắn, đồng hồ…) giữa lúc quân đang đi, hoạt ảnh bị khởi động lại từ vị trí hiện tại và mất các ô trung gian. Nay chỉ bắt đầu hoạt ảnh khi đích thật sự đổi; nhảy thấp và chậm hơn; bản đồ bóng 1024 và DPR ≤ 1,75 cho máy yếu.
