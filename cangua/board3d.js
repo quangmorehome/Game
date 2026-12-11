@@ -35,7 +35,7 @@
   function horseShape() {
     var s = new T.Shape(), v = function (a) { return a.map(function (p) { return C(p[0], p[1]); }); };
     s.moveTo(C(14, 0).x, 0); s.splineThru(v(NECK).slice(1));
-    var e1 = C(47, 106), e2 = C(56, 97); s.lineTo(e1.x, e1.y); s.lineTo(e2.x, e2.y);
+    var e1 = C(46, 111), e2 = C(57, 98); s.lineTo(e1.x, e1.y); s.lineTo(e2.x, e2.y);
     s.splineThru(v([[64, 92], [73, 83], [82, 70], [89, 59], [92, 52]]));
     s.splineThru(v([[91, 46], [85, 42], [77, 44], [70, 46]]));
     s.splineThru(v([[63, 45], [58, 40], [60, 32], [68, 22], [78, 12], [86, 0]]));
@@ -46,6 +46,8 @@
     s.moveTo(out[0].x, out[0].y); for (i = 1; i < out.length; i++) s.lineTo(out[i].x, out[i].y); for (i = 0; i < inn.length; i++) s.lineTo(inn[i].x, inn[i].y); s.closePath(); return s;
   }
   function ext(shape, depth, bev) { var g = new T.ExtrudeGeometry(shape, { depth: depth, bevelEnabled: true, bevelThickness: bev, bevelSize: bev * .8, bevelSegments: 5, curveSegments: 20 }); g.translate(0, 0, -depth / 2); return g; }
+  function tube(pts, rad) { return new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(function (p) { return new T.Vector3(p[0], p[1], p[2]); })), 28, rad, 7, false); }
+  function earShape() { var s = new T.Shape(), a = C(47, 94), b = C(49, 109), c = C(58, 97); s.moveTo(a.x, a.y); s.quadraticCurveTo(C(46, 104).x, C(46, 104).y, b.x, b.y); s.quadraticCurveTo(C(54, 104).x, C(54, 104).y, c.x, c.y); s.closePath(); return s; }
   function init(canvas) {
     try {
       R = new T.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
@@ -108,6 +110,9 @@
       plinG = new T.LatheGeometry([[.001, .09], [.37, .09], [.38, .13], [.33, .19], [.001, .19]].map(function (z) { return new T.Vector2(z[0], z[1]); }), 36),
       collarG = new T.TorusGeometry(.3, .035, 10, 36), horseG = ext(horseShape(), .16, .07), sphG = new T.SphereGeometry(1, 24, 16), maneG = ext(maneShape(), .12, .03), eyeG = new T.SphereGeometry(.04, 12, 8), gemG = new T.OctahedronGeometry(.07),
       ringG = new T.TorusGeometry(.5, .05, 10, 32), hitG = new T.CylinderGeometry(.55, .55, 1.2, 8), hitM = new T.MeshBasicMaterial({ visible: false });
+    var earG = ext(earShape(), .05, .02), strapG = [1, -1].map(function (sd) { return tube([[.26, .55, sd * .135], [.2, .63, sd * .165], [.12, .73, sd * .165]], .016); }),
+      reinG = [1, -1].map(function (sd) { return tube([[.3, .4, sd * .12], [.22, .3, sd * .18], [.1, .18, sd * .2], [.04, .07, sd * .2]], .014); }),
+      browG = tube([[.06, .79, -.17], [.13, .85, -.09], [.16, .87, 0], [.13, .85, .09], [.06, .79, .17]], .02), nbG = new T.TorusGeometry(.12, .02, 8, 24), bitG = new T.TorusGeometry(.035, .01, 6, 12);
     for (var p = 0; p < o.pcol.length; p++) { var jm = jewel(COL[o.pcol[p]], null);
       for (i = 0; i < 4; i++) {
         var g = new T.Group(), inner = new T.Group(); g.add(inner);
@@ -117,11 +122,14 @@
         add(horseG, jm, 0, 0, 0, false, hs); add(maneG, M.gold, 0, 0, 0, false, hs);
         var ch = add(sphG, jm, .147, .57, 0, false, hs); ch.scale.set(.14, .13, .165); var nk = add(sphG, jm, -.129, .386, 0, false, hs); nk.scale.set(.15, .3, .16);
         var mz = add(sphG, jm, .32, .48, 0, false, hs); mz.scale.set(.1, .08, .13);
+        [1, -1].forEach(function (sd, k) { var e = add(earG, jm, -.02, .0, sd * .1, false, hs); e.rotation.set(sd * .12, sd * -.12, sd * -.1); var ei = add(earG, M.gold, -.02, -.005, sd * .125, true, hs); ei.scale.set(.6, .7, .5); ei.rotation.copy(e.rotation); ei.position.y = .08; ei.position.x = -.005;
+          add(strapG[k], M.gold, 0, 0, 0, true, hs); add(reinG[k], M.goldDark, 0, 0, 0, true, hs); var bt = add(bitG, M.gold, .3, .4, sd * .125, true, hs); bt.rotation.y = Math.PI / 2; });
+        add(browG, M.gold, 0, 0, 0, true, hs); var nbg = new T.Group(); nbg.position.set(.295, .5, 0); nbg.rotation.z = -.95; hs.add(nbg); var nb = add(nbG, M.gold, 0, 0, 0, true, nbg); nb.rotation.y = Math.PI / 2; nb.scale.set(1, .8, 1.15);
         [1, -1].forEach(function (sd) { add(sphG, M.dark, .36, .5, sd * .06, true, hs).scale.set(.028, .028, .028); });
         [1, -1].forEach(function (sd) { add(eyeG, M.diam, .19, .69, sd * .155, true, hs); var jg = add(gemG, M.diam, .11, .8, sd * .12, true, hs); jg.scale.set(.8, 1.2, .8); });
         var rg = new T.Mesh(ringG, new T.MeshBasicMaterial({ color: 0xffe39a, toneMapped: false })); rg.rotation.x = Math.PI / 2; rg.position.y = .04; rg.visible = false; g.add(rg);
         var hit = new T.Mesh(hitG, hitM); hit.position.y = .55; hit.userData = { p: p, i: i }; g.add(hit);
-        g.scale.setScalar(1.6); world.add(g);
+        g.scale.setScalar(1.7); world.add(g);
         pcs[p + '_' + i] = { g: g, inner: inner, ring: rg, hit: hit, x: 0, z: 0, tx: 0, tz: 0, yaw: 0, q: [], from: null, t: 0, can: false, init: false };
       } }
     dirty = true; resize();

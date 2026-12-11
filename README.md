@@ -300,3 +300,6 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 
 ### v102 — Cờ cá ngựa 3D: quân là đầu–cổ ngựa
 - Quân cờ dựng thành hình ngựa (kiểu quân mã): đầu, cổ, tai, bờm vàng răng cưa, mắt kim cương, mũi, trên đế vàng và bệ ngọc; thân ngọc có khối má/cổ nổi. Ngựa quay mặt về tâm bàn khi đứng và tự xoay theo hướng đi khi di chuyển. Camera nghiêng thấp hơn (50°) để thấy rõ dáng ngựa.
+
+### v103 — Ngựa 3D thêm chi tiết + logo Liêng mới
+- Quân ngựa: thêm tai nhọn thứ hai (có lòng tai vàng), dây cương vàng (dây má, dây đeo trán, đai mũi, hàm thiếc, dây cương buông xuống cổ). Logo Liêng thay bằng ảnh rồng–phượng do người dùng cung cấp (512×512, nền góc đã tô tối cho khớp các logo khác).
