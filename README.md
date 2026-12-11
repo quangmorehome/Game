@@ -324,3 +324,8 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 ### v108 — Ngũ phương thập địa: thêm câu đố bằng thơ
 - Thêm 28 câu đố bằng thơ (lục bát, thơ bốn chữ; đáp án là đồ vật, con vật, thức ăn quen thuộc), vài câu đố mẹo mới. Ngân hàng hiện có 127 câu, thêm chủ đề "Đố bằng thơ".
 - Mỗi ván luôn có ít nhất 3 câu thơ và 2 câu đố tục giảng thanh; câu hỏi hiển thị xuống dòng đúng từng câu thơ.
+
+### v109 — Ngũ phương thập địa: làm lại ngân hàng câu hỏi
+- Bỏ các câu nhạt, nhảm, trùng ý hoặc yếu logic (29 câu); chỉ giữ câu có đáp án rõ ràng.
+- Thêm chủ đề mới: Ca dao · tục ngữ (điền chữ, đáp án sai bựa), Hỏi xoáy đáp xoay (đố mẹo kinh điển, có cả câu về cờ tỷ phú), Đảo vần · chơi chữ (nói lái, đồng âm), cùng đố tục giảng thanh, đố thơ và câu đời thường mới. Tổng 139 câu.
+- Mỗi ván luôn trộn: 2 đố thơ, 2 đố tục giảng thanh, 1 ca dao, 2 hỏi xoáy, 1 chơi chữ, còn lại ngẫu nhiên.

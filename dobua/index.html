@@ -115,7 +115,7 @@ h1{font-size:1.2rem;margin:0;white-space:nowrap;order:3;flex:1 0 100%;text-align
 var $=function(i){return document.getElementById(i)};
 function lsG(k,d){try{var v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}}
 function lsS(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
-var N=10,TIME=20,BASE=100,COST={fifty:50,hint:30,skip:80},TOP={p:'Đố bằng thơ',m:'Đố mẹo dân gian',t:'Đố tục, giảng thanh',d:'Đời thường',e:'Meme · phim · nhạc',l:'Toán · logic troll'};
+var N=10,TIME=20,BASE=100,COST={fifty:50,hint:30,skip:80},TOP={c:'Ca dao · tục ngữ',r:'Hỏi xoáy, đáp xoay',w:'Đảo vần · chơi chữ',p:'Đố bằng thơ',m:'Đố mẹo dân gian',t:'Đố tục, giảng thanh',d:'Đời thường',e:'Meme · phim · nhạc',l:'Toán · logic troll'};
 var W=lsG('db.w',null);if(!W||typeof W.c!=='number')W={c:1000};
 var ST=lsG('db.st',null);if(!ST||typeof ST.best!=='number')ST={best:0,play:0,ok:0,all:0};
 var seen=lsG('db.seen',[]);if(!Array.isArray(seen))seen=[];
@@ -128,7 +128,7 @@ function pick(){
   var pool=[];QS.forEach(function(q,i){if(seen.indexOf(i)<0)pool.push(i)});
   if(pool.length<N){seen=[];pool=QS.map(function(q,i){return i})}
   var ids=[];
-  [['p',3],['t',2]].forEach(function(r){shuffle(pool.filter(function(i){return QS[i][0]===r[0]})).slice(0,r[1]).forEach(function(i){ids.push(i)})});
+  [['p',2],['t',2],['c',1],['r',2],['w',1]].forEach(function(r){shuffle(pool.filter(function(i){return QS[i][0]===r[0]})).slice(0,r[1]).forEach(function(i){ids.push(i)})});
   shuffle(pool.filter(function(i){return ids.indexOf(i)<0})).slice(0,N-ids.length).forEach(function(i){ids.push(i)});
   ids=shuffle(ids);
   return ids;
