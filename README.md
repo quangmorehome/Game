@@ -358,3 +358,6 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 - Đầu ngựa được "thổi phồng" từ hình dáng thành khối thật, rồi khắc nét mặt: hốc mắt + mí nổi, lỗ mũi, đường miệng, đường hàm, gò má, lòng tai.
 - Mắt là viên ngọc sapphire trong mí vàng; dây cương là dải vàng khối bám bề mặt (đai mõm, dây má) có khoen và đá quý; bờm là hàng chục lọn vàng thon dày chồng lớp.
 - Chỉ đổi ảnh `chess/pieces/wn.webp` và `bn.webp`.
+
+### v117 — Cờ vua: hết nháy bàn cờ
+- Trước đây mỗi lần vẽ lại (chọn quân, gợi ý, đi quân…) cả 32 ảnh quân bị xoá và tạo lại, trình duyệt giải mã lại ảnh nên bàn cờ nháy. Nay các quân nằm ở lớp riêng, chỉ thêm/xoá/dời đúng quân thay đổi; ô, nhãn, chấm nước đi vẫn vẽ lại như cũ.
