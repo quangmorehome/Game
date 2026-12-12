@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0b0d14">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Domino">
+<title>Domino</title>
+<script src="../net/ui.js"></script>
+<link rel="apple-touch-icon" href="../icons/icon-180.png">
+<link rel="icon" href="../icons/icon-192.png">
+<style>
+:root{--bg:#0b0d14;--panel:#161a26;--panel2:#1d2233;--ink:#eceef4;--muted:#9aa2b6;--accent:#2fb59a;--gold:#f2b84b;--shadow:0 2px 4px rgba(0,0,0,.5),0 12px 32px rgba(0,0,0,.45);color-scheme:dark}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#eef0f6;--panel:#fff;--panel2:#f3f5fb;--ink:#14161b;--muted:#596073;--accent:#14876f;--gold:#b8791a;--shadow:0 2px 4px rgba(20,30,60,.12),0 12px 30px rgba(20,30,60,.12);color-scheme:light}}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,'Segoe UI',sans-serif;font-size:15px;line-height:1.45;padding:12px max(14px,env(safe-area-inset-right)) 24px max(14px,env(safe-area-inset-left))}
+button,select{font:inherit;color:inherit}button{cursor:pointer}[hidden]{display:none!important}
+.wrap{max-width:900px;margin:0 auto}
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;margin-bottom:10px}
+.back{text-decoration:none;color:var(--muted);font-weight:600;font-size:.9rem;padding:6px 12px;border-radius:999px;background:var(--panel)}
+h1{font-size:1.45rem;margin:0}h1 span{color:var(--gold)}
+.btn{border:0;background:var(--panel2);border-radius:14px;padding:8px 14px;font-weight:600;min-height:40px}
+.btn.primary{background:var(--accent);color:#fff}.btn:disabled{opacity:.4}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.players{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.pl{flex:1 1 0;min-width:72px;background:var(--panel);border-radius:14px;padding:6px 9px;font-size:.85rem;border:2px solid transparent}
+.pl.turn{border-color:var(--gold)}.pl b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pl .sc{font-size:1.1rem;font-weight:800;color:var(--gold)}
+.pl .bk{display:inline-flex;gap:2px;vertical-align:middle;margin-left:4px}.pl .bk i{width:7px;height:12px;background:#d9d3c2;border-radius:2px;display:block;opacity:.85}
+.msg{min-height:24px;font-weight:600;margin:4px 0 6px}
+.table{background:radial-gradient(ellipse at 50% 40%,#1f7a55,#0d3b2a);border-radius:20px;padding:10px;min-height:150px;max-height:300px;overflow:auto;box-shadow:inset 0 2px 20px rgba(0,0,0,.45)}
+.chain{display:flex;flex-wrap:wrap;gap:3px;justify-content:center;align-items:center;min-height:120px;align-content:center}
+.tl{display:inline-flex;background:linear-gradient(180deg,#fbf7e9,#e4dcc3);border-radius:7px;box-shadow:0 1px 3px rgba(0,0,0,.5);color:#1a1a1a;flex:none;overflow:hidden}
+.tl .h{position:relative;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:10%;gap:0}
+.tl .h i{display:block;border-radius:50%;background:#1b1b1b;margin:5%}
+.tl .h i.o{visibility:hidden}
+.tl .h i.r{background:#b4201a}
+.tl .sp{background:#a9a08a;flex:none}
+.tl.hz{width:calc(var(--u)*2+1px);height:var(--u);flex-direction:row}.tl.hz .h{width:var(--u);height:var(--u)}.tl.hz .sp{width:1px}
+.tl.vt{width:var(--u);height:calc(var(--u)*2+1px);flex-direction:column}.tl.vt .h{width:var(--u);height:var(--u)}.tl.vt .sp{height:1px}
+.chain{--u:28px}
+.tl.end{outline:2px solid var(--gold);outline-offset:1px}
+.tl.back{background:repeating-linear-gradient(45deg,#3a4a8a,#3a4a8a 4px,#2d3a70 4px,#2d3a70 8px)}
+.mine{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin:10px 0 6px;--u:34px}
+.mine .tl{cursor:pointer;transition:transform .12s}
+.mine .tl.ok{outline:2px solid #6ee7b7;outline-offset:1px}
+.mine .tl.sel{transform:translateY(-8px);outline:3px solid var(--gold)}
+.mine .tl.no{opacity:.5}
+.act{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;min-height:44px}
+.ov{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.6);display:grid;place-items:center;padding:12px}
+.card{width:min(440px,100%);max-height:92dvh;overflow:auto;background:var(--panel);border-radius:18px;padding:16px;box-shadow:var(--shadow)}
+.card h2{margin:0 0 8px;font-size:1.2rem}
+label{display:block;margin:8px 0;font-size:.9rem}select{width:100%;background:var(--panel2);border:1px solid #0003;border-radius:10px;padding:8px;margin-top:3px}
+.res td{padding:3px 8px}.res{width:100%;border-collapse:collapse}
+.small{font-size:.85rem}.muted{color:var(--muted)}
+@media(max-height:480px) and (min-width:600px){.table{max-height:150px;min-height:100px}.chain{min-height:80px}.mine{--u:28px;margin:6px 0 2px}}
+@media(max-width:360px){.mine{--u:30px;gap:5px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="top"><div class="row"><a class="back" href="../">← Trang chủ</a><h1>Do<span>mino</span></h1></div>
+<div class="row"><button class="btn" id="bRule">Luật</button><button class="btn" id="bMenu">Ván mới / Online</button></div></div>
+<div class="players" id="pl"></div>
+<div class="msg" id="msg"></div>
+<div class="table"><div class="chain" id="chain"></div></div>
+<div class="act" id="act"></div>
+<div class="mine" id="mine"></div>
+<p class="small muted" id="hint" style="text-align:center;margin:4px 0"></p>
+</div>
+<div class="ov" id="ov" hidden><div class="card" id="ovc"></div></div>
+<script src="../net/sfx.js"></script>
+<script src="../net/net.js"></script>
+<script src="../net/lobby.js"></script>
+<script src="../net/room.js"></script>
+<script src="engine.js"></script>
+<script>
+(function(){'use strict';
+var $=function(i){return document.getElementById(i)},D=window.DM;
+function lsGet(k,d){try{var v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function snd(k){try{SFX.play(k)}catch(e){}}
+var PIPS=[[],[4],[0,8],[0,4,8],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]];
+var cfg=lsGet('dm.cfg',{n:3,target:100});
+var S=null,ON=null,me=0,sel=-1,timer=0,V=null; // S: đầy đủ (chủ phòng/offline); V: bản nhìn thấy
+var BOTN=['Máy 1','Máy 2','Máy 3'];
+function half(v){var h='<span class="h">';for(var k=0;k<9;k++)h+='<i class="'+(PIPS[v].indexOf(k)>=0?(v===1?'r':''):'o')+'"></i>';return h+'</span>'}
+function tile(t,cls){return '<span class="tl '+cls+'">'+half(t[0])+'<span class="sp"></span>'+half(t[1])+'</span>'}
+function isHost(){return !ON||ON.role==='host'}
+function view(s,seat){var v=JSON.parse(JSON.stringify(s));
+ for(var k=0;k<v.n;k++)if(k!==seat&&v.phase==='play')v.hands[k]=v.hands[k].map(function(){return[-1,-1]});
+ v.yard=v.yard.map(function(){return[-1,-1]});return v}
+function push(){
+ if(ON&&ON.role==='host'){for(var k=1;k<S.n;k++)if(!S.bot[k])Room.send({t:'st',s:view(S,k)},k)}
+ V=view(S,me);render()}
+function render(){
+ var s=V;if(!s)return;
+ $('pl').innerHTML=s.names.map(function(nm,k){var h=s.hands[k]||[];var bk='';if(k!==me){bk='<span class="bk">';for(var j=0;j<Math.min(h.length,8);j++)bk+='<i></i>';bk+='</span>'}
+  return '<div class="pl'+(s.phase==='play'&&s.turn===k?' turn':'')+'"><b>'+esc(nm)+(k===me?' (bạn)':'')+'</b><span class="sc">'+s.scores[k]+'</span> <span class="muted">/'+s.target+'</span>'+(k!==me?bk+'<span class="small muted"> '+h.length+'</span>':'')+'</div>'}).join('');
+ $('msg').textContent=s.msg+(s.yard.length?'  ·  Kho: '+s.yard.length:'  ·  Kho hết');
+ var e=D.ends(s),ch='';
+ s.chain.forEach(function(t,i){var d=t[0]===t[1];ch+=tile(t,(d?'vt':'hz')+((i===0||i===s.chain.length-1)&&s.chain.length>1?' end':''))});
+ $('chain').innerHTML=ch||'<span class="muted">Chưa có quân nào</span>';
+ var mine=s.hands[me]||[],my=s.phase==='play'&&s.turn===me,L=my?D.legal(s,me):[],ok={};L.forEach(function(m){ok[m.i]=1});
+ if(sel>=mine.length||(sel>=0&&!ok[sel]))sel=-1;
+ $('mine').innerHTML=mine.map(function(t,i){return '<span data-i="'+i+'" style="display:inline-block">'+tile(t,'vt'+(my?(ok[i]?' ok':' no'):'')+(i===sel?' sel':''))+'</span>'}).join('');
+ var a='';
+ if(my){
+  if(sel>=0){var t=mine[sel],sides=L.filter(function(m){return m.i===sel}).map(function(m){return m.side});
+   if(sides.length===2&&e)a+='<button class="btn primary" data-p="L">◀ Đầu trái ('+e[0]+')</button><button class="btn primary" data-p="R">Đầu phải ('+e[1]+') ▶</button>';
+   else a+='<button class="btn primary" data-p="'+(sides[0]||'R')+'">Đánh quân này</button>'}
+  else if(L.length)a+='<span class="muted small">Chạm quân sáng viền xanh để chọn.</span>';
+  if(D.canDraw(s,me))a+='<button class="btn primary" data-d="1">Bốc bài ('+s.yard.length+')</button>';
+  if(D.canPass(s,me))a+='<button class="btn primary" data-q="1">Qua lượt</button>';
+ }else if(s.phase==='play')a='<span class="muted small">Chờ '+esc(s.names[s.turn])+'…</span>';
+ $('act').innerHTML=a;
+ $('hint').textContent='';
+ if(s.phase!=='play')showResult(s);else if($('ov').dataset.k==='res')$('ov').hidden=true;
+}
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function showResult(s){
+ if($('ov').dataset.k==='res'&&$('ov').dataset.rid===s.rid+':'+s.phase)return;
+ var r=s.res,t;if(!r)return;
+ if(r.w<0)t='Hòa ván này (nhiều người bằng điểm thấp nhất)';else t=(r.w===me?'Bạn':s.names[r.w])+(r.how==='out'?' hết quân trước':' thắng khi bàn bị tắc')+', +'+r.pts+' điểm';
+ var rows=s.names.map(function(nm,k){return '<tr><td>'+esc(nm)+(k===me?' (bạn)':'')+'</td><td>còn '+r.tot[k]+' nút</td><td><b>'+s.scores[k]+'</b></td></tr>'}).join('');
+ var over=s.phase==='over',btn=isHost()?'<button class="btn primary" id="rNext">'+(over?'Chơi trận mới':'Ván tiếp theo')+'</button>':'<span class="small muted">Chờ chủ phòng…</span>';
+ $('ovc').innerHTML='<h2>'+(over?'🏆 '+esc(s.names[r.w])+' thắng trận!':'Hết ván '+s.round)+'</h2><p>'+t+'</p><table class="res">'+rows+'</table><div class="row" style="margin-top:12px">'+btn+'<button class="btn" id="rClose">Xem bàn</button></div>';
+ $('ov').hidden=false;$('ov').dataset.k='res';$('ov').dataset.rid=s.rid+':'+s.phase;
+ snd(r.w===me?'win':'lose');
+ $('rClose').onclick=function(){$('ov').hidden=true};
+ if($('rNext'))$('rNext').onclick=function(){$('ov').hidden=true;$('ov').dataset.k='';if(over)hostGame(S.names,S.n,S.bot);else{D.nextRound(S);sel=-1;after()}};
+}
+// ---- điều khiển (chủ phòng / chơi một mình) ----
+function after(){clearTimeout(timer);push();
+ if(S.phase!=='play')return;
+ if(S.bot[S.turn]){timer=setTimeout(function(){var r=D.botStep(S,S.turn);snd(r==='play'?'play':'pop');after()},850)}}
+function hAct(seat,a){
+ if(!S||S.phase!=='play'||S.turn!==seat)return;
+ if(a.t==='play'){if(!D.isLegal(S,seat,a.i,a.side))return;D.play(S,seat,a.i,a.side);snd('play')}
+ else if(a.t==='draw'){if(!D.canDraw(S,seat))return;D.draw(S,seat);snd('flip')}
+ else if(a.t==='pass'){if(!D.canPass(S,seat))return;D.pass(S,seat)}
+ else return;
+ sel=-1;after()}
+function act(a){if(isHost())hAct(me,a);else Room.send({t:'act',a:a})}
+$('mine').addEventListener('click',function(e){var s=e.target.closest('[data-i]');if(!s||!V||V.phase!=='play'||V.turn!==me)return;var i=+s.dataset.i;
+ if(!D.legal(V,me).some(function(m){return m.i===i}))return;sel=sel===i?-1:i;render()});
+$('act').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
+ if(b.dataset.p)act({t:'play',i:sel,side:b.dataset.p});else if(b.dataset.d)act({t:'draw'});else if(b.dataset.q)act({t:'pass'})});
+function hostGame(names,n,bot){clearTimeout(timer);ON=ON;sel=-1;S=D.newMatch(n,names,bot,cfg.target);me=ON?ON.seat:0;$('ov').hidden=true;$('ov').dataset.k='';after()}
+function solo(){var names=['Bạn'],bot=[false];for(var k=1;k<cfg.n;k++){names.push(BOTN[k-1]);bot.push(true)}ON=null;hostGame(names,cfg.n,bot)}
+function menu(){
+ $('ovc').innerHTML='<h2>Domino</h2><label>Số người chơi (chơi một mình)<select id="mN">'+[2,3,4].map(function(n){return'<option value="'+n+'"'+(n===cfg.n?' selected':'')+'>'+n+' người (bạn + '+(n-1)+' máy)</option>'}).join('')+'</select></label><label>Chơi đến<select id="mT">'+[50,100,200].map(function(n){return'<option value="'+n+'"'+(n===cfg.target?' selected':'')+'>'+n+' điểm</option>'}).join('')+'</select></label><div class="row" style="margin-top:10px"><button class="btn primary" id="mOk">Ván mới</button><button class="btn" id="mOn">Chơi online</button><button class="btn" id="mX">Đóng</button></div>';
+ $('ov').hidden=false;$('ov').dataset.k='menu';
+ function sv(){cfg.n=+$('mN').value;cfg.target=+$('mT').value;lsSet('dm.cfg',cfg)}
+ $('mX').onclick=function(){$('ov').hidden=true;$('ov').dataset.k=''};
+ $('mOk').onclick=function(){sv();if(ON&&!confirm('Rời phòng online?'))return;if(ON){try{Room.leave()}catch(e){}}$('ov').dataset.k='';solo()};
+ $('mOn').onclick=function(){sv();$('ov').hidden=true;$('ov').dataset.k='';Room.show()}}
+$('bMenu').onclick=menu;
+$('bRule').onclick=function(){$('ovc').innerHTML='<h2>Luật Domino</h2><p class="small">Bộ 28 quân (0-0 đến 6-6). 2 người chia 7 quân, 3–4 người chia 5 quân, phần còn lại là kho.</p><p class="small">Ván đầu, ai có đôi lớn nhất đánh trước (không có đôi thì quân tổng lớn nhất). Các ván sau người thắng ván trước đi trước.</p><p class="small">Đến lượt, đánh một quân có số trùng với một đầu chuỗi. Không có quân đánh được thì bốc từ kho cho tới khi có, kho hết thì qua lượt.</p><p class="small">Ván kết thúc khi có người hết quân, hoặc bàn tắc (mọi người đều phải qua lượt) thì người ít nút nhất thắng. Người thắng được tổng số nút còn lại trong tay đối thủ. Ai đạt mức điểm đã chọn trước thì thắng trận.</p><div class="row"><button class="btn" id="rx">Đóng</button></div>';$('ov').hidden=false;$('ov').dataset.k='rule';$('rx').onclick=function(){$('ov').hidden=true;$('ov').dataset.k=''}};
+Room.init({app:'domino',title:'Domino',max:4,defTotal:4,
+ getSettings:function(){return{target:cfg.target}},
+ onStart:function(i){$('ov').hidden=true;$('ov').dataset.k='';ON={role:i.seat===0?'host':'guest',seat:i.seat};me=i.seat;sel=-1;
+  if(i.settings&&i.settings.target)cfg.target=i.settings.target;
+  if(ON.role==='guest'){S=null;V=null;$('msg').textContent='🌐 Đang chờ chủ phòng…';$('pl').innerHTML='';$('chain').innerHTML='';$('mine').innerHTML='';$('act').innerHTML='';return}
+  var total=Math.min(4,Math.max(2,i.total,i.names.length)),names=[],bot=[];
+  for(var k=0;k<total;k++){if(k<i.names.length){names.push(i.names[k]);bot.push(false)}else{names.push(BOTN[k-1]);bot.push(true)}}
+  hostGame(names,total,bot)},
+ onMsg:function(m,seat){if(!ON)return;
+  if(ON.role==='guest'){if(m.t==='st'&&m.s){V=m.s;render()}return}
+  if(m.t==='act'&&S&&!S.bot[seat]&&m.a)hAct(seat,m.a)},
+ onSeatLeft:function(seat,name){if(!ON||!S)return;S.bot[seat]=true;S.names[seat]=name+' (máy)';S.msg=S.names[seat]+' đã rời, máy chơi thay.';after()},
+ onSeatFree:function(name){if(!ON||!S)return -1;for(var j=1;j<S.n;j++)if(S.bot[j]&&/\(máy\)$/.test(S.names[j])){S.bot[j]=false;S.names[j]=name;S.msg=name+' vào chơi thay máy.';after();return j}return -1},
+ onRejoin:function(){if(S)push()},
+ onLeave:function(){if(ON){ON=null;solo()}}});
+window.__dm={get S(){return S},get V(){return V},get ON(){return ON},act:act,get me(){return me},cfg:cfg};
+try{SFX.mount()}catch(e){}
+if(!/[?&]room=/.test(location.search))solo();
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){window.addEventListener('load',function(){navigator.serviceWorker.register('../sw.js').catch(function(){})})}
+})();
+</script>
+</body>
+</html>

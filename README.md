@@ -340,3 +340,7 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 ### v112 — Game mới: Cờ gánh (`ganh/`)
 - Bàn 5×5, mỗi bên 8 quân; gánh, chẹt, vây; quân bị ăn đổi màu. Đấu máy 4 mức, 2 người một máy, online qua link (Room, 2 người).
 - Luật thuần ở `ganh/engine.js` (đã chạy mô phỏng 160 ván, tổng quân luôn 16). Chưa có luật "mở"; nếu luật nhà bạn khác, nói để chỉnh.
+
+### v113 — Game mới: Domino (`domino/`)
+- Bộ 28 quân; 2 người chia 7, 3–4 người chia 5. Bốc kho khi bí, qua lượt khi kho hết, thắng khi hết quân hoặc bàn tắc (ít nút nhất). Chơi đến 50/100/200 điểm.
+- Một mình với 1–3 máy, hoặc online 2–4 người (chủ phòng giữ ván, mỗi người chỉ nhận bài của mình). Luật thuần ở `domino/engine.js`, đã mô phỏng 900 trận.
