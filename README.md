@@ -349,3 +349,7 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 - Quân cờ vẽ lại có khối: đổ bóng trụ tròn, lớp bóng phản chiếu, viền vàng, vòng vàng ở chân đế, kim cương gắn trên Vua, Hậu, Tượng, Xe, Mã, Tốt; bóng đổ mềm dưới chân quân.
 - Bàn cờ: ô sáng màu sâm panh, ô tối xanh sapphire, khung gỗ tối viền vàng hai lớp, ánh bóng phủ mặt bàn. Trang chuyển sang tông tối + nút vàng kim.
 - Luật, máy đấu, kéo thả, online không đổi.
+
+### v115 — Cờ vua: quân cờ 3D thật
+- Bỏ quân vẽ SVG. 12 quân (Tốt, Mã, Tượng, Xe, Hậu, Vua × trắng/đen) được dựng mô hình 3D (three.js, vật liệu men bóng + vàng khối + kim cương cắt mặt) rồi kết xuất thành ảnh WebP trong `chess/pieces/` (~150 KB tổng, lưu offline).
+- Quân thấp hơn một chút để không che quân hàng trên; kéo thả và danh sách quân bị ăn dùng cùng ảnh.
