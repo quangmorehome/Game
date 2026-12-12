@@ -353,3 +353,8 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 ### v115 — Cờ vua: quân cờ 3D thật
 - Bỏ quân vẽ SVG. 12 quân (Tốt, Mã, Tượng, Xe, Hậu, Vua × trắng/đen) được dựng mô hình 3D (three.js, vật liệu men bóng + vàng khối + kim cương cắt mặt) rồi kết xuất thành ảnh WebP trong `chess/pieces/` (~150 KB tổng, lưu offline).
 - Quân thấp hơn một chút để không che quân hàng trên; kéo thả và danh sách quân bị ăn dùng cùng ảnh.
+
+### v116 — Cờ vua: tạc lại quân Mã
+- Đầu ngựa được "thổi phồng" từ hình dáng thành khối thật, rồi khắc nét mặt: hốc mắt + mí nổi, lỗ mũi, đường miệng, đường hàm, gò má, lòng tai.
+- Mắt là viên ngọc sapphire trong mí vàng; dây cương là dải vàng khối bám bề mặt (đai mõm, dây má) có khoen và đá quý; bờm là hàng chục lọn vàng thon dày chồng lớp.
+- Chỉ đổi ảnh `chess/pieces/wn.webp` và `bn.webp`.
