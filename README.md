@@ -361,3 +361,6 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 
 ### v117 — Cờ vua: hết nháy bàn cờ
 - Trước đây mỗi lần vẽ lại (chọn quân, gợi ý, đi quân…) cả 32 ảnh quân bị xoá và tạo lại, trình duyệt giải mã lại ảnh nên bàn cờ nháy. Nay các quân nằm ở lớp riêng, chỉ thêm/xoá/dời đúng quân thay đổi; ô, nhãn, chấm nước đi vẫn vẽ lại như cũ.
+
+### v118 — Cờ vua: quân Tượng khác Tốt rõ rệt
+- Tượng có 5 vòng vàng quanh thân, 4 dải vàng quanh mũ giám mục (mũ thon nhọn hơn), chóp có quả cầu vàng và kim cương phía trên. Chỉ đổi `chess/pieces/wb.webp`, `bb.webp`.
