@@ -332,3 +332,7 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 
 ### v110 — Ngũ phương thập địa: thêm 19 câu
 - Thêm đố mẹo kinh điển (ngày mai, bản đồ, con tem, người hói…), chơi chữ đồng âm (chín, đường), câu logic troll, truyện cổ tích (Tấm Cám, Thạch Sanh), Doraemon và tiếng lóng mạng (ghosting, FOMO, flex, red flag). Tổng 158 câu.
+
+### v111 — Mậu binh: kiểm tra luật + sửa bố cục điện thoại nằm ngang
+- Chạy mô phỏng 900 ván (2–4 người): không lỗi, bot không binh lủng, tổng chi và tổng xu mỗi ván đều bằng 0.
+- Màn hình ngang thấp (667×375, 844×390…): bảng xếp bài chia 3 cột, khay bài và nút "So bài" luôn thấy đủ, giữ nút Tự động/Thủ công.

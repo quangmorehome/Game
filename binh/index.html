@@ -366,6 +366,17 @@ nav button, .btn.sm, .wal { white-space: nowrap; }
 
 /* ===== bảng xếp bài nổi ===== */
 .felt.arr .me { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 60; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "amid" "id" "board" "acts"; gap: 6px; align-items: stretch; padding: 10px 12px 12px; border-radius: 22px; background: linear-gradient(170deg, #1b6b49, #0e3b2a); border: 2px solid rgba(255,214,102,.55); box-shadow: 0 0 0 100vmax rgba(3,10,8,.66), 0 24px 60px rgba(0,0,0,.6); overflow: hidden auto; animation: arrIn .38s cubic-bezier(.2,.9,.3,1.1); }
+/* điện thoại nằm ngang thấp: ba chi xếp thành ba cột để thấy đủ cả khay bài */
+.felt.arr .me.arrW { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "amid msh" "board board" "acts acts"; gap: 4px; padding: 6px 10px 8px; overflow-y: auto; }
+.felt.arr .me.arrW .msh { grid-area: msh; align-self: center; gap: 0; justify-content: center; } .felt.arr .me.arrW .msh .ctl { display: flex !important; } .felt.arr .me.arrW .msh > :not(.ctl) { display: none; } .felt.arr .me.arrW .ctl .tl, .felt.arr .me.arrW .ctl .swp { display: none; } .felt.arr .me.arrW .ctl .seg button { padding: 4px 12px; font-size: .8rem; min-height: 32px; }
+.felt.arr .me.arrW .amid .al { flex: 1 1 200px; font-size: .74rem; padding: 3px 8px; }
+.felt.arr .me.arrW .board { width: 100%; justify-self: stretch; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px 6px; align-items: start; }
+.felt.arr .me.arrW .board .swb { display: none; }
+.felt.arr .me.arrW .board .chi { padding: 3px 5px 5px; min-width: 0; overflow: hidden; display: flex; flex-direction: column; align-items: center; } .felt.arr .me.arrW .board .chi .ch { align-self: stretch; } .felt.arr .me.arrW .board .ch { font-size: .64rem; margin-bottom: 2px; }
+.felt.arr .me.arrW .board .cs { gap: calc(var(--cw) * .05); }
+.felt.arr .me.arrW .board .slang, .felt.arr .me.arrW .board .tray { grid-column: 1 / -1; }
+.felt.arr .me.arrW .tray { padding: 3px 6px 4px; } .felt.arr .me.arrW .tray .th, .felt.arr .me.arrW .tray .th2 { display: none; }
+.felt.arr .me.arrW .acts .btn { min-height: 38px; padding: 4px 12px; font-size: .88rem; max-width: 190px; }
 @keyframes arrIn { from { opacity: 0; transform: translate(-50%, -46%) scale(.94); } }
 .amid { grid-area: amid; display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; } .amid .pill { font-size: .78rem; padding: 3px 10px; } .amid .al { font-size: .8rem; padding: 4px 10px; flex: 1 1 260px; }
 .felt.arr .msh { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 4px 12px; min-width: 0; } .felt.arr .msh .ctl { flex-direction: row; width: auto; align-items: center; flex-wrap: wrap; justify-content: center; }
@@ -1222,6 +1233,9 @@ nav button, .btn.sm, .wal { white-space: nowrap; }
   function fitModal() {
     var m = $('me'), Wm = Math.min(window.innerWidth - 12, 920), Hm = Math.min(window.innerHeight - 12, 1040), land = window.innerWidth > window.innerHeight * 1.15 && window.innerHeight >= 520;
     var cwH = (Hm - (land ? 340 : 372)) / (land ? 5.3 : 5.2), cwW = (Wm - 52) / 5.6, cw = Math.floor(Math.max(30, Math.min(150, cwH, cwW))), tw = Math.floor(Math.min(cw * .8, (Wm - 64) / 9.4));
+    var wide = window.innerHeight < 520 && window.innerWidth > window.innerHeight * 1.15;
+    if (wide) { cw = Math.floor(Math.max(26, Math.min(70, (Wm - 44) / 17.2, (Hm - 196) / 2.1))); tw = Math.floor(Math.max(22, Math.min(cw * .9, (Wm - 64) / 9.6))); land = false; }
+    m.classList.toggle('arrW', wide);
     m.style.setProperty('--cw', cw + 'px'); m.style.setProperty('--tw', tw + 'px'); m.classList.toggle('arrL', land); m.style.width = Wm + 'px'; m.style.maxHeight = Hm + 'px';
   }
   function capRects() { var r = {}; Array.prototype.forEach.call(document.querySelectorAll('#me .board .cd[data-c]'), function (e) { var b = e.getBoundingClientRect(); r[e.dataset.c] = b; }); return r; }
