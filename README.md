@@ -336,3 +336,7 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 ### v111 — Mậu binh: kiểm tra luật + sửa bố cục điện thoại nằm ngang
 - Chạy mô phỏng 900 ván (2–4 người): không lỗi, bot không binh lủng, tổng chi và tổng xu mỗi ván đều bằng 0.
 - Màn hình ngang thấp (667×375, 844×390…): bảng xếp bài chia 3 cột, khay bài và nút "So bài" luôn thấy đủ, giữ nút Tự động/Thủ công.
+
+### v112 — Game mới: Cờ gánh (`ganh/`)
+- Bàn 5×5, mỗi bên 8 quân; gánh, chẹt, vây; quân bị ăn đổi màu. Đấu máy 4 mức, 2 người một máy, online qua link (Room, 2 người).
+- Luật thuần ở `ganh/engine.js` (đã chạy mô phỏng 160 ván, tổng quân luôn 16). Chưa có luật "mở"; nếu luật nhà bạn khác, nói để chỉnh.
