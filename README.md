@@ -344,3 +344,8 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 ### v113 — Game mới: Domino (`domino/`)
 - Bộ 28 quân; 2 người chia 7, 3–4 người chia 5. Bốc kho khi bí, qua lượt khi kho hết, thắng khi hết quân hoặc bàn tắc (ít nút nhất). Chơi đến 50/100/200 điểm.
 - Một mình với 1–3 máy, hoặc online 2–4 người (chủ phòng giữ ván, mỗi người chỉ nhận bài của mình). Luật thuần ở `domino/engine.js`, đã mô phỏng 900 trận.
+
+### v114 — Cờ vua: giao diện kim cương sang trọng
+- Quân cờ vẽ lại có khối: đổ bóng trụ tròn, lớp bóng phản chiếu, viền vàng, vòng vàng ở chân đế, kim cương gắn trên Vua, Hậu, Tượng, Xe, Mã, Tốt; bóng đổ mềm dưới chân quân.
+- Bàn cờ: ô sáng màu sâm panh, ô tối xanh sapphire, khung gỗ tối viền vàng hai lớp, ánh bóng phủ mặt bàn. Trang chuyển sang tông tối + nút vàng kim.
+- Luật, máy đấu, kéo thả, online không đổi.
