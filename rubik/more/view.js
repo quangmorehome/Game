@@ -1,0 +1,98 @@
+/* Hiển thị 3D bằng three.js cho mọi câu đố (dùng RX.build). */
+(function (g) {
+  'use strict';
+  var T = g.THREE;
+  function View(el, P, opt) {
+    opt = opt || {};
+    var self = this; this.P = P; this.el = el; this.state = new Uint8Array(P.solved); this.mask = null; this.anim = null; this.queue = []; this.speed = 1;
+    this.scene = new T.Scene();
+    this.cam = new T.PerspectiveCamera(32, 1, 0.1, 100);
+    this.root = new T.Group(); this.scene.add(this.root);
+    this.scene.add(new T.AmbientLight(0xffffff, 1.25));
+    var l1 = new T.DirectionalLight(0xffffff, 0.55); l1.position.set(3, 5, 4); this.scene.add(l1);
+    var l2 = new T.DirectionalLight(0xffffff, 0.2); l2.position.set(-4, -2, -3); this.scene.add(l2);
+    this.ren = new T.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: !!opt.preserve });
+    this.ren.setPixelRatio(Math.min(2, g.devicePixelRatio || 1));
+    this.ren.domElement.style.cssText = 'width:100%;height:100%;display:block;touch-action:none';
+    el.appendChild(this.ren.domElement);
+    this.colors = P.spec.colors.map(function (c) { return new T.Color(c); });
+    this.dim = new T.Color('#2b2f3a'); this.blank = new T.Color('#9aa2b6');
+    this.groups = []; this.cm = [];
+    var inset = P.spec.inset || 0.9, body = new T.MeshLambertMaterial({ color: 0x0c0d12 });
+    P.st.forEach(function (s, i) {
+      var grp = new T.Group(), c = s.c, n = s.n;
+      function poly(scale, off, mat, flip) {
+        var pts = s.verts.map(function (v) { return [c[0] + (v[0] - c[0]) * scale + n[0] * off, c[1] + (v[1] - c[1]) * scale + n[1] * off, c[2] + (v[2] - c[2]) * scale + n[2] * off]; });
+        var geo = new T.BufferGeometry(), pos = [], idx = [], k;
+        pts.forEach(function (p) { pos.push(p[0], p[1], p[2]); });
+        for (k = 1; k < pts.length - 1; k++) idx.push(0, k, k + 1);
+        geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); geo.setIndex(idx); geo.computeVertexNormals();
+        mat.side = T.DoubleSide; return new T.Mesh(geo, mat);
+      }
+      var cm = new T.MeshLambertMaterial({ color: 0xffffff });
+      grp.add(poly(1.0, 0.0, body)); var m = poly(inset, 0.012, cm); m.userData.i = i; grp.add(m);
+      self.root.add(grp); self.groups.push(grp); self.cm.push(cm); grp.userData.mesh = m;
+    });
+    // lõi tối chặn nhìn xuyên (mỗi mặt nhỏ lại một chút)
+    var core = new T.MeshBasicMaterial({ color: 0x050608, side: T.DoubleSide });
+    P.spec.faces.forEach(function (f) { var c = [0, 0, 0]; var pts = f.verts.map(function (v) { return [v[0] * 0.985, v[1] * 0.985, v[2] * 0.985]; }); var geo = new T.BufferGeometry(), pos = [], idx = []; pts.forEach(function (p) { pos.push(p[0], p[1], p[2]); }); for (var k = 1; k < pts.length - 1; k++) idx.push(0, k, k + 1); geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); geo.setIndex(idx); self.root.add(new T.Mesh(geo, core)); });
+    this.rx = opt.rx !== undefined ? opt.rx : -0.55; this.ry = opt.ry !== undefined ? opt.ry : 0.7; this.dist = opt.dist || 6.4;
+    this.applyView(); this.paint(); this.resize();
+    // kéo để xoay khối
+    var dn = null, moved = 0;
+    var cv = this.ren.domElement;
+    cv.addEventListener('pointerdown', function (e) { dn = { x: e.clientX, y: e.clientY }; moved = 0; try { cv.setPointerCapture(e.pointerId); } catch (_) { } });
+    cv.addEventListener('pointermove', function (e) { if (!dn) return; var dx = e.clientX - dn.x, dy = e.clientY - dn.y; dn = { x: e.clientX, y: e.clientY }; moved += Math.abs(dx) + Math.abs(dy); self.ry += dx * 0.01; self.rx += dy * 0.01; self.rx = Math.max(-1.45, Math.min(1.45, self.rx)); self.applyView(); });
+    cv.addEventListener('pointerup', function (e) { var was = dn; dn = null; if (was && moved < 6 && self.onTap) self.onTap(self.pick(e.clientX, e.clientY)); });
+    cv.addEventListener('pointercancel', function () { dn = null; });
+    if (g.ResizeObserver) new ResizeObserver(function () { self.resize(); }).observe(el);
+    this.loop = function (t) { self.tick(t); self.raf = requestAnimationFrame(self.loop); };
+    this.raf = requestAnimationFrame(this.loop);
+  }
+  var V = View.prototype;
+  V.applyView = function () {
+    var q = new T.Quaternion().setFromEuler(new T.Euler(this.rx, this.ry, 0, 'XYZ')); this.root.quaternion.copy(q);
+    this.cam.position.set(0, 0, this.dist); this.cam.lookAt(0, 0, 0); this.dirty = true;
+  };
+  V.resize = function () { var w = this.el.clientWidth || 300, h = this.el.clientHeight || 300; this.ren.setSize(w, h, false); this.cam.aspect = w / h; this.cam.updateProjectionMatrix(); this.dirty = true; };
+  V.pick = function (cx, cy) {
+    var r = this.ren.domElement.getBoundingClientRect(), v = new T.Vector2((cx - r.left) / r.width * 2 - 1, -((cy - r.top) / r.height) * 2 + 1), rc = new T.Raycaster();
+    this.root.updateMatrixWorld(true); rc.setFromCamera(v, this.cam);
+    var meshes = this.groups.map(function (gr) { return gr.userData.mesh; }), h = rc.intersectObjects(meshes, false);
+    return h.length ? h[0].object.userData.i : -1;
+  };
+  V.setState = function (s) { this.state = new Uint8Array(s); this.paint(); };
+  V.setMask = function (mask) { this.mask = mask; this.paint(); }; // mask: mảng bool theo vị trí; false = làm tối
+  V.paint = function () {
+    for (var i = 0; i < this.P.n; i++) {
+      var col = this.state[i], c = col === 255 ? this.blank : this.colors[col];
+      this.cm[i].color.copy(this.mask && !this.mask[i] ? this.dim : c);
+    }
+    this.dirty = true;
+  };
+  // chạy một nước (có hoạt ảnh); mv = {perm,moved,axis,ang}
+  V.play = function (mvv, cb, instant) {
+    this.queue.push({ m: mvv, cb: cb }); if (instant) this.flush(); else this.next();
+  };
+  V.flush = function () { var self = this; if (this.anim) this.endAnim(); while (this.queue.length) { var q = this.queue.shift(); this.state = g.RX.apply(this.state, q.m); if (q.cb) q.cb(); } this.paint(); };
+  V.next = function () {
+    if (this.anim || !this.queue.length) return;
+    var q = this.queue.shift(), self = this, grp = new T.Group(); this.root.add(grp);
+    q.m.moved.forEach(function (i) { grp.add(self.groups[i]); });
+    var dur = Math.max(60, 330 / this.speed * (Math.abs(q.m.ang) > 2 ? 1.5 : 1));
+    this.anim = { m: q.m, cb: q.cb, grp: grp, t0: performance.now(), dur: dur, axis: new T.Vector3(q.m.axis[0], q.m.axis[1], q.m.axis[2]).normalize() };
+  };
+  V.endAnim = function () {
+    var a = this.anim; if (!a) return; var self = this;
+    a.m.moved.forEach(function (i) { self.root.add(self.groups[i]); }); this.root.remove(a.grp);
+    this.state = g.RX.apply(this.state, a.m); this.paint(); this.anim = null; if (a.cb) a.cb();
+  };
+  V.tick = function (t) {
+    var a = this.anim;
+    if (a) { var p = Math.min(1, (t - a.t0) / a.dur), e = p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2; a.grp.quaternion.setFromAxisAngle(a.axis, a.m.ang * e); this.dirty = true; if (p >= 1) { this.endAnim(); this.next(); } }
+    if (this.dirty) { this.dirty = false; this.ren.render(this.scene, this.cam); }
+  };
+  V.busy = function () { return !!this.anim || this.queue.length > 0; };
+  V.destroy = function () { cancelAnimationFrame(this.raf); this.ren.dispose(); if (this.ren.domElement.parentNode) this.ren.domElement.parentNode.removeChild(this.ren.domElement); };
+  g.RView = View;
+})(window);

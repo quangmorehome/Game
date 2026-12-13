@@ -373,3 +373,5 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 - v120 · Cờ tướng: chữ trên quân được nướng thẳng vào sprite 3D (chữ khối đùn, vát cạnh, vàng/bạc nổi trên mặt sơn mài), căn đúng tâm mặt quân; thay cho chữ SVG. Có 14 quân Hán + 14 quân Việt + 2 quân úp.
 
 - v121 · Thay logo Cờ gánh và Domino bằng ảnh mới. Domino làm lại theo chuẩn quốc tế: chế độ Draw/Block, chấm điểm chuẩn hoặc All Fives (spinner 4 hướng, ghi điểm khi tổng đầu chia hết 5), 4 người chia 2 đội, quân ngà 3D, chuỗi uốn rắn trên bàn nỉ. Cờ gánh: thêm luật "mở" (bật/tắt được, đồng bộ online theo chủ phòng), bot hiểu luật mở, bàn gỗ viền vàng và quân 3D.
+
+- v122 · Rubik: thêm mục con "Rubik các loại" (rubik/more/): lõi hình học chung (cắt mặt phẳng → hoán vị ô), hiển thị three.js, bản 2×2 đầy đủ (nhập môn, công thức chạy 3D có ẩn màu thừa, bộ giải từng bước và ngắn nhất, luyện tay, bấm giờ). Các loại khác (4×4, 5×5, Pyraminx, Skewb, Megaminx, Square-1, Mirror, Axis, Ivy) sẽ thêm lần lượt.
