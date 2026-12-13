@@ -32,9 +32,11 @@ nav button[aria-selected=true]{background:var(--accent);color:#fff}
 .btn.primary{background:var(--accent);color:#fff}.btn:disabled{opacity:.45}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 select{background:var(--panel2);border:1px solid #0003;border-radius:10px;padding:7px 8px}
-.bv{width:min(100%,calc(100dvh - 150px));aspect-ratio:1/1;margin:0 auto;border-radius:18px;background:radial-gradient(ellipse at 50% 40%,#c99a58,#8a5f2d);box-shadow:0 16px 40px rgba(0,0,0,.45);touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.bv{width:min(100%,calc(100dvh - 150px));aspect-ratio:1/1;margin:0 auto;border-radius:20px;background:linear-gradient(135deg,#e7c26a,#8a5a1f 40%,#f3d98a 55%,#6b4216);padding:6px;box-shadow:0 18px 44px rgba(0,0,0,.55),0 0 0 1px #ffe3a066;touch-action:manipulation;user-select:none;-webkit-user-select:none}
 @media(max-height:480px){.bv{width:min(100%,calc(100dvh - 150px))}}
-svg{display:block;width:100%;height:100%}
+svg{display:block;width:100%;height:100%;border-radius:15px}
+.mo{animation:mo 1s ease-in-out infinite}@keyframes mo{50%{opacity:.35}}
+.flag{color:#ffd45a;font-weight:800}
 .ln{stroke:#3b2511;stroke-width:.7;stroke-linecap:round}
 .pc{transition:cx .22s,cy .22s}
 .status{display:flex;align-items:center;gap:8px;font-weight:700;margin-bottom:8px;min-height:28px}
@@ -53,7 +55,7 @@ svg{display:block;width:100%;height:100%}
  <div><div class="status" id="status"></div><div class="bv"><svg id="svg" viewBox="0 0 100 100" role="img" aria-label="Bàn cờ gánh 5×5"></svg></div></div>
  <div class="stack"><div class="box">
   <div class="score"><div><span class="dot" style="background:var(--blue)"></span>Xanh <b id="nB">8</b></div><div><span class="dot" style="background:var(--red)"></span>Đỏ <b id="nR">8</b></div></div>
-  <div class="row" id="optAI"><label class="small">Mức <select id="lvl"></select></label><label class="small">Bạn cầm <select id="side"><option value="1">Xanh (đi trước)</option><option value="-1">Đỏ</option></select></label></div>
+  <div class="row" id="optAI"><label class="small">Mức <select id="lvl"></select></label><label class="small">Bạn cầm <select id="side"><option value="1">Xanh (đi trước)</option><option value="-1">Đỏ</option></select></label><label class="small"><input type="checkbox" id="moOn"> Luật "mở"</label></div>
   <div class="row" style="margin-top:10px"><button class="btn primary" id="bNew">Ván mới</button><button class="btn" id="bUndo">Đi lại</button></div>
   <div class="banner" id="banner" hidden></div>
   <p class="small muted" id="info">Chạm quân của bạn, rồi chạm ô trống sáng để đi.</p>
@@ -61,14 +63,16 @@ svg{display:block;width:100%;height:100%}
 </div>
 <div class="box rules" id="pRules" hidden>
 <h2 style="margin:0 0 6px">Luật Cờ gánh</h2>
-<p>Bàn 5×5 điểm, mỗi bên 8 quân. Xanh đi trước. Mỗi lượt đi một quân sang điểm trống kề bên theo đường kẻ; đường chéo chỉ có ở các điểm "chẵn" (hàng + cột chẵn, tính từ 0), như góc và tâm bàn.</p>
+<p>Bàn 5×5 điểm, mỗi bên 8 quân (bày 5 quân hàng đáy, 2 quân hai đầu hàng kế, 1 quân giữa hàng 3 bên trái). Xanh đi trước. Mỗi lượt đi một quân sang điểm trống kề bên theo đường kẻ; đường chéo chỉ có ở các điểm "chẵn" (hàng + cột chẵn, tính từ 0), như góc và tâm bàn.</p>
 <h3>Cách ăn quân (quân bị ăn đổi sang màu của bạn)</h3>
 <ul><li><b>Gánh</b>: bạn đi quân vào giữa hai quân địch trên một đường thẳng → ăn cả hai.</li>
 <li><b>Chẹt</b>: bạn đi quân đến một đầu, hai quân địch liền nhau, đầu kia là quân của bạn → ăn cả hai.</li>
 <li><b>Vây</b>: sau nước đi, nhóm quân địch liền nhau không còn ô trống kề bên để đi → bị ăn hết.</li></ul>
 <h3>Thắng thua</h3>
 <p>Thắng khi đối thủ hết quân hoặc không còn nước đi. Quá 200 nước thì bên nhiều quân hơn thắng.</p>
-<p class="small muted">Lưu ý: Cờ gánh có nhiều biến thể địa phương. Bản này dùng luật phổ biến ở trên, chưa có luật "mở" (ép mở thế gánh) nên có thể khác cách chơi quen thuộc của bạn.</p>
+<h3>Luật "mở"</h3>
+<p>Nếu bạn đi một quân rời khỏi ô nằm giữa hai quân của bạn, ô trống đó thành "cửa mở": đối thủ <b>bắt buộc</b> đi một quân vào chính ô đó để gánh (nếu có quân đi được và việc đó gánh được). Đây là cách gài thế để đánh trả "chầu 4, chầu 6". Có thể tắt/bật ở ô "Luật mở" (khi chơi online, theo cài đặt của chủ phòng).</p>
+<p class="small muted">Cờ gánh có nhiều biến thể địa phương; bản này theo luật phổ biến nhất: 8 quân mỗi bên, gánh – chẹt – vây, có "mở".</p>
 </div>
 </div>
 <script src="../net/sfx.js"></script>
@@ -84,27 +88,40 @@ function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 function snd(k){try{SFX.play(k)}catch(e){}}
 var mode='play',G=null,onSide=1,onNames=['Bạn','Đối thủ'],thinking=false,timer=0,sel=-1,flip=false,anim=null;
 X.LEVELS.forEach(function(l,i){var o=document.createElement('option');o.value=i;o.textContent=l.name;$('lvl').appendChild(o)});
+X.cfg.mo=lsGet('gn.mo',true);$('moOn').checked=X.cfg.mo;
 $('lvl').value=lsGet('gn.lv',1);$('side').value=lsGet('gn.side',1);
 function mySide(){return mode==='online'?onSide:mode==='play'?+$('side').value:0}
 function pos(i){var r=(i/5|0),c=i%5;if(flip){r=4-r;c=4-c}return[12+c*19,12+r*19]}
 function el(n,a,p){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);(p||$('svg')).appendChild(e);return e}
-function legal(i){return X.moves(G.b,G.p).filter(function(m){return m[0]===i})}
+function legal(i){return X.moves(G.b,G.p,G.last).filter(function(m){return m[0]===i})}
+var DEFS='<defs><radialGradient id="wd" cx="50%" cy="40%" r="75%"><stop offset="0" stop-color="#e2b46b"/><stop offset="1" stop-color="#a06f33"/></radialGradient>'
++'<pattern id="gr" width="100" height="3" patternUnits="userSpaceOnUse"><rect width="100" height=".6" fill="#6b4216" opacity=".13"/></pattern>'
++'<radialGradient id="gB" cx="35%" cy="28%" r="80%"><stop offset="0" stop-color="#b9d6ff"/><stop offset=".35" stop-color="#3c78f0"/><stop offset="1" stop-color="#0d2a6e"/></radialGradient>'
++'<radialGradient id="gR" cx="35%" cy="28%" r="80%"><stop offset="0" stop-color="#ffc2b8"/><stop offset=".35" stop-color="#e2392d"/><stop offset="1" stop-color="#5e0d08"/></radialGradient>'
++'<linearGradient id="gd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0b0"/><stop offset=".5" stop-color="#d9a52a"/><stop offset="1" stop-color="#7a5200"/></linearGradient></defs>';
 function render(){
- var s=$('svg');s.innerHTML='';
- for(var i=0;i<25;i++){var r=i/5|0,c=i%5;X.ADJ[i].forEach(function(j){if(j>i){var a=pos(i),b=pos(j);el('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],class:'ln'})}})}
- for(i=0;i<25;i++){var p=pos(i);el('circle',{cx:p[0],cy:p[1],r:1.1,fill:'#3b2511'})}
- var tg={};if(sel>=0&&!G.result)legal(sel).forEach(function(m){tg[m[1]]=1});
+ var s=$('svg'),h=DEFS+'<rect width="100" height="100" fill="url(#wd)"/><rect width="100" height="100" fill="url(#gr)"/><rect x="3" y="3" width="94" height="94" rx="3" fill="none" stroke="#5a3712" stroke-width=".6"/><rect x="4.2" y="4.2" width="91.6" height="91.6" rx="2.5" fill="none" stroke="#ffe3a0" stroke-width=".4" opacity=".7"/>',i,p,a,b;
+ for(i=0;i<25;i++)X.ADJ[i].forEach(function(j){if(j>i){a=pos(i);b=pos(j);h+='<line x1="'+a[0]+'" y1="'+a[1]+'" x2="'+b[0]+'" y2="'+b[1]+'" stroke="#fff3c8" stroke-opacity=".55" stroke-width=".9" transform="translate(.35,.45)"/><line x1="'+a[0]+'" y1="'+a[1]+'" x2="'+b[0]+'" y2="'+b[1]+'" stroke="#3b2208" stroke-width=".8" stroke-linecap="round"/>'}});
+ for(i=0;i<25;i++){p=pos(i);h+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="1.2" fill="url(#gd)" stroke="#3b2208" stroke-width=".25"/>'}
+ var tg={},fm=!G.result?X.forced(G.b,G.p,G.last):null;if(sel>=0&&!G.result)legal(sel).forEach(function(m){tg[m[1]]=1});
+ if(fm&&mine())h+='<circle class="mo" cx="'+pos(fm[0][1])[0]+'" cy="'+pos(fm[0][1])[1]+'" r="8.6" fill="none" stroke="#ffd45a" stroke-width="1.2" stroke-dasharray="2 1.4"/>';
  for(i=0;i<25;i++){p=pos(i);
-  if(G.last&&(i===G.last[1]||i===G.last[0]))el('circle',{cx:p[0],cy:p[1],r:G.b[i]?8.6:4,fill:'none',stroke:'#ffe08a','stroke-width':.8,'stroke-dasharray':G.b[i]?'':'1.5 1.5'});
-  if(G.b[i]){var cap=G.caps&&G.caps.indexOf(i)>=0;
-   el('circle',{cx:p[0],cy:p[1],r:7,fill:G.b[i]===1?'#3c78f0':'#e24a3f',stroke:i===sel?'#fff':(cap?'#ffe08a':'#0006'),'stroke-width':i===sel?1.8:cap?1.4:.8});
-   el('circle',{cx:p[0]-1.8,cy:p[1]-2,r:2.6,fill:'#fff',opacity:.28});}
-  if(tg[i])el('circle',{cx:p[0],cy:p[1],r:3,fill:'#fff',opacity:.9,stroke:'#0008','stroke-width':.5});
-  var h=el('circle',{cx:p[0],cy:p[1],r:9.2,fill:'transparent'});h.dataset.i=i;
+  if(G.last&&(i===G.last[1]||i===G.last[0]))h+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+(G.b[i]?9:4)+'" fill="none" stroke="#ffe08a" stroke-width=".8" stroke-dasharray="'+(G.b[i]?'':'1.5 1.5')+'"/>';
+  if(G.b[i]){var cap=G.caps&&G.caps.indexOf(i)>=0,c=G.b[i]===1?'gB':'gR';
+   h+='<ellipse cx="'+(p[0]+.6)+'" cy="'+(p[1]+6.3)+'" rx="6.6" ry="2.3" fill="#000" opacity=".38"/>'
+    +'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="7.5" fill="url(#gd)"/>'
+    +'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="6.3" fill="url(#'+c+')" stroke="'+(i===sel?'#fff':cap?'#fff3a0':'#0007')+'" stroke-width="'+(i===sel?1.6:cap?1.2:.5)+'"/>'
+    +'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="4.3" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width=".5"/>'
+    +'<ellipse cx="'+(p[0]-1.9)+'" cy="'+(p[1]-2.6)+'" rx="2.6" ry="1.6" fill="#fff" opacity=".45" transform="rotate(-30 '+(p[0]-1.9)+' '+(p[1]-2.6)+')"/>'}
+  if(tg[i])h+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="3" fill="#fff" fill-opacity=".92" stroke="#3b2208" stroke-width=".5"/>';
+  h+='<circle data-i="'+i+'" cx="'+p[0]+'" cy="'+p[1]+'" r="9.2" fill="transparent"/>';
  }
+ s.innerHTML=h;
  $('nB').textContent=X.count(G.b,1);$('nR').textContent=X.count(G.b,-1);
  setStatus();$('bUndo').disabled=mode==='online'||!G.stack.length||thinking;
+ var f2=fm&&mine();$('info').innerHTML=f2?'<span class="flag">Bị mở thế!</span> Bạn bắt buộc phải đi vào ô sáng để gánh.':'Chạm quân của bạn, rồi chạm ô trống sáng để đi.';
 }
+function mine(){return mode==='two'||(mode==='play'&&G.p===mySide())||(mode==='online'&&G.p===onSide)}
 function setStatus(){var st=$('status'),nm=G.p===1?'Xanh':'Đỏ';
  if(G.result){st.textContent='Ván đã kết thúc';return}
  var who=mode==='play'?(G.p===mySide()?'Bạn':'Máy'):mode==='online'?(G.p===onSide?'Bạn':(onNames[1]||'Đối thủ')):'Lượt';
@@ -118,7 +135,7 @@ function newGame(){
 function applyMove(m){
  G.stack.push({b:G.b,p:G.p,last:G.last,caps:G.caps,ply:G.ply});var r=X.apply(G.b,m,G.p),mover=G.p;G.b=r.b;G.last=m;G.caps=r.caps.map(function(c){return c.i});G.ply++;
  sel=-1;snd(r.caps.length?'chip':'play');
- var rs=X.result(G.b,mover);if(!rs&&G.ply>=X.MAXPLY)rs=X.adjudicate(G.b);
+ var rs=X.result(G.b,mover,m);if(!rs&&G.ply>=X.MAXPLY)rs=X.adjudicate(G.b);
  G.p=-mover;if(rs){G.result=rs;finish()}
  render();if(!G.result)maybeAI();
 }
@@ -130,7 +147,7 @@ function finish(){var w=G.result.winner,t;
 function maybeAI(){
  if(G.result||mode!=='play'||G.p===mySide()){thinking=false;setStatus();return}
  thinking=true;setStatus();var g=G,t0=Date.now();
- timer=setTimeout(function(){var m=X.think(g.b,g.p,+$('lvl').value);
+ timer=setTimeout(function(){var m=X.think(g.b,g.p,+$('lvl').value,g.last);
   setTimeout(function(){if(g!==G||G.result)return;thinking=false;if(m)applyMove(m)},Math.max(0,350-(Date.now()-t0)))},30)}
 function tap(i){
  if(G.result||thinking)return;
@@ -145,6 +162,7 @@ $('bUndo').onclick=function(){
  if(thinking||!G.stack.length)return;clearTimeout(timer);
  var t;do{t=G.stack.pop();G.b=t.b;G.p=t.p;G.last=t.last;G.caps=t.caps;G.ply=t.ply}while(G.stack.length&&mode==='play'&&G.p!==mySide());
  G.result=null;sel=-1;$('banner').hidden=true;render();maybeAI()};
+$('moOn').onchange=function(){X.cfg.mo=$('moOn').checked;lsSet('gn.mo',X.cfg.mo);newGame()};
 $('lvl').onchange=function(){lsSet('gn.lv',+$('lvl').value)};
 $('side').onchange=function(){lsSet('gn.side',+$('side').value);newGame()};
 function setMode(m){
@@ -157,10 +175,10 @@ function setMode(m){
 Array.prototype.forEach.call(document.querySelectorAll('nav button'),function(b){b.onclick=function(){
  if(b.dataset.tab==='online'){Room.show();return}
  if(mode==='online'&&Room.ol)Room.leave();setMode(b.dataset.tab)}});
-Room.init({app:'ganh',title:'Cờ gánh',
- onStart:function(i){onSide=i.first?1:-1;onNames=[i.names[i.seat],i.names[1-i.seat]];setMode('online');flip=onSide===-1;newGame();flip=onSide===-1;render();$('bNew').hidden=!Room.host()},
+Room.init({app:'ganh',title:'Cờ gánh',getSettings:function(){return{mo:X.cfg.mo}},
+ onStart:function(i){if(i.settings&&typeof i.settings.mo==='boolean'){X.cfg.mo=i.settings.mo;$('moOn').checked=X.cfg.mo}onSide=i.first?1:-1;onNames=[i.names[i.seat],i.names[1-i.seat]];setMode('online');flip=onSide===-1;newGame();flip=onSide===-1;render();$('bNew').hidden=!Room.host()},
  onMsg:function(m){if(m.t!=='mv'||mode!=='online'||!G||G.result||G.p===onSide)return;
-  var ok=X.moves(G.b,G.p).some(function(x){return x[0]===m.f&&x[1]===m.to});if(ok)applyMove([m.f,m.to])},
+  var ok=X.moves(G.b,G.p,G.last).some(function(x){return x[0]===m.f&&x[1]===m.to});if(ok)applyMove([m.f,m.to])},
  onLeave:function(){if(mode==='online')setMode('play')},
  onGone:function(){thinking=false}});
 setMode('play');

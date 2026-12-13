@@ -22,11 +22,26 @@
     [20, 21, 22, 23, 24, 19, 15, 14].forEach(function (i) { b[i] = -1; });
     return b;
   }
-  function moves(b, p) {
+  var cfg = { mo: true }; // luật "mở": đối thủ vừa đi quân để lại ô trống nằm giữa hai quân của họ → bên kia BẮT BUỘC đi vào ô đó để gánh
+  function allMoves(b, p) {
     var out = [];
     for (var i = 0; i < 25; i++) if (b[i] === p) for (var k = 0; k < ADJ[i].length; k++) if (!b[ADJ[i][k]]) out.push([i, ADJ[i][k]]);
     return out;
   }
+  // nước bị ép (nếu có) sau khi đối thủ vừa đi `last`
+  function forced(b, p, last) {
+    if (!cfg.mo || !last) return null;
+    var f = last[0], q = -p, open = false;
+    if (b[f]) return null;
+    LINES[f].forEach(function (l) { if (b[l[0]] === q && b[l[1]] === q) open = true; });
+    if (!open) return null;
+    var out = allMoves(b, p).filter(function (m) {
+      if (m[1] !== f) return false;
+      return apply(b, m, p).caps.some(function (c) { return c.kind === 'ganh'; });
+    });
+    return out.length ? out : null;
+  }
+  function moves(b, p, last) { return forced(b, p, last) || allMoves(b, p); }
   // đi quân, trả về {b, caps:[{i,kind}]}; b là bản sao
   function apply(b0, mv, p) {
     var b = b0.slice(), f = mv[0], t = mv[1], caps = [], seen = {};
@@ -58,9 +73,9 @@
   }
   function count(b, p) { var n = 0; for (var i = 0; i < 25; i++) if (b[i] === p) n++; return n; }
   // sau khi p vừa đi: trả về {winner} nếu kết thúc, ngược lại null (đến lượt -p)
-  function result(b, p) {
+  function result(b, p, last) {
     if (count(b, -p) === 0) return { winner: p, why: 'Hết quân' };
-    if (!moves(b, -p).length) return { winner: p, why: 'Đối thủ hết nước đi' };
+    if (!moves(b, -p, last).length) return { winner: p, why: 'Đối thủ hết nước đi' };
     return null;
   }
   var MAXPLY = 200;
@@ -71,33 +86,33 @@
     var mp = moves(b, p).length, mo = moves(b, -p).length; return s + (mp - mo) * .3;
   }
   var nodes, limit, t0, stop;
-  function nega(b, p, d, al, be, me) { // điểm cho p đến lượt đi
+  function nega(b, p, d, al, be, me, last) { // điểm cho p đến lượt đi
     if (++nodes > limit) stop = true;
-    var ms = moves(b, p); if (!ms.length) return -1000 - d;
+    var ms = moves(b, p, last); if (!ms.length) return -1000 - d;
     if (d === 0 || stop) return evalB(b, p);
     var best = -1e9, k;
     var list = ms.map(function (m) { var r = apply(b, m, p); return { r: r, m: m }; });
     list.sort(function (x, y) { return y.r.caps.length - x.r.caps.length; });
     for (k = 0; k < list.length; k++) {
       var rr = list[k].r, v;
-      if (!count(rr.b, -p)) v = 1000 + d; else v = -nega(rr.b, -p, d - 1, -be, -al, me);
+      if (!count(rr.b, -p)) v = 1000 + d; else v = -nega(rr.b, -p, d - 1, -be, -al, me, list[k].m);
       if (v > best) best = v; if (best > al) al = best; if (al >= be) break;
     }
     return best;
   }
   var LEVELS = [{ name: 'Dễ', depth: 1, noise: 6 }, { name: 'Vừa', depth: 3, noise: 1.2 }, { name: 'Khó', depth: 5, noise: 0 }, { name: 'Cao thủ', depth: 7, noise: 0 }];
-  function think(b, p, lv) {
-    var L = LEVELS[lv] || LEVELS[1], ms = moves(b, p); if (!ms.length) return null;
+  function think(b, p, lv, last) {
+    var L = LEVELS[lv] || LEVELS[1], ms = moves(b, p, last); if (!ms.length) return null;
     var best = null, bs = -1e9, k, res = [];
     nodes = 0; stop = false; limit = [60000, 120000, 300000, 500000][lv] || 120000;
     for (k = 0; k < ms.length; k++) {
       var r = apply(b, ms[k], p), v;
-      if (!count(r.b, -p)) v = 1000; else v = -nega(r.b, -p, L.depth - 1, -1e9, 1e9, p);
+      if (!count(r.b, -p)) v = 1000; else v = -nega(r.b, -p, L.depth - 1, -1e9, 1e9, p, ms[k]);
       v += Math.random() * L.noise; res.push(v);
       if (v > bs) { bs = v; best = ms[k]; }
     }
     return best;
   }
-  g.GX = { N: N, ADJ: ADJ, LINES: LINES, newBoard: newBoard, moves: moves, apply: apply, count: count, result: result, adjudicate: adjudicate, think: think, LEVELS: LEVELS, MAXPLY: MAXPLY };
+  g.GX = { cfg: cfg, forced: forced, allMoves: allMoves, N: N, ADJ: ADJ, LINES: LINES, newBoard: newBoard, moves: moves, apply: apply, count: count, result: result, adjudicate: adjudicate, think: think, LEVELS: LEVELS, MAXPLY: MAXPLY };
   if (typeof module !== 'undefined') module.exports = g.GX;
 })(typeof window !== 'undefined' ? window : globalThis);
