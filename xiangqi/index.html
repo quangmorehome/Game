@@ -16,13 +16,12 @@
 <style>
 :root {
   --bg: #0b0d14; --panel: #161a26; --panel2: #1d2233; --ink: #eceef4; --muted: #9aa2b6; --line: #2a3042;
-  --accent: #e0584f; --accent2: #f2b84b; --good: #46c27c; --warn: #e0a24a; --bad: #ef6b5d;
+  --accent: #d9a93e; --accent2: #f6d77a; --good: #46c27c; --warn: #e0a24a; --bad: #ef6b5d;
   --shadow: 0 2px 4px rgba(0,0,0,.5), 0 12px 32px rgba(0,0,0,.45);
   --font-display: 'Space Grotesk', 'Inter', system-ui, sans-serif;
   --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
   color-scheme: dark;
 }
-@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) { --bg: #eef0f6; --panel: #ffffff; --panel2: #f3f5fb; --ink: #14161b; --muted: #596073; --line: #dfe3ee; --accent: #c4262e; --accent2: #b8791a; --good: #1b8a4b; --warn: #a8650b; --bad: #c0392b; --shadow: 0 2px 4px rgba(30,40,90,.06), 0 12px 32px rgba(30,40,90,.12); color-scheme: light; } }
 :root[data-theme="light"] { --bg: #eef0f6; --panel: #ffffff; --panel2: #f3f5fb; --ink: #14161b; --muted: #596073; --line: #dfe3ee; --accent: #c4262e; --accent2: #b8791a; --good: #1b8a4b; --warn: #a8650b; --bad: #c0392b; --shadow: 0 2px 4px rgba(30,40,90,.06), 0 12px 32px rgba(30,40,90,.12); color-scheme: light; }
 * { box-sizing: border-box; }
 html, body { margin: 0; }
@@ -37,23 +36,23 @@ button { cursor: pointer; }
 .back { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; color: var(--muted); font-weight: 600; font-size: .9rem; padding: 6px 12px; border-radius: 999px; background: var(--panel); box-shadow: var(--shadow); }
 .back:hover { color: var(--ink); }
 h1 { font-family: var(--font-display); font-size: 1.55rem; line-height: 1.1; margin: 0; letter-spacing: -.02em; }
-h1 span { background: linear-gradient(90deg, var(--accent), var(--accent2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+h1 span { background: linear-gradient(90deg, #ffe9a2, #d9a93e 45%, #fff3c8 70%, #b9821f); -webkit-background-clip: text; background-clip: text; color: transparent; }
 h2 { font-family: var(--font-display); font-size: 1.15rem; margin: 0; }
 h3 { font-family: var(--font-display); font-size: 1rem; margin: 0 0 6px; }
 .muted { color: var(--muted); } .small { font-size: .85rem; }
 nav { display: flex; gap: 4px; background: var(--panel); border-radius: 16px; padding: 5px; box-shadow: var(--shadow); }
 nav button { border: 0; background: transparent; padding: 8px 14px; border-radius: 12px; font-weight: 600; color: var(--muted); transition: background .18s, color .18s; }
 nav button:hover:not([aria-selected="true"]) { color: var(--ink); background: var(--panel2); }
-nav button[aria-selected="true"] { background: linear-gradient(180deg, color-mix(in srgb, #fff 16%, var(--accent)), var(--accent)); color: #fff; box-shadow: 0 4px 14px color-mix(in srgb, var(--accent) 50%, transparent); }
+nav button[aria-selected="true"] { background: linear-gradient(180deg, #f6d77a, #c8922b); color: #2a1a05; box-shadow: 0 4px 14px color-mix(in srgb, var(--accent) 50%, transparent); }
 .box { background: var(--panel); border-radius: 20px; padding: 16px; box-shadow: var(--shadow); }
 .btn { border: 0; background: var(--panel2); border-radius: 14px; padding: 9px 14px; font-weight: 600; min-height: 40px; box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: transform .12s, box-shadow .15s; }
 .btn:hover { transform: translateY(-1px); } .btn:active { transform: scale(.97); }
-.btn.primary { background: linear-gradient(180deg, color-mix(in srgb, #fff 14%, var(--accent)), var(--accent)); color: #fff; box-shadow: 0 6px 16px color-mix(in srgb, var(--accent) 40%, transparent); }
+.btn.primary { background: linear-gradient(180deg, #f6d77a, #c8922b); color: #2a1a05; box-shadow: 0 6px 16px color-mix(in srgb, var(--accent) 40%, transparent); }
 .btn.sm { min-height: 34px; padding: 5px 11px; font-size: .88rem; }
 .btn:disabled { opacity: .45; cursor: default; transform: none; }
 .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .stack { display: flex; flex-direction: column; gap: 12px; }
-.grid { display: grid; grid-template-columns: minmax(0, 580px) minmax(290px, 1fr); gap: 18px; align-items: start; }
+.grid { display: grid; grid-template-columns: minmax(0, 604px) minmax(290px, 1fr); gap: 18px; align-items: start; }
 .boardwrap { position: relative; }
 svg.board { display: block; width: 100%; height: auto; max-height: calc(100vh - 150px); border-radius: 18px; box-shadow: var(--shadow-hi, 0 20px 50px rgba(0,0,0,.55)); touch-action: manipulation; user-select: none; -webkit-user-select: none; background: #d8b574; }
 svg.board text { pointer-events: none; }
@@ -70,6 +69,8 @@ svg.board text { pointer-events: none; }
 .moves td { padding: 2px 6px; } .moves td.n { color: var(--muted); width: 2.2em; }
 .moves td.cur { background: color-mix(in srgb, var(--accent2) 28%, transparent); border-radius: 6px; font-weight: 600; }
 .cap { display: flex; flex-wrap: wrap; gap: 3px; min-height: 26px; }
+.cap i.r { background: radial-gradient(circle at 35% 30%, #c4202c, #5a050c); color: #ffd978 !important; box-shadow: 0 0 0 1.5px #d9a933, 0 2px 3px rgba(0,0,0,.5); }
+.cap i.b { background: radial-gradient(circle at 35% 30%, #4a4e66, #07080d); color: #e8eefc !important; box-shadow: 0 0 0 1.5px #d9a933, 0 2px 3px rgba(0,0,0,.5); }
 .cap i { font-style: normal; width: 24px; height: 24px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: #f6ead0; font-size: 14px; font-weight: 700; font-family: 'Noto Serif TC', 'Kaiti TC', KaiTi, STKaiti, serif; }
 .seg { display: inline-flex; background: var(--panel2); border-radius: 12px; overflow: hidden; }
 .seg button { border: 0; background: transparent; padding: 7px 12px; font-weight: 600; font-size: .88rem; color: var(--muted); min-height: 36px; }
@@ -109,7 +110,7 @@ select { background: var(--panel2); border: 0; border-radius: 10px; padding: 8px
 
   <div class="grid" id="mainGrid">
     <div class="boardwrap" id="boardWrap">
-      <svg class="board" id="board" viewBox="0 0 580 640" role="img" aria-label="Bàn cờ tướng"></svg>
+      <svg class="board" id="board" viewBox="0 0 604 664" role="img" aria-label="Bàn cờ tướng"></svg>
       <div class="banner" id="banner" hidden></div>
     </div>
 
@@ -580,7 +581,7 @@ select { background: var(--panel2); border: 0; border-radius: 10px; padding: 8px
   var XQ = self.XQ, PUZ = [{"fen":"1nb1ka3/4a4/4N3b/4C2Cp/p1r6/3r2P1P/P4R3/9/4A4/3A1KB1R w","k":1,"sol":["f3f9"]},{"fen":"3a1kb1R/3R5/9/2p6/5r2P/3NC4/4P4/4B4/3C5/3AKA3 w","k":1,"sol":["i9g9"]},{"fen":"3akab2/4n4/4b4/2p3p1P/9/9/5n3/2c2K3/4r4/9 b","k":1,"sol":["f3d2"]},{"fen":"3rk1b2/4a2N1/8n/6p2/2r6/5R3/n7P/B3R4/4A4/4KA3 w","k":1,"sol":["f4f9"]},{"fen":"3k5/9/b2a1a3/9/6r1P/9/4P4/2c1C4/3RA4/2BAK1B2 w","k":1,"sol":["d1d7"]},{"fen":"3akab2/5c3/4b3r/p7p/9/9/6R1P/3n5/2C6/3rRK3 b","k":1,"sol":["d0e0"]},{"fen":"2bk5/r3R4/2R6/p2cC4/2b1C4/2p6/P3P1p2/B8/4K3N/3A1rB2 w","k":1,"sol":["c7c9"]},{"fen":"3ak1b2/6R2/8b/2r6/8p/1N7/4P4/4Bn3/4K4/3A1A3 b","k":1,"sol":["c6c1"]},{"fen":"3a5/3C1k3/3a5/9/9/9/4R2R1/4Bp2B/4A4/3A1K3 w","k":1,"sol":["h3f3"]},{"fen":"3k1a1R1/4R4/9/2p6/p5P2/9/4N4/1rN2A3/4A4/2c2K3 w","k":1,"sol":["h9f9"]},{"fen":"3a1kb2/2N6/4ba1P1/5R3/4p4/5n3/4P1r1p/3Ac4/4A4/2CK5 w","k":1,"sol":["f6f7"]},{"fen":"1r1ak1bR1/4a4/b8/r1n1p1n2/5N3/2P6/6P1P/B3C4/4A4/R2AK1B2 w","k":1,"sol":["h9g9"]},{"fen":"4ka3/4a4/9/9/9/9/3n5/4r4/3KA4/2p6 b","k":1,"sol":["d3b2"]},{"fen":"3k1Cb2/5R3/2P6/7r1/9/4C4/P8/2p2A3/9/2B1KA3 w","k":1,"sol":["e4e9"]},{"fen":"3ak1b2/4a4/4b4/8p/6p2/2P5P/4c4/3A5/1r7/3K1R2r b","k":1,"sol":["i0f0"]},{"fen":"1n2kaR2/9/5a3/P1N1C1p1p/2b1P4/6P2/6r1P/5K3/9/4r4 b","k":1,"sol":["g3f3"]},{"fen":"rn1R1a1r1/5k3/4b1N2/p8/8p/P3C4/4P2R1/4B4/4A4/1NBK1A3 w","k":1,"sol":["h3f3"]},{"fen":"3a5/3k2N1r/b2aR4/1N3P2P/9/9/P2R5/4B4/4AK3/6B2 w","k":1,"sol":["d3d7"]},{"fen":"2n1kab1C/4a4/4b4/4R4/p1p1n1p1P/9/P8/5A2B/5R3/2rA1K3 b","k":1,"sol":["c0d0"]},{"fen":"5kn2/R8/9/4CP3/9/P8/4Rnr2/3K5/2p6/3A1A3 b","k":1,"sol":["g3g2"]},{"fen":"2bk1a3/9/9/6P1P/p2r5/2B2Nr2/P2R5/9/9/3AKA3 w","k":1,"sol":["d3d5"]},{"fen":"2baka3/4c4/8b/9/9/4n4/8p/2r6/3K5/9 b","k":1,"sol":["c2d2"]},{"fen":"3a5/3k5/4brNP1/2p1c4/6b2/9/4Nn3/p8/5K3/9 b","k":1,"sol":["f3h2"]},{"fen":"3ak1r1R/1CC6/9/r7p/2p1p4/9/4P4/4B4/c8/R2AKAB2 w","k":1,"sol":["i9g9"]},{"fen":"4ka3/4a3R/4b4/p4R3/9/5pp2/3r5/9/3Nr4/1C1K5 b","k":1,"sol":["d3d1"]},{"fen":"4kab2/1P2a4/4b3n/9/4P4/5N3/9/1n1A5/4A4/r1BKN4 b","k":1,"sol":["a0c0"]},{"fen":"1R3a3/2n3R2/4k4/P1p5p/2b6/2BN5/P2r4P/4B4/7r1/4K4 w","k":1,"sol":["b9b7"]},{"fen":"3a1a3/4kn3/b1n1c4/9/p5P2/2B6/P1P6/4r1N2/4N4/3K1A3 b","k":1,"sol":["e2d2"]},{"fen":"2b2k3/2N6/3abacc1/9/9/6BN1/2P1P4/5R3/9/4K3C w","k":2,"sol":["f2f7"]},{"fen":"3a1a3/5k2r/5c2b/p2rp4/9/P7p/1R7/4C3B/4KRN2/2B2A3 w","k":2,"sol":["f1f7"]},{"fen":"3k5/9/b8/p8/9/2B4p1/3c5/2NAKA3/3C5/6B2 w","k":2,"sol":["d1d3"]}];
 
   /* ============ vẽ bàn cờ ============ */
-  var S = 60, M = 50, SVGNS = 'http://www.w3.org/2000/svg';
+  var S = 60, M = 62, SVGNS = 'http://www.w3.org/2000/svg';
   var HAN = { 1: ['帥', '將'], 2: ['仕', '士'], 3: ['相', '象'], 4: ['傌', '馬'], 5: ['俥', '車'], 6: ['炮', '砲'], 7: ['兵', '卒'] };
   var VIE = { 1: ['Tướng', 'Tướng'], 2: ['Sĩ', 'Sĩ'], 3: ['Tượng', 'Tượng'], 4: ['Mã', 'Mã'], 5: ['Xe', 'Xe'], 6: ['Pháo', 'Pháo'], 7: ['Binh', 'Tốt'] };
   var pieceStyle = lsGet('xq.piece', 'han');
@@ -589,22 +590,21 @@ select { background: var(--panel2); border: 0; border-radius: 10px; padding: 8px
   function px(dc) { return M + dc * S; }
   function staticBoard() {
     var s = '', i, W = 8 * S, H = 9 * S;
-    s += '<defs><radialGradient id="wd" cx="50%" cy="45%" r="75%"><stop offset="0" stop-color="#e6c58a"/><stop offset="1" stop-color="#c99a56"/></radialGradient><filter id="ps" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="2.5" stdDeviation="2.2" flood-color="#000" flood-opacity=".45"/></filter><marker id="ah" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#14b8a6"/></marker></defs>';
-    s += '<rect x="0" y="0" width="' + (W + 2 * M) + '" height="' + (H + 2 * M) + '" fill="url(#wd)"/>';
-    s += '<rect x="' + (M - 10) + '" y="' + (M - 10) + '" width="' + (W + 20) + '" height="' + (H + 20) + '" fill="none" stroke="#3b2713" stroke-width="3"/>';
+    s += '<defs><radialGradient id="pool" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#000" stop-opacity=".5"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient><linearGradient id="gGl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6c8"/><stop offset=".5" stop-color="#ffd663"/><stop offset="1" stop-color="#c58a1c"/></linearGradient><linearGradient id="sGl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#d4dcee"/><stop offset="1" stop-color="#8e9ab8"/></linearGradient><marker id="ah" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#14b8a6"/></marker></defs>';
+    s += '<image href="art/board.webp" x="0" y="0" width="' + (W + 2 * M) + '" height="' + (H + 2 * M) + '" preserveAspectRatio="none"/>';
     var ln = '';
     for (i = 0; i < 10; i++) ln += 'M' + M + ' ' + (M + i * S) + 'H' + (M + W);
     ln += 'M' + M + ' ' + M + 'V' + (M + H) + 'M' + (M + W) + ' ' + M + 'V' + (M + H);
     for (i = 1; i < 8; i++) ln += 'M' + (M + i * S) + ' ' + M + 'V' + (M + 4 * S) + 'M' + (M + i * S) + ' ' + (M + 5 * S) + 'V' + (M + H);
     ln += 'M' + px(3) + ' ' + M + 'L' + px(5) + ' ' + (M + 2 * S) + 'M' + px(5) + ' ' + M + 'L' + px(3) + ' ' + (M + 2 * S);
     ln += 'M' + px(3) + ' ' + (M + 7 * S) + 'L' + px(5) + ' ' + (M + 9 * S) + 'M' + px(5) + ' ' + (M + 7 * S) + 'L' + px(3) + ' ' + (M + 9 * S);
-    s += '<path d="' + ln + '" stroke="#3b2713" stroke-width="2" fill="none" stroke-linecap="square"/>';
+    s += '<path d="' + ln + '" stroke="rgba(255,248,225,.8)" stroke-width="2" fill="none" stroke-linecap="square" transform="translate(.9 .9)"/><path d="' + ln + '" stroke="#4a2d0c" stroke-width="2" fill="none" stroke-linecap="square"/>';
     var tk = '';
     function tick(r, c) { var x = px(c), y = M + r * S, g = 5, l = 11, sx, sy; for (sx = -1; sx <= 1; sx += 2) { if (c + sx < 0 || c + sx > 8) continue; for (sy = -1; sy <= 1; sy += 2) tk += 'M' + (x + sx * g) + ' ' + (y + sy * (g + l)) + 'V' + (y + sy * g) + 'H' + (x + sx * (g + l)); } }
     [[2, 1], [2, 7], [7, 1], [7, 7]].forEach(function (a) { tick(a[0], a[1]); });
     [0, 2, 4, 6, 8].forEach(function (c) { tick(3, c); tick(6, c); });
-    s += '<path d="' + tk + '" stroke="#3b2713" stroke-width="1.6" fill="none"/>';
-    s += '<g font-family="\'Noto Serif TC\',\'Kaiti TC\',KaiTi,STKaiti,serif" font-size="30" font-weight="700" fill="#5a3a18" opacity=".8" text-anchor="middle" dominant-baseline="central"><text x="' + px(2) + '" y="' + (M + 4.5 * S) + '">楚　河</text><text x="' + px(6) + '" y="' + (M + 4.5 * S) + '">漢　界</text></g>';
+    s += '<path d="' + tk + '" stroke="rgba(255,248,225,.8)" stroke-width="1.6" fill="none" transform="translate(.8 .8)"/><path d="' + tk + '" stroke="#4a2d0c" stroke-width="1.6" fill="none"/>';
+    s += '<g font-family="\'Noto Serif TC\',\'Kaiti TC\',KaiTi,STKaiti,serif" font-size="30" font-weight="700" fill="#5b3a0e" opacity=".9" text-anchor="middle" dominant-baseline="central" stroke="rgba(255,244,205,.75)" stroke-width=".7" paint-order="stroke"><text x="' + px(2) + '" y="' + (M + 4.5 * S) + '">楚　河</text><text x="' + px(6) + '" y="' + (M + 4.5 * S) + '">漢　界</text></g>';
     return s;
   }
   var STATIC = staticBoard();
@@ -642,34 +642,42 @@ select { background: var(--panel2); border: 0; border-radius: 10px; padding: 8px
   BoardView.prototype.xy = function (sq) { var r = (sq / 9) | 0, c = sq - r * 9; if (this.flip) { r = 9 - r; c = 8 - c; } return [px(c), M + r * S]; };
   BoardView.prototype.render = function (pos, o) {
     o = o || {}; this.pos = pos; this.lastSel = o.sel !== undefined ? o.sel : -1; this.lastT = o.targets || [];
-    var s = STATIC, sq, v, xy, self = this, i;
+    var s = '', sq, v, xy, self = this, i, svg = this.svg;
     // nhãn cột
-    var lab = '<g font-size="13" fill="#5a3a18" text-anchor="middle" font-weight="700" opacity=".85">';
-    for (i = 0; i < 9; i++) { lab += '<text x="' + px(i) + '" y="' + (M + 9 * S + 33) + '">' + (9 - i) + '</text><text x="' + px(i) + '" y="' + (M - 31) + '">' + (i + 1) + '</text>'; }
+    var lab = '<g font-size="12" fill="#5b3a0e" text-anchor="middle" font-weight="700">';
+    for (i = 0; i < 9; i++) { lab += '<text x="' + px(i) + '" y="' + (M + 9 * S + 34) + '">' + (9 - i) + '</text><text x="' + px(i) + '" y="' + (M - 28) + '">' + (i + 1) + '</text>'; }
     s += lab + '</g>';
-    if (o.last) o.last.forEach(function (q, k) { xy = self.xy(q); s += '<rect x="' + (xy[0] - 28) + '" y="' + (xy[1] - 28) + '" width="56" height="56" rx="10" fill="' + (k ? 'rgba(20,184,166,.35)' : 'rgba(20,184,166,.2)') + '" stroke="#14b8a6" stroke-width="2"/>'; });
-    if (o.check !== undefined && o.check >= 0) { xy = this.xy(o.check); s += '<circle cx="' + xy[0] + '" cy="' + xy[1] + '" r="34" fill="rgba(239,68,68,.45)" stroke="#ef4444" stroke-width="3"/>'; }
-    if (o.sel !== undefined && o.sel >= 0) { xy = this.xy(o.sel); s += '<circle cx="' + xy[0] + '" cy="' + xy[1] + '" r="33" fill="none" stroke="#f59e0b" stroke-width="4"/>'; }
-    var bd = pos.b;
-    for (sq = 0; sq < 90; sq++) {
-      v = bd[sq]; if (!v) continue; xy = this.xy(sq);
-      var t = v > 0 ? v : -v, red = v > 0;
-      if (t >= 10) { var bk = red ? '#9b2c30' : '#2c2c2c', cl2 = red ? '#e8b7ba' : '#bdbdbd'; s += '<g filter="url(#ps)" data-pc="' + sq + '"><circle cx="' + xy[0] + '" cy="' + xy[1] + '" r="26" fill="' + bk + '" stroke="#d9b36a" stroke-width="2.4"/><circle cx="' + xy[0] + '" cy="' + xy[1] + '" r="20" fill="none" stroke="' + cl2 + '" stroke-width="1.3" stroke-dasharray="3 3"/><text x="' + xy[0] + '" y="' + (xy[1] + 1) + '" text-anchor="middle" dominant-baseline="central" fill="#f6ead0" font-size="26" font-weight="700" font-family="\'Space Grotesk\',\'Inter\',sans-serif">?</text></g>'; continue; }
-      var ch = pieceStyle === 'han' ? HAN[t][red ? 0 : 1] : VIE[t][red ? 0 : 1];
-      var col = red ? '#c4262e' : '#1a1a1a', fs = pieceStyle === 'han' ? 30 : (ch.length > 4 ? 14 : 16);
-      s += '<g filter="url(#ps)" data-pc="' + sq + '"><circle cx="' + xy[0] + '" cy="' + xy[1] + '" r="26" fill="#f6ead0" stroke="' + col + '" stroke-width="2.2"/><circle cx="' + xy[0] + '" cy="' + xy[1] + '" r="21.5" fill="none" stroke="' + col + '" stroke-width="1.4"/>';
-      s += '<text x="' + xy[0] + '" y="' + (xy[1] + (pieceStyle === 'han' ? 1.5 : 1)) + '" text-anchor="middle" dominant-baseline="central" fill="' + col + '" font-size="' + fs + '" font-weight="700" font-family="' + (pieceStyle === 'han' ? "'Noto Serif TC','Kaiti TC',KaiTi,STKaiti,'Songti SC',serif" : "'Space Grotesk','Inter',sans-serif") + '">' + ch + '</text></g>';
-    }
+    if (o.last) o.last.forEach(function (q, k) { xy = self.xy(q); s += '<rect x="' + (xy[0] - 29) + '" y="' + (xy[1] - 29) + '" width="58" height="58" rx="12" fill="' + (k ? 'rgba(20,184,166,.38)' : 'rgba(20,184,166,.22)') + '" stroke="#0f9d8f" stroke-width="2.5"/>'; });
+    if (o.check !== undefined && o.check >= 0) { xy = this.xy(o.check); s += '<circle cx="' + xy[0] + '" cy="' + xy[1] + '" r="36" fill="rgba(239,68,68,.45)" stroke="#ef4444" stroke-width="3"/>'; }
+    if (o.sel !== undefined && o.sel >= 0) { xy = this.xy(o.sel); s += '<circle cx="' + xy[0] + '" cy="' + xy[1] + '" r="34" fill="none" stroke="#2fd1ff" stroke-width="4"/><circle cx="' + xy[0] + '" cy="' + xy[1] + '" r="34" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1.2"/>'; }
+    var bd = pos.b, want = {}, han = pieceStyle === 'han';
+    for (sq = 0; sq < 90; sq++) { v = bd[sq]; if (!v) continue; xy = this.xy(sq); want[sq] = { v: v, x: xy[0], y: xy[1] }; }
+    var s3 = '';
     if (o.targets) o.targets.forEach(function (q) {
       xy = self.xy(q);
-      if (bd[q]) s += '<circle cx="' + xy[0] + '" cy="' + xy[1] + '" r="30" fill="none" stroke="#16a34a" stroke-width="4" stroke-dasharray="6 4"/>';
-      else s += '<circle cx="' + xy[0] + '" cy="' + xy[1] + '" r="9" fill="#16a34a" opacity=".85"/>';
+      if (bd[q]) s3 += '<circle cx="' + xy[0] + '" cy="' + xy[1] + '" r="32" fill="none" stroke="#19e07a" stroke-width="4.5" stroke-dasharray="6 4"/>';
+      else s3 += '<circle cx="' + xy[0] + '" cy="' + xy[1] + '" r="9" fill="#19e07a" stroke="#064d2a" stroke-width="1.5" opacity=".95"/>';
     });
-    if (o.hint) { var a = this.xy(o.hint[0]), b2 = this.xy(o.hint[1]); s += '<line x1="' + a[0] + '" y1="' + a[1] + '" x2="' + b2[0] + '" y2="' + b2[1] + '" stroke="#14b8a6" stroke-width="6" stroke-linecap="round" opacity=".85" marker-end="url(#ah)"/>'; s += '<circle cx="' + a[0] + '" cy="' + a[1] + '" r="31" fill="none" stroke="#14b8a6" stroke-width="3"/>'; }
-    // vùng bấm
-    var hit = '';
-    for (sq = 0; sq < 90; sq++) { xy = this.xy(sq); hit += '<circle class="sq" data-sq="' + sq + '" cx="' + xy[0] + '" cy="' + xy[1] + '" r="29" fill="transparent"/>'; }
-    this.svg.innerHTML = s + hit;
+    if (o.hint) { var a = this.xy(o.hint[0]), b2 = this.xy(o.hint[1]); s3 += '<line x1="' + a[0] + '" y1="' + a[1] + '" x2="' + b2[0] + '" y2="' + b2[1] + '" stroke="#14b8a6" stroke-width="6" stroke-linecap="round" opacity=".85" marker-end="url(#ah)"/>'; s3 += '<circle cx="' + a[0] + '" cy="' + a[1] + '" r="33" fill="none" stroke="#14b8a6" stroke-width="3"/>'; }
+    for (sq = 0; sq < 90; sq++) { xy = this.xy(sq); s3 += '<circle class="sq" data-sq="' + sq + '" cx="' + xy[0] + '" cy="' + xy[1] + '" r="29" fill="transparent"/>'; }
+    // dựng khung các lớp một lần: nền tĩnh | nhãn+tô sáng | quân | mục tiêu+vùng bấm
+    if (!svg.querySelector('.L2')) svg.innerHTML = STATIC + '<g class="L1"></g><g class="L2"></g><g class="L3"></g>';
+    var L1 = svg.querySelector('.L1'), L2 = svg.querySelector('.L2'), L3 = svg.querySelector('.L3');
+    L1.innerHTML = s; L3.innerHTML = s3;
+    /* lớp quân cờ: giữ nguyên các phần tử, chỉ thêm/xoá/dời quân thay đổi → không nháy */
+    var tag = (this.flip ? 'f' : 'n') + (han ? 'h' : 'v'); if (L2.dataset.tag !== tag) { L2.innerHTML = ''; L2.dataset.tag = tag; }
+    var have = {};
+    Array.prototype.slice.call(L2.children).forEach(function (g) { var q = +g.dataset.sq, w = want[q]; if (w && +g.dataset.v === w.v) { have[q] = g; g.setAttribute('transform', 'translate(' + w.x + ',' + w.y + ')'); g.dataset.k = Math.round(w.y * 1000 + w.x); } else g.remove(); });
+    Object.keys(want).forEach(function (q) {
+      if (have[q]) return; var w = want[q], t = w.v > 0 ? w.v : -w.v, red = w.v > 0, ch, fs, g = document.createElementNS(SVGNS, 'g');
+      if (t >= 10) { ch = '?'; fs = 26; } else { ch = han ? HAN[t][red ? 0 : 1] : VIE[t][red ? 0 : 1]; fs = han ? 28 : (ch.length > 4 ? 12 : ch.length > 3 ? 13.5 : 15); }
+      var fam = han ? "'Noto Serif TC','Kaiti TC',KaiTi,STKaiti,'Songti SC',serif" : "'Space Grotesk','Inter',sans-serif", fill = red ? 'url(#gGl)' : 'url(#sGl)';
+      g.dataset.sq = q; g.dataset.pc = q; g.dataset.v = w.v; g.dataset.k = Math.round(w.y * 1000 + w.x); g.setAttribute('transform', 'translate(' + w.x + ',' + w.y + ')');
+      g.innerHTML = '<ellipse cx="0" cy="25" rx="26" ry="8" fill="url(#pool)"/><image href="art/d' + (red ? 'r' : 'b') + '.webp" x="-32" y="-29.8" width="64" height="64"/>' +
+        '<g font-family="' + fam + '" font-size="' + fs + '" font-weight="800" text-anchor="middle" dominant-baseline="central"><text x="0.8" y="2.6" fill="rgba(0,0,0,.65)">' + ch + '</text><text x="0" y="1.3" fill="' + fill + '" stroke="rgba(40,18,0,.55)" stroke-width=".7" paint-order="stroke">' + ch + '</text></g>';
+      var key = +g.dataset.k, ref = null; Array.prototype.some.call(L2.children, function (c) { if (+c.dataset.k > key) { ref = c; return true; } return false; });
+      L2.insertBefore(g, ref);
+    });
   };
 
   /* ============ âm thanh ============ */
@@ -823,7 +831,7 @@ select { background: var(--panel2); border: 0; border-radius: 10px; padding: 8px
   }
   function renderCaps() {
     var r = [], bl = [];
-    G.caps.forEach(function (c) { if (!c) return; var t = c > 0 ? c : -c; var ch = (c > 0 ? HAN[t][0] : HAN[t][1]); (c > 0 ? r : bl).push('<i style="color:' + (c > 0 ? '#c4262e' : '#1a1a1a') + '">' + ch + '</i>'); });
+    G.caps.forEach(function (c) { if (!c) return; var t = c > 0 ? c : -c; var ch = (c > 0 ? HAN[t][0] : HAN[t][1]); (c > 0 ? r : bl).push('<i class="' + (c > 0 ? 'r' : 'b') + '">' + ch + '</i>'); });
     $('capRed').innerHTML = r.join('') || '<span class="small muted">Đỏ chưa mất quân</span>';
     $('capBlack').innerHTML = bl.join('') || '<span class="small muted">Đen chưa mất quân</span>';
   }

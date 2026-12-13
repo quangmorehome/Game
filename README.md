@@ -364,3 +364,8 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 
 ### v118 — Cờ vua: quân Tượng khác Tốt rõ rệt
 - Tượng có 5 vòng vàng quanh thân, 4 dải vàng quanh mũ giám mục (mũ thon nhọn hơn), chóp có quả cầu vàng và kim cương phía trên. Chỉ đổi `chess/pieces/wb.webp`, `bb.webp`.
+
+### v119 — Cờ tướng: giao diện kim cương sang trọng
+- Quân cờ là đĩa 3D dựng mô hình thật (three.js → ảnh WebP trong `xiangqi/art/`): đế vàng khối, mặt sơn mài đỏ ruby / đen obsidian bóng gương, vòng vàng nổi. Chữ Hán / chữ Việt vẫn là chữ thật (SVG) dập nổi vàng (quân đỏ) và bạc (quân đen).
+- Bàn cờ: ván gỗ sáng vân nổi, sông có sắc ngọc, khung gỗ gụ viền vàng hai lớp, góc gắn kim cương; đường kẻ nâu đậm có viền sáng khắc chìm.
+- Quân nằm ở lớp riêng, chỉ thêm/xoá/dời quân đổi nên không nháy. Trang chuyển tông tối + nút vàng kim; quân bị ăn cũng là đĩa ruby/obsidian.
