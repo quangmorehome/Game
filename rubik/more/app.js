@@ -56,7 +56,7 @@
   $('vFocus').onclick = function () { focusOn = !focusOn; lsSet('rbx.focus', focusOn); applyMask(); };
 
   /* ---------- chọn loại ---------- */
-  var PZL = [['2x2', '2×2'], ['4x4', '4×4', 0], ['5x5', '5×5', 0], ['pyraminx', 'Pyraminx'], ['skewb', 'Skewb'], ['megaminx', 'Megaminx', 0], ['sq1', 'Square-1', 0], ['mirror', 'Mirror', 0], ['axis', 'Axis', 0], ['ivy', 'Ivy', 0]];
+  var PZL = [['2x2', '2×2'], ['4x4', '4×4', 0], ['5x5', '5×5', 0], ['pyraminx', 'Pyraminx'], ['skewb', 'Skewb'], ['megaminx', 'Megaminx'], ['sq1', 'Square-1', 0], ['mirror', 'Mirror', 0], ['axis', 'Axis', 0], ['ivy', 'Ivy', 0]];
   $('pz').innerHTML = PZL.map(function (p) { var on = p[2] !== 0; return on ? '<a class="chip" href="?p=' + p[0] + '" aria-pressed="' + (p[0] === Z.id) + '">' + p[1] + '</a>' : '<button class="chip" disabled title="Sắp có">' + p[1] + ' · sắp có</button>'; }).join('');
 
   /* ---------- Nội dung 2x2 ---------- */
@@ -137,6 +137,7 @@
     function doMove(t, rec) { if (view.busy()) return; var m = mv(t); tr.state = RX.apply(tr.state, m); if (rec !== false) { tr.hist.push(t); tr.moves++; } view.play(m); status(); }
     $('tScr').onclick = function () { stop(); var sc = S.scramble(); tr.state = stateAfter(P.solved, sc); tr.moves = 0; tr.hist = []; load(tr.state, [], { focus: false }); $('tMsg').innerHTML = 'Xáo trộn: <b>' + sc.join(' ') + '</b>. Hãy giải khối!'; };
     $('tUndo').onclick = function () { var t = tr.hist.pop(); if (!t) return; tr.moves--; doMove(RX.invertTok(t), false); };
+    if (Z.noSolve) { $('tHint').hidden = true; $('tSolveAll').hidden = true; }
     $('tHint').onclick = function () { var v = S.validate(tr.state); if (v) { $('tMsg').textContent = v; return; } var r = S.solveSteps(tr.state); if (!r) return; var s0 = r.steps.filter(function (s) { return s.toks.length; })[0]; $('tMsg').innerHTML = s0 ? '<b>' + esc(s0.title) + '</b><br>Gợi ý: ' + esc(s0.toks.slice(0, 4).join(' ')) + (s0.toks.length > 4 ? ' …' : '') + '<br>' + esc(s0.note) : 'Khối đã xong.'; };
     $('tSolveAll').onclick = function () { var v = S.validate(tr.state); if (v) { $('tMsg').textContent = v; return; } var o = S.solveOptimal(tr.state); if (!o) return; load(tr.state, o, { focus: false }); $('tMsg').innerHTML = 'Lời giải ngắn nhất: <b>' + o.length + '</b> nước. Bấm Chạy để xem.'; };
     $('panel').querySelector('.pad').onclick = function (e) { var b = e.target.closest('button'); if (b) doMove(b.dataset.m); };
@@ -172,6 +173,7 @@
     $('tmClr').onclick = function () { if (confirm('Xoá toàn bộ thời gian ' + Z.name + '?')) { times = []; lsSet('rbx.times.' + Z.id, times); list(); } };
     list(); newScr();
   }
+  if (Z.noSolve) { var stb = document.querySelector('#tabs [data-t="solve"]'); if (stb) stb.hidden = true; }
   var TABS = { intro: tabIntro, algs: tabAlgs, solve: tabSolve, train: tabTrain, timer: tabTimer };
   function setTab(t) {
     if (tm.kd) { document.removeEventListener('keydown', tm.kd); document.removeEventListener('keyup', tm.ku); tm.kd = null; cancelAnimationFrame(tm.raf); cancelAnimationFrame(tm.insp); tm.st = 'idle'; }

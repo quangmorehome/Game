@@ -391,3 +391,6 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 
 ### v127
 - Rubik các loại: thu nhỏ ruột khối (còn 78%) để lớp xoay không cắt vào ruột, quay mượt hơn.
+
+### v128
+- Rubik các loại: thêm **Megaminx** (mô hình 12 mặt, 14 công thức sạch kiểm chứng bằng mô hình: xoay bốn góc, vòng ba cạnh và biến thể; luyện, bấm giờ; chưa có giải tự động vì không gian trạng thái quá lớn).
