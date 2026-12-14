@@ -16,7 +16,7 @@
     this.ren.domElement.style.cssText = 'width:100%;height:100%;display:block;touch-action:none';
     el.appendChild(this.ren.domElement);
     this.colors = P.spec.colors.map(function (c) { return new T.Color(c); });
-    this.dim = new T.Color('#2b2f3a'); this.blank = new T.Color('#9aa2b6');
+    this.silver = new T.Color('#c9ced8'); this.dim = new T.Color('#2b2f3a'); this.blank = new T.Color('#9aa2b6');
     this.groups = []; this.cm = [];
     var inset = P.spec.inset || 0.9, body = new T.MeshBasicMaterial({ color: 0x15171d });
     P.st.forEach(function (s, i) {
@@ -62,10 +62,11 @@
     return h.length ? h[0].object.userData.i : -1;
   };
   V.setState = function (s) { this.state = new Uint8Array(s); this.paint(); };
+  V.setMirror = function (b) { this.mirror = !!b; this.paint(); };
   V.setMask = function (mask) { this.mask = mask; this.paint(); }; // mask: mảng bool theo vị trí; false = làm tối
   V.paint = function () {
     for (var i = 0; i < this.P.n; i++) {
-      var col = this.state[i], c = col === 255 ? this.blank : this.colors[col];
+      var col = this.state[i], c = col === 255 ? this.blank : this.mirror ? this.silver : this.colors[col];
       this.cm[i].color.copy(this.mask && !this.mask[i] ? this.dim : c);
     }
     this.dirty = true;

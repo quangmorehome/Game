@@ -53,10 +53,11 @@
   $('bPlay').onclick = function () { if (pl.running) { stop(); renderTokens(); return; } if (pl.i >= pl.toks.length) reset(); pl.running = true; renderTokens(); runLoop(); };
   $('speed').oninput = function () { view.speed = +$('speed').value; $('speedV').textContent = String(view.speed).replace('.', ',') + '×'; lsSet('rbx.speed', view.speed); };
   var sp0 = lsGet('rbx.speed', 1.5); $('speed').value = sp0; view.speed = sp0; $('speedV').textContent = String(sp0).replace('.', ',') + '×';
+  if (Z.mirror) { view.setMirror(lsGet('rbx.mirror', true)); var mbtn = document.createElement('button'); mbtn.className = 'btn'; mbtn.style.cssText = 'position:absolute;left:10px;top:10px'; mbtn.textContent = 'Chế độ gương'; mbtn.setAttribute('aria-pressed', String(!!view.mirror)); mbtn.onclick = function () { view.setMirror(!view.mirror); lsSet('rbx.mirror', view.mirror); mbtn.setAttribute('aria-pressed', String(!!view.mirror)); }; $('vFocus').parentNode.parentNode.appendChild(mbtn); }
   $('vFocus').onclick = function () { focusOn = !focusOn; lsSet('rbx.focus', focusOn); applyMask(); };
 
   /* ---------- chọn loại ---------- */
-  var PZL = [['2x2', '2×2'], ['4x4', '4×4', 0], ['5x5', '5×5', 0], ['pyraminx', 'Pyraminx'], ['skewb', 'Skewb'], ['megaminx', 'Megaminx'], ['sq1', 'Square-1', 0], ['mirror', 'Mirror', 0], ['axis', 'Axis', 0], ['ivy', 'Ivy', 0]];
+  var PZL = [['2x2', '2×2'], ['4x4', '4×4', 0], ['5x5', '5×5', 0], ['pyraminx', 'Pyraminx'], ['skewb', 'Skewb'], ['megaminx', 'Megaminx'], ['sq1', 'Square-1', 0], ['mirror', 'Mirror'], ['axis', 'Axis'], ['ivy', 'Ivy', 0]];
   $('pz').innerHTML = PZL.map(function (p) { var on = p[2] !== 0; return on ? '<a class="chip" href="?p=' + p[0] + '" aria-pressed="' + (p[0] === Z.id) + '">' + p[1] + '</a>' : '<button class="chip" disabled title="Sắp có">' + p[1] + ' · sắp có</button>'; }).join('');
 
   /* ---------- Nội dung 2x2 ---------- */
@@ -93,7 +94,7 @@
       '<p class="small muted">' + Z.solveHelp + '</p>' +
       pal() +
       '<div class="row"><button class="btn" id="sScr">Xáo trộn ngẫu nhiên</button><button class="btn" id="sClr">Xoá trắng</button><button class="btn" id="sSolved">Khối đã giải</button></div>' +
-      '<div class="row"><button class="btn primary" id="sGo">Giải từng bước</button><button class="btn" id="sOpt">Giải ít nước nhất</button></div>' +
+      '<div class="row"><button class="btn primary" id="sGo">Giải từng bước</button><button class="btn" id="sOpt">Giải nhanh (ít nước)</button></div>' +
       '<div id="sMsg"></div><div id="sSteps"></div></div>');
     $('pal').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; work.paint = +b.dataset.k; Array.prototype.forEach.call($('pal').children, function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); }); };
     function setW(s) { work.state = new Uint8Array(s); work.sol = null; $('sSteps').innerHTML = ''; $('sMsg').innerHTML = ''; load(work.state, [], { focus: false }); }
@@ -113,7 +114,7 @@
       var toks = [], bounds = [], html = '', st = work.state;
       if (optimal) {
         var o = S.solveOptimal(st); if (!o) { $('sMsg').innerHTML = '<p class="warn">Không giải được: khối có thể bị lắp sai (xoắn một góc hoặc đổi hai góc), hãy kiểm tra lại màu.</p>'; return; }
-        toks = o; html = '<p><b>Lời giải ngắn nhất: ' + o.length + ' nước</b></p>';
+        toks = o; html = '<p><b>' + (Z.optLabel || 'Lời giải ngắn nhất') + ': ' + o.length + ' nước</b></p>';
         load(st, toks, { focus: 'diff' });
       } else {
         var r = S.solveSteps(st); if (!r || !r.solved) { $('sMsg').innerHTML = '<p class="warn">Không giải được: khối có thể bị lắp sai, hãy kiểm tra lại màu.</p>'; return; }
@@ -139,7 +140,7 @@
     $('tUndo').onclick = function () { var t = tr.hist.pop(); if (!t) return; tr.moves--; doMove(RX.invertTok(t), false); };
     if (Z.noSolve) { $('tHint').hidden = true; $('tSolveAll').hidden = true; }
     $('tHint').onclick = function () { var v = S.validate(tr.state); if (v) { $('tMsg').textContent = v; return; } var r = S.solveSteps(tr.state); if (!r) return; var s0 = r.steps.filter(function (s) { return s.toks.length; })[0]; $('tMsg').innerHTML = s0 ? '<b>' + esc(s0.title) + '</b><br>Gợi ý: ' + esc(s0.toks.slice(0, 4).join(' ')) + (s0.toks.length > 4 ? ' …' : '') + '<br>' + esc(s0.note) : 'Khối đã xong.'; };
-    $('tSolveAll').onclick = function () { var v = S.validate(tr.state); if (v) { $('tMsg').textContent = v; return; } var o = S.solveOptimal(tr.state); if (!o) return; load(tr.state, o, { focus: false }); $('tMsg').innerHTML = 'Lời giải ngắn nhất: <b>' + o.length + '</b> nước. Bấm Chạy để xem.'; };
+    $('tSolveAll').onclick = function () { var v = S.validate(tr.state); if (v) { $('tMsg').textContent = v; return; } var o = S.solveOptimal(tr.state); if (!o) return; load(tr.state, o, { focus: false }); $('tMsg').innerHTML = '' + (Z.optLabel || 'Lời giải ngắn nhất') + ': <b>' + o.length + '</b> nước. Bấm Chạy để xem.'; };
     $('panel').querySelector('.pad').onclick = function (e) { var b = e.target.closest('button'); if (b) doMove(b.dataset.m); };
     load(tr.state, [], { focus: false }); status();
   }

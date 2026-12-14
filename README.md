@@ -397,3 +397,6 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 
 ### v129
 - Rubik các loại: thu nhỏ ruột còn 55% và đổi sang xám đen để không lộ cạnh xám ở khe giữa các ô.
+
+### v130
+- Rubik các loại: thêm **Mirror** và **Axis** (mô phỏng hình dạng của 3×3: cùng cấu trúc hoán vị, giải bằng Kociemba hai pha qua cầu nối `cube3.js`; Mirror có Chế độ gương một màu bạc).

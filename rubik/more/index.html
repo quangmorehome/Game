@@ -93,7 +93,7 @@ nav button[aria-selected=true]{background:var(--accent);color:#fff}
 <script src="view.js"></script>
 <script>
 (function(){var p=(new URLSearchParams(location.search).get('p')||'2x2').replace(/[^a-z0-9]/g,'');
- var files={'2x2':['solver22.js','pz-2x2.js'],'pyraminx':['solver-pyra.js','pz-pyraminx.js'],'skewb':['solver-skewb.js','pz-skewb.js'],'megaminx':['mega.js','pz-megaminx.js']};var list=(files[p]||files['2x2']).concat(['app.js']);
+ var files={'2x2':['solver22.js','pz-2x2.js'],'pyraminx':['solver-pyra.js','pz-pyraminx.js'],'skewb':['solver-skewb.js','pz-skewb.js'],'megaminx':['mega.js','pz-megaminx.js'],'mirror':['twophase.js','cube3.js','pz-cube3.js'],'axis':['twophase.js','cube3.js','pz-cube3.js']};var list=(files[p]||files['2x2']).concat(['app.js']);
  function next(){var f=list.shift();if(!f)return;var s=document.createElement('script');s.src=f;s.onload=next;document.body.appendChild(s);}next();})();
 </script>
 </body>
