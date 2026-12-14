@@ -34,8 +34,8 @@
       self.root.add(grp); self.groups.push(grp); self.cm.push(cm); grp.userData.mesh = m;
     });
     // lõi tối chặn nhìn xuyên (mỗi mặt nhỏ lại một chút)
-    var core = new T.MeshBasicMaterial({ color: 0x050608, side: T.DoubleSide });
-    P.spec.faces.forEach(function (f) { var c = [0, 0, 0]; var pts = f.verts.map(function (v) { return [v[0] * 0.985, v[1] * 0.985, v[2] * 0.985]; }); var geo = new T.BufferGeometry(), pos = [], idx = []; pts.forEach(function (p) { pos.push(p[0], p[1], p[2]); }); for (var k = 1; k < pts.length - 1; k++) idx.push(0, k, k + 1); geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); geo.setIndex(idx); self.root.add(new T.Mesh(geo, core)); });
+    var tones = [0x6b7285, 0x585f72, 0x7b8397, 0x4d5365, 0x666d80, 0x8a92a6, 0x535a6c, 0x717a8e], coreMats = tones.map(function (c) { return new T.MeshBasicMaterial({ color: c, side: T.DoubleSide }); }), fi = 0;
+    P.spec.faces.forEach(function (f) { var c = [0, 0, 0]; var pts = f.verts.map(function (v) { return [v[0] * 0.985, v[1] * 0.985, v[2] * 0.985]; }); var geo = new T.BufferGeometry(), pos = [], idx = []; pts.forEach(function (p) { pos.push(p[0], p[1], p[2]); }); for (var k = 1; k < pts.length - 1; k++) idx.push(0, k, k + 1); geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); geo.setIndex(idx); self.root.add(new T.Mesh(geo, coreMats[(fi++) % coreMats.length])); });
     this.rx = opt.rx !== undefined ? opt.rx : -0.55; this.ry = opt.ry !== undefined ? opt.ry : 0.7; this.dist = opt.dist || 6.4;
     this.applyView(); this.paint(); this.resize();
     // kéo để xoay khối

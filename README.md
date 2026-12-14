@@ -382,3 +382,6 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 ### v124
 - Rubik các loại: app dùng chung cho nhiều loại (`?p=2x2`, `?p=pyraminx`); thêm **Pyraminx** (mô hình 3D, 18 công thức, giải ngắn nhất bằng meet-in-the-middle, luyện, bấm giờ).
 - Sửa góc nhìn: nhìn từ trên xuống (thấy mặt trên) thay vì từ dưới lên.
+
+### v125
+- Rubik các loại: khi xoay lớp, phần ruột lộ ra không còn là mảng đen; ruột khối chuyển sang màu xám nhựa có sắc độ từng mặt.
