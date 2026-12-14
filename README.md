@@ -388,3 +388,6 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 
 ### v126
 - Rubik các loại: thêm **Skewb** (mô hình 3D, 22 công thức kiểm chứng bằng mô hình, giải ngắn nhất, luyện, bấm giờ).
+
+### v127
+- Rubik các loại: thu nhỏ ruột khối (còn 78%) để lớp xoay không cắt vào ruột, quay mượt hơn.
