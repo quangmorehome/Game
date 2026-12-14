@@ -385,3 +385,6 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 
 ### v125
 - Rubik các loại: khi xoay lớp, phần ruột lộ ra không còn là mảng đen; ruột khối chuyển sang màu xám nhựa có sắc độ từng mặt.
+
+### v126
+- Rubik các loại: thêm **Skewb** (mô hình 3D, 22 công thức kiểm chứng bằng mô hình, giải ngắn nhất, luyện, bấm giờ).

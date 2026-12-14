@@ -56,7 +56,7 @@
   $('vFocus').onclick = function () { focusOn = !focusOn; lsSet('rbx.focus', focusOn); applyMask(); };
 
   /* ---------- chọn loại ---------- */
-  var PZL = [['2x2', '2×2'], ['4x4', '4×4', 0], ['5x5', '5×5', 0], ['pyraminx', 'Pyraminx'], ['skewb', 'Skewb', 0], ['megaminx', 'Megaminx', 0], ['sq1', 'Square-1', 0], ['mirror', 'Mirror', 0], ['axis', 'Axis', 0], ['ivy', 'Ivy', 0]];
+  var PZL = [['2x2', '2×2'], ['4x4', '4×4', 0], ['5x5', '5×5', 0], ['pyraminx', 'Pyraminx'], ['skewb', 'Skewb'], ['megaminx', 'Megaminx', 0], ['sq1', 'Square-1', 0], ['mirror', 'Mirror', 0], ['axis', 'Axis', 0], ['ivy', 'Ivy', 0]];
   $('pz').innerHTML = PZL.map(function (p) { var on = p[2] !== 0; return on ? '<a class="chip" href="?p=' + p[0] + '" aria-pressed="' + (p[0] === Z.id) + '">' + p[1] + '</a>' : '<button class="chip" disabled title="Sắp có">' + p[1] + ' · sắp có</button>'; }).join('');
 
   /* ---------- Nội dung 2x2 ---------- */
