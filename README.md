@@ -378,3 +378,7 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 
 ### v123
 - Rubik các loại: sửa bóng đen ở mô hình 3D (chuyển sang vật liệu phẳng, không còn mảng tối do ánh sáng).
+
+### v124
+- Rubik các loại: app dùng chung cho nhiều loại (`?p=2x2`, `?p=pyraminx`); thêm **Pyraminx** (mô hình 3D, 18 công thức, giải ngắn nhất bằng meet-in-the-middle, luyện, bấm giờ).
+- Sửa góc nhìn: nhìn từ trên xuống (thấy mặt trên) thay vì từ dưới lên.
