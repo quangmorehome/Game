@@ -400,3 +400,6 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 
 ### v130
 - Rubik các loại: thêm **Mirror** và **Axis** (mô phỏng hình dạng của 3×3: cùng cấu trúc hoán vị, giải bằng Kociemba hai pha qua cầu nối `cube3.js`; Mirror có Chế độ gương một màu bạc).
+
+### v131
+- Rubik các loại: sửa "Ẩn màu thừa": mặt nạ giờ đi theo từng mảnh khi chúng di chuyển (trước đây gắn cố định theo vị trí nên mảnh đang xoay bị tối đi giữa chừng). "Công thức" chỉ làm sáng các mảnh bị dời chỗ; "Tầng trên" làm sáng các mảnh của tầng trên lúc bắt đầu. Công thức không đổi gì thì hiện đủ màu.

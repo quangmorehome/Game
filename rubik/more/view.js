@@ -4,7 +4,7 @@
   var T = g.THREE;
   function View(el, P, opt) {
     opt = opt || {};
-    var self = this; this.P = P; this.el = el; this.state = new Uint8Array(P.solved); this.mask = null; this.anim = null; this.queue = []; this.speed = 1;
+    var self = this; this.P = P; this.el = el; this.state = new Uint8Array(P.solved); this.mask = null; this.ident = new Uint8Array(P.n); for (var ii = 0; ii < P.n; ii++) this.ident[ii] = ii; this.anim = null; this.queue = []; this.speed = 1;
     this.scene = new T.Scene();
     this.cam = new T.PerspectiveCamera(32, 1, 0.1, 100);
     this.root = new T.Group(); this.scene.add(this.root);
@@ -61,13 +61,13 @@
     var meshes = this.groups.map(function (gr) { return gr.userData.mesh; }), h = rc.intersectObjects(meshes, false);
     return h.length ? h[0].object.userData.i : -1;
   };
-  V.setState = function (s) { this.state = new Uint8Array(s); this.paint(); };
+  V.setState = function (s) { this.state = new Uint8Array(s); for (var ii = 0; ii < this.P.n; ii++) this.ident[ii] = ii; this.paint(); };
   V.setMirror = function (b) { this.mirror = !!b; this.paint(); };
   V.setMask = function (mask) { this.mask = mask; this.paint(); }; // mask: mảng bool theo vị trí; false = làm tối
   V.paint = function () {
     for (var i = 0; i < this.P.n; i++) {
       var col = this.state[i], c = col === 255 ? this.blank : this.mirror ? this.silver : this.colors[col];
-      this.cm[i].color.copy(this.mask && !this.mask[i] ? this.dim : c);
+      this.cm[i].color.copy(this.mask && !this.mask[this.ident[i]] ? this.dim : c);
     }
     this.dirty = true;
   };
@@ -75,7 +75,7 @@
   V.play = function (mvv, cb, instant) {
     this.queue.push({ m: mvv, cb: cb }); if (instant) this.flush(); else this.next();
   };
-  V.flush = function () { var self = this; if (this.anim) this.endAnim(); while (this.queue.length) { var q = this.queue.shift(); this.state = g.RX.apply(this.state, q.m); if (q.cb) q.cb(); } this.paint(); };
+  V.flush = function () { var self = this; if (this.anim) this.endAnim(); while (this.queue.length) { var q = this.queue.shift(); this.state = g.RX.apply(this.state, q.m); this.ident = g.RX.apply(this.ident, q.m); if (q.cb) q.cb(); } this.paint(); };
   V.next = function () {
     if (this.anim || !this.queue.length) return;
     var q = this.queue.shift(), self = this, grp = new T.Group(); this.root.add(grp);
@@ -86,7 +86,7 @@
   V.endAnim = function () {
     var a = this.anim; if (!a) return; var self = this;
     a.m.moved.forEach(function (i) { self.root.add(self.groups[i]); }); this.root.remove(a.grp);
-    this.state = g.RX.apply(this.state, a.m); this.paint(); this.anim = null; if (a.cb) a.cb();
+    this.state = g.RX.apply(this.state, a.m); this.ident = g.RX.apply(this.ident, a.m); this.paint(); this.anim = null; if (a.cb) a.cb();
   };
   V.tick = function (t) {
     var a = this.anim;

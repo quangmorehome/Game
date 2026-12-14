@@ -13,12 +13,14 @@
   var pl = { start: P.solved, toks: [], i: 0, running: false, tm: 0, mask: null, onEnd: null, bounds: null };
   function same(a, b) { return RX.sameState(a, b); }
   function stateAfter(s, toks) { toks.forEach(function (t) { s = RX.apply(s, mv(t)); }); return s; }
+  // mặt nạ theo danh tính ô (đi theo mảnh khi chúng di chuyển): 'diff' = mảnh nào bị dời chỗ bởi công thức; 'top' = mảnh thuộc tầng trên lúc bắt đầu
   function maskFor(kind, start, toks) {
-    var end = stateAfter(start, toks), m = new Array(P.n), i, pcs = {};
-    if (kind === 'top') { for (i = 0; i < P.n; i++) m[i] = P.st[i].c[1] > 0; return m; }
-    for (i = 0; i < P.n; i++) if (start[i] !== end[i] || (kind === 'low+diff' && P.st[i].c[1] < 0)) pcs[P.st[i].piece] = 1;
+    var m = new Array(P.n), i, pcs = {}, mvs = toks.map(function (t) { return mv(t); });
+    if (kind === 'top') { for (i = 0; i < P.n; i++) if (P.st[i].c[1] > 0) pcs[P.st[i].piece] = 1; }
+    else {
+      for (i = 0; i < P.n; i++) { var pos = i; mvs.forEach(function (x) { pos = x.perm[pos]; }); if (pos !== i) pcs[P.st[i].piece] = 1; }
+    }
     for (i = 0; i < P.n; i++) m[i] = !!pcs[P.st[i].piece];
-    if (kind === 'low+diff') for (i = 0; i < P.n; i++) if (P.st[i].c[1] < 0) m[i] = true;
     return m;
   }
   function applyMask() { view.setMask(focusOn && pl.mask ? pl.mask : null); $('vFocus').setAttribute('aria-pressed', focusOn && pl.mask ? 'true' : 'false'); }
@@ -31,7 +33,7 @@
   }
   function load(start, toks, opt) {
     opt = opt || {}; stop(); view.flush(); pl.start = start; pl.toks = toks; pl.i = 0; pl.bounds = opt.bounds || null;
-    pl.mask = opt.focus === false ? null : maskFor(opt.focus || 'diff', start, toks); pl.onEnd = opt.onEnd || null;
+    pl.mask = opt.focus === false ? null : maskFor(opt.focus || 'diff', start, toks); if (pl.mask && !pl.mask.some(Boolean)) pl.mask = null; pl.onEnd = opt.onEnd || null;
     view.setState(start); applyMask(); renderTokens(); $('caseNote').textContent = opt.note || '';
   }
   function stepFwd() { if (pl.i >= pl.toks.length || view.busy()) return false; var t = pl.toks[pl.i]; pl.i++; view.play(mv(t), function () { }); renderTokens(); return true; }
