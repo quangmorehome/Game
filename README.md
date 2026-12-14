@@ -394,3 +394,6 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 
 ### v128
 - Rubik các loại: thêm **Megaminx** (mô hình 12 mặt, 14 công thức sạch kiểm chứng bằng mô hình: xoay bốn góc, vòng ba cạnh và biến thể; luyện, bấm giờ; chưa có giải tự động vì không gian trạng thái quá lớn).
+
+### v129
+- Rubik các loại: thu nhỏ ruột còn 55% và đổi sang xám đen để không lộ cạnh xám ở khe giữa các ô.
