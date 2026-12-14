@@ -18,7 +18,7 @@
     this.colors = P.spec.colors.map(function (c) { return new T.Color(c); });
     this.dim = new T.Color('#2b2f3a'); this.blank = new T.Color('#9aa2b6');
     this.groups = []; this.cm = [];
-    var inset = P.spec.inset || 0.9, body = new T.MeshLambertMaterial({ color: 0x0c0d12 });
+    var inset = P.spec.inset || 0.9, body = new T.MeshBasicMaterial({ color: 0x15171d });
     P.st.forEach(function (s, i) {
       var grp = new T.Group(), c = s.c, n = s.n;
       function poly(scale, off, mat, flip) {
@@ -29,7 +29,7 @@
         geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); geo.setIndex(idx); geo.computeVertexNormals();
         mat.side = T.DoubleSide; return new T.Mesh(geo, mat);
       }
-      var cm = new T.MeshLambertMaterial({ color: 0xffffff });
+      var cm = new T.MeshBasicMaterial({ color: 0xffffff });
       grp.add(poly(1.0, 0.0, body)); var m = poly(inset, 0.012, cm); m.userData.i = i; grp.add(m);
       self.root.add(grp); self.groups.push(grp); self.cm.push(cm); grp.userData.mesh = m;
     });
