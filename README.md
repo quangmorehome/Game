@@ -406,3 +406,7 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 
 ### v132
 - Rubik 3x3 và Rubik các loại: thêm nút **Dừng** riêng bên cạnh **Chạy** (tạm dừng, nút Chạy đổi thành "Tiếp tục" và chạy tiếp từ chỗ đó).
+
+### v133
+- Rubik 3x3: thêm tab **Xem nhanh** (lưới ảnh mẫu + công thức cạnh nhau cho F2L 41, OLL 57, PLL 21, có lọc; chạm thẻ để mở 3D ở tab Công thức).
+- Trang mới **Thầy dạy** (`rubik/thay/`): 10 bài trên xáo trộn soạn sẵn, lời giải do máy dò (xcross, F2L nhìn trước, khe sau, không xoay cả khối, OLL/PLL), có 3D, giọng đọc tiếng Việt của trình duyệt (Web Speech), Chạy/Dừng/Bước, chỉ rõ mảnh. Công cụ sinh bài ở `rubik/thay/tools/`.
