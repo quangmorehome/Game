@@ -21,10 +21,15 @@ function solveLL(lab) {
   if (isSolved(lab)) return { oll: null, pll: null, moves: [] };
   let bestRes = null;
   const tryOll = (labO, ollMoves, ollCase) => {
+    for (const pre of AUFS) if (isSolved(applySeq(labO, pre))) { const mv = ollMoves.concat(pre), cand = { oll: ollCase, pll: pre.length ? { c: { n: 'Chỉ xoay lớp trên', tips: {} }, a: '', pre, post: [] } : null, moves: mv }; if (!bestRes || mv.length < bestRes.moves.length) bestRes = cand; }
     for (const pre of AUFS) for (const pl of PLLS) { const l1 = applySeq(labO, pre.concat(pl.toks)); for (const post of AUFS) { const l2 = applySeq(l1, post); if (isSolved(l2)) { const mv = ollMoves.concat(pre, pl.toks, post), cand = { oll: ollCase, pll: { c: pl.c, a: pl.a, pre, post }, moves: mv }; if (!bestRes || mv.length < bestRes.moves.length) bestRes = cand; } } }
   };
   if (topUniform(lab)) { tryOll(lab, [], null); }
   else for (const pre of AUFS) for (const o of OLLS) { const l1 = applySeq(lab, pre.concat(o.toks)); if (f2lSolved(l1) && topUniform(l1)) tryOll(l1, pre.concat(o.toks), { c: o.c, a: o.a, pre }); }
+  if (!bestRes && !topUniform(lab)) { // dự phòng: OLL hai lần (hai công thức liên tiếp)
+    for (const pre of AUFS) for (const o of OLLS) { const l1 = applySeq(lab, pre.concat(o.toks)); if (!f2lSolved(l1)) continue;
+      for (const pre2 of AUFS) for (const o2 of OLLS) { const l2 = applySeq(l1, pre2.concat(o2.toks)); if (f2lSolved(l2) && topUniform(l2)) { const mv0 = pre.concat(o.toks, pre2, o2.toks); const sv = bestRes; tryOll(l2, mv0, { c: { n: o.c.n + ' rồi ' + o2.c.n, tips: { nd: 'Mặt vàng cần làm hai lần: lần đầu ' + o.c.n + ', lần sau ' + o2.c.n + '.' } }, a: o.a + ' rồi ' + o2.a, pre: [], moves: mv0 }); if (bestRes && bestRes !== sv) return bestRes; } } }
+  }
   return bestRes;
 }
 // giải đầy đủ: trả về các đoạn
@@ -39,15 +44,16 @@ function solveFull(scramble, opt) {
   else { lab = applySeq(lab, cr[0]); segs.push({ kind: 'cross', moves: cr[0] }); }
   while (solvedPairs.length < 4) {
     const rem = [0, 1, 2, 3].filter(k => !solvedPairs.includes(k)); let bestC = null;
-    for (const k of rem) { const sols = solvePair(lab, solvedPairs, k, 9, 8); if (!sols) continue;
+    for (const dd of [9, 11]) { if (bestC) break;
+    for (const k of rem) { const sols = solvePair(lab, solvedPairs, k, dd, dd > 9 ? 3 : 8); if (!sols) continue;
       for (const s of sols.slice(0, 6)) { const l2 = applySeq(lab, s); let nxt = 0; if (rem.length > 1) { let m = 99; for (const k2 of rem) { if (k2 === k) continue; const s2 = solvePair(l2, solvedPairs.concat([k]), k2, 8, 1); if (s2) m = Math.min(m, s2[0].length); } nxt = m === 99 ? 8 : m; }
-        const score = s.length + 0.8 * nxt; if (!bestC || score < bestC.score) bestC = { k, s, score, nxt }; } }
-    if (!bestC) return null; lab = applySeq(lab, bestC.s); solvedPairs.push(bestC.k); segs.push({ kind: 'pair', pair: bestC.k, moves: bestC.s, nextLen: bestC.nxt });
+        const score = s.length + 0.8 * nxt; if (!bestC || score < bestC.score) bestC = { k, s, score, nxt }; } } }
+    if (!bestC) { if (process.env.DBG) console.error("pair fail", solvedPairs, segs.map(s=>s.kind)); return null; } lab = applySeq(lab, bestC.s); solvedPairs.push(bestC.k); segs.push({ kind: 'pair', pair: bestC.k, moves: bestC.s, nextLen: bestC.nxt });
   }
   if (!f2lSolved(lab)) return null;
-  const ll = solveLL(lab); if (!ll) return null;
-  if (ll.oll) { segs.push({ kind: 'oll', moves: ll.oll.pre.concat(RX.parseAlg(ll.oll.a)), c: ll.oll.c, a: ll.oll.a, pre: ll.oll.pre }); }
-  const ollLen = ll.oll ? ll.oll.pre.length + RX.parseAlg(ll.oll.a).length : 0;
+  const ll = solveLL(lab); if (!ll) { if (process.env.DBG) console.error("LL fail"); return null; }
+  if (ll.oll) { segs.push({ kind: 'oll', moves: ll.oll.moves || ll.oll.pre.concat(RX.parseAlg(ll.oll.a)), c: ll.oll.c, a: ll.oll.a, pre: ll.oll.pre }); }
+  const ollLen = ll.oll ? (ll.oll.moves ? ll.oll.moves.length : ll.oll.pre.length + RX.parseAlg(ll.oll.a).length) : 0;
   if (ll.pll) { segs.push({ kind: 'pll', moves: ll.moves.slice(ollLen), c: ll.pll.c, a: ll.pll.a, pre: ll.pll.pre, post: ll.pll.post }); }
   return { scramble, segs, total: segs.reduce((s, x) => s + x.moves.length, 0) };
 }

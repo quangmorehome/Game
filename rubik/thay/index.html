@@ -25,7 +25,11 @@ label{font-size:.85rem;color:#c3cada}
 </style></head><body>
 <div class="wrap" style="grid-template-columns:1fr"><div><h1>Thầy dạy Rubik 3×3</h1>
 <div class="sub">Bài giảng trên các xáo trộn soạn sẵn: cross, xcross, F2L nhìn trước, khe sau, OLL, PLL, không xoay cả khối. <a href="../index.html">← Về trang 3×3</a></div>
-<div class="lessons" id="lessons"></div></div></div>
+<div class="lessons" id="lessons"></div>
+<div class="card" style="margin-top:10px"><b>Dạy giải khối của bạn</b>
+<div class="sub">Dán một công thức xáo trộn (ký hiệu U D L R F B, có ' và 2), hoặc bấm Ngẫu nhiên. Cầm khối trắng ở dưới, lục ở trước. Máy sẽ dò lời giải rồi giảng từ cross đến PLL, mất vài giây, trên điện thoại có thể tới nửa phút.</div>
+<div class="row"><input id="cscr" type="text" placeholder="Ví dụ: R U2 R' F2 D B2 ..." aria-label="Xáo trộn" style="flex:1;min-width:200px;font:inherit;color:inherit;background:#2a3350;border:0;border-radius:8px;padding:10px">
+<button class="btn" id="bRand">Ngẫu nhiên</button><button class="btn pri" id="bTeach">Dạy giải</button></div><div class="sub" id="cmsg"></div></div></div></div>
 <div class="wrap" style="margin-top:10px">
 <div class="card"><div id="view"></div>
 <div class="row"><button class="btn pri" id="bRun">Chạy</button><button class="btn" id="bStop">Dừng</button><button class="btn" id="bPrev">‹ Bước</button><button class="btn" id="bNext">Bước ›</button><button class="btn" id="bFocus" aria-pressed="true">Chỉ rõ mảnh</button></div>
@@ -85,6 +89,20 @@ $('bFocus').onclick=function(){focus=!focus;$('bFocus').setAttribute('aria-press
 $('bMute').onclick=function(){muted=!muted;$('bMute').setAttribute('aria-pressed',String(muted));if(muted&&window.speechSynthesis)speechSynthesis.cancel()};
 L.forEach(function(l,i){var b=document.createElement('button');b.className='btn';b.textContent=l.title;b.onclick=function(){loadLesson(i)};$('lessons').appendChild(b)});
 window.__thay={view:view,P:P,L:L,run:run,state:function(){return{cur:cur,si:si,running:running}},load:loadLesson,show:showStep};
+var wk=null,custom=-1;
+function rnd(){var F='UDLRFB',o=[],l=-1,ax=-1,n=0;while(n<20){var i=Math.floor(Math.random()*6),a=i>>1;if(i===l||(a===ax&&i<l))continue;if(a===ax&&Math.abs(i-l)===1&&i>l){}l=i;ax=a;o.push(F[i]+['','\'','2'][Math.floor(Math.random()*3)]);n++}return o.join(' ')}
+$('bRand').onclick=function(){$('cscr').value=rnd()};
+$('bTeach').onclick=function(){var sc=$('cscr').value.trim().replace(/[’‘]/g,"'").replace(/\s+/g,' ');
+ if(!sc){$('cmsg').textContent='Hãy nhập hoặc bấm Ngẫu nhiên.';return}
+ if(!/^([UDLRFB][2']?)( [UDLRFB][2']?)*$/.test(sc)){$('cmsg').textContent='Chỉ dùng các nước U D L R F B kèm \' hoặc 2, cách nhau bằng dấu cách.';return}
+ halt();$('bTeach').disabled=true;$('cmsg').textContent='Đang dò lời giải… (vài giây đến nửa phút)';
+ try{if(wk)wk.terminate();wk=new Worker('worker.js')}catch(e){$('cmsg').textContent='Trình duyệt không chạy được bộ dò.';$('bTeach').disabled=false;return}
+ wk.onmessage=function(e){$('bTeach').disabled=false;if(e.data.err){$('cmsg').textContent=e.data.err;return}
+  var les=e.data.lesson;les.title='Xáo trộn của bạn';if(custom<0){custom=L.length;L.push(les);var b=document.createElement('button');b.className='btn';b.textContent='Của bạn';b.onclick=function(){loadLesson(custom)};$('lessons').appendChild(b)}else L[custom]=les;
+  $('cmsg').textContent='Xong: '+les.total+' nước, không xoay cả khối.';loadLesson(custom)};
+ wk.onerror=function(e){$('bTeach').disabled=false;$('cmsg').textContent='Lỗi bộ dò: '+(e.message||'')};
+ wk.postMessage({scramble:sc})};
+window.__thay.teach=function(sc){$('cscr').value=sc;$('bTeach').click()};
 loadLesson(0);
 })();
 </script></body></html>

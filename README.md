@@ -410,3 +410,6 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 ### v133
 - Rubik 3x3: thêm tab **Xem nhanh** (lưới ảnh mẫu + công thức cạnh nhau cho F2L 41, OLL 57, PLL 21, có lọc; chạm thẻ để mở 3D ở tab Công thức).
 - Trang mới **Thầy dạy** (`rubik/thay/`): 10 bài trên xáo trộn soạn sẵn, lời giải do máy dò (xcross, F2L nhìn trước, khe sau, không xoay cả khối, OLL/PLL), có 3D, giọng đọc tiếng Việt của trình duyệt (Web Speech), Chạy/Dừng/Bước, chỉ rõ mảnh. Công cụ sinh bài ở `rubik/thay/tools/`.
+
+### v134
+- Trang **Thầy dạy**: thêm ô "Dạy giải khối của bạn": dán xáo trộn bất kỳ hoặc bấm Ngẫu nhiên, máy (Web Worker `worker.js`, sinh từ `tools/mkworker.js`) dò lời giải rồi giảng từ cross/xcross, F2L, OLL đến PLL. Thêm dự phòng: F2L sâu hơn, OLL hai lần, chỉ căn lớp trên (AUF). 30/30 xáo trộn ngẫu nhiên trong node đều giải được.
