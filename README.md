@@ -403,3 +403,6 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 
 ### v131
 - Rubik các loại: sửa "Ẩn màu thừa": mặt nạ giờ đi theo từng mảnh khi chúng di chuyển (trước đây gắn cố định theo vị trí nên mảnh đang xoay bị tối đi giữa chừng). "Công thức" chỉ làm sáng các mảnh bị dời chỗ; "Tầng trên" làm sáng các mảnh của tầng trên lúc bắt đầu. Công thức không đổi gì thì hiện đủ màu.
+
+### v132
+- Rubik 3x3 và Rubik các loại: thêm nút **Dừng** riêng bên cạnh **Chạy** (tạm dừng, nút Chạy đổi thành "Tiếp tục" và chạy tiếp từ chỗ đó).

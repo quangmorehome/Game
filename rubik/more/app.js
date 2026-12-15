@@ -29,7 +29,7 @@
     pl.toks.forEach(function (t, k) { if (pl.bounds && pl.bounds.indexOf(k) >= 0 && k) h += '<span style="flex-basis:100%;height:0"></span>'; h += '<span class="tk ' + (k < pl.i ? 'done' : k === pl.i ? 'now' : '') + '">' + esc(t) + '</span>'; });
     $('algTokens').innerHTML = pl.toks.length ? h : '<span class="muted small">Chọn một mục bên phải để xem trên khối 3D.</span>';
     $('bBack').disabled = pl.i <= 0; $('bNext').disabled = pl.i >= pl.toks.length; $('bReset').disabled = pl.i <= 0;
-    $('bPlay').textContent = pl.running ? 'Dừng' : 'Chạy';
+    $('bPlay').textContent = pl.running ? 'Đang chạy' : (pl.i > 0 && pl.i < pl.toks.length ? 'Tiếp tục' : 'Chạy'); $('bPlay').disabled = !!pl.running; $('bStop').disabled = !pl.running;
   }
   function load(start, toks, opt) {
     opt = opt || {}; stop(); view.flush(); pl.start = start; pl.toks = toks; pl.i = 0; pl.bounds = opt.bounds || null;
@@ -39,7 +39,7 @@
   function stepFwd() { if (pl.i >= pl.toks.length || view.busy()) return false; var t = pl.toks[pl.i]; pl.i++; view.play(mv(t), function () { }); renderTokens(); return true; }
   function stepBack() { if (pl.i <= 0 || view.busy()) return false; pl.i--; var t = pl.toks[pl.i]; view.play(mv(RX.invertTok(t))); renderTokens(); return true; }
   function reset() { stop(); view.flush(); pl.i = 0; view.setState(pl.start); renderTokens(); }
-  function stop() { pl.running = false; clearTimeout(pl.tm); if ($('bPlay')) $('bPlay').textContent = 'Chạy'; }
+  function stop() { pl.running = false; clearTimeout(pl.tm); if ($('bPlay')) { $('bPlay').textContent = 'Chạy'; $('bPlay').disabled = false; } if ($('bStop')) $('bStop').disabled = true; }
   function runLoop() {
     if (!pl.running) return;
     if (view.busy()) { pl.tm = setTimeout(runLoop, 40); return; }
@@ -52,7 +52,8 @@
   $('bNext').onclick = function () { stop(); stepFwd(); };
   $('bBack').onclick = function () { stop(); stepBack(); };
   $('bReset').onclick = reset;
-  $('bPlay').onclick = function () { if (pl.running) { stop(); renderTokens(); return; } if (pl.i >= pl.toks.length) reset(); pl.running = true; renderTokens(); runLoop(); };
+  $('bStop').onclick = function () { stop(); renderTokens(); };
+  $('bPlay').onclick = function () { if (pl.running) return; if (pl.i >= pl.toks.length) reset(); pl.running = true; renderTokens(); runLoop(); };
   $('speed').oninput = function () { view.speed = +$('speed').value; $('speedV').textContent = String(view.speed).replace('.', ',') + '×'; lsSet('rbx.speed', view.speed); };
   var sp0 = lsGet('rbx.speed', 1.5); $('speed').value = sp0; view.speed = sp0; $('speedV').textContent = String(sp0).replace('.', ',') + '×';
   if (Z.mirror) { view.setMirror(lsGet('rbx.mirror', true)); var mbtn = document.createElement('button'); mbtn.className = 'btn'; mbtn.style.cssText = 'position:absolute;left:10px;top:10px'; mbtn.textContent = 'Chế độ gương'; mbtn.setAttribute('aria-pressed', String(!!view.mirror)); mbtn.onclick = function () { view.setMirror(!view.mirror); lsSet('rbx.mirror', view.mirror); mbtn.setAttribute('aria-pressed', String(!!view.mirror)); }; $('vFocus').parentNode.parentNode.appendChild(mbtn); }

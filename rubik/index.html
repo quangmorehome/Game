@@ -673,6 +673,7 @@ nav button[aria-selected="true"] { background-image: linear-gradient(180deg, col
           <button class="btn" id="bBack">Lùi</button>
           <button class="btn" id="bNext">Tiếp</button>
           <button class="btn primary" id="bPlay">Chạy</button>
+          <button class="btn" id="bStop" disabled title="Tạm dừng, bấm Chạy để tiếp tục từ chỗ đó">Dừng</button>
           <span class="beat" id="beat" aria-hidden="true"></span>
         </div>
         <div class="opts">
@@ -3049,7 +3050,7 @@ var DATA = {"trig":[{"n":"Sexy move","a":"R U R' U'","cont":1,"reps":6,"tip":"N�
     $('bBack').disabled = st.idx <= 0;
     renderSub();
   }
-  function updatePlayBtn() { $('bPlay').textContent = st.playing ? 'Dừng' : 'Chạy'; $('bPlay').classList.toggle('on', st.playing); }
+  function updatePlayBtn() { $('bPlay').textContent = st.playing ? 'Đang chạy' : (st.idx > 0 && st.idx < st.tokens.length ? 'Tiếp tục' : 'Chạy'); $('bPlay').classList.toggle('on', st.playing); $('bPlay').disabled = !!st.playing; $('bStop').disabled = !st.playing; }
 
   /* ---------------- Giải khối thật: quét 6 mặt, đọc màu, xem lại, giải ---------------- */
   var SC_ORDER = ['U', 'F', 'R', 'B', 'L', 'D'], SC_LETTERS = 'URFDLB', SC_CK = { U: 'y', R: 'o', F: 'g', D: 'w', L: 'r', B: 'b' };
@@ -3577,7 +3578,8 @@ var DATA = {"trig":[{"n":"Sexy move","a":"R U R' U'","cont":1,"reps":6,"tip":"N�
   $('bReset').addEventListener('click', function () { stopPlay(); resetCase(); });
   $('bNext').addEventListener('click', function () { stopPlay(); ensureAudio(); stepFwd(); });
   $('bBack').addEventListener('click', function () { stopPlay(); stepBack(); });
-  $('bPlay').addEventListener('click', play);
+  $('bPlay').addEventListener('click', function () { if (!st.playing) play(); });
+  $('bStop').addEventListener('click', stopPlay);
   $('speed').addEventListener('input', function (e) {
     st.tps = parseFloat(e.target.value);
     $('speedV').textContent = st.tps + ' nước/s (' + Math.round(st.tps * 60) + '/phút)';
