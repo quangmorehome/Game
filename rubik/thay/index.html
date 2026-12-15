@@ -29,6 +29,7 @@ label{font-size:.85rem;color:#c3cada;display:flex;gap:6px;align-items:center;fle
 ol#steps{margin:0;padding:0;list-style:none;max-height:260px;overflow:auto}
 #steps li{padding:8px 10px;border-radius:8px;cursor:pointer;font-size:.9rem;border-left:3px solid transparent}
 #steps li.on{background:#26304d;border-left-color:#3b6bff}#steps li small{display:block;color:#9aa3b5}
+  .chips{display:inline-flex;gap:4px;flex-wrap:wrap}.chips button{background:#2a3350;color:#e8ebf2;border:0;border-radius:999px;padding:7px 12px;font:inherit;font-size:.9rem;min-height:38px;cursor:pointer}.chips button[aria-pressed=true]{background:#3b6bff;font-weight:700}
 code{background:#0e1118;padding:2px 6px;border-radius:6px;word-break:break-all}
 .facts{margin:6px 0 0;padding-left:18px;font-size:.9rem;color:#c3cada}
 @media(min-width:860px){#say{height:auto;max-height:30vh}.layout{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#view{height:min(60vh,520px)}.pin{padding-top:12px}}
@@ -50,9 +51,9 @@ code{background:#0e1118;padding:2px 6px;border-radius:6px;word-break:break-all}
 <div id="facing" class="sub" style="margin-top:4px"></div><div id="formula" aria-live="polite"></div>
 <div id="say" aria-live="polite"></div></div></div>
 <div>
-<div class="card" style="margin-top:0"><div class="row" style="margin-top:0"><label>Tốc độ đọc <input type="range" id="rate" min="0.5" max="1.5" step="0.05" value="0.9"><b id="rateV">0.9×</b></label>
-<label>Tốc độ tay <input type="range" id="spd" min="0.5" max="3" step="0.25" value="1"><b id="spdV">1×</b></label></div>
-<div class="row"><select id="voice" aria-label="Giọng tiếng Việt"></select><select id="voiceEn" aria-label="Giọng tiếng Anh (đọc công thức)"></select><select id="mode" aria-label="Cách nói"><option value="before">Nói xong rồi làm</option><option value="while">Vừa nói vừa làm</option></select></div>
+<div class="card" style="margin-top:0"><div class="row" style="margin-top:0"><b>Tốc độ đọc</b><span class="chips" id="rateChips"></span><input type="hidden" id="rate" value="1"></div>
+<div class="row"><b>Tốc độ tay</b><span class="chips" id="spdChips"></span><input type="hidden" id="spd" value="1"></div>
+<div class="row"><select id="voice" aria-label="Giọng tiếng Việt"></select><select id="voiceEn" hidden></select><select id="mode" aria-label="Cách nói"><option value="before">Nói xong rồi làm</option><option value="while">Vừa nói vừa làm</option></select></div>
 <div class="row"><button class="btn" id="bMute" aria-pressed="false">Tắt tiếng</button><button class="btn" id="bFocus" aria-pressed="true">Ẩn khối thừa</button><button class="btn" id="bAuto" aria-pressed="true">Tự xoay mô hình</button><button class="btn" id="bTest">Nghe thử giọng</button></div>
 <div class="sub" id="vnote" style="margin-top:6px"></div></div>
 <div class="card"><div class="sub">Xáo trộn: <code id="scr"></code></div><ol id="steps" style="margin-top:6px"></ol></div></div>
@@ -78,18 +79,25 @@ function setFormula(moves,idx){var f=$('formula');if(!moves.length){f.innerHTML=
 
 // ---- máy quay: tự xoay cả khối để mảnh đang nói tới quay về phía bạn
 var autoCam=true,camBusy=false,camRaf=0,FACES=[['mặt trước (tâm lục)',0],['mặt phải (tâm cam)',1],['mặt sau (tâm lam)',2],['mặt trái (tâm đỏ)',3]];
-function camTo(rx,ry,ms,cb){camTgt={rx:rx,ry:ry};cancelAnimationFrame(camRaf);var r0=view.rx,y0=view.ry,PI=Math.PI,dy=(((ry-y0+PI)%(2*PI))+2*PI)%(2*PI)-PI,t0=0;camBusy=true;
+function camTo(rx,ry,ms,cb,v){camTgt={rx:rx,ry:ry,v:v};cancelAnimationFrame(camRaf);var r0=view.rx,y0=view.ry,PI=Math.PI,dy=(((ry-y0+PI)%(2*PI))+2*PI)%(2*PI)-PI,t0=0;camBusy=true;
  (function f(t){if(!t0)t0=t;var p=Math.min(1,(t-t0)/ms),e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;view.rx=r0+(rx-r0)*e;view.ry=y0+dy*e;view.applyView();if(p<1)camRaf=requestAnimationFrame(f);else{camBusy=false;if(cb)cb()}})(performance.now())}
-var camTgt=null,lastB=0;
-function facingText(){var ry=camTgt?camTgt.ry:view.ry,rxx=camTgt?camTgt.rx:view.rx,z=[Math.cos(ry),-Math.sin(ry),-Math.cos(ry),Math.sin(ry)],b=0;for(var k=1;k<4;k++)if(z[k]>z[b])b=k;var t='Đang nhìn vào '+FACES[b][0];if(rxx>1.0)t+=', từ phía trên';else if(rxx<-0.7)t+=', từ phía dưới';return {b:b,t:t+'. Công thức vẫn theo cách cầm chuẩn: trắng dưới, lục trước.'}}
-function aimCam(i){var st=L[cur].steps[i];if(autoCam&&st.cam==='below'){camTo(-1.15,-0.6,700,updFacing);return}if(autoCam&&st.cam==='top'){camTo(1.0,-0.5,700,updFacing);return}if(!autoCam||!st.mask){camBusy=false;updFacing();return}
- var n=P.n,idn=new Uint8Array(n),k;for(k=0;k<n;k++)idn[k]=k;var end=run(idn,st.moves),pts=[];
- for(k=0;k<n;k++)if(st.mask[k]==='1')pts.push(P.st[k].c);
- for(k=0;k<n;k++)if(st.mask[end[k]]==='1')pts.push(P.st[k].c);
- var d=[0,0,0];pts.forEach(function(c){d[0]+=c[0];d[1]+=c[1];d[2]+=c[2]});var L2=Math.sqrt(d[0]*d[0]+d[1]*d[1]+d[2]*d[2]);
- if(!pts.length||L2<0.3*pts.length*0.5){camTo(0.5,view.ry,500);setTimeout(updFacing,520);return}
- d=[d[0]/L2,d[1]/L2,d[2]/L2];var h=Math.sqrt(d[0]*d[0]+d[2]*d[2]),ry=h>0.35?Math.atan2(-d[0],d[2])-0.7:view.ry,rx=Math.max(-1.25,Math.min(1.25,Math.atan2(d[1],Math.max(h,0.05))*0.8+0.35));
- camTo(rx,ry,700,updFacing)}
+var camTgt=null,lastB='1,1,1';
+function facingText(){var v=camTgt&&camTgt.v?camTgt.v:[1,1,1];var side='từ '+(v[1]>0?'trên':'dưới')+', phía '+(v[2]>0?'trước':'sau')+' bên '+(v[0]>0?'phải':'trái');return {b:v.join(','),side:side,t:'Đang nhìn '+side+' (thấy ba mặt). Công thức vẫn theo cách cầm chuẩn: trắng dưới, lục trước.'}}
+function aimCam(i){var st=L[cur].steps[i];if(!autoCam){camBusy=false;updFacing();return}
+ var dom=/^(oll|pll)/.test(st.id)?0:1,cands=[],sx,sy,sz;
+ for(sx=-1;sx<=1;sx+=2)for(sy=-1;sy<=1;sy+=2)for(sz=-1;sz<=1;sz+=2)cands.push([sx,sy,sz]);
+ var wantY=st.cam==='top'?1:st.cam==='below'?-1:0;
+ var n=P.n,idn=new Uint8Array(n),k,pts=[];for(k=0;k<n;k++)idn[k]=k;var endp=run(idn,st.moves);
+ if(st.mask){var a0=starts[i],a1=run(starts[i],st.moves);
+  for(k=0;k<n;k++)if(st.mask[k]==='1')pts.push([P.st[k].n,a0[k]]);
+  for(k=0;k<n;k++)if(st.mask[endp[k]]==='1')pts.push([P.st[k].n,a1[k]])}
+ var best=null,bs=-1;
+ cands.forEach(function(v){if(wantY&&v[1]!==wantY)return;var l=Math.sqrt(3),sc=0;
+  pts.forEach(function(p){var d=(p[0][0]*v[0]+p[0][1]*v[1]+p[0][2]*v[2])/l;if(d>0.3)sc+=(p[1]===dom?2.5:1)*d});
+  sc+=0.02*(v[2]>0?1:0)+0.01*(v[0]>0?1:0)+(wantY===0&&v[1]>0?0.05:0);
+  if(sc>bs){bs=sc;best=v}});
+ var v=best||[1,1,1],ry=Math.atan2(-v[0],v[2]),rx=Math.atan2(v[1],Math.sqrt(2));
+ camTo(rx,ry,700,updFacing,v)}
 function updFacing(){$('facing').textContent=facingText().t}
 function waitCam(cb){if(!camBusy)return cb();setTimeout(function(){waitCam(cb)},50)}
 function showStep(i){si=i;var st=L[cur].steps[i];view.flush();view.setState(starts[i]);var m=maskOf(st);view.setMask(focus?m:null);view.setGlow(m);aimCam(i);
@@ -110,8 +118,12 @@ function loadVoices(){var all=window.speechSynthesis?speechSynthesis.getVoices()
 if(window.speechSynthesis){loadVoices();speechSynthesis.onvoiceschanged=loadVoices}else loadVoices();
 $('voiceEn').onchange=function(){var v=enVoices[$('voiceEn').value];if(v)lsSet('thay.voiceEn',v.name)};
 $('voice').onchange=function(){var v=voices[$('voice').value];if(v)lsSet('thay.voice',v.name)};
-function updRates(){$('rateV').textContent=(+$('rate').value).toFixed(2).replace(/0$/,'')+'×';$('spdV').textContent=$('spd').value+'×';lsSet('thay.rate',$('rate').value);lsSet('thay.spd',$('spd').value)}
-$('rate').value=lsGet('thay.rate','0.9');$('spd').value=lsGet('thay.spd','1');$('rate').oninput=$('spd').oninput=updRates;updRates();
+var SPEEDS=[0.5,1,1.5,1.75,2];
+function buildChips(id,inp,key,def){var box=$(id);box.innerHTML='';SPEEDS.forEach(function(v){var b=document.createElement('button');b.type='button';b.textContent=String(v).replace('.',',')+'×';b.dataset.v=v;b.onclick=function(){$(inp).value=v;lsSet(key,v);mark()};box.appendChild(b)});
+ function mark(){[].forEach.call(box.children,function(b){b.setAttribute('aria-pressed',String(+b.dataset.v===+$(inp).value))})}$(inp).oninput=mark;
+ var sv=+lsGet(key,def);$(inp).value=SPEEDS.indexOf(sv)>=0?sv:def;mark()}
+buildChips('rateChips','rate','thay.rate2',1);buildChips('spdChips','spd','thay.spd2',1);
+function updRates(){}
 function segsOf(text){var out=[],re=/\[\[en:([^|\]]*)(?:\|([^\]]*))?\]\]/g,last=0,m;
  function addVi(t){t.replace(/\s+/g,' ').split(/(?<=[.!?:;])\s+/).forEach(function(x){if(/[\p{L}\p{N}]/u.test(x))out.push({t:x.trim(),l:'vi',end:/[.!?:;]$/.test(x.trim())})})}
  while((m=re.exec(text))){addVi(text.slice(last,m.index));out.push({t:m[2]||m[1],l:'en',end:false});last=m.index+m[0].length}addVi(text.slice(last));return out}
@@ -135,14 +147,14 @@ function stepFlow(tk){if(tk!==token)return;var steps=L[cur].steps;if(si>=steps.l
  var st=steps[si],mode=$('mode').value;
  function next(){if(tk!==token)return;if(si<steps.length-1){showStep(si+1);setTimeout(function(){stepFlow(tk)},350)}else finish()}
  if(mode==='while'&&st.moves.length){var n=2,d=function(){if(--n===0)next()};speak(st.speak||st.say,tk,d);waitCam(function(){playMoves(st.moves,tk,d)})}
- else speak((turned()?'Tôi xoay mô hình sang '+facingText().t.replace('Đang nhìn vào ','').replace(/\. Công.*/,'')+' để bạn nhìn thấy. ':'')+(st.speak||st.say),tk,function(){if(tk!==token)return;if(st.moves.length)waitCam(function(){playMoves(st.moves,tk,next)});else next()})}
-function turned(){var b=facingText().b,r=autoCam&&b!==lastB&&b!==0;lastB=b;return r}
+ else speak((turned()?'Tôi xoay mô hình để nhìn '+facingText().side+'. ':'')+(st.speak||st.say),tk,function(){if(tk!==token)return;if(st.moves.length)waitCam(function(){playMoves(st.moves,tk,next)});else next()})}
+function turned(){var b=facingText().b,r=autoCam&&b!==lastB;lastB=b;return r}
 $('bRun').onclick=function(){if(running)return;var steps=L[cur].steps;if($('bRun').textContent==='Chạy lại'||si>=steps.length)si=0;var tk=++token;setRun(true);$('bRun').disabled=true;showStep(si);stepFlow(tk)};
 $('bStop').onclick=function(){var s=si;halt();showStep(s)};
 $('bNext').onclick=function(){halt();if(si<L[cur].steps.length-1)showStep(si+1);setRun(false)};
 $('bPrev').onclick=function(){halt();if(si>0)showStep(si-1);setRun(false)};
 $('bFocus').onclick=function(){focus=!focus;$('bFocus').setAttribute('aria-pressed',String(focus));var m=maskOf(L[cur].steps[si]);view.setMask(focus?m:null);view.setGlow(m)};
-$('bAuto').onclick=function(){autoCam=!autoCam;$('bAuto').setAttribute('aria-pressed',String(autoCam));if(autoCam)aimCam(si);else camTo(0.5,-0.6,500)};
+$('bAuto').onclick=function(){autoCam=!autoCam;$('bAuto').setAttribute('aria-pressed',String(autoCam));if(autoCam)aimCam(si);else camTo(0.5,-0.6,500,updFacing,[1,1,1])};
 $('bMute').onclick=function(){muted=!muted;$('bMute').setAttribute('aria-pressed',String(muted));if(muted&&window.speechSynthesis)speechSynthesis.cancel()};
 L.forEach(function(l,i){var b=document.createElement('button');b.className='btn';b.innerHTML='Bài '+(i+1)+'<small>'+esc(l.title)+'</small>';b.onclick=function(){loadLesson(i)};$('lessons').appendChild(b)});
 // ---- khối của bạn

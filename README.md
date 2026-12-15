@@ -427,3 +427,8 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 ### v137
 - Thầy dạy: công thức hiển thị và đọc bằng chữ cái (R U R' U'), đọc bằng **giọng Anh** (R, U, R prime…); tên dạng, cross/xcross/F2L/OLL/PLL cũng đọc giọng Anh, phần còn lại giọng Việt (hai ô chọn giọng riêng). Bỏ bớt "và/mặt/rồi" lặp, tên mảnh viết "cạnh trắng-lục".
 - Thêm bước **Ký hiệu công thức** ở bài 1; phần cross/xcross có thêm: quan sát từng cạnh (mô hình xoay tới từng cạnh, số nước làm riêng), "Cách nghĩ để rút gọn", kiểm tra từ dưới lên. OLL/PLL nhìn từ trên.
+
+### v138
+- Thầy dạy: tốc độ đọc và tốc độ tay chọn bằng nút 0,5× 1× 1,5× 1,75× 2×. Mọi ký hiệu đọc **tiếng Việt**: R' → "rờ phẩy", OLL → "ô lờ lờ", PLL → "pê lờ lờ", F2L → "ép hai lờ", 2/4 → "hai phần tư" (bỏ giọng Anh).
+- Góc nhìn chọn từ 8 góc khối, luôn thấy đủ **ba mặt**, ưu tiên mặt có màu chủ đạo (trắng cho cross/F2L, vàng cho OLL/PLL) và các mảnh đang nói.
+- Nội dung: bước "Cách học để nhanh", "Tư duy F2L" (4 nguyên tắc), nhận nhanh OLL (đếm cạnh vàng, góc vàng) và PLL (đếm mặt có đèn pha: 4 → H/Ua/Ub/Z, 0 → E/Na/Nb/V/Y, 1 → A/G/J/R/T/F), kèm gợi ý cách hai bước nếu công thức khó.

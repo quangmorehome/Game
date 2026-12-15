@@ -17,15 +17,17 @@ function maskFor(lab, pcs) { const set = new Set(); pcs.forEach(p => P.pieces[p]
 const solvedSet = (lab, pcs) => pcs.filter(p => P.pieces[p].every(o => lab[o] === o));
 // ---- đánh dấu tiếng Anh: [[en:HIỂN THỊ|CÁCH ĐỌC]]. Trang sẽ đọc phần này bằng giọng Anh, phần còn lại bằng giọng Việt
 const EN = (d, s) => '[[en:' + d + (s ? '|' + s : '') + ']]';
-const CROSS = EN('cross'), XCROSS = EN('xcross', 'x cross'), F2L = EN('F2L', 'F 2 L'), OLL = EN('OLL', 'O L L'), PLL = EN('PLL', 'P L L'), AUF = EN('AUF', 'A U F');
-function tokEn(t) { const f = t[0], m = t.slice(1), up = f.toUpperCase(); let s = up + (f !== up ? ' wide' : ''); return s + (m === "'" ? ' prime' : m === '2' ? ' two' : ''); }
+const LETVI = { A: 'a', B: 'bê', C: 'xê', D: 'đê', E: 'e', F: 'ép', G: 'gờ', H: 'hát', I: 'i', J: 'gi', K: 'ca', L: 'lờ', M: 'mờ', N: 'nờ', O: 'ô', P: 'pê', Q: 'cu', R: 'rờ', S: 'sờ', T: 'tê', U: 'u', V: 'vê', W: 'vê kép', X: 'ích', Y: 'i', Z: 'dét' };
+const CROSS = EN('cross', 'cờ rốt'), XCROSS = EN('xcross', 'ích cờ rốt'), F2L = EN('F2L', 'ép hai lờ'), OLL = EN('OLL', 'ô lờ lờ'), PLL = EN('PLL', 'pê lờ lờ'), AUF = EN('AUF', 'a u ép');
+function tokEn(t) { const f = t[0], m = t.slice(1), up = f.toUpperCase(); return LETVI[up] + (f !== up ? ' rộng' : '') + (m === "'" ? ' phẩy' : m === '2' ? ' hai' : ''); }
 function movesEN(ms) { return ms.length ? EN(ms.join(' '), ms.map(tokEn).join(', ')) : ''; }
+const NAMEVI = { 'Anti-Sune': 'an ti xun', 'Sune': 'xun', 'Chameleon': 'ca mê lê ôn', 'Bowtie': 'bâu tai', 'Headlights': 'hét lai', 'perm': 'pơm' };
 function latinWrap(s) { const B = '(?<![\\p{L}\\p{N}\\[:|])', E = '(?![\\p{L}\\p{N}\\]|])';
   s = s.replace(new RegExp(B + '([A-Z])(2|\')?' + E, 'gu'), (m) => EN(m, tokEn(m)));
-  s = s.replace(new RegExp(B + '((?:A|U|J|R|N)[ab]|G[abcd])' + E, 'gu'), w => EN(w, w[0] + ' ' + w[1]));
-  return s.replace(new RegExp(B + '(Anti-Sune|Sune|Chameleon|Bowtie|Headlights)' + E, 'gu'), w => EN(w)); }
+  s = s.replace(new RegExp(B + '((?:A|U|J|R|N)[ab]|G[abcd])' + E, 'gu'), w => EN(w, LETVI[w[0]] + ' ' + ({ a: 'a', b: 'bê', c: 'xê', d: 'đê' })[w[1]]));
+  return s.replace(new RegExp(B + '(Anti-Sune|Sune|Chameleon|Bowtie|Headlights)' + E, 'gu'), w => EN(w, NAMEVI[w])); }
 function tipTxt(s) { s = (s || '').replace(/\([A-Za-z0-9 ,'\/\-]+\)/g, ''); return latinWrap(s).replace(/\s+/g, ' ').trim(); }
-function nameTxt(c) { const w = latinWrap(c.n); return /^[A-Z][a-z]?$/.test(c.n) ? w + ' ' + EN('perm') : w; }
+function nameTxt(c) { const w = latinWrap(c.n); return /^[A-Z][a-z]?$/.test(c.n) ? w + ' ' + EN('perm', 'pơm') : w; }
 function chunkByProgress(lab, moves, pcs) { const chunks = []; let cur = [], l = lab; let have = new Set(solvedSet(l, pcs));
   moves.forEach(t => { cur.push(t); l = T.applySeq(l, [t]); const now = solvedSet(l, pcs), gained = now.filter(p => !have.has(p)); if (gained.length) { chunks.push({ moves: cur, gained }); cur = []; } have = new Set(now); });
   if (cur.length) { if (chunks.length) chunks[chunks.length - 1].moves = chunks[chunks.length - 1].moves.concat(cur); else chunks.push({ moves: cur, gained: [] }); }
@@ -41,10 +43,18 @@ const THEME = {
   op: ['Nối OLL sang PLL', 'Chỗ chuyển từ ' + OLL + ' sang ' + PLL + ': nhận dạng ' + PLL + ' ngay khi đang làm ' + OLL + '.'],
   all: ['Cả bài liền mạch', 'Chạy liền cả bốn phần, không dừng.']
 };
+const flat = s => s.replace(/\[\[en:([^|\]]*)(?:\|([^\]]*))?\]\]/g, (m, d, sp) => sp || (/^[A-Z]$/.test(d) ? LETVI[d] : d)).replace(/(\d)\/(\d)/g, (m, x, y) => ['không', 'một', 'hai', 'ba', 'bốn', 'năm', 'sáu', 'bảy', 'tám', 'chín'][x] + ' phần ' + (y === '4' ? 'tư' : ['không', 'một', 'hai', 'ba', 'bốn', 'năm', 'sáu', 'bảy', 'tám', 'chín'][y])).replace(/(?<=\p{L})-(?=\p{L})/gu, ' ').replace(/\s+/g, ' ');
 const strip = s => s.replace(/\[\[en:([^|\]]*)(?:\|[^\]]*)?\]\]/g, '$1');
+
+const cntP = {}; P.st.forEach(s => cntP[s.piece] = (cntP[s.piece] || 0) + 1);
+function llFacts(lab) { const ye = [], f = {}; let yc = 0, hl = 0;
+  P.st.forEach((s, i) => { if (s.face === 0 && cntP[s.piece] === 2 && P.solved[lab[i]] === 0) ye.push(s.c); if (s.face === 0 && cntP[s.piece] === 3 && P.solved[lab[i]] === 0) yc++; });
+  [2, 3, 4, 5].forEach(fc => { const cs = []; P.st.forEach((s, i) => { if (s.face === fc && s.c[1] > 0.6 && cntP[s.piece] === 3) cs.push(P.solved[lab[i]]); }); if (cs.length === 2 && cs[0] === cs[1]) hl++; });
+  let shape = ye.length === 4 ? 'chữ thập (đủ bốn cạnh)' : ye.length === 0 ? 'chấm (chỉ có tâm vàng)' : ye.length === 2 ? ((ye[0][0] * ye[1][0] + ye[0][2] * ye[1][2]) < -0.1 ? 'đường thẳng' : 'chữ L') : ye.length + ' cạnh';
+  return { edges: ye.length, shape, corners: yc, hl }; }
 function buildLesson(res, theme, title, num) {
   const sc = res.scramble; let lab = T.scrambleLab(sc); const steps = []; const crossP = T.crossP, pairP = T.pairP;
-  const add = o => { o.speak = o.say.replace(/\s+/g, ' ').replace(/(?<=\p{L})-(?=\p{L})/gu, ' '); o.say = strip(o.say); steps.push(o); };
+  const add = o => { o.speak = flat(o.say); o.say = strip(o.say); steps.push(o); };
   const seg0 = res.segs[0], isX = seg0.kind === 'xcross', pairSegs = res.segs.filter(s => s.kind === 'pair');
   const olls = res.segs.find(s => s.kind === 'oll'), plls = res.segs.find(s => s.kind === 'pll');
   const th = THEME[theme] || THEME.all; let total = 0;
@@ -59,8 +69,11 @@ function buildLesson(res, theme, title, num) {
     'Điểm nhấn bài này: ' + th[1] });
   if (!num || num <= 1) add({ id: 'notation', title: 'Ký hiệu công thức', moves: [], mask: null, say:
     'Công thức viết bằng chữ cái. ' + EN('U') + ' là lớp trên, ' + EN('D') + ' lớp dưới, ' + EN('L') + ' trái, ' + EN('R') + ' phải, ' + EN('F') + ' trước, ' + EN('B') + ' sau. ' +
-    'Chữ đứng một mình là xoay một phần tư vòng theo chiều kim đồng hồ, khi nhìn thẳng vào lớp đó. Thêm dấu phẩy, đọc là ' + EN('prime') + ', là xoay ngược lại. Thêm số hai là xoay nửa vòng. ' +
+    'Chữ đứng một mình là xoay một phần tư vòng theo chiều kim đồng hồ, khi nhìn thẳng vào lớp đó. Thêm dấu phẩy, đọc là ' + EN('prime', 'phẩy') + ', là xoay ngược lại. Thêm số hai là xoay nửa vòng. ' +
     'Ví dụ ' + movesEN(["R", "U", "R'", "U'"]) + ' là phải, trên, phải ngược, trên ngược.' });
+  add({ id: 'method', title: 'Cách học để nhanh', moves: [], mask: null, say:
+    'Cách học nhanh nhất là dồn sức vào ' + CROSS + ', ' + XCROSS + ' và ' + F2L + ', vì chúng chiếm hơn nửa thời gian giải. ' + OLL + ' và ' + PLL + ' chỉ cần hai việc: nhận ra dạng thật nhanh, rồi dùng công thức bạn thuộc chắc, không cần học công thức khó. ' +
+    'Bài này đi theo thứ tự đó: quan sát kỹ, gộp nước ở ' + CROSS + ', nhìn trước ở ' + F2L + ', rồi nhận dạng nhanh ở cuối.' });
   const xs = isX ? crossP.concat([pairP[seg0.pair].corner, pairP[seg0.pair].edge]) : crossP;
   // quan sát từng cạnh trắng, mỗi cạnh một đoạn, mô hình xoay tới cạnh đó
   const cost = crossP.map(p => { const r = S.searchAll(lab, S.stickersOfPieces([p]), 6, 1); return r && r[0] ? r[0].length : null; });
@@ -82,6 +95,8 @@ function buildLesson(res, theme, title, num) {
   total += seg0.moves.length; lab = l;
   add({ id: 'cross-recap', title: 'Kiểm tra ' + (isX ? 'xcross' : 'cross') + ' từ dưới', moves: [], mask: maskFor(lab, xs), cam: 'below', say:
     'Nhìn từ dưới lên. Bốn cạnh trắng đã đủ, mỗi cạnh có màu bên cạnh khớp tâm: lục, cam, lam, đỏ.' + (isX ? ' Cặp góc-cạnh đầu tiên đã nằm sẵn trong ' + slotTxt(seg0.pair) + '.' : ' Bạn đã sẵn sàng sang ' + F2L + '.') });
+  if (pairSegs.length) add({ id: 'f2l-think', title: 'Tư duy F2L', moves: [], mask: null, say:
+    'Bốn nguyên tắc ' + F2L + '. Một, làm cặp dễ nhất trước, cặp ít nước và không phá cặp đã xong. Hai, luôn xoay lớp trên để đưa cặp ra phía trước thay vì xoay cả khối. Ba, nếu góc hoặc cạnh đang kẹt trong khe, gỡ nó lên tầng trên trước rồi ghép. Bốn, trong lúc tay làm cặp này, mắt tìm cặp kế tiếp, nên bạn không dừng.' });
   pairSegs.forEach((sg, idx) => {
     const pr = pairP[sg.pair], k = sg.pair, ord = (isX ? 2 : 1) + idx, wc = where(pr.corner, lab), we = where(pr.edge, lab), trk = [pr.corner, pr.edge];
     let a = [];
@@ -97,14 +112,15 @@ function buildLesson(res, theme, title, num) {
     add({ id: 'f2l-' + idx + 'b', title: 'F2L cặp ' + ord + ' · ghép và cho vào khe', moves: sg.moves, mask: maskFor(lab, trk), say: 'Làm ' + movesEN(sg.moves) + '. ' + sg.moves.length + ' nước, một mạch.' });
     lab = T.applySeq(lab, sg.moves); total += sg.moves.length;
   });
-  if (olls) { const c = olls.c, tp = c.tips || {};
-    add({ id: 'oll-a', title: 'OLL · nhận dạng', moves: [], mask: null, cam: 'top', say: 'Hai tầng dưới xong. Giờ làm cả mặt trên thành vàng. Dạng này là ' + nameTxt(c) + '. ' + tipTxt(tp.nd) + (theme === 'fo' || theme === 'all' ? ' Chú ý, bạn nhận dạng ngay khi cặp cuối vừa vào khe.' : '') });
+  if (olls) { const c = olls.c, tp = c.tips || {}, fx = llFacts(lab);
+    add({ id: 'oll-a', title: 'OLL · nhận nhanh', moves: [], mask: null, cam: 'top', say: 'Hai tầng dưới xong. Giờ làm cả mặt trên thành vàng. Nhận dạng trong ba bước. Một, đếm cạnh vàng trên mặt: ' + fx.edges + ' cạnh, hình ' + fx.shape + '. Hai, đếm góc vàng: ' + fx.corners + ' góc. Ba, hai con số này khoanh từ 57 dạng xuống còn vài dạng, nhìn thêm hướng các góc còn lại để chốt. Dạng này là ' + nameTxt(c) + '. ' + tipTxt(tp.nd) + (theme === 'fo' || theme === 'all' ? ' Chú ý, bạn nhận dạng ngay khi cặp cuối vừa vào khe.' : '') + ' Nếu công thức này khó, dùng cách hai bước: làm chữ thập vàng trước rồi xử lý góc, xem mục ' + OLL + ' hai bước trong tab Công thức.' });
     add({ id: 'oll-b', title: 'OLL · ' + c.n, moves: olls.moves, mask: null, cam: 'top', say: 'Làm ' + movesEN(olls.moves) + '. ' + (olls.pre.length ? 'Nước xoay lớp trên ở đầu để đặt đúng thế. ' : '') + 'Một nhịp, khi sắp xong nhìn trước xem ' + PLL + ' là dạng nào.' }); lab = T.applySeq(lab, olls.moves); total += olls.moves.length; }
   else add({ id: 'oll-skip', title: 'OLL · bỏ qua', moves: [], mask: null, cam: 'top', say: 'Mặt trên đã vàng sẵn nên bỏ qua ' + OLL + '. Rất hiếm gặp.' });
   if (plls) {
     if (!plls.a) add({ id: 'pll-b', title: 'Căn lớp trên', moves: plls.moves, mask: null, cam: 'top', say: 'Các mảnh đã đúng chỗ, chỉ lệch lớp trên. Xoay ' + movesEN(plls.moves) + ' là xong.' });
     else { const c = plls.c, tp = c.tips || {};
-      add({ id: 'pll-a', title: 'PLL · nhận dạng', moves: [], mask: null, cam: 'top', say: 'Cuối cùng đưa các mảnh vàng về đúng chỗ. Dạng này là ' + nameTxt(c) + '. ' + tipTxt(tp.nd) + (theme === 'op' || theme === 'all' ? ' Chú ý, bạn đã đoán dạng từ lúc đang làm ' + OLL + ' nên không phải dừng.' : '') });
+      const fx = llFacts(lab); const grp = latinWrap(fx.hl === 4 ? 'Góc đã đúng chỗ, chỉ còn cạnh: các dạng H, Ua, Ub, Z.' : fx.hl === 0 ? 'Không có đèn pha nghĩa là hai góc chéo đổi chỗ: các dạng E, Na, Nb, V, Y.' : 'Có một đèn pha: các dạng A, G, J, R, T, F. Đứng sao cho đèn pha ở bên trái rồi nhìn các cạnh.');
+      add({ id: 'pll-a', title: 'PLL · nhận nhanh', moves: [], mask: null, cam: 'top', say: 'Cuối cùng đưa các mảnh vàng về đúng chỗ. Nhận dạng trong hai bước. Một, nhìn bốn mặt bên, đếm mặt có đèn pha, tức hai góc cạnh nhau cùng màu: ' + fx.hl + ' mặt. ' + grp + ' Hai, nhìn các cạnh để chốt. Dạng này là ' + nameTxt(c) + '. ' + tipTxt(tp.nd) + (theme === 'op' || theme === 'all' ? ' Chú ý, bạn đã đoán nhóm từ lúc đang làm ' + OLL + ' nên không phải dừng.' : '') + latinWrap(' Chưa thuộc công thức này, dùng hai bước: xếp góc bằng A hoặc Y, rồi xếp cạnh bằng U, H hoặc Z.') });
       add({ id: 'pll-b', title: 'PLL · ' + c.n, moves: plls.moves, mask: null, cam: 'top', say: 'Làm ' + movesEN(plls.moves) + '.' + (plls.pre.length ? ' Xoay lớp trên ở đầu để đặt đúng thế.' : '') + (plls.post.length ? ' Xoay lớp trên ở cuối để các mặt thẳng hàng.' : '') }); }
     lab = T.applySeq(lab, plls.moves); total += plls.moves.length; }
   else add({ id: 'pll-skip', title: 'PLL · bỏ qua', moves: [], mask: null, cam: 'top', say: 'Khối đã xong sau ' + OLL + ', không cần ' + PLL + '.' });
