@@ -423,3 +423,7 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 - Thầy dạy: giọng đọc dùng **bản riêng thuần tiếng Việt** (cross → "dấu cộng", F2L → "hai tầng đầu", OLL/PLL, tên chữ cái, nước đi đọc thành lời) để không lẫn Anh–Việt; chữ hiển thị giữ nguyên.
 - Mô hình **tự xoay cả khối** về phía mảnh đang nói (kể cả mảnh ở phía sau/dưới), có dòng báo "đang nhìn vào mặt nào"; nút "Tự xoay mô hình" để tắt. Lời đọc báo khi xoay sang mặt khác.
 - Viền sáng/phình giờ theo **từng mảnh góc/cạnh** (các ô cùng mảnh liền khối, hết hở viền đen); luôn sáng dù bật hay tắt "Ẩn khối thừa".
+
+### v137
+- Thầy dạy: công thức hiển thị và đọc bằng chữ cái (R U R' U'), đọc bằng **giọng Anh** (R, U, R prime…); tên dạng, cross/xcross/F2L/OLL/PLL cũng đọc giọng Anh, phần còn lại giọng Việt (hai ô chọn giọng riêng). Bỏ bớt "và/mặt/rồi" lặp, tên mảnh viết "cạnh trắng-lục".
+- Thêm bước **Ký hiệu công thức** ở bài 1; phần cross/xcross có thêm: quan sát từng cạnh (mô hình xoay tới từng cạnh, số nước làm riêng), "Cách nghĩ để rút gọn", kiểm tra từ dưới lên. OLL/PLL nhìn từ trên.
