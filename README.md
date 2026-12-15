@@ -413,3 +413,8 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 
 ### v134
 - Trang **Thầy dạy**: thêm ô "Dạy giải khối của bạn": dán xáo trộn bất kỳ hoặc bấm Ngẫu nhiên, máy (Web Worker `worker.js`, sinh từ `tools/mkworker.js`) dò lời giải rồi giảng từ cross/xcross, F2L, OLL đến PLL. Thêm dự phòng: F2L sâu hơn, OLL hai lần, chỉ căn lớp trên (AUF). 30/30 xáo trộn ngẫu nhiên trong node đều giải được.
+
+### v135
+- Thầy dạy: viết lại toàn bộ lời giảng (câu ngắn, giải thích cross/F2L/OLL/PLL, nêu mục tiêu từng đoạn, đọc nước đi bằng lời "mặt phải ngược chiều"), đọc từng câu một cho tự nhiên hơn, thanh **Tốc độ đọc** (0.5–1.5×, nhớ lại), nút Nghe thử giọng, chọn giọng.
+- Mô hình 3D **ghim ở trên** cùng nút điều khiển, công thức (nước đang chạy sáng lên) và lời giảng; chuyển đoạn không còn làm trang nhảy. Mảnh đang được nói tới có **viền vàng, phình nhẹ và nhấp nháy** (`RView.setGlow` trong `rubik/more/view.js`).
+- 10 bài: ghi rõ mỗi bài là một xáo trộn riêng, nhấn một kỹ năng; có mô tả và danh sách đặc điểm của bài (số nước, khe xcross, OLL, PLL…).

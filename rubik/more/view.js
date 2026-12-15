@@ -18,7 +18,7 @@
     this.colors = P.spec.colors.map(function (c) { return new T.Color(c); });
     this.silver = new T.Color('#c9ced8'); this.dim = new T.Color('#2b2f3a'); this.blank = new T.Color('#9aa2b6');
     this.groups = []; this.cm = [];
-    var inset = P.spec.inset || 0.9, body = new T.MeshBasicMaterial({ color: 0x15171d });
+    var inset = P.spec.inset || 0.9; this.bm = []; this.glow = null; this.t0g = 0;
     P.st.forEach(function (s, i) {
       var grp = new T.Group(), c = s.c, n = s.n;
       function poly(scale, off, mat, flip) {
@@ -30,7 +30,7 @@
         mat.side = T.DoubleSide; return new T.Mesh(geo, mat);
       }
       var cm = new T.MeshBasicMaterial({ color: 0xffffff });
-      grp.add(poly(1.0, 0.0, body)); var m = poly(inset, 0.012, cm); m.userData.i = i; grp.add(m);
+      var body = new T.MeshBasicMaterial({ color: 0x15171d }); self.bm.push(body); grp.add(poly(1.0, 0.0, body)); var m = poly(inset, 0.012, cm); m.userData.i = i; grp.add(m);
       self.root.add(grp); self.groups.push(grp); self.cm.push(cm); grp.userData.mesh = m;
     });
     // lõi tối chặn nhìn xuyên (mỗi mặt nhỏ lại một chút)
@@ -63,6 +63,18 @@
   };
   V.setState = function (s) { this.state = new Uint8Array(s); for (var ii = 0; ii < this.P.n; ii++) this.ident[ii] = ii; this.paint(); };
   V.setMirror = function (b) { this.mirror = !!b; this.paint(); };
+  // viền sáng + phình to nhẹ + nhấp nháy cho các ô được chỉ ra (mask theo danh tính ô, giống setMask); null = tắt
+  V.setGlow = function (mask) { this.glow = mask; if (!mask) this.glowReset(); this.dirty = true; };
+  V.glowReset = function () { for (var i = 0; i < this.P.n; i++) { var gr = this.groups[i]; gr.scale.set(1, 1, 1); gr.position.set(0, 0, 0); this.bm[i].color.setHex(0x15171d); } };
+  V.glowTick = function (t) {
+    var ph = 0.5 + 0.5 * Math.sin(t / 280);
+    for (var i = 0; i < this.P.n; i++) {
+      var gr = this.groups[i], on = this.glow[this.ident[i]], s = this.P.st[i];
+      if (on) { var k = 1.05 + 0.03 * ph, c = s.c, n = s.n, lift = 0.045 + 0.03 * ph; gr.scale.set(k, k, k); gr.position.set(c[0] * (1 - k) + n[0] * lift, c[1] * (1 - k) + n[1] * lift, c[2] * (1 - k) + n[2] * lift); this.bm[i].color.setRGB(1, 0.78 + 0.2 * ph, 0.2 + 0.5 * ph); }
+      else { gr.scale.set(1, 1, 1); gr.position.set(0, 0, 0); this.bm[i].color.setHex(0x15171d); }
+    }
+    this.dirty = true;
+  };
   V.setMask = function (mask) { this.mask = mask; this.paint(); }; // mask: mảng bool theo vị trí; false = làm tối
   V.paint = function () {
     for (var i = 0; i < this.P.n; i++) {
@@ -89,7 +101,7 @@
     this.state = g.RX.apply(this.state, a.m); this.ident = g.RX.apply(this.ident, a.m); this.paint(); this.anim = null; if (a.cb) a.cb();
   };
   V.tick = function (t) {
-    var a = this.anim;
+    var a = this.anim; if (this.glow) this.glowTick(t);
     if (a) { var p = Math.min(1, (t - a.t0) / a.dur), e = p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2; a.grp.quaternion.setFromAxisAngle(a.axis, a.m.ang * e); this.dirty = true; if (p >= 1) { this.endAnim(); this.next(); } }
     if (this.dirty) { this.dirty = false; this.ren.render(this.scene, this.cam); }
   };

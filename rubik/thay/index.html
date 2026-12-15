@@ -3,41 +3,60 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Thầy dạy Rubik 3×3 · Hoành Tâm Điện</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#12151c;color:#e8ebf2;font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 12px 24px}
-a{color:#8ab4ff}h1{font-size:1.2rem;margin:12px 0 4px}.sub{color:#9aa3b5;font-size:.85rem;margin-bottom:10px}
-.wrap{max-width:980px;margin:0 auto;display:grid;gap:12px;grid-template-columns:1fr}
-@media(min-width:860px){.wrap{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}}
-.card{background:#1b2030;border-radius:14px;padding:12px}
-#view{width:100%;aspect-ratio:1/1;max-height:60vh;touch-action:none;border-radius:10px;background:#0e1118}
-.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+*{box-sizing:border-box}html{scroll-behavior:auto}body{margin:0;background:#12151c;color:#e8ebf2;font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;padding:0 12px 28px}
+a{color:#8ab4ff}h1{font-size:1.2rem;margin:12px 0 2px}.sub{color:#9aa3b5;font-size:.85rem}
+.page{max-width:1000px;margin:0 auto}
+.card{background:#1b2030;border-radius:14px;padding:12px;margin-top:10px}
+.lessons{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:6px;margin-top:8px}
+.lessons .btn{text-align:left;padding:7px 10px;font-size:.85rem;line-height:1.25}.lessons .btn small{display:block;color:#aab3c8;font-size:.75rem}
+.lessons .btn[aria-pressed=true]{background:#3b6bff}.lessons .btn[aria-pressed=true] small{color:#dfe7ff}
 .btn{background:#2a3350;color:#e8ebf2;border:0;border-radius:10px;padding:10px 14px;font:inherit;min-height:44px;cursor:pointer}
-.btn.pri{background:#3b6bff}.btn:disabled{opacity:.4}.btn[aria-pressed=true]{background:#2f7d4f}
-select,input[type=range]{font:inherit;color:inherit;background:#2a3350;border:0;border-radius:8px;padding:8px;max-width:100%}
-.lessons{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}.lessons .btn{white-space:nowrap;padding:8px 10px;min-height:40px;font-size:.85rem}
-.lessons .btn[aria-pressed=true]{background:#3b6bff}
-#sub{min-height:5.5em;font-size:1.02rem}
-code{background:#0e1118;padding:2px 6px;border-radius:6px;word-break:break-all}
-ol#steps{margin:0;padding:0;list-style:none;max-height:42vh;overflow:auto}
+.btn.pri{background:#3b6bff}.btn:disabled{opacity:.45}.btn[aria-pressed=true]{background:#2f7d4f}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+select,input[type=text]{font:inherit;color:inherit;background:#2a3350;border:0;border-radius:8px;padding:9px;max-width:100%}
+input[type=range]{width:130px;accent-color:#3b6bff}
+label{font-size:.85rem;color:#c3cada;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.layout{display:grid;gap:10px;grid-template-columns:1fr;align-items:start}
+.pin{position:sticky;top:0;z-index:10;background:#12151c;padding:8px 0 4px}
+.pin .card{margin-top:0;padding:8px}
+#view{width:100%;height:min(27vh,70vw);border-radius:10px;background:#0e1118;touch-action:none}
+.ctl{display:flex;gap:6px;margin-top:6px}.ctl .btn{flex:1;padding:8px 6px;min-height:42px}
+#formula{margin-top:6px;font-family:ui-monospace,Menlo,monospace;font-size:1.15rem;line-height:1.9;min-height:2.2em;word-break:break-word}
+#formula i{font-style:normal;display:inline-block;padding:0 7px;margin:0 2px;border-radius:7px;background:#262d44;color:#9aa3b5}
+#formula i.done{color:#7ddc9a}#formula i.cur{background:#ffd24a;color:#1a1a1a;font-weight:700;transform:scale(1.12)}
+#formula span{color:#9aa3b5;font-family:system-ui;font-size:.9rem}
+#say{font-size:1rem;line-height:1.5;margin-top:6px;padding-top:6px;border-top:1px solid #2c3550;height:21vh;overflow:auto}#say b{display:block;margin-bottom:4px;color:#ffd24a}
+ol#steps{margin:0;padding:0;list-style:none;max-height:260px;overflow:auto}
 #steps li{padding:8px 10px;border-radius:8px;cursor:pointer;font-size:.9rem;border-left:3px solid transparent}
 #steps li.on{background:#26304d;border-left-color:#3b6bff}#steps li small{display:block;color:#9aa3b5}
-#toks{font-family:ui-monospace,Menlo,monospace;word-break:break-word}#toks b{color:#ffd24a}
-label{font-size:.85rem;color:#c3cada}
-</style></head><body>
-<div class="wrap" style="grid-template-columns:1fr"><div><h1>Thầy dạy Rubik 3×3</h1>
-<div class="sub">Bài giảng trên các xáo trộn soạn sẵn: cross, xcross, F2L nhìn trước, khe sau, OLL, PLL, không xoay cả khối. <a href="../index.html">← Về trang 3×3</a></div>
+code{background:#0e1118;padding:2px 6px;border-radius:6px;word-break:break-all}
+.facts{margin:6px 0 0;padding-left:18px;font-size:.9rem;color:#c3cada}
+@media(min-width:860px){#say{height:auto;max-height:30vh}.layout{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#view{height:min(60vh,520px)}.pin{padding-top:12px}}
+</style></head><body><div class="page">
+<h1>Thầy dạy Rubik 3×3</h1>
+<div class="sub">Nghe giảng và xem mô hình: cross, xcross, F2L nhìn trước, khe sau, OLL, PLL, không xoay cả khối. <a href="../index.html">← Về trang 3×3</a></div>
+<details class="card" id="lpick"><summary><b id="lsum">Chọn bài</b></summary><b style="display:block;margin-top:8px">10 bài là gì?</b>
+<div class="sub" style="margin-top:4px">Mỗi bài là một khối <b>xáo trộn khác nhau</b>, đều được giảng từ đầu đến cuối (cross → F2L → OLL → PLL). Khác nhau ở chỗ: xáo trộn riêng, và mỗi bài nhấn một kỹ năng (ghi dưới tên bài). Bạn chọn bài nào cũng được, không cần theo thứ tự.</div>
 <div class="lessons" id="lessons"></div>
-<div class="card" style="margin-top:10px"><b>Dạy giải khối của bạn</b>
-<div class="sub">Dán một công thức xáo trộn (ký hiệu U D L R F B, có ' và 2), hoặc bấm Ngẫu nhiên. Cầm khối trắng ở dưới, lục ở trước. Máy sẽ dò lời giải rồi giảng từ cross đến PLL, mất vài giây, trên điện thoại có thể tới nửa phút.</div>
-<div class="row"><input id="cscr" type="text" placeholder="Ví dụ: R U2 R' F2 D B2 ..." aria-label="Xáo trộn" style="flex:1;min-width:200px;font:inherit;color:inherit;background:#2a3350;border:0;border-radius:8px;padding:10px">
-<button class="btn" id="bRand">Ngẫu nhiên</button><button class="btn pri" id="bTeach">Dạy giải</button></div><div class="sub" id="cmsg"></div></div></div></div>
-<div class="wrap" style="margin-top:10px">
-<div class="card"><div id="view"></div>
-<div class="row"><button class="btn pri" id="bRun">Chạy</button><button class="btn" id="bStop">Dừng</button><button class="btn" id="bPrev">‹ Bước</button><button class="btn" id="bNext">Bước ›</button><button class="btn" id="bFocus" aria-pressed="true">Chỉ rõ mảnh</button></div>
-<div class="row"><label>Tốc độ tay <input type="range" id="spd" min="0.5" max="3" step="0.25" value="1"></label><label>Giọng đọc <input type="range" id="rate" min="0.7" max="1.5" step="0.1" value="1"></label></div>
-<div class="row"><select id="voice" aria-label="Giọng"></select><select id="mode" aria-label="Cách nói"><option value="before">Nói xong rồi làm</option><option value="while">Vừa nói vừa làm</option></select><button class="btn" id="bMute" aria-pressed="false">Tắt tiếng</button></div>
-<div class="sub" id="vnote"></div></div>
-<div><div class="card"><div class="sub">Xáo trộn: <code id="scr"></code></div><div id="sub" aria-live="polite"></div><div class="sub" style="margin-top:6px">Nước đi: <span id="toks"></span></div></div>
-<div class="card" style="margin-top:12px"><ol id="steps"></ol></div></div></div>
+<div id="ldesc" style="margin-top:8px"></div></details>
+<details class="card"><summary><b>Dạy giải khối của bạn</b></summary>
+<div class="sub" style="margin-top:6px">Dán một công thức xáo trộn (ký hiệu U D L R F B, có ' và 2) hoặc bấm Ngẫu nhiên. Cầm khối trắng ở dưới, lục ở trước. Máy dò lời giải rồi giảng, mất vài giây, trên điện thoại có thể tới nửa phút.</div>
+<div class="row"><input id="cscr" type="text" placeholder="Ví dụ: R U2 R' F2 D B2 ..." aria-label="Xáo trộn" style="flex:1;min-width:200px">
+<button class="btn" id="bRand">Ngẫu nhiên</button><button class="btn pri" id="bTeach">Dạy giải</button></div><div class="sub" id="cmsg"></div></details>
+<div class="layout">
+<div class="pin"><div class="card">
+<div id="view"></div>
+<div class="ctl"><button class="btn pri" id="bRun">Chạy</button><button class="btn" id="bStop">Dừng</button><button class="btn" id="bPrev">‹ Bước</button><button class="btn" id="bNext">Bước ›</button></div>
+<div id="formula" aria-live="polite"></div>
+<div id="say" aria-live="polite"></div></div></div>
+<div>
+<div class="card" style="margin-top:0"><div class="row" style="margin-top:0"><label>Tốc độ đọc <input type="range" id="rate" min="0.5" max="1.5" step="0.05" value="0.9"><b id="rateV">0.9×</b></label>
+<label>Tốc độ tay <input type="range" id="spd" min="0.5" max="3" step="0.25" value="1"><b id="spdV">1×</b></label></div>
+<div class="row"><select id="voice" aria-label="Giọng đọc"></select><select id="mode" aria-label="Cách nói"><option value="before">Nói xong rồi làm</option><option value="while">Vừa nói vừa làm</option></select></div>
+<div class="row"><button class="btn" id="bMute" aria-pressed="false">Tắt tiếng</button><button class="btn" id="bFocus" aria-pressed="true">Sáng mảnh đang nói</button><button class="btn" id="bTest">Nghe thử giọng</button></div>
+<div class="sub" id="vnote" style="margin-top:6px"></div></div>
+<div class="card"><div class="sub">Xáo trộn: <code id="scr"></code></div><ol id="steps" style="margin-top:6px"></ol></div></div>
+</div></div>
 <script src="../../vendor/three.min.js"></script>
 <script src="../more/engine.js"></script><script src="../more/view.js"></script><script src="lessons.js"></script>
 <script>
@@ -46,63 +65,78 @@ var $=function(i){return document.getElementById(i)},RX=window.RX,L=window.LESSO
 var P=RX.build(RX.nxnSpec(3));
 function mv(t){return RX.nxnMove(P,t)}
 function run(s,toks){toks.forEach(function(t){s=RX.apply(s,mv(t))});return s}
-var view=new window.RView($('view'),P,{rx:0.5,ry:-0.6,dist:7.5});
+var view=new window.RView($('view'),P,{rx:0.5,ry:-0.6,dist:7.2});view.dim.set('#4b5266');
 var cur=0,si=0,running=false,token=0,focus=true,muted=false,voices=[];
 function lsGet(k,d){try{var v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}}
 function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
-// trạng thái đầu từng bước
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;')}
 var starts=[];
 function prep(){var l=L[cur],s=run(P.solved,RX.parseAlg(l.scramble));starts=[];l.steps.forEach(function(st){starts.push(s);s=run(s,st.moves)})}
-function maskOf(st){if(!focus||!st.mask)return null;var m=[];for(var i=0;i<st.mask.length;i++)m.push(st.mask[i]==='1');return m}
-function showStep(i,opt){si=i;var st=L[cur].steps[i];view.flush();view.setState(starts[i]);view.setMask(maskOf(st));
- $('sub').innerHTML='<b>'+st.title+'</b><br>'+st.say.replace(/&/g,'&amp;').replace(/</g,'&lt;');
- $('toks').innerHTML=st.moves.length?st.moves.join(' '):'—';
- var lis=$('steps').children;for(var k=0;k<lis.length;k++)lis[k].className=k===i?'on':'';
- if(lis[i]&&lis[i].scrollIntoView)lis[i].scrollIntoView({block:'nearest'})}
-function loadLesson(n){halt();cur=n;prep();$('scr').textContent=L[n].scramble;
- var ol=$('steps');ol.innerHTML='';L[n].steps.forEach(function(st,i){var li=document.createElement('li');li.innerHTML=st.title+'<small>'+(st.moves.length?st.moves.length+' nước':'nghe và quan sát')+'</small>';li.onclick=function(){halt();showStep(i)};ol.appendChild(li)});
- var b=$('lessons').children;for(var k=0;k<b.length;k++)b[k].setAttribute('aria-pressed',String(k===n));showStep(0)}
-// giọng đọc
+function maskOf(st){if(!st.mask)return null;var m=[];for(var i=0;i<st.mask.length;i++)m.push(st.mask[i]==='1');return m}
+function setFormula(moves,idx){var f=$('formula');if(!moves.length){f.innerHTML='<span>Bước này chỉ quan sát và nghe, không xoay.</span>';return}
+ f.innerHTML=moves.map(function(t,i){return '<i class="'+(i<idx?'done':i===idx?'cur':'')+'">'+esc(t)+'</i>'}).join(' ')}
+function showStep(i){si=i;var st=L[cur].steps[i];view.flush();view.setState(starts[i]);var m=maskOf(st);view.setMask(focus?m:null);view.setGlow(focus?m:null);
+ $('say').scrollTop=0;$('say').innerHTML='<b>'+esc(st.title)+' ('+(i+1)+'/'+L[cur].steps.length+')</b>'+esc(st.say);setFormula(st.moves,-1);
+ var lis=$('steps').children,box=$('steps');for(var k=0;k<lis.length;k++)lis[k].className=k===i?'on':'';
+ var el=lis[i];if(el){var t=el.offsetTop-box.offsetTop,b=box;if(t<b.scrollTop||t+el.offsetHeight>b.scrollTop+b.clientHeight)b.scrollTop=Math.max(0,t-30)}}
+function loadLesson(n){halt();cur=n;prep();var l=L[n];$('scr').textContent=l.scramble;
+ var ol=$('steps');ol.innerHTML='';l.steps.forEach(function(st,i){var li=document.createElement('li');li.innerHTML=esc(st.title)+'<small>'+(st.moves.length?st.moves.length+' nước':'nghe và quan sát')+'</small>';li.onclick=function(){halt();showStep(i)};ol.appendChild(li)});
+ var b=$('lessons').children;for(var k=0;k<b.length;k++)b[k].setAttribute('aria-pressed',String(k===n));
+ $('ldesc').innerHTML=(l.desc?'<div><b>'+esc(l.focus||l.title)+'.</b> '+esc(l.desc)+'</div>':'')+(l.facts?'<ul class="facts">'+l.facts.map(function(f){return '<li>'+esc(f)+'</li>'}).join('')+'</ul>':'');
+ $('lsum').textContent='Bài '+(n+1)+' · '+(l.focus||l.title)+' (bấm để đổi bài)';showStep(0);setRun(false)}
+// ---- giọng đọc
+function pickDefault(){var best=0;voices.forEach(function(v,i){if(/google|natural|neural|enhanced|premium|siri|hoai|an\b/i.test(v.name)&&best===0)best=i});return best}
 function loadVoices(){var all=window.speechSynthesis?speechSynthesis.getVoices():[];voices=all.filter(function(v){return /^vi/i.test(v.lang)});var sel=$('voice');sel.innerHTML='';
- if(!voices.length){$('vnote').textContent=window.speechSynthesis?'Máy chưa có giọng tiếng Việt: lời tôi nói chỉ hiện chữ. Hãy cài giọng Việt trong cài đặt thiết bị.':'Trình duyệt không hỗ trợ đọc giọng nói: chỉ hiện chữ.';var o=document.createElement('option');o.textContent='(không có giọng Việt)';sel.appendChild(o);return}
- $('vnote').textContent='';voices.forEach(function(v,i){var o=document.createElement('option');o.value=i;o.textContent=v.name;sel.appendChild(o)});var sv=lsGet('thay.voice','');voices.forEach(function(v,i){if(v.name===sv)sel.value=i})}
+ if(!voices.length){$('vnote').textContent=window.speechSynthesis?'Máy chưa có giọng tiếng Việt, nên chỉ hiện chữ. Trên iPhone/iPad: Cài đặt > Trợ năng > Nội dung đọc > Giọng nói > Tiếng Việt, tải giọng chất lượng cao.':'Trình duyệt này không hỗ trợ đọc giọng nói, chỉ hiện chữ.';var o=document.createElement('option');o.textContent='(không có giọng Việt)';sel.appendChild(o);return}
+ $('vnote').textContent='Giọng do máy bạn cung cấp nên chất lượng khác nhau. Nếu nghe còn máy móc, hãy thử giọng khác trong danh sách, hoặc giảm tốc độ đọc.';
+ voices.forEach(function(v,i){var o=document.createElement('option');o.value=i;o.textContent=v.name+(v.localService?'':' (mạng)');sel.appendChild(o)});sel.value=pickDefault();var sv=lsGet('thay.voice','');voices.forEach(function(v,i){if(v.name===sv)sel.value=i})}
 if(window.speechSynthesis){loadVoices();speechSynthesis.onvoiceschanged=loadVoices}else loadVoices();
 $('voice').onchange=function(){var v=voices[$('voice').value];if(v)lsSet('thay.voice',v.name)};
-function speak(text,done){
- if(muted||!window.speechSynthesis||!voices.length){setTimeout(done,Math.min(6000,text.length*25/(+$("rate").value)));return}
- var fin=false,fn=function(){if(!fin){fin=true;clearTimeout(tm);done()}};
- var u=new SpeechSynthesisUtterance(text),v=voices[$('voice').value||0];u.lang='vi-VN';if(v)u.voice=v;u.rate=+$('rate').value;u.onend=fn;u.onerror=fn;
- var tm=setTimeout(fn,Math.max(3000,text.length*130/u.rate));speechSynthesis.cancel();speechSynthesis.speak(u)}
-function playMoves(moves,tk,done){var i=0;(function nx(){if(tk!==token)return;if(i>=moves.length)return done();var t=moves[i++];view.speed=+$('spd').value;view.play(mv(t));var w=setInterval(function(){if(tk!==token){clearInterval(w);return}if(!view.busy()){clearInterval(w);setTimeout(nx,60/ +$('spd').value)}},30)})()}
-function setRun(r){running=r;$('bRun').textContent=r?'Đang chạy…':(si>0&&si<L[cur].steps.length?'Tiếp tục':'Chạy');$('bRun').disabled=r}
+function updRates(){$('rateV').textContent=(+$('rate').value).toFixed(2).replace(/0$/,'')+'×';$('spdV').textContent=$('spd').value+'×';lsSet('thay.rate',$('rate').value);lsSet('thay.spd',$('spd').value)}
+$('rate').value=lsGet('thay.rate','0.9');$('spd').value=lsGet('thay.spd','1');$('rate').oninput=$('spd').oninput=updRates;updRates();
+function sentences(t){return t.replace(/\s+/g,' ').split(/(?<=[.!?:])\s+/).filter(Boolean)}
+function speak(text,tk,done){
+ var ss=sentences(text),i=0;
+ function next(){if(tk!==token)return;if(i>=ss.length)return done();var s=ss[i++];
+  if(muted||!window.speechSynthesis||!voices.length){setTimeout(next,Math.min(2500,s.length*28/(+$('rate').value)));return}
+  var fin=false,fn=function(){if(!fin){fin=true;clearTimeout(tm);setTimeout(next,120)}};
+  var u=new SpeechSynthesisUtterance(s),v=voices[$('voice').value||0];u.lang='vi-VN';if(v)u.voice=v;u.rate=+$('rate').value;u.pitch=1;u.onend=fn;u.onerror=fn;
+  var tm=setTimeout(fn,Math.max(2500,s.length*160/u.rate));speechSynthesis.speak(u)}
+ if(window.speechSynthesis)speechSynthesis.cancel();next()}
+$('bTest').onclick=function(){halt();var tk=++token;speak('Chào bạn, tôi là thầy dạy Rubik. Bạn nghe có rõ không? Nếu nhanh quá, hãy kéo thanh tốc độ đọc về bên trái.',tk,function(){})};
+// ---- chạy
+function playMoves(moves,tk,done){var i=0;setFormula(moves,0);(function nx(){if(tk!==token)return;if(i>=moves.length){setFormula(moves,moves.length);return done()}var t=moves[i];setFormula(moves,i);i++;view.speed=+$('spd').value;view.play(mv(t));var w=setInterval(function(){if(tk!==token){clearInterval(w);return}if(!view.busy()){clearInterval(w);setTimeout(nx,90/(+$('spd').value))}},30)})()}
+function setRun(r){running=r;$('bRun').textContent=r?"Chạy…":(si>0&&si<L[cur].steps.length?'Tiếp tục':'Chạy');$('bRun').disabled=r}
 function halt(){token++;if(window.speechSynthesis)speechSynthesis.cancel();setRun(false)}
-function stepFlow(tk){if(tk!==token)return;var steps=L[cur].steps;if(si>=steps.length){setRun(false);$('bRun').textContent='Chạy lại';si=0;return}
+function finish(){setRun(false);$('bRun').textContent='Chạy lại';si=0}
+function stepFlow(tk){if(tk!==token)return;var steps=L[cur].steps;if(si>=steps.length)return finish();
  var st=steps[si],mode=$('mode').value;
- function next(){if(tk!==token)return;if(si<steps.length-1){showStep(si+1);setTimeout(function(){stepFlow(tk)},250)}else{setRun(false);$('bRun').textContent='Chạy lại';si=0}}
- if(mode==='while'&&st.moves.length){var n=2,d=function(){if(--n===0)next()};speak(st.say,d);playMoves(st.moves,tk,d)}
- else speak(st.say,function(){if(tk!==token)return;playMoves(st.moves,tk,next)})}
-$('bRun').onclick=function(){if(running)return;var steps=L[cur].steps;if($('bRun').textContent==='Chạy lại'||si>=steps.length)si=0;setRun(true);var tk=++token;showStep(si);stepFlow(tk)};
-$('bStop').onclick=function(){halt();showStep(si)};
-$('bNext').onclick=function(){halt();if(si<L[cur].steps.length-1)showStep(si+1)};
-$('bPrev').onclick=function(){halt();if(si>0)showStep(si-1)};
-$('bFocus').onclick=function(){focus=!focus;$('bFocus').setAttribute('aria-pressed',String(focus));view.setMask(maskOf(L[cur].steps[si]))};
+ function next(){if(tk!==token)return;if(si<steps.length-1){showStep(si+1);setTimeout(function(){stepFlow(tk)},350)}else finish()}
+ if(mode==='while'&&st.moves.length){var n=2,d=function(){if(--n===0)next()};speak(st.say,tk,d);playMoves(st.moves,tk,d)}
+ else speak(st.say,tk,function(){if(tk!==token)return;if(st.moves.length)playMoves(st.moves,tk,next);else next()})}
+$('bRun').onclick=function(){if(running)return;var steps=L[cur].steps;if($('bRun').textContent==='Chạy lại'||si>=steps.length)si=0;var tk=++token;setRun(true);$('bRun').disabled=true;showStep(si);stepFlow(tk)};
+$('bStop').onclick=function(){var s=si;halt();showStep(s)};
+$('bNext').onclick=function(){halt();if(si<L[cur].steps.length-1)showStep(si+1);setRun(false)};
+$('bPrev').onclick=function(){halt();if(si>0)showStep(si-1);setRun(false)};
+$('bFocus').onclick=function(){focus=!focus;$('bFocus').setAttribute('aria-pressed',String(focus));var m=maskOf(L[cur].steps[si]);view.setMask(focus?m:null);view.setGlow(focus?m:null)};
 $('bMute').onclick=function(){muted=!muted;$('bMute').setAttribute('aria-pressed',String(muted));if(muted&&window.speechSynthesis)speechSynthesis.cancel()};
-L.forEach(function(l,i){var b=document.createElement('button');b.className='btn';b.textContent=l.title;b.onclick=function(){loadLesson(i)};$('lessons').appendChild(b)});
-window.__thay={view:view,P:P,L:L,run:run,state:function(){return{cur:cur,si:si,running:running}},load:loadLesson,show:showStep};
+L.forEach(function(l,i){var b=document.createElement('button');b.className='btn';b.innerHTML='Bài '+(i+1)+'<small>'+esc(l.title)+'</small>';b.onclick=function(){loadLesson(i)};$('lessons').appendChild(b)});
+// ---- khối của bạn
 var wk=null,custom=-1;
-function rnd(){var F='UDLRFB',o=[],l=-1,ax=-1,n=0;while(n<20){var i=Math.floor(Math.random()*6),a=i>>1;if(i===l||(a===ax&&i<l))continue;if(a===ax&&Math.abs(i-l)===1&&i>l){}l=i;ax=a;o.push(F[i]+['','\'','2'][Math.floor(Math.random()*3)]);n++}return o.join(' ')}
+function rnd(){var F='UDLRFB',o=[],l=-1;while(o.length<20){var i=Math.floor(Math.random()*6);if(i===l)continue;l=i;o.push(F[i]+['',"'",'2'][Math.floor(Math.random()*3)])}return o.join(' ')}
 $('bRand').onclick=function(){$('cscr').value=rnd()};
 $('bTeach').onclick=function(){var sc=$('cscr').value.trim().replace(/[’‘]/g,"'").replace(/\s+/g,' ');
  if(!sc){$('cmsg').textContent='Hãy nhập hoặc bấm Ngẫu nhiên.';return}
- if(!/^([UDLRFB][2']?)( [UDLRFB][2']?)*$/.test(sc)){$('cmsg').textContent='Chỉ dùng các nước U D L R F B kèm \' hoặc 2, cách nhau bằng dấu cách.';return}
+ if(!/^([UDLRFB][2']?)( [UDLRFB][2']?)*$/.test(sc)){$('cmsg').textContent="Chỉ dùng các nước U D L R F B kèm ' hoặc 2, cách nhau bằng dấu cách.";return}
  halt();$('bTeach').disabled=true;$('cmsg').textContent='Đang dò lời giải… (vài giây đến nửa phút)';
  try{if(wk)wk.terminate();wk=new Worker('worker.js')}catch(e){$('cmsg').textContent='Trình duyệt không chạy được bộ dò.';$('bTeach').disabled=false;return}
  wk.onmessage=function(e){$('bTeach').disabled=false;if(e.data.err){$('cmsg').textContent=e.data.err;return}
-  var les=e.data.lesson;les.title='Xáo trộn của bạn';if(custom<0){custom=L.length;L.push(les);var b=document.createElement('button');b.className='btn';b.textContent='Của bạn';b.onclick=function(){loadLesson(custom)};$('lessons').appendChild(b)}else L[custom]=les;
+  var les=e.data.lesson;les.title='Của bạn';les.focus='Khối của bạn';les.desc='Xáo trộn do bạn nhập, máy dò rồi giảng từ đầu đến cuối.';
+  if(custom<0){custom=L.length;L.push(les);var b=document.createElement('button');b.className='btn';b.innerHTML='Của bạn<small>xáo trộn bạn nhập</small>';b.onclick=function(){loadLesson(custom)};$('lessons').appendChild(b)}else L[custom]=les;
   $('cmsg').textContent='Xong: '+les.total+' nước, không xoay cả khối.';loadLesson(custom)};
  wk.onerror=function(e){$('bTeach').disabled=false;$('cmsg').textContent='Lỗi bộ dò: '+(e.message||'')};
  wk.postMessage({scramble:sc})};
-window.__thay.teach=function(sc){$('cscr').value=sc;$('bTeach').click()};
+window.__thay={view:view,P:P,L:L,run:run,state:function(){return{cur:cur,si:si,running:running}},load:loadLesson,show:showStep,teach:function(sc){$('cscr').value=sc;$('bTeach').click()}};
 loadLesson(0);
 })();
 </script></body></html>
