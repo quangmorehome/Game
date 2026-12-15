@@ -418,3 +418,8 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 - Thầy dạy: viết lại toàn bộ lời giảng (câu ngắn, giải thích cross/F2L/OLL/PLL, nêu mục tiêu từng đoạn, đọc nước đi bằng lời "mặt phải ngược chiều"), đọc từng câu một cho tự nhiên hơn, thanh **Tốc độ đọc** (0.5–1.5×, nhớ lại), nút Nghe thử giọng, chọn giọng.
 - Mô hình 3D **ghim ở trên** cùng nút điều khiển, công thức (nước đang chạy sáng lên) và lời giảng; chuyển đoạn không còn làm trang nhảy. Mảnh đang được nói tới có **viền vàng, phình nhẹ và nhấp nháy** (`RView.setGlow` trong `rubik/more/view.js`).
 - 10 bài: ghi rõ mỗi bài là một xáo trộn riêng, nhấn một kỹ năng; có mô tả và danh sách đặc điểm của bài (số nước, khe xcross, OLL, PLL…).
+
+### v136
+- Thầy dạy: giọng đọc dùng **bản riêng thuần tiếng Việt** (cross → "dấu cộng", F2L → "hai tầng đầu", OLL/PLL, tên chữ cái, nước đi đọc thành lời) để không lẫn Anh–Việt; chữ hiển thị giữ nguyên.
+- Mô hình **tự xoay cả khối** về phía mảnh đang nói (kể cả mảnh ở phía sau/dưới), có dòng báo "đang nhìn vào mặt nào"; nút "Tự xoay mô hình" để tắt. Lời đọc báo khi xoay sang mặt khác.
+- Viền sáng/phình giờ theo **từng mảnh góc/cạnh** (các ô cùng mảnh liền khối, hết hở viền đen); luôn sáng dù bật hay tắt "Ẩn khối thừa".

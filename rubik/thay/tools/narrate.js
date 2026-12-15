@@ -16,13 +16,27 @@ function where(p, lab) { const pos = posMap(lab), c = centroid(p, pos); const L 
 function maskFor(lab, pcs) { const set = new Set(); pcs.forEach(p => P.pieces[p].forEach(o => set.add(o))); const m = []; for (let i = 0; i < P.n; i++) m.push(set.has(lab[i]) ? 1 : 0); return m.join(''); }
 const solvedSet = (lab, pcs) => pcs.filter(p => P.pieces[p].every(o => lab[o] === o));
 // đọc nước đi bằng lời: R = "mặt phải", R' = "mặt phải ngược chiều", R2 = "mặt phải hai lần"
-const FN = { U: 'mặt trên', D: 'mặt dưới', L: 'mặt trái', R: 'mặt phải', F: 'mặt trước', B: 'mặt sau' };
+const FN = { u: 'hai lớp trên', d: 'hai lớp dưới', l: 'hai lớp trái', r: 'hai lớp phải', f: 'hai lớp trước', b: 'hai lớp sau', M: 'lớp giữa', E: 'lớp giữa ngang', S: 'lớp giữa đứng', U: 'mặt trên', D: 'mặt dưới', L: 'mặt trái', R: 'mặt phải', F: 'mặt trước', B: 'mặt sau' };
 function tokSay(t) { const f = t[0], m = t.slice(1); const n = FN[f] || f; return n + (m === "'" ? ' ngược chiều' : m === '2' ? ' hai lần' : ''); }
 function movesSay(ms) { if (!ms.length) return ''; if (ms.length > 12) return 'một chuỗi ' + ms.length + ' nước, bạn xem công thức ở dưới mô hình'; return ms.map(tokSay).join(', rồi '); }
 function chunkByProgress(lab, moves, pcs) { const chunks = []; let cur = [], l = lab; let have = new Set(solvedSet(l, pcs));
   moves.forEach(t => { cur.push(t); l = T.applySeq(l, [t]); const now = solvedSet(l, pcs), gained = now.filter(p => !have.has(p)); if (gained.length) { chunks.push({ moves: cur, gained }); cur = []; } have = new Set(now); });
   if (cur.length) { if (chunks.length) chunks[chunks.length - 1].moves = chunks[chunks.length - 1].moves.concat(cur); else chunks.push({ moves: cur, gained: [] }); }
   return chunks; }
+
+// ---- bản để ĐỌC: bỏ chữ Anh, đọc thành tiếng Việt thuần để giọng đọc không bị lẫn
+const LET = { A: 'a', B: 'bê', C: 'xê', D: 'đê', E: 'e', F: 'ép', G: 'gờ', H: 'hát', I: 'i', J: 'giây', K: 'ca', L: 'eo', M: 'em', N: 'nờ', O: 'ô', P: 'pê', Q: 'cu', R: 'rờ', S: 'ét', T: 'tê', U: 'u', V: 'vê', W: 'vê kép', X: 'ích', Y: 'i', Z: 'dét' };
+const MV = { U: 'lớp trên', D: 'lớp dưới', L: 'lớp trái', R: 'lớp phải', F: 'lớp trước', B: 'lớp sau' };
+function vn(s) {
+  const B = '(?<![\\p{L}\\p{N}])', E = '(?![\\p{L}\\p{N}])'; const R = (p, f) => (s = s.replace(new RegExp(B + p + E, 'gu'), f));
+  s = s.replace(/\(([A-Za-z0-9 ,'\/\-]+)\)/g, '').replace(/(\p{L})-(\p{L})/gu, '$1 $2');
+  R('xcross', 'dấu cộng kèm một cặp'); R('cross', 'dấu cộng'); R('F2L', 'hai tầng đầu'); R('OLL skip', 'bước làm vàng mặt trên được bỏ qua'); R('PLL skip', 'bước xếp chỗ được bỏ qua');
+  R('OLL', 'bước làm vàng mặt trên'); R('PLL', 'bước xếp chỗ mặt trên'); R('AUF', 'căn lớp trên'); R('Anti Sune', 'đối xun'); R('Sune', 'xun'); R('Chameleon', 'tắc kè'); R('Bowtie', 'cái nơ'); R('Headlights', 'đèn pha');
+  s = s.replace(new RegExp('(Xoay|xoay) ([UDLRFB])(2|\'|’)?' + E, 'gu'), (m, v, f, q) => v + ' ' + MV[f] + (q === '2' ? ' hai lần' : q ? ' ngược chiều' : ''));
+  s = s.replace(new RegExp(B + '((?:A|U|J|R|N)[ab]|G[abcd])' + E, 'gu'), (m, w) => LET[w[0]] + ' ' + ({ a: 'a', b: 'bê', c: 'xê', d: 'đê' })[w[1]]);
+  s = s.replace(new RegExp(B + '([A-Za-z])' + E, 'gu'), (m, x) => LET[x.toUpperCase()]);
+  return s.replace(/[()]/g, ',').replace(/\s+/g, ' ').replace(/ ,/g, ',');
+}
 const slotTxt = k => 'khe giữa tâm ' + CN[SLOTCOL[k][0]] + ' và tâm ' + CN[SLOTCOL[k][1]];
 const THEME = {
   xcross: ['Xcross', 'Làm cross và một cặp góc-cạnh cùng lúc.'],
@@ -35,7 +49,7 @@ const THEME = {
   all: ['Cả bài liền mạch', 'Chạy liền cả bốn phần, không dừng.']
 };
 function buildLesson(res, theme, title, num) {
-  const sc = res.scramble; let lab = T.scrambleLab(sc); const steps = []; const crossP = T.crossP, pairP = T.pairP; const add = o => steps.push(o);
+  const sc = res.scramble; let lab = T.scrambleLab(sc); const steps = []; const crossP = T.crossP, pairP = T.pairP; const add = o => { o.speak = vn(o.say); steps.push(o); };
   const seg0 = res.segs[0], isX = seg0.kind === 'xcross', pairSegs = res.segs.filter(s => s.kind === 'pair');
   const olls = res.segs.find(s => s.kind === 'oll'), plls = res.segs.find(s => s.kind === 'pll');
   const th = THEME[theme] || THEME.all; let total = 0;

@@ -47,13 +47,13 @@ code{background:#0e1118;padding:2px 6px;border-radius:6px;word-break:break-all}
 <div class="pin"><div class="card">
 <div id="view"></div>
 <div class="ctl"><button class="btn pri" id="bRun">Chạy</button><button class="btn" id="bStop">Dừng</button><button class="btn" id="bPrev">‹ Bước</button><button class="btn" id="bNext">Bước ›</button></div>
-<div id="formula" aria-live="polite"></div>
+<div id="facing" class="sub" style="margin-top:4px"></div><div id="formula" aria-live="polite"></div>
 <div id="say" aria-live="polite"></div></div></div>
 <div>
 <div class="card" style="margin-top:0"><div class="row" style="margin-top:0"><label>Tốc độ đọc <input type="range" id="rate" min="0.5" max="1.5" step="0.05" value="0.9"><b id="rateV">0.9×</b></label>
 <label>Tốc độ tay <input type="range" id="spd" min="0.5" max="3" step="0.25" value="1"><b id="spdV">1×</b></label></div>
 <div class="row"><select id="voice" aria-label="Giọng đọc"></select><select id="mode" aria-label="Cách nói"><option value="before">Nói xong rồi làm</option><option value="while">Vừa nói vừa làm</option></select></div>
-<div class="row"><button class="btn" id="bMute" aria-pressed="false">Tắt tiếng</button><button class="btn" id="bFocus" aria-pressed="true">Sáng mảnh đang nói</button><button class="btn" id="bTest">Nghe thử giọng</button></div>
+<div class="row"><button class="btn" id="bMute" aria-pressed="false">Tắt tiếng</button><button class="btn" id="bFocus" aria-pressed="true">Ẩn khối thừa</button><button class="btn" id="bAuto" aria-pressed="true">Tự xoay mô hình</button><button class="btn" id="bTest">Nghe thử giọng</button></div>
 <div class="sub" id="vnote" style="margin-top:6px"></div></div>
 <div class="card"><div class="sub">Xáo trộn: <code id="scr"></code></div><ol id="steps" style="margin-top:6px"></ol></div></div>
 </div></div>
@@ -65,7 +65,7 @@ var $=function(i){return document.getElementById(i)},RX=window.RX,L=window.LESSO
 var P=RX.build(RX.nxnSpec(3));
 function mv(t){return RX.nxnMove(P,t)}
 function run(s,toks){toks.forEach(function(t){s=RX.apply(s,mv(t))});return s}
-var view=new window.RView($('view'),P,{rx:0.5,ry:-0.6,dist:7.2});view.dim.set('#4b5266');
+var view=new window.RView($('view'),P,{rx:0.5,ry:-0.6,dist:7.2,cubeH:1/3});view.dim.set('#4b5266');
 var cur=0,si=0,running=false,token=0,focus=true,muted=false,voices=[];
 function lsGet(k,d){try{var v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}}
 function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
@@ -75,7 +75,24 @@ function prep(){var l=L[cur],s=run(P.solved,RX.parseAlg(l.scramble));starts=[];l
 function maskOf(st){if(!st.mask)return null;var m=[];for(var i=0;i<st.mask.length;i++)m.push(st.mask[i]==='1');return m}
 function setFormula(moves,idx){var f=$('formula');if(!moves.length){f.innerHTML='<span>Bước này chỉ quan sát và nghe, không xoay.</span>';return}
  f.innerHTML=moves.map(function(t,i){return '<i class="'+(i<idx?'done':i===idx?'cur':'')+'">'+esc(t)+'</i>'}).join(' ')}
-function showStep(i){si=i;var st=L[cur].steps[i];view.flush();view.setState(starts[i]);var m=maskOf(st);view.setMask(focus?m:null);view.setGlow(focus?m:null);
+
+// ---- máy quay: tự xoay cả khối để mảnh đang nói tới quay về phía bạn
+var autoCam=true,camBusy=false,camRaf=0,FACES=[['mặt trước (tâm lục)',0],['mặt phải (tâm cam)',1],['mặt sau (tâm lam)',2],['mặt trái (tâm đỏ)',3]];
+function camTo(rx,ry,ms,cb){camTgt={rx:rx,ry:ry};cancelAnimationFrame(camRaf);var r0=view.rx,y0=view.ry,PI=Math.PI,dy=(((ry-y0+PI)%(2*PI))+2*PI)%(2*PI)-PI,t0=0;camBusy=true;
+ (function f(t){if(!t0)t0=t;var p=Math.min(1,(t-t0)/ms),e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;view.rx=r0+(rx-r0)*e;view.ry=y0+dy*e;view.applyView();if(p<1)camRaf=requestAnimationFrame(f);else{camBusy=false;if(cb)cb()}})(performance.now())}
+var camTgt=null,lastB=0;
+function facingText(){var ry=camTgt?camTgt.ry:view.ry,rxx=camTgt?camTgt.rx:view.rx,z=[Math.cos(ry),-Math.sin(ry),-Math.cos(ry),Math.sin(ry)],b=0;for(var k=1;k<4;k++)if(z[k]>z[b])b=k;var t='Đang nhìn vào '+FACES[b][0];if(rxx>1.0)t+=', từ phía trên';else if(rxx<-0.7)t+=', từ phía dưới';return {b:b,t:t+'. Công thức vẫn theo cách cầm chuẩn: trắng dưới, lục trước.'}}
+function aimCam(i){var st=L[cur].steps[i];if(!autoCam||!st.mask){camBusy=false;updFacing();return}
+ var n=P.n,idn=new Uint8Array(n),k;for(k=0;k<n;k++)idn[k]=k;var end=run(idn,st.moves),pts=[];
+ for(k=0;k<n;k++)if(st.mask[k]==='1')pts.push(P.st[k].c);
+ for(k=0;k<n;k++)if(st.mask[end[k]]==='1')pts.push(P.st[k].c);
+ var d=[0,0,0];pts.forEach(function(c){d[0]+=c[0];d[1]+=c[1];d[2]+=c[2]});var L2=Math.sqrt(d[0]*d[0]+d[1]*d[1]+d[2]*d[2]);
+ if(!pts.length||L2<0.3*pts.length*0.5){camTo(0.5,view.ry,500);setTimeout(updFacing,520);return}
+ d=[d[0]/L2,d[1]/L2,d[2]/L2];var h=Math.sqrt(d[0]*d[0]+d[2]*d[2]),ry=h>0.35?Math.atan2(-d[0],d[2])-0.7:view.ry,rx=Math.max(-1.25,Math.min(1.25,Math.atan2(d[1],Math.max(h,0.05))*0.8+0.35));
+ camTo(rx,ry,700,updFacing)}
+function updFacing(){$('facing').textContent=facingText().t}
+function waitCam(cb){if(!camBusy)return cb();setTimeout(function(){waitCam(cb)},50)}
+function showStep(i){si=i;var st=L[cur].steps[i];view.flush();view.setState(starts[i]);var m=maskOf(st);view.setMask(focus?m:null);view.setGlow(m);aimCam(i);
  $('say').scrollTop=0;$('say').innerHTML='<b>'+esc(st.title)+' ('+(i+1)+'/'+L[cur].steps.length+')</b>'+esc(st.say);setFormula(st.moves,-1);
  var lis=$('steps').children,box=$('steps');for(var k=0;k<lis.length;k++)lis[k].className=k===i?'on':'';
  var el=lis[i];if(el){var t=el.offsetTop-box.offsetTop,b=box;if(t<b.scrollTop||t+el.offsetHeight>b.scrollTop+b.clientHeight)b.scrollTop=Math.max(0,t-30)}}
@@ -112,13 +129,15 @@ function finish(){setRun(false);$('bRun').textContent='Chạy lại';si=0}
 function stepFlow(tk){if(tk!==token)return;var steps=L[cur].steps;if(si>=steps.length)return finish();
  var st=steps[si],mode=$('mode').value;
  function next(){if(tk!==token)return;if(si<steps.length-1){showStep(si+1);setTimeout(function(){stepFlow(tk)},350)}else finish()}
- if(mode==='while'&&st.moves.length){var n=2,d=function(){if(--n===0)next()};speak(st.say,tk,d);playMoves(st.moves,tk,d)}
- else speak(st.say,tk,function(){if(tk!==token)return;if(st.moves.length)playMoves(st.moves,tk,next);else next()})}
+ if(mode==='while'&&st.moves.length){var n=2,d=function(){if(--n===0)next()};speak(st.speak||st.say,tk,d);waitCam(function(){playMoves(st.moves,tk,d)})}
+ else speak((turned()?'Tôi xoay mô hình sang '+facingText().t.replace('Đang nhìn vào ','').replace(/\. Công.*/,'')+' để bạn nhìn thấy. ':'')+(st.speak||st.say),tk,function(){if(tk!==token)return;if(st.moves.length)waitCam(function(){playMoves(st.moves,tk,next)});else next()})}
+function turned(){var b=facingText().b,r=autoCam&&b!==lastB&&b!==0;lastB=b;return r}
 $('bRun').onclick=function(){if(running)return;var steps=L[cur].steps;if($('bRun').textContent==='Chạy lại'||si>=steps.length)si=0;var tk=++token;setRun(true);$('bRun').disabled=true;showStep(si);stepFlow(tk)};
 $('bStop').onclick=function(){var s=si;halt();showStep(s)};
 $('bNext').onclick=function(){halt();if(si<L[cur].steps.length-1)showStep(si+1);setRun(false)};
 $('bPrev').onclick=function(){halt();if(si>0)showStep(si-1);setRun(false)};
-$('bFocus').onclick=function(){focus=!focus;$('bFocus').setAttribute('aria-pressed',String(focus));var m=maskOf(L[cur].steps[si]);view.setMask(focus?m:null);view.setGlow(focus?m:null)};
+$('bFocus').onclick=function(){focus=!focus;$('bFocus').setAttribute('aria-pressed',String(focus));var m=maskOf(L[cur].steps[si]);view.setMask(focus?m:null);view.setGlow(m)};
+$('bAuto').onclick=function(){autoCam=!autoCam;$('bAuto').setAttribute('aria-pressed',String(autoCam));if(autoCam)aimCam(si);else camTo(0.5,-0.6,500)};
 $('bMute').onclick=function(){muted=!muted;$('bMute').setAttribute('aria-pressed',String(muted));if(muted&&window.speechSynthesis)speechSynthesis.cancel()};
 L.forEach(function(l,i){var b=document.createElement('button');b.className='btn';b.innerHTML='Bài '+(i+1)+'<small>'+esc(l.title)+'</small>';b.onclick=function(){loadLesson(i)};$('lessons').appendChild(b)});
 // ---- khối của bạn

@@ -4,7 +4,7 @@
   var T = g.THREE;
   function View(el, P, opt) {
     opt = opt || {};
-    var self = this; this.P = P; this.el = el; this.state = new Uint8Array(P.solved); this.mask = null; this.ident = new Uint8Array(P.n); for (var ii = 0; ii < P.n; ii++) this.ident[ii] = ii; this.anim = null; this.queue = []; this.speed = 1;
+    var self = this; this.P = P; this.el = el; this.state = new Uint8Array(P.solved); this.mask = null; this.ident = new Uint8Array(P.n); for (var ii = 0; ii < P.n; ii++) this.ident[ii] = ii; this.anim = null; this.queue = []; this.speed = 1; this.cubeH = opt.cubeH || 1 / 3;
     this.scene = new T.Scene();
     this.cam = new T.PerspectiveCamera(32, 1, 0.1, 100);
     this.root = new T.Group(); this.scene.add(this.root);
@@ -66,12 +66,18 @@
   // viền sáng + phình to nhẹ + nhấp nháy cho các ô được chỉ ra (mask theo danh tính ô, giống setMask); null = tắt
   V.setGlow = function (mask) { this.glow = mask; if (!mask) this.glowReset(); this.dirty = true; };
   V.glowReset = function () { for (var i = 0; i < this.P.n; i++) { var gr = this.groups[i]; gr.scale.set(1, 1, 1); gr.position.set(0, 0, 0); this.bm[i].color.setHex(0x15171d); } };
+  // phình theo TỪNG MẢNH (góc/cạnh): mọi ô cùng một mảnh biến đổi quanh tâm mảnh nên vẫn liền khối, không hở viền đen
   V.glowTick = function (t) {
-    var ph = 0.5 + 0.5 * Math.sin(t / 280);
-    for (var i = 0; i < this.P.n; i++) {
-      var gr = this.groups[i], on = this.glow[this.ident[i]], s = this.P.st[i];
-      if (on) { var k = 1.05 + 0.03 * ph, c = s.c, n = s.n, lift = 0.045 + 0.03 * ph; gr.scale.set(k, k, k); gr.position.set(c[0] * (1 - k) + n[0] * lift, c[1] * (1 - k) + n[1] * lift, c[2] * (1 - k) + n[2] * lift); this.bm[i].color.setRGB(1, 0.78 + 0.2 * ph, 0.2 + 0.5 * ph); }
-      else { gr.scale.set(1, 1, 1); gr.position.set(0, 0, 0); this.bm[i].color.setHex(0x15171d); }
+    var ph = 0.5 + 0.5 * Math.sin(t / 280), P = this.P, h = this.cubeH || 1 / 3, i, p;
+    if (!this.cub) { this.cub = {}; for (i = 0; i < P.n; i++) { p = P.st[i].piece; (this.cub[p] = this.cub[p] || { ids: [], c: [0, 0, 0] }).ids.push(i); } for (p in this.cub) { var cb = this.cub[p], s0 = P.st[cb.ids[0]]; cb.c = [s0.c[0] - s0.n[0] * h, s0.c[1] - s0.n[1] * h, s0.c[2] - s0.n[2] * h]; var l = Math.sqrt(cb.c[0] * cb.c[0] + cb.c[1] * cb.c[1] + cb.c[2] * cb.c[2]) || 1; cb.d = [cb.c[0] / l, cb.c[1] / l, cb.c[2] / l]; } }
+    for (p in this.cub) {
+      var cb2 = this.cub[p], on = false;
+      for (i = 0; i < cb2.ids.length; i++) if (this.glow[this.ident[cb2.ids[i]]]) on = true;
+      for (i = 0; i < cb2.ids.length; i++) {
+        var id = cb2.ids[i], gr = this.groups[id];
+        if (on) { var k = 1.06 + 0.04 * ph, lift = 0.05 + 0.04 * ph; gr.scale.set(k, k, k); gr.position.set(cb2.c[0] * (1 - k) + cb2.d[0] * lift, cb2.c[1] * (1 - k) + cb2.d[1] * lift, cb2.c[2] * (1 - k) + cb2.d[2] * lift); this.bm[id].color.setRGB(1, 0.78 + 0.2 * ph, 0.2 + 0.5 * ph); }
+        else { gr.scale.set(1, 1, 1); gr.position.set(0, 0, 0); this.bm[id].color.setHex(0x15171d); }
+      }
     }
     this.dirty = true;
   };
