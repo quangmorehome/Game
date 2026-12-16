@@ -432,3 +432,8 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 - Thầy dạy: tốc độ đọc và tốc độ tay chọn bằng nút 0,5× 1× 1,5× 1,75× 2×. Mọi ký hiệu đọc **tiếng Việt**: R' → "rờ phẩy", OLL → "ô lờ lờ", PLL → "pê lờ lờ", F2L → "ép hai lờ", 2/4 → "hai phần tư" (bỏ giọng Anh).
 - Góc nhìn chọn từ 8 góc khối, luôn thấy đủ **ba mặt**, ưu tiên mặt có màu chủ đạo (trắng cho cross/F2L, vàng cho OLL/PLL) và các mảnh đang nói.
 - Nội dung: bước "Cách học để nhanh", "Tư duy F2L" (4 nguyên tắc), nhận nhanh OLL (đếm cạnh vàng, góc vàng) và PLL (đếm mặt có đèn pha: 4 → H/Ua/Ub/Z, 0 → E/Na/Nb/V/Y, 1 → A/G/J/R/T/F), kèm gợi ý cách hai bước nếu công thức khó.
+
+### v139
+- Binh xập xám: viết lại cách máy và nút xếp tự động chọn bài. Mỗi cách xếp được chấm bằng mô phỏng với 1.800 ván mẫu của máy mạnh (tính giá trị từng chi của đối thủ như sám chi đầu, tứ quý, và sập hầm gấp đôi). Khó = cách tốt nhất; Vừa = chọn trong 4 kiểu khác nhau tốt nhất; Dễ = chọn trong 8 kiểu khác nhau (trước đây "Dễ" chọn ngẫu nhiên trong hàng trăm cách nên rất tệ, còn "Vừa" gần như giống "Khó").
+- Đo trên 480 ván đấu đôi: Khó hơn Vừa ~0,6 chi/ván, hơn Dễ ~1,15 chi/ván (cũ: Dễ thua Khó ~3,2 chi, Vừa chỉ thua ~0,2).
+- "Kiểu khác" của xếp tự động dùng điểm mới, chỉ giữ kiểu kém tốt nhất không quá 0,8 chi.
