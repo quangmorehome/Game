@@ -40,6 +40,12 @@
       if (big) inner.push(it('3R: lớp giữa bên phải (5×5)', '3R', 'Trên 5×5, lớp thứ ba chính là lớp giữa.'));
       G.push({ g: 'Lớp bên trong', items: inner });
       G.push({ g: 'Xoay cả khối', items: [it('x: xoay cả khối theo R', 'x', 'Cầm khối xoay như R. Không đổi trạng thái giải, chỉ đổi cách cầm.'), it('y: xoay cả khối theo U', 'y', 'Cầm khối xoay quanh trục dọc.')] });
+      function fx(name, alg, note) { return { name: name, alg: RX.parseAlg(alg), setup: true, focus: 'diff', note: note }; }
+      G.push({ g: 'Ghép tâm', items: [fx("Đổi chỗ mảnh tâm (2R 2U 2R' 2U')", "2R 2U 2R' 2U'", 'Chỉ đổi chỗ vài mảnh tâm, không đụng góc và cạnh. Dùng để gom tâm: đưa mảnh tâm sai màu vào chỗ hợp lý rồi chạy, xoay mặt trên (U) để đổi vị trí. Mọi công thức ghép tâm đều là biến thể của dạng này: xoay lớp trong, xoay lớp khác, trả lớp trong.'),
+        fx('Chiều ngược lại', "2U 2R 2U' 2R'", 'Cùng loại, các mảnh tâm đi theo chiều ngược lại. Hữu ích khi mảnh cần chuyển nằm ở phía còn lại.')] });
+      if (!big) G.push({ g: 'Parity (chỉ ở 4×4)', items: [
+        fx('Parity lật cạnh (17 nước)', "2R' F2 2L' U2 2L F2 2R' F2 2R U2 2R' U2 2R U2 2R F2 2R", 'Dùng khi ở bước cuối còn đúng MỘT cạnh bị lật. Cầm khối để cạnh đó nằm ở <b>trên-trước (UF)</b> rồi chạy. Công thức do máy tìm và đã kiểm chứng trên mô hình: kết quả chỉ lật đúng một cạnh, tâm và góc nguyên vẹn.'),
+        fx('Parity đổi chỗ hai cạnh (9 nước)', '2U2 U2 2F2 U2 2F2 U2 2F2 U2 2U2', 'Dùng khi ở bước cuối còn HAI cạnh bị đổi chỗ. Cầm khối để hai cạnh đó nằm ở <b>trên-phải và trên-trái (UR và UL)</b> rồi chạy. Công thức do máy tìm và đã kiểm chứng trên mô hình: chỉ đổi chỗ hai cạnh, tâm và góc nguyên vẹn. Sau đó giải tiếp như 3×3.')] });
       return G;
     },
     intro: function (H) {
@@ -51,7 +57,7 @@
         '<li><b>Ghép tâm:</b> gom các mảnh tâm cùng màu thành khối ' + (big ? '3×3' : '2×2') + ' ở mỗi mặt. Dùng nước lớp trong như 2R, 2U và các nước hai lớp (Rw, Uw).</li>' +
         '<li><b>Ghép cạnh:</b> ghép các mảnh cạnh cùng màu thành cặp ' + (big ? '(ba mảnh)' : '') + ' đủ 12 cạnh. Nên giữ cặp đã ghép ở lớp tầng trước khi tiếp tục.</li>' +
         '<li><b>Giải như 3×3:</b> cả khối giờ như 3×3 lớn. Dùng cách giải 3×3 (tầng, CFOP…). Xem <a href="../">trang 3×3</a>.</li>' +
-        '<li><b>Parity (chỉ gặp ở một số trường hợp):</b> ' + (big ? 'trên 5×5 có thể gặp một cạnh bị lật hoặc hai cạnh bị đổi chỗ ở bước cuối.' : 'trên 4×4, ở bước cuối có thể gặp một cạnh bị lật hoặc hai cạnh bị đổi chỗ mà 3×3 thật không bao giờ có.') + ' Đó là do cạnh ghép sai cặp ở bước 2, không phải khối hỏng. Trang này <b>chưa có công thức parity đã kiểm chứng</b>, nên bạn hãy tra công thức parity ở tài liệu chuẩn rồi dùng ô Luyện để thử.</li></ol></div>' +
+        '<li><b>Parity:</b> ' + (big ? '5×5 <b>không có parity</b> như 4×4: ghép cạnh và tâm đúng là giải tiếp như 3×3.' : 'trên 4×4, ở bước cuối có thể còn <b>một cạnh bị lật</b> hoặc <b>hai cạnh bị đổi chỗ</b> mà 3×3 thật không bao giờ có. Đó không phải khối hỏng. Hai công thức xử lý nằm ở tab <b>Tra cứu</b> (mục Parity).') + '</li></ol></div>' +
         '<div class="box stack"><h2>Ký hiệu nhanh</h2><div class="tw"><table><thead><tr><th>Ký hiệu</th><th>Ý nghĩa</th><th>Xem</th></tr></thead><tbody>' +
         '<tr><td><b>U D L R F B</b></td><td>Xoay lớp ngoài cùng của mặt đó, theo chiều kim đồng hồ khi nhìn vào mặt.</td><td>' + d('R', 'R') + d('U', 'U') + d('F', 'F') + '</td></tr>' +
         '<tr><td><b>Rw, Uw, Fw…</b></td><td>Xoay hai lớp ngoài cùng cùng lúc (wide).</td><td>' + d('Rw', 'Rw') + d('Uw', 'Uw') + '</td></tr>' +

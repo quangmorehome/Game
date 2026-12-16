@@ -457,3 +457,7 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 ### v144 – Số phiên bản và Rubik 4×4, 5×5
 - `ver.js` hiện "Phiên bản vNNN" ở cuối mọi trang trò chơi (không hiện trong khung nhúng). Mỗi lần đẩy bản mới phải đổi cùng số với `V` trong `sw.js`; có thể dùng script bump. Nếu máy đã tải bản mới hơn thì dòng này nhắc tải lại.
 - Thêm 4×4 và 5×5 (`rubik/more/pz-nxn.js`): mô hình 3D, ký hiệu (Rw, 2R, 3Rw…), hướng dẫn ghép về 3×3, luyện tay với hình trải và bấm giờ. Chưa có bộ giải tự động và chưa có công thức parity đã kiểm chứng.
+
+### v145 – Công thức 4×4/5×5 do máy tìm
+- Tìm bằng meet-in-the-middle trên mô hình `RX` (nhận diện theo màu): parity lật một cạnh (17 nước, cạnh ở UF), parity đổi hai cạnh (9 nước, cạnh ở UR và UL), và công thức đổi chỗ tâm `2R 2U 2R' 2U'`. Cả ba chỉ đổi đúng mảnh cần đổi, tâm và góc nguyên vẹn. 5×5 không có parity nên chỉ có công thức tâm.
+- Chưa tìm được công thức ghép cạnh chuẩn (chỉ động cạnh).
