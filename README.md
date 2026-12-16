@@ -437,3 +437,6 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 - Binh xập xám: viết lại cách máy và nút xếp tự động chọn bài. Mỗi cách xếp được chấm bằng mô phỏng với 1.800 ván mẫu của máy mạnh (tính giá trị từng chi của đối thủ như sám chi đầu, tứ quý, và sập hầm gấp đôi). Khó = cách tốt nhất; Vừa = chọn trong 4 kiểu khác nhau tốt nhất; Dễ = chọn trong 8 kiểu khác nhau (trước đây "Dễ" chọn ngẫu nhiên trong hàng trăm cách nên rất tệ, còn "Vừa" gần như giống "Khó").
 - Đo trên 480 ván đấu đôi: Khó hơn Vừa ~0,6 chi/ván, hơn Dễ ~1,15 chi/ván (cũ: Dễ thua Khó ~3,2 chi, Vừa chỉ thua ~0,2).
 - "Kiểu khác" của xếp tự động dùng điểm mới, chỉ giữ kiểu kém tốt nhất không quá 0,8 chi.
+
+### v140
+- Rubik: bố cục lại điều hướng. Trang 3×3 có hàng **Loại khối** (3×3, 2×2, Pyraminx, Skewb, Megaminx, Mirror, Axis) và hàng **Mục** chia ba nhóm: **Học** (Nhập môn, Phương pháp, Lộ trình), **Tra cứu** (Xem nhanh, Công thức, Kỹ thuật), **Luyện tập** (Luyện giải, Bấm giờ), cùng nút **Thầy dạy**. Chọn nhóm thì chỉ hiện các tab của nhóm và nhớ tab đã mở trong nhóm. Trang "Rubik các loại" có thêm chip 3×3 và nút về trang chủ.
