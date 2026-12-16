@@ -448,6 +448,12 @@ nav[role=tablist]#tabnav{flex:1 1 100%}
 .trtop { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 .trtop select { min-height: 34px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); padding: 4px 8px; }
 .trnetwrap { position: relative; background: var(--stage); border-radius: 12px; padding: 10px; }
+.trpair{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:8px;align-items:center}
+.trcube{perspective:520px;aspect-ratio:1;display:flex;align-items:center;justify-content:center;touch-action:none;cursor:grab;min-width:0;container-type:size}
+.trc3{--hz:17cqmin;width:34cqmin;height:34cqmin;position:relative;transform-style:preserve-3d}
+.trf{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:2px;padding:2px;background:#111;border-radius:4px;backface-visibility:hidden}
+.trf i{border-radius:3px;display:block}
+.trnetwrap .trpair svg{max-width:none}
 .trnetwrap svg { display: block; width: 100%; max-width: 440px; margin: 0 auto; height: auto; }
 .trblind { position: absolute; inset: 0; background: #0b0c10; color: #cfd4e6; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-align: center; font-size: 1.1rem; padding: 12px; }
 .trblind span { font-size: .9rem; color: #8d95ad; }
@@ -1087,7 +1093,8 @@ nav[role=tablist]#tabnav{flex:1 1 100%}
         </div>
         <div class="muted small" id="trDesc"></div>
         <div class="trnetwrap" id="trNetWrap">
-          <svg id="trNet" viewBox="0 0 330 250" role="img" aria-label="Hình trải khối Rubik"></svg>
+          <div class="trpair"><svg id="trNet" viewBox="0 0 330 250" role="img" aria-label="Hình trải khối Rubik"></svg>
+          <div class="trcube" id="trCube" aria-label="Khối Rubik 3D, kéo để xoay"><div class="trc3" id="trC3"></div></div></div>
           <div class="trblind" id="trBlind" hidden><b>Đang bịt mắt</b><span id="trBlindInfo"></span></div>
         </div>
         <div class="trstat" id="trStat" aria-live="polite"></div>
@@ -4447,7 +4454,24 @@ function makeCore() {
     }
     var names = ['U', 'R', 'F', 'D', 'L', 'B'];
     for (f = 0; f < 6; f++) s += '<text x="' + (FACEX[f][0] * S + 4 + 1.5 * S) + '" y="' + (FACEX[f][1] * S + 4 + 1.5 * S + 5) + '" text-anchor="middle" font-size="13" font-weight="700" fill="rgba(0,0,0,.55)" font-family="Space Grotesk,Inter,sans-serif">' + names[f] + '</text>';
-    $('trNet').innerHTML = s;
+    $('trNet').innerHTML = s; drawCube(lab);
+  }
+  /* khối 3D đi kèm hình trải: 6 mặt, kéo để xoay */
+  var cv = { vx: -28, vy: -38, built: false, d: null };
+  var CFACE = ['rotateX(90deg)', 'rotateY(90deg)', '', 'rotateX(-90deg)', 'rotateY(-90deg)', 'rotateY(180deg)'];
+  function cvApply() { $('trC3').style.transform = 'rotateX(' + cv.vx + 'deg) rotateY(' + cv.vy + 'deg)'; }
+  function drawCube(lab) {
+    var box = $('trC3'); if (!box) return;
+    if (!cv.built) {
+      var h = ''; for (var f = 0; f < 6; f++) { h += '<div class="trf" data-f="' + f + '" style="transform:' + CFACE[f] + ' translateZ(var(--hz))">'; for (var i = 0; i < 9; i++) h += '<i></i>'; h += '</div>'; }
+      box.innerHTML = h; cv.built = true; cvApply();
+      var st0 = $('trCube');
+      st0.addEventListener('pointerdown', function (e) { cv.d = { x: e.clientX, y: e.clientY }; try { st0.setPointerCapture(e.pointerId); } catch (x) { } });
+      st0.addEventListener('pointermove', function (e) { if (!cv.d) return; cv.vy += (e.clientX - cv.d.x) * 0.6; cv.vx = Math.max(-85, Math.min(85, cv.vx - (e.clientY - cv.d.y) * 0.6)); cv.d = { x: e.clientX, y: e.clientY }; cvApply(); });
+      var up = function () { cv.d = null; }; st0.addEventListener('pointerup', up); st0.addEventListener('pointercancel', up);
+    }
+    var faces = box.children;
+    for (var f2 = 0; f2 < 6; f2++) { var cells = faces[f2].children; for (var j = 0; j < 9; j++) cells[j].style.background = COL[(lab[f2 * 9 + j] / 9) | 0]; }
   }
 
   /* ---------- trạng thái ---------- */

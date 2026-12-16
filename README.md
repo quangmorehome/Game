@@ -449,3 +449,7 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 ### v142 – Rubik: một trang duy nhất
 - `rubik/index.html` là trang chung: chọn Loại khối, Mục (Học / Tra cứu / Giải & luyện / Giải khối thật / Thầy dạy) ngay trong trang, không nhảy sang trang khác. Các khối khác, "Giải khối thật" và "Thầy dạy" được nhúng bằng iframe (`?embed=1`); mở trực tiếp `more/` hay `thay/` sẽ tự chuyển về trang chung (`#k-<khối>`, `#that`, `#thay`).
 - Tab Luyện của các khối dạng lập phương có thêm hình trải 6 mặt bên cạnh mô hình 3D, cập nhật theo từng nước đi.
+
+### v143 – Rubik: ghim chỉ khối, 3D khi luyện giải
+- Điện thoại: ở Thầy dạy và các khối trong `more/` chỉ ghim mô hình 3D (nút, lời giảng, ghi chú cuộn bình thường).
+- Tab "Luyện giải" của 3×3 có khối 3D (6 mặt, kéo để xoay) cạnh hình trải, cập nhật theo từng nước.
