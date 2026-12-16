@@ -445,3 +445,7 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 - Trang "Rubik các loại" dùng cùng bố cục với trang 3×3: hàng Loại khối (có chip 3×3), hàng Mục (Học / Tra cứu / Giải & luyện), tab con chỉ hiện trong nhóm đang chọn.
 - Đổi tên "Luyện Rubik 20 giây" thành "Rubik".
 - Tab Giải: chế độ Tô màu (kéo ngón lướt qua ô trên 3D hoặc hình trải 2D để tô liên tiếp) / Xoay khối, bộ đếm màu n/9, giải 3×3 bằng thuật toán hai pha tại `more/?p=3x3#solve`.
+
+### v142 – Rubik: một trang duy nhất
+- `rubik/index.html` là trang chung: chọn Loại khối, Mục (Học / Tra cứu / Giải & luyện / Giải khối thật / Thầy dạy) ngay trong trang, không nhảy sang trang khác. Các khối khác, "Giải khối thật" và "Thầy dạy" được nhúng bằng iframe (`?embed=1`); mở trực tiếp `more/` hay `thay/` sẽ tự chuyển về trang chung (`#k-<khối>`, `#that`, `#thay`).
+- Tab Luyện của các khối dạng lập phương có thêm hình trải 6 mặt bên cạnh mô hình 3D, cập nhật theo từng nước đi.

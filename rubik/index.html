@@ -435,7 +435,7 @@ nav button[aria-selected="true"] { background-image: linear-gradient(180deg, col
 .navrows{flex:1 1 100%;display:grid;gap:8px}
 .kinds,.groups{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.lbl{font-size:.75rem;font-weight:700;color:var(--muted);min-width:64px}
 .kd{text-decoration:none;color:var(--ink);border:1px solid var(--line,#8884);background:var(--panel);border-radius:999px;padding:5px 12px;font-weight:700;font-size:.88rem}
-.kd.on{background:var(--accent);color:var(--accent-ink);border-color:transparent}.kd.soon{opacity:.55;font-weight:600}
+button.kd{font:inherit;font-size:.88rem;font-weight:700;cursor:pointer;min-height:38px}#embedBox{margin-top:8px}#emb{width:100%;height:max(560px,calc(100dvh - 70px));border:0;border-radius:14px;background:transparent;display:block}.kd.on{background:var(--accent);color:var(--accent-ink);border-color:transparent}.kd.soon{opacity:.55;font-weight:600}
 .grp{border:0;background:var(--panel);color:var(--ink);border-radius:10px;padding:9px 16px;font:inherit;font-weight:800;cursor:pointer;box-shadow:var(--shadow);text-decoration:none;min-height:42px;display:inline-flex;align-items:center}
 .grp[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}.grp.lnk{color:var(--accent)}
 nav[role=tablist]#tabnav{flex:1 1 100%}
@@ -480,11 +480,11 @@ nav[role=tablist]#tabnav{flex:1 1 100%}
     <div class="navrows">
       <div class="kinds" role="group" aria-label="Chọn loại khối">
         <span class="lbl">Loại khối</span>
-        <a class="kd on" href="./" aria-current="page">3×3</a><a class="kd" href="more/?p=2x2">2×2</a><a class="kd" href="more/?p=pyraminx">Pyraminx</a><a class="kd" href="more/?p=skewb">Skewb</a><a class="kd" href="more/?p=megaminx">Megaminx</a><a class="kd" href="more/?p=mirror">Mirror</a><a class="kd" href="more/?p=axis">Axis</a><a class="kd soon" href="more/">4×4, 5×5… sắp có</a>
+        <button type="button" class="kd on" data-k="3x3">3×3</button><button type="button" class="kd" data-k="2x2">2×2</button><button type="button" class="kd" data-k="pyraminx">Pyraminx</button><button type="button" class="kd" data-k="skewb">Skewb</button><button type="button" class="kd" data-k="megaminx">Megaminx</button><button type="button" class="kd" data-k="mirror">Mirror</button><button type="button" class="kd" data-k="axis">Axis</button><span class="kd soon" title="4×4, 5×5, Square-1, Ivy đang làm">4×4, 5×5… sắp có</span>
       </div>
       <div class="groups" id="groups" role="group" aria-label="Nhóm mục">
         <span class="lbl">Mục</span>
-        <button type="button" class="grp" data-g="hoc">Học</button><button type="button" class="grp" data-g="tra">Tra cứu</button><button type="button" class="grp" data-g="luyen">Giải &amp; luyện</button><a class="grp lnk" href="more/?p=3x3#solve">Giải khối thật ↗</a><a class="grp lnk" href="thay/index.html">Thầy dạy ↗</a>
+        <button type="button" class="grp" data-g="hoc">Học</button><button type="button" class="grp" data-g="tra">Tra cứu</button><button type="button" class="grp" data-g="luyen">Giải &amp; luyện</button><button type="button" class="grp" data-g="that">Giải khối thật</button><button type="button" class="grp" data-g="thay">Thầy dạy</button>
       </div>
     </div>
     <nav role="tablist" aria-label="Chọn phần" id="tabnav">
@@ -509,6 +509,7 @@ nav[role=tablist]#tabnav{flex:1 1 100%}
   </div>
 
   <!-- ============ NHẬP MÔN ============ -->
+  <section id="embedBox" hidden><iframe id="emb" title="Nội dung nhúng" allow="camera"></iframe></section>
   <section class="panel" id="p-intro" role="tabpanel" aria-labelledby="t-intro" hidden>
     <div class="stack">
       <div class="box stack">
@@ -2836,10 +2837,24 @@ var DATA = {"trig":[{"n":"Sexy move","a":"R U R' U'","cont":1,"reps":6,"tip":"N�
     [].forEach.call(document.querySelectorAll('#groups .grp[data-g]'), function (b) { b.setAttribute('aria-pressed', String(b.dataset.g === g)); });
     Object.keys(TABS).forEach(function (k) { $(TABS[k][0]).hidden = GRP[g].indexOf(k) < 0; });
   }
-  [].forEach.call(document.querySelectorAll('#groups .grp[data-g]'), function (b) { b.addEventListener('click', function () { showTab(lastIn[b.dataset.g]); }); });
+  var EMB = { that: 'more/?p=3x3&embed=1&only=solve#solve', thay: 'thay/index.html?embed=1' }, inEmb = null;
+  function setKind(k) { [].forEach.call(document.querySelectorAll('.kinds .kd[data-k]'), function (b) { var on = b.dataset.k === k; b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); }); }
+  function openEmbed(src, hash, kind, grp) {
+    inEmb = hash; var f = $('emb'); if (f.getAttribute('data-src') !== src) { f.setAttribute('data-src', src); f.src = src; }
+    $('embedBox').hidden = false; $('tabnav').hidden = true;
+    Object.keys(TABS).forEach(function (k) { $(TABS[k][1]).hidden = true; });
+    $('groups').hidden = kind !== '3x3'; setKind(kind);
+    [].forEach.call(document.querySelectorAll('#groups .grp[data-g]'), function (b) { b.setAttribute('aria-pressed', String(b.dataset.g === grp)); });
+    try { history.replaceState(null, '', '#' + hash); } catch (e) { }
+  }
+  function leaveEmbed() { if (!inEmb) return; inEmb = null; $('embedBox').hidden = true; $('tabnav').hidden = false; $('groups').hidden = false; setKind('3x3'); }
+  function showKind(k) { if (k === '3x3') { leaveEmbed(); showTab(curTab); } else openEmbed('more/?p=' + k + '&embed=1', 'k-' + k, k, null); }
+  [].forEach.call(document.querySelectorAll('.kinds .kd[data-k]'), function (b) { b.addEventListener('click', function () { showKind(b.dataset.k); }); });
+  [].forEach.call(document.querySelectorAll('#groups .grp[data-g]'), function (b) { b.addEventListener('click', function () { var g = b.dataset.g; if (EMB[g]) openEmbed(EMB[g], g, '3x3', g); else { leaveEmbed(); showTab(lastIn[g]); } }); });
+  function routeHash(h) { if (EMB[h]) { openEmbed(EMB[h], h, '3x3', h); return true; } if (/^k-/.test(h)) { showKind(h.slice(2)); return true; } return false; }
   function showTab(name) {
     if (!TABS[name]) name = 'cong-thuc';
-    curTab = name; syncGroups(name);
+    leaveEmbed(); curTab = name; syncGroups(name);
     Object.keys(TABS).forEach(function (k) {
       var on = k === name;
       $(TABS[k][0]).setAttribute('aria-selected', on ? 'true' : 'false');
@@ -4099,7 +4114,7 @@ var DATA = {"trig":[{"n":"Sexy move","a":"R U R' U'","cont":1,"reps":6,"tip":"N�
   renderGrid(); setFace('U');
   setScramble(); renderStats();
   var h = (location.hash || '').replace('#', '');
-  showTab(TABS[h] ? h : 'cong-thuc');
+  if (!routeHash(h)) showTab(TABS[h] ? h : 'cong-thuc');
   /* ---------------- Máy tập nhận dạng ---------------- */
   var rt = { cur: null, t0: 0, n: 0, ok: 0, sum: 0, okSum: 0, phase: 'idle' };
   /* Ôn tập ngắt quãng (Leitner): hộp 0..4, khoảng cách ngày */
@@ -4201,7 +4216,7 @@ var DATA = {"trig":[{"n":"Sexy move","a":"R U R' U'","cont":1,"reps":6,"tip":"N�
   $('metro2').addEventListener('click', function () { metroToggle(); });
 
   window.__dbg = { F2T: F2T, f2lNew: f2lNew, FULLMAP: FULLMAP, setFocus: setFocus, curMask: curMask, groupText: groupText, rt: rt, rtNext: rtNext, rtKnow: rtKnow, rtMark: rtMark, srsStats: srsStats, srsRecord: srsRecord, srsKey: srsKey, getSrs: function () { return srs; }, ergoNote: ergoNote, view: view, st: st, T: T, selectCase: selectCase, groupById: groupById, play: play, stepFwd: stepFwd, stepBack: stepBack, jumpTo: jumpTo, GROUPS: GROUPS, faceSVG: faceSVG, arrowsFor: arrowsFor, tryTokens: tryTokens, runFree: runFree, openCase: openCase, setAlt: setAlt, setFace: setFace };
-  window.addEventListener('hashchange', function () { var n = (location.hash || '').replace('#', ''); if (TABS[n] && n !== curTab) showTab(n); });
+  window.addEventListener('hashchange', function () { var n = (location.hash || '').replace('#', ''); if (n === inEmb) return; if (routeHash(n)) return; if (TABS[n] && (n !== curTab || inEmb)) { leaveEmbed(); showTab(n); } });
 })();
 </script>
 
