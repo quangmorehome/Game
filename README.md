@@ -461,3 +461,7 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 ### v145 – Công thức 4×4/5×5 do máy tìm
 - Tìm bằng meet-in-the-middle trên mô hình `RX` (nhận diện theo màu): parity lật một cạnh (17 nước, cạnh ở UF), parity đổi hai cạnh (9 nước, cạnh ở UR và UL), và công thức đổi chỗ tâm `2R 2U 2R' 2U'`. Cả ba chỉ đổi đúng mảnh cần đổi, tâm và góc nguyên vẹn. 5×5 không có parity nên chỉ có công thức tâm.
 - Chưa tìm được công thức ghép cạnh chuẩn (chỉ động cạnh).
+
+### v146 – Rubik Square-1
+- `rubik/more/sq1.js`: bộ máy riêng cho Square-1 (không dùng khung cắt mặt phẳng): 2 lớp 12 khe (góc 60°, cạnh 30°), lớp giữa 12 khe, nhát cắt `/` đổi nửa bên phải hai lớp (lật gương), kiểm tra đường cắt hợp lệ, hoạt hình 3D bằng three.js, nhập `(a,b)/`, lùi nước, xáo trộn, bấm giờ tự dừng khi giải. Kiểm tra bằng node: cắt hai lần về nguyên, chuỗi nước ngẫu nhiên rồi đảo lại về đúng khối đã giải.
+- Chưa có bộ giải và công thức. Lớp giữa vẽ theo dạng vuông cố định (khối thật đổi hình khi lật).

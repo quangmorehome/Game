@@ -16,7 +16,7 @@
 @media (prefers-color-scheme:dark){:root{--bg:#0f1116;--panel:#171a23;--panel2:#1f2330;--ink:#eceef4;--muted:#9aa2b6;--accent:#7ea1ff;--accent-soft:#223056;--line:#fff2;--sh:0 2px 4px rgba(0,0,0,.5),0 12px 32px rgba(0,0,0,.45);color-scheme:dark}}
 *{box-sizing:border-box}html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,'Segoe UI',sans-serif;font-size:15px;line-height:1.5;padding:12px max(14px,env(safe-area-inset-right)) 40px max(14px,env(safe-area-inset-left))}
-button,select,input{font:inherit;color:inherit}button{cursor:pointer}[hidden]{display:none!important}html.emb,html.emb body{background:transparent!important}.emb .wrap{padding:4px 0!important;max-width:none}.emb .top,.emb .kinds{display:none}.emb .navrows{margin-top:6px}.emb .groups .lnk{display:none}.only .navrows,.only #tabs{display:none}
+button,select,input{font:inherit;color:inherit}button{cursor:pointer}[hidden]{display:none!important}html.emb,html.emb body{background:transparent!important}.emb .wrap{padding:4px 0!important;max-width:none}.emb .top,.emb .kinds{display:none}.sq1 .navrows,.sq1 #tabs,.sq1 #algTokens,.sq1 #caseNote,.sq1 #ctrls,.sq1 .stage .row,.sq1 .ovl,.sq1 .view .hint{display:none!important}.emb .navrows{margin-top:6px}.emb .groups .lnk{display:none}.only .navrows,.only #tabs{display:none}
 .wrap{max-width:1100px;margin:0 auto}
 .top{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-bottom:10px}
 .back{display:inline-flex;align-items:center;gap:6px;text-decoration:none;color:var(--muted);font-weight:600;font-size:.9rem;padding:6px 12px;border-radius:999px;background:var(--panel);box-shadow:var(--sh)}
@@ -70,6 +70,7 @@ nav button[aria-selected=true]{background:var(--accent);color:#fff}
 </head>
 <body>
 <script>(function(){var q=new URLSearchParams(location.search);if(q.get("embed")){document.documentElement.classList.add("emb");if(q.get("only"))document.documentElement.classList.add("only")}else if(window.top===window.self){var p=(q.get("p")||"2x2").replace(/[^a-z0-9]/g,"");location.replace("../#k-"+p)}})();</script>
+<script>if(/[?&]p=sq1/.test(location.search))document.documentElement.classList.add("sq1")</script>
 <div class="wrap">
  <div class="top"><a class="back" href="../../">← Hoành Tâm Điện</a><h1>Rubik</h1></div>
  <div class="navrows">
@@ -105,7 +106,7 @@ nav button[aria-selected=true]{background:var(--accent);color:#fff}
 <script src="view.js"></script>
 <script>
 (function(){var p=(new URLSearchParams(location.search).get('p')||'2x2').replace(/[^a-z0-9]/g,'');
- var files={'2x2':['solver22.js','pz-2x2.js'],'pyraminx':['solver-pyra.js','pz-pyraminx.js'],'skewb':['solver-skewb.js','pz-skewb.js'],'megaminx':['mega.js','pz-megaminx.js'],'4x4':['pz-nxn.js'],'5x5':['pz-nxn.js'],'3x3':['twophase.js','cube3.js','pz-cube3.js'],'mirror':['twophase.js','cube3.js','pz-cube3.js'],'axis':['twophase.js','cube3.js','pz-cube3.js']};var list=(files[p]||files['2x2']).concat(['app.js']);
+ var files={'2x2':['solver22.js','pz-2x2.js'],'pyraminx':['solver-pyra.js','pz-pyraminx.js'],'skewb':['solver-skewb.js','pz-skewb.js'],'megaminx':['mega.js','pz-megaminx.js'],'sq1':['sq1.js'],'4x4':['pz-nxn.js'],'5x5':['pz-nxn.js'],'3x3':['twophase.js','cube3.js','pz-cube3.js'],'mirror':['twophase.js','cube3.js','pz-cube3.js'],'axis':['twophase.js','cube3.js','pz-cube3.js']};var list=(files[p]||files['2x2']).concat(p==='sq1'?[]:['app.js']);
  function next(){var f=list.shift();if(!f)return;var s=document.createElement('script');s.src=f;s.onload=next;document.body.appendChild(s);}next();})();
 </script>
 </body>
