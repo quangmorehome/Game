@@ -94,6 +94,7 @@
   }
   function paintNet(st) { Array.prototype.forEach.call(document.querySelectorAll('#net .nc'), function (b) { var v = st[+b.dataset.i]; b.style.background = v === 255 ? '#9aa0aa' : Z.colors[v]; }); }
   function netHtml() {
+    if (P.st.some(function (t) { return t.face > 5; })) return "";
     var by = [[], [], [], [], [], []]; P.st.forEach(function (t, i) { by[t.face].push(i); });
     var N = Math.round(Math.sqrt(by[0].length)); if (by.some(function (f) { return f.length !== N * N; }) || N < 2) return '';
     var ax = [[0, 2, 1], [0, 2, -1], [0, 1, -1], [0, 1, -1], [2, 1, -1], [2, 1, -1]];

@@ -469,3 +469,6 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 ### v147 – Rubik Ivy
 - `rubik/more/pz-ivy.js`: Ivy dựng từ mô hình Skewb. 4 góc đầu trục (chỉ xoay tại chỗ) bị ẩn thành ô xám; còn 4 góc di động (12 cánh) và 6 tâm (18 ô màu, mỗi màu 3 ô). Bộ giải tìm kiếm theo chiều rộng (30/30 trộn ngẫu nhiên giải được, tối đa 7 nước), công thức ngắn do máy tìm, tô màu lướt ở tab Giải.
 - Đây là suy luận từ mô tả (Speedsolving và Ruwix: 4 góc, 6 tâm, lõi giống Pyraminx) chứ chưa đối chiếu với khối thật.
+
+### v148 – Rà soát Rubik
+- Duyệt 11 khối × mọi mục × mọi tab ở màn 390 px: không tràn ngang, không lỗi trang sau khi sửa. Sửa lỗi Megaminx (hình trải 6 mặt chỉ dành cho khối lập phương) làm tab Luyện báo lỗi.
