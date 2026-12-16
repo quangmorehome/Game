@@ -465,3 +465,7 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 ### v146 – Rubik Square-1
 - `rubik/more/sq1.js`: bộ máy riêng cho Square-1 (không dùng khung cắt mặt phẳng): 2 lớp 12 khe (góc 60°, cạnh 30°), lớp giữa 12 khe, nhát cắt `/` đổi nửa bên phải hai lớp (lật gương), kiểm tra đường cắt hợp lệ, hoạt hình 3D bằng three.js, nhập `(a,b)/`, lùi nước, xáo trộn, bấm giờ tự dừng khi giải. Kiểm tra bằng node: cắt hai lần về nguyên, chuỗi nước ngẫu nhiên rồi đảo lại về đúng khối đã giải.
 - Chưa có bộ giải và công thức. Lớp giữa vẽ theo dạng vuông cố định (khối thật đổi hình khi lật).
+
+### v147 – Rubik Ivy
+- `rubik/more/pz-ivy.js`: Ivy dựng từ mô hình Skewb. 4 góc đầu trục (chỉ xoay tại chỗ) bị ẩn thành ô xám; còn 4 góc di động (12 cánh) và 6 tâm (18 ô màu, mỗi màu 3 ô). Bộ giải tìm kiếm theo chiều rộng (30/30 trộn ngẫu nhiên giải được, tối đa 7 nước), công thức ngắn do máy tìm, tô màu lướt ở tab Giải.
+- Đây là suy luận từ mô tả (Speedsolving và Ruwix: 4 góc, 6 tâm, lõi giống Pyraminx) chứ chưa đối chiếu với khối thật.

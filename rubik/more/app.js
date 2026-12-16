@@ -60,7 +60,7 @@
   $('vFocus').onclick = function () { focusOn = !focusOn; lsSet('rbx.focus', focusOn); applyMask(); };
 
   /* ---------- chọn loại ---------- */
-  var PZL = [['3x3', '3×3'], ['2x2', '2×2'], ['4x4', '4×4'], ['5x5', '5×5'], ['pyraminx', 'Pyraminx'], ['skewb', 'Skewb'], ['megaminx', 'Megaminx'], ['sq1', 'Square-1', 0], ['mirror', 'Mirror'], ['axis', 'Axis'], ['ivy', 'Ivy', 0]];
+  var PZL = [['3x3', '3×3'], ['2x2', '2×2'], ['4x4', '4×4'], ['5x5', '5×5'], ['pyraminx', 'Pyraminx'], ['skewb', 'Skewb'], ['megaminx', 'Megaminx'], ['sq1', 'Square-1', 0], ['mirror', 'Mirror'], ['axis', 'Axis'], ['ivy', 'Ivy']];
   $('pz').innerHTML = PZL.map(function (p) { var on = p[2] !== 0; return on ? '<a class="chip" href="?p=' + p[0] + '" aria-pressed="' + (p[0] === Z.id) + '">' + p[1] + '</a>' : '<button class="chip" disabled title="Sắp có">' + p[1] + ' · sắp có</button>'; }).join('');
 
   /* ---------- Nội dung 2x2 ---------- */
@@ -121,11 +121,11 @@
     $('pal').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; work.paint = +b.dataset.k; Array.prototype.forEach.call($('pal').children, function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); }); };
     function setW(s) { work.state = new Uint8Array(s); work.sol = null; $('sSteps').innerHTML = ''; $('sMsg').innerHTML = ''; load(work.state, [], { focus: false }); refresh(); }
     function refresh() {
-      var cnt = {}, per = P.n / Z.colors.length; work.state.forEach(function (v) { cnt[v] = (cnt[v] || 0) + 1; });
-      $('cnts').innerHTML = Z.colors.map(function (c, i) { var n = cnt[i] || 0; return '<span class="' + (n === per ? 'ok' : n > per ? 'bad' : '') + '"><i style="background:' + c + '"></i>' + n + '/' + per + '</span>'; }).join('') + (cnt[255] ? '<span>Chưa tô: ' + cnt[255] + '</span>' : '');
+      var cnt = {}, per = Z.perColour || P.n / Z.colors.length; work.state.forEach(function (v) { cnt[v] = (cnt[v] || 0) + 1; });
+      $('cnts').innerHTML = Z.colors.map(function (c, i) { var n = cnt[i] || 0; return '<span class="' + (n === per ? 'ok' : n > per ? 'bad' : '') + '"><i style="background:' + c + '"></i>' + n + '/' + per + '</span>'; }).join('') + (cnt[255] - (Z.locked ? Z.locked.reduce(function (x, y) { return x + y; }, 0) : 0) > 0 ? '<span>Chưa tô: ' + (cnt[255] - (Z.locked ? Z.locked.reduce(function (x, y) { return x + y; }, 0) : 0)) + '</span>' : '');
       paintNet(work.state);
     }
-    function paintAt(i) { if (i < 0 || work.state[i] === work.paint) return; work.state[i] = work.paint; load(work.state, [], { focus: false }); work.sol = null; $('sSteps').innerHTML = ''; refresh(); }
+    function paintAt(i) { if (i < 0 || (Z.locked && Z.locked[i]) || work.state[i] === work.paint) return; work.state[i] = work.paint; load(work.state, [], { focus: false }); work.sol = null; $('sSteps').innerHTML = ''; refresh(); }
     function setMode(on) { view.paintOn = !!on; view.onPaint = on ? paintAt : null; Array.prototype.forEach.call($('pmode').children, function (b) { b.setAttribute('aria-pressed', (+b.dataset.m === 1) === !!on ? 'true' : 'false'); }); }
     $('pmode').onclick = function (e) { var b = e.target.closest('button'); if (b) setMode(+b.dataset.m === 1); };
     var net = $('net'), nd = false;
