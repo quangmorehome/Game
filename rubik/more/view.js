@@ -41,10 +41,10 @@
     // kéo để xoay khối
     var dn = null, moved = 0;
     var cv = this.ren.domElement;
-    cv.addEventListener('pointerdown', function (e) { dn = { x: e.clientX, y: e.clientY }; moved = 0; try { cv.setPointerCapture(e.pointerId); } catch (_) { } });
-    cv.addEventListener('pointermove', function (e) { if (!dn) return; var dx = e.clientX - dn.x, dy = e.clientY - dn.y; dn = { x: e.clientX, y: e.clientY }; moved += Math.abs(dx) + Math.abs(dy); self.ry += dx * 0.01; self.rx += dy * 0.01; self.rx = Math.max(-1.45, Math.min(1.45, self.rx)); self.applyView(); });
-    cv.addEventListener('pointerup', function (e) { var was = dn; dn = null; if (was && moved < 6 && self.onTap) self.onTap(self.pick(e.clientX, e.clientY)); });
-    cv.addEventListener('pointercancel', function () { dn = null; });
+    cv.addEventListener('pointerdown', function (e) { try { cv.setPointerCapture(e.pointerId); } catch (_) { } if (self.paintOn && self.onPaint) { self.painting = true; dn = null; var i0 = self.pick(e.clientX, e.clientY); if (i0 >= 0) self.onPaint(i0); return; } dn = { x: e.clientX, y: e.clientY }; moved = 0; });
+    cv.addEventListener('pointermove', function (e) { if (self.painting) { var i1 = self.pick(e.clientX, e.clientY); if (i1 >= 0) self.onPaint(i1); return; } if (!dn) return; var dx = e.clientX - dn.x, dy = e.clientY - dn.y; dn = { x: e.clientX, y: e.clientY }; moved += Math.abs(dx) + Math.abs(dy); self.ry += dx * 0.01; self.rx += dy * 0.01; self.rx = Math.max(-1.45, Math.min(1.45, self.rx)); self.applyView(); });
+    cv.addEventListener('pointerup', function (e) { if (self.painting) { self.painting = false; return; } var was = dn; dn = null; if (was && moved < 6 && self.onTap) self.onTap(self.pick(e.clientX, e.clientY)); });
+    cv.addEventListener('pointercancel', function () { dn = null; self.painting = false; });
     if (g.ResizeObserver) new ResizeObserver(function () { self.resize(); }).observe(el);
     this.loop = function (t) { self.tick(t); self.raf = requestAnimationFrame(self.loop); };
     this.raf = requestAnimationFrame(this.loop);

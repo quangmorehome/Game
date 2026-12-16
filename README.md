@@ -2,7 +2,7 @@
 
 Trang tổng hợp các trò chơi chạy thẳng trong trình duyệt, dùng được ngoại tuyến (PWA).
 
-- `rubik/`: Luyện Rubik 20 giây (công thức CFOP, bấm giờ, ôn tập, giải khối thật bằng camera)
+- `rubik/`: Rubik (công thức CFOP, bấm giờ, ôn tập, giải khối thật bằng camera)
 - `xiangqi/`: Cờ tướng (đấu máy nhiều mức, 2 người, học cờ, giải thế cờ)
 - `caro/`: Caro 15x15 (đấu máy, 2 người, học các đòn đôi, giải thế cờ)
 - `chess/`: Cờ vua đủ luật (nhập thành, bắt tốt qua đường, phong cấp), đấu máy 5 mức, 2 người, học luật, 9 khai cuộc, 100 thế chiếu bí
@@ -440,3 +440,8 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 
 ### v140
 - Rubik: bố cục lại điều hướng. Trang 3×3 có hàng **Loại khối** (3×3, 2×2, Pyraminx, Skewb, Megaminx, Mirror, Axis) và hàng **Mục** chia ba nhóm: **Học** (Nhập môn, Phương pháp, Lộ trình), **Tra cứu** (Xem nhanh, Công thức, Kỹ thuật), **Luyện tập** (Luyện giải, Bấm giờ), cùng nút **Thầy dạy**. Chọn nhóm thì chỉ hiện các tab của nhóm và nhớ tab đã mở trong nhóm. Trang "Rubik các loại" có thêm chip 3×3 và nút về trang chủ.
+
+### v141 – Rubik: bố cục thống nhất, tô màu lướt
+- Trang "Rubik các loại" dùng cùng bố cục với trang 3×3: hàng Loại khối (có chip 3×3), hàng Mục (Học / Tra cứu / Giải & luyện), tab con chỉ hiện trong nhóm đang chọn.
+- Đổi tên "Luyện Rubik 20 giây" thành "Rubik".
+- Tab Giải: chế độ Tô màu (kéo ngón lướt qua ô trên 3D hoặc hình trải 2D để tô liên tiếp) / Xoay khối, bộ đếm màu n/9, giải 3×3 bằng thuật toán hai pha tại `more/?p=3x3#solve`.

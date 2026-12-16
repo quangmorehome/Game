@@ -17,7 +17,7 @@
     colors: ['#f2c500', '#d92b3a', '#1f5fe0', '#1faa55'], colnames: ['Vàng', 'Đỏ', 'Lam', 'Lục'],
     view: { rx: 0.3, ry: -0.95, dist: 6.4 }, pad: ['U', 'L', 'R', 'B', 'u', 'l', 'r', 'b'], padSuffix: ['', "'"], keys: 'ULRB',
     hasSteps: true, algsTitle: 'Công thức Pyraminx',
-    solveHelp: 'Tô màu 36 ô theo khối thật (chạm một ô trên 3D để tô bằng màu đang chọn), hoặc xáo trộn ngẫu nhiên. Cầm khối với đỉnh <b>U</b> hướng lên, mặt lục quay về phía bạn; bốn màu là vàng (đáy), đỏ, lam, lục.',
+    solveHelp: 'Tô màu 36 ô theo khối thật (chọn màu rồi <b>kéo ngón tay lướt qua các ô</b> trên 3D hoặc trên hình trải để tô nhanh), hoặc xáo trộn ngẫu nhiên. Cầm khối với đỉnh <b>U</b> hướng lên, mặt lục quay về phía bạn; bốn màu là vàng (đáy), đỏ, lam, lục.',
     trainHelp: 'Xáo trộn rồi tự giải bằng các nút (chữ hoa: xoay hai lớp, chữ thường: chỉ xoay đỉnh). Phím <b>U L R B</b>, giữ Shift để xoay ngược.',
     cases: function (H) {
       var G = [];

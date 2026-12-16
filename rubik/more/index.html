@@ -60,16 +60,27 @@ nav button[aria-selected=true]{background:var(--accent);color:#fff}
 .timer{font-size:3.2rem;font-weight:900;text-align:center;font-variant-numeric:tabular-nums;padding:14px;border-radius:18px;background:var(--panel2);user-select:none;-webkit-user-select:none;touch-action:manipulation}
 .timer.ready{background:#1faa59;color:#fff}.timer.hold{background:#d62b3b;color:#fff}.timer.insp{background:#f6d11a;color:#222}
 .pad{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}.pad button{padding:8px 0}
-</style>
+.navrows{display:grid;gap:8px;margin-bottom:10px}.kinds,.groups{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.kinds .chips{margin:0}.lbl{font-size:.75rem;font-weight:700;color:var(--muted);min-width:64px}
+.grp{border:0;background:var(--panel);color:var(--ink,inherit);border-radius:10px;padding:9px 16px;font:inherit;font-weight:800;cursor:pointer;box-shadow:var(--sh);text-decoration:none;min-height:42px;display:inline-flex;align-items:center}
+.grp[aria-pressed=true]{background:var(--accent);color:#fff}.grp.lnk{color:var(--accent)}
+.seg2{display:inline-flex;border-radius:12px;overflow:hidden;border:1px solid var(--line)}.seg2 button{border:0;background:var(--panel);color:inherit;padding:9px 14px;font:inherit;font-weight:700;min-height:42px}.seg2 button[aria-pressed=true]{background:var(--accent);color:#fff}
+.cnts{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.cnts span{font-size:.8rem;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--panel2);display:inline-flex;gap:5px;align-items:center}.cnts i{width:12px;height:12px;border-radius:4px;display:inline-block}.cnts .bad{background:#ffd9d9;color:#8a1020}.cnts .ok{background:#d8f5e2;color:#0d5a2a}
+.netw{touch-action:none;user-select:none;-webkit-user-select:none;display:grid;gap:2px;max-width:380px;margin:8px auto}.netw .nc{aspect-ratio:1;border:1px solid rgba(0,0,0,.35);border-radius:4px;padding:0;min-height:0}.netw .sp{aspect-ratio:1}
+[hidden]{display:none!important}</style>
 </head>
 <body>
 <div class="wrap">
- <div class="top"><a class="back" href="../../">← Hoành Tâm Điện</a><h1>Rubik các loại</h1></div>
- <div class="chips" id="pz" role="group" aria-label="Chọn loại Rubik"></div>
+ <div class="top"><a class="back" href="../../">← Hoành Tâm Điện</a><h1>Rubik</h1></div>
+ <div class="navrows">
+  <div class="kinds" role="group" aria-label="Chọn loại khối"><span class="lbl">Loại khối</span><span class="chips" id="pz"></span></div>
+  <div class="groups" id="groups" role="group" aria-label="Nhóm mục"><span class="lbl">Mục</span>
+   <button type="button" class="grp" data-g="hoc">Học</button><button type="button" class="grp" data-g="tra">Tra cứu</button><button type="button" class="grp" data-g="giai">Giải &amp; luyện</button><a class="grp lnk" href="../">Học 3×3 đầy đủ ↗</a>
+  </div>
+ </div>
  <nav role="tablist" id="tabs">
   <button role="tab" data-t="intro" aria-selected="true">Nhập môn</button>
   <button role="tab" data-t="algs" aria-selected="false">Công thức</button>
-  <button role="tab" data-t="solve" aria-selected="false">Giải</button>
+  <button role="tab" data-t="solve" aria-selected="false">Giải khối</button>
   <button role="tab" data-t="train" aria-selected="false">Luyện</button>
   <button role="tab" data-t="timer" aria-selected="false">Bấm giờ</button>
  </nav>
@@ -93,7 +104,7 @@ nav button[aria-selected=true]{background:var(--accent);color:#fff}
 <script src="view.js"></script>
 <script>
 (function(){var p=(new URLSearchParams(location.search).get('p')||'2x2').replace(/[^a-z0-9]/g,'');
- var files={'2x2':['solver22.js','pz-2x2.js'],'pyraminx':['solver-pyra.js','pz-pyraminx.js'],'skewb':['solver-skewb.js','pz-skewb.js'],'megaminx':['mega.js','pz-megaminx.js'],'mirror':['twophase.js','cube3.js','pz-cube3.js'],'axis':['twophase.js','cube3.js','pz-cube3.js']};var list=(files[p]||files['2x2']).concat(['app.js']);
+ var files={'2x2':['solver22.js','pz-2x2.js'],'pyraminx':['solver-pyra.js','pz-pyraminx.js'],'skewb':['solver-skewb.js','pz-skewb.js'],'megaminx':['mega.js','pz-megaminx.js'],'3x3':['twophase.js','cube3.js','pz-cube3.js'],'mirror':['twophase.js','cube3.js','pz-cube3.js'],'axis':['twophase.js','cube3.js','pz-cube3.js']};var list=(files[p]||files['2x2']).concat(['app.js']);
  function next(){var f=list.shift();if(!f)return;var s=document.createElement('script');s.src=f;s.onload=next;document.body.appendChild(s);}next();})();
 </script>
 </body>

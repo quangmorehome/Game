@@ -13,7 +13,7 @@
     id: 'skewb', name: 'Skewb', S: S, P: P, mv: S.mv, colors: RX.CUBE_COLORS, colnames: ['Vàng', 'Trắng', 'Lục', 'Lam', 'Cam', 'Đỏ'],
     view: { rx: 0.5, ry: -0.75, dist: 6.6 }, pad: ['U', 'R', 'L', 'B'], padSuffix: ['', "'"], keys: 'URLB',
     hasSteps: true, algsTitle: 'Công thức Skewb',
-    solveHelp: 'Tô màu 30 ô theo khối thật (chạm một ô trên 3D để tô màu đang chọn), hoặc xáo trộn ngẫu nhiên. Cầm khối sao cho góc <b>dưới-trái-sau</b> (DBL) hướng về phía sau-dưới-trái và <b>không xoay góc này</b>: màu ba ô của nó phải là trắng, lam, đỏ (mốc đứng yên).',
+    solveHelp: 'Tô màu 30 ô theo khối thật (chọn màu rồi <b>kéo ngón tay lướt qua các ô</b> trên 3D hoặc trên hình trải để tô nhanh), hoặc xáo trộn ngẫu nhiên. Cầm khối sao cho góc <b>dưới-trái-sau</b> (DBL) hướng về phía sau-dưới-trái và <b>không xoay góc này</b>: màu ba ô của nó phải là trắng, lam, đỏ (mốc đứng yên).',
     trainHelp: 'Xáo trộn rồi tự giải bằng các nút <b>U R L B</b> (phím U R L B, giữ Shift để xoay ngược). Mỗi nút xoay nửa khối quanh một góc, 120°.',
     cases: function (H) {
       var base = [["U R U' B' L R L' R'", 'Hoán vị vòng ba tâm'], ["U R U L' U' B' U' L", 'Đổi chỗ bốn tâm (hai cặp)'], ["U R U' B R' B' R B'", 'Xoay bốn góc']];

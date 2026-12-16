@@ -6,7 +6,7 @@
     id: '2x2', name: '2×2', S: S, P: P, mv: function (t) { return RX.nxnMove(P, t); },
     colors: RX.CUBE_COLORS, colnames: ['Vàng', 'Trắng', 'Lục', 'Lam', 'Cam', 'Đỏ'],
     view: { rx: 0.5, ry: -0.75, dist: 6.6 }, pad: ['U', 'D', 'L', 'R', 'F', 'B'], padSuffix: ['', "'", '2'], keys: 'UDLRFB',
-    hasSteps: true, solveHelp: 'Tô màu 24 ô theo khối thật (chạm một ô trên 3D để tô bằng màu đang chọn), hoặc xáo trộn ngẫu nhiên. Mốc đứng yên là góc <b>dưới-trái-sau</b>; xoay khối trong tay cho giống hình.', trainHelp: 'Xáo trộn rồi tự giải bằng các nút, phím <b>U D L R F B</b> (giữ Shift để xoay ngược). Khối ở bên trái.', algsTitle: 'Công thức 2×2',
+    hasSteps: true, solveHelp: 'Tô màu 24 ô theo khối thật (chọn màu rồi <b>kéo ngón tay lướt qua các ô</b> trên 3D hoặc trên hình trải để tô nhanh), hoặc xáo trộn ngẫu nhiên. Mốc đứng yên là góc <b>dưới-trái-sau</b>; xoay khối trong tay cho giống hình.', trainHelp: 'Xáo trộn rồi tự giải bằng các nút, phím <b>U D L R F B</b> (giữ Shift để xoay ngược). Khối ở bên trái.', algsTitle: 'Công thức 2×2',
     cases: function (H) {
       var esc = H.esc, demoBtn = H.demoBtn;
   function sexy(n) { var a = []; for (var i = 0; i < n; i++) a = a.concat(["R", "U", "R'", "U'"]); return a; }

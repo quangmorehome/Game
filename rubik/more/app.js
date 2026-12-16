@@ -60,8 +60,8 @@
   $('vFocus').onclick = function () { focusOn = !focusOn; lsSet('rbx.focus', focusOn); applyMask(); };
 
   /* ---------- chọn loại ---------- */
-  var PZL = [['2x2', '2×2'], ['4x4', '4×4', 0], ['5x5', '5×5', 0], ['pyraminx', 'Pyraminx'], ['skewb', 'Skewb'], ['megaminx', 'Megaminx'], ['sq1', 'Square-1', 0], ['mirror', 'Mirror'], ['axis', 'Axis'], ['ivy', 'Ivy', 0]];
-  $('pz').innerHTML = '<a class="chip" href="../">3×3</a>' + PZL.map(function (p) { var on = p[2] !== 0; return on ? '<a class="chip" href="?p=' + p[0] + '" aria-pressed="' + (p[0] === Z.id) + '">' + p[1] + '</a>' : '<button class="chip" disabled title="Sắp có">' + p[1] + ' · sắp có</button>'; }).join('');
+  var PZL = [['3x3', '3×3'], ['2x2', '2×2'], ['4x4', '4×4', 0], ['5x5', '5×5', 0], ['pyraminx', 'Pyraminx'], ['skewb', 'Skewb'], ['megaminx', 'Megaminx'], ['sq1', 'Square-1', 0], ['mirror', 'Mirror'], ['axis', 'Axis'], ['ivy', 'Ivy', 0]];
+  $('pz').innerHTML = PZL.map(function (p) { var on = p[2] !== 0; return on ? '<a class="chip" href="?p=' + p[0] + '" aria-pressed="' + (p[0] === Z.id) + '">' + p[1] + '</a>' : '<button class="chip" disabled title="Sắp có">' + p[1] + ' · sắp có</button>'; }).join('');
 
   /* ---------- Nội dung 2x2 ---------- */
   function demoBtn(label, alg, opt) { return '<button class="btn sm demo" data-demo="' + esc(JSON.stringify({ alg: alg, o: opt || {} })).replace(/"/g, '&quot;') + '">' + esc(label) + '</button>'; }
@@ -92,22 +92,55 @@
   function pal() {
     return '<div class="pal" id="pal">' + Z.colors.map(function (c, i) { return '<button style="background:' + c + '" data-k="' + i + '" aria-label="' + COLNAMES[i] + '" aria-pressed="' + (work.paint === i) + '"></button>'; }).join('') + '<button data-k="255" style="background:#9aa2b6" aria-label="Xoá" aria-pressed="' + (work.paint === 255) + '">✕</button></div>';
   }
+  function netHtml() {
+    var by = [[], [], [], [], [], []]; P.st.forEach(function (t, i) { by[t.face].push(i); });
+    var N = Math.round(Math.sqrt(by[0].length)); if (by.some(function (f) { return f.length !== N * N; }) || N < 2) return '';
+    var ax = [[0, 2, 1], [0, 2, -1], [0, 1, -1], [0, 1, -1], [2, 1, -1], [2, 1, -1]];
+    /* mỗi mặt: [trục cột, trục hàng, dấu hàng]; cột/hàng theo hạng toạ độ */
+    var cfg = { 0: [0, 2, 1, 1], 1: [0, 2, 1, -1], 2: [0, 1, 1, -1], 3: [0, 1, -1, -1], 4: [2, 1, -1, -1], 5: [2, 1, 1, -1] };
+    var pos = { 0: [N, 0], 5: [0, N], 2: [N, N], 4: [2 * N, N], 3: [3 * N, N], 1: [N, 2 * N] };
+    var cells = new Array(12 * N * N).fill('');
+    for (var f = 0; f < 6; f++) {
+      var c = cfg[f], key = function (i, ax) { return P.st[i].c[ax]; };
+      var uc = Array.from(new Set(by[f].map(function (i) { return Math.round(key(i, c[0]) * 1000); }))).sort(function (a, b) { return (a - b) * c[2]; });
+      var ur = Array.from(new Set(by[f].map(function (i) { return Math.round(key(i, c[1]) * 1000); }))).sort(function (a, b) { return (a - b) * c[3]; });
+      if (uc.length !== N || ur.length !== N) return '';
+      by[f].forEach(function (i) { var cc = uc.indexOf(Math.round(key(i, c[0]) * 1000)), rr = ur.indexOf(Math.round(key(i, c[1]) * 1000)); cells[(pos[f][1] + rr) * 4 * N + pos[f][0] + cc] = i; });
+    }
+    return '<div class="netw" id="net" style="grid-template-columns:repeat(' + 4 * N + ',1fr)">' + cells.map(function (v) { return v === '' ? '<span class="sp"></span>' : '<button type="button" class="nc" data-i="' + v + '" aria-label="ô ' + v + '"></button>'; }).join('') + '</div>';
+  }
   function tabSolve() {
     panel('<div class="box stack"><h2>Giải khối của bạn</h2>' +
       '<p class="small muted">' + Z.solveHelp + '</p>' +
-      pal() +
+      '<div class="seg2" id="pmode"><button type="button" data-m="1" aria-pressed="true">🖌 Tô màu (kéo để quét)</button><button type="button" data-m="0" aria-pressed="false">↻ Xoay khối</button></div>' +
+      pal() + '<div class="cnts" id="cnts"></div>' + netHtml() +
       '<div class="row"><button class="btn" id="sScr">Xáo trộn ngẫu nhiên</button><button class="btn" id="sClr">Xoá trắng</button><button class="btn" id="sSolved">Khối đã giải</button></div>' +
       '<div class="row"><button class="btn primary" id="sGo">Giải từng bước</button><button class="btn" id="sOpt">Giải nhanh (ít nước)</button></div>' +
       '<div id="sMsg"></div><div id="sSteps"></div></div>');
     $('pal').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; work.paint = +b.dataset.k; Array.prototype.forEach.call($('pal').children, function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); }); };
-    function setW(s) { work.state = new Uint8Array(s); work.sol = null; $('sSteps').innerHTML = ''; $('sMsg').innerHTML = ''; load(work.state, [], { focus: false }); }
+    function setW(s) { work.state = new Uint8Array(s); work.sol = null; $('sSteps').innerHTML = ''; $('sMsg').innerHTML = ''; load(work.state, [], { focus: false }); refresh(); }
+    function refresh() {
+      var cnt = {}, per = P.n / Z.colors.length; work.state.forEach(function (v) { cnt[v] = (cnt[v] || 0) + 1; });
+      $('cnts').innerHTML = Z.colors.map(function (c, i) { var n = cnt[i] || 0; return '<span class="' + (n === per ? 'ok' : n > per ? 'bad' : '') + '"><i style="background:' + c + '"></i>' + n + '/' + per + '</span>'; }).join('') + (cnt[255] ? '<span>Chưa tô: ' + cnt[255] + '</span>' : '');
+      Array.prototype.forEach.call(document.querySelectorAll('#net .nc'), function (b) { var v = work.state[+b.dataset.i]; b.style.background = v === 255 ? '#9aa0aa' : Z.colors[v]; });
+    }
+    function paintAt(i) { if (i < 0 || work.state[i] === work.paint) return; work.state[i] = work.paint; load(work.state, [], { focus: false }); work.sol = null; $('sSteps').innerHTML = ''; refresh(); }
+    function setMode(on) { view.paintOn = !!on; view.onPaint = on ? paintAt : null; Array.prototype.forEach.call($('pmode').children, function (b) { b.setAttribute('aria-pressed', (+b.dataset.m === 1) === !!on ? 'true' : 'false'); }); }
+    $('pmode').onclick = function (e) { var b = e.target.closest('button'); if (b) setMode(+b.dataset.m === 1); };
+    var net = $('net'), nd = false;
+    if (net) {
+      var nAt = function (e) { var el = document.elementFromPoint(e.clientX, e.clientY); if (el && el.dataset && el.dataset.i !== undefined && net.contains(el)) paintAt(+el.dataset.i); };
+      net.addEventListener('pointerdown', function (e) { nd = true; e.preventDefault(); nAt(e); });
+      net.addEventListener('pointermove', function (e) { if (nd) nAt(e); });
+      window.addEventListener('pointerup', function () { nd = false; }); window.addEventListener('pointercancel', function () { nd = false; });
+    }
+    setMode(true);
     $('sScr').onclick = function () { var sc = S.scramble(); setW(stateAfter(P.solved, sc)); $('sMsg').innerHTML = '<p class="note">Xáo trộn: <b>' + sc.join(' ') + '</b></p>'; };
     $('sClr').onclick = function () { setW(new Uint8Array(P.n).fill(255)); };
     $('sSolved').onclick = function () { setW(P.solved); };
     $('sGo').onclick = function () { go(false); };
     $('sOpt').onclick = function () { go(true); };
-    view.onTap = function (i) { if (TAB !== 'solve' || i < 0 || view.busy()) return; work.state[i] = work.paint; load(work.state, [], { focus: false }); work.sol = null; $('sSteps').innerHTML = ''; };
-    load(work.state, [], { focus: false });
+    load(work.state, [], { focus: false }); refresh();
   }
   function go(optimal) {
     var msg = S.validate(work.state);
@@ -121,7 +154,7 @@
         load(st, toks, { focus: 'diff' });
       } else {
         var r = S.solveSteps(st); if (!r || !r.solved) { $('sMsg').innerHTML = '<p class="warn">Không giải được: khối có thể bị lắp sai, hãy kiểm tra lại màu.</p>'; return; }
-        r.steps.forEach(function (s) { bounds.push(toks.length); toks = toks.concat(s.toks); html += '<div class="note" style="margin:6px 0"><b>' + esc(s.title) + '</b><br>' + (s.toks.length ? esc(s.toks.join(' ')) + ' <span class="muted">(' + s.toks.length + ' nước)</span><br>' : '') + esc(s.note) + '</div>'; });
+        r.steps.forEach(function (s) { bounds.push(toks.length); toks = toks.concat(s.toks); html += '<div class="note" style="margin:6px 0"><b>' + esc(s.title) + '</b><br>' + (s.toks.length ? esc(s.toks.join(' ')) + ' <span class="muted">(' + s.toks.length + ' nước)</span><br>' : '') + esc(s.note || '') + '</div>'; });
         html = '<p><b>Tổng ' + toks.length + ' nước</b></p>' + html; load(st, toks, { focus: false, bounds: bounds });
       }
       $('sMsg').innerHTML = html; $('sSteps').innerHTML = '<p class="muted small">Bấm <b>Tiếp</b> hoặc <b>Chạy</b> bên trái để xem khối tự xoay theo lời giải.</p>';
@@ -177,11 +210,21 @@
     $('tmClr').onclick = function () { if (confirm('Xoá toàn bộ thời gian ' + Z.name + '?')) { times = []; lsSet('rbx.times.' + Z.id, times); list(); } };
     list(); newScr();
   }
-  if (Z.noSolve) { var stb = document.querySelector('#tabs [data-t="solve"]'); if (stb) stb.hidden = true; }
   var TABS = { intro: tabIntro, algs: tabAlgs, solve: tabSolve, train: tabTrain, timer: tabTimer };
+  var GR = { hoc: ['intro'], tra: ['algs'], giai: ['solve', 'train', 'timer'] }, lastIn = {};
+  function grpOf(t) { for (var g in GR) if (GR[g].indexOf(t) >= 0) return g; return 'hoc'; }
+  function visT(g) { return GR[g].filter(function (t) { return !(t === 'solve' && Z.noSolve); }); }
+  function syncGroups() {
+    var cur = grpOf(TAB);
+    Array.prototype.forEach.call(document.querySelectorAll('#groups .grp[data-g]'), function (b) { b.setAttribute('aria-pressed', b.dataset.g === cur ? 'true' : 'false'); });
+    var vs = visT(cur);
+    Array.prototype.forEach.call($('tabs').children, function (b) { b.hidden = vs.indexOf(b.dataset.t) < 0; });
+    $('tabs').hidden = vs.length < 2;
+  }
+  $('groups').onclick = function (e) { var b = e.target.closest('button[data-g]'); if (!b) return; var vs = visT(b.dataset.g); setTab(vs.indexOf(lastIn[b.dataset.g]) >= 0 ? lastIn[b.dataset.g] : vs[0]); };
   function setTab(t) {
     if (tm.kd) { document.removeEventListener('keydown', tm.kd); document.removeEventListener('keyup', tm.ku); tm.kd = null; cancelAnimationFrame(tm.raf); cancelAnimationFrame(tm.insp); tm.st = 'idle'; }
-    TAB = t; view.onTap = null; stop(); view.flush();
+    TAB = t; view.onTap = null; view.paintOn = false; view.onPaint = null; stop(); view.flush(); lastIn[grpOf(t)] = t; syncGroups();
     Array.prototype.forEach.call($('tabs').children, function (b) { b.setAttribute('aria-selected', b.dataset.t === t ? 'true' : 'false'); });
     $('ctrls').hidden = (t === 'timer'); TABS[t]();
     try { history.replaceState(null, '', '#' + t); } catch (e) { }
