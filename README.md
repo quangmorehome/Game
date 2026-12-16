@@ -453,3 +453,7 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 ### v143 – Rubik: ghim chỉ khối, 3D khi luyện giải
 - Điện thoại: ở Thầy dạy và các khối trong `more/` chỉ ghim mô hình 3D (nút, lời giảng, ghi chú cuộn bình thường).
 - Tab "Luyện giải" của 3×3 có khối 3D (6 mặt, kéo để xoay) cạnh hình trải, cập nhật theo từng nước.
+
+### v144 – Số phiên bản và Rubik 4×4, 5×5
+- `ver.js` hiện "Phiên bản vNNN" ở cuối mọi trang trò chơi (không hiện trong khung nhúng). Mỗi lần đẩy bản mới phải đổi cùng số với `V` trong `sw.js`; có thể dùng script bump. Nếu máy đã tải bản mới hơn thì dòng này nhắc tải lại.
+- Thêm 4×4 và 5×5 (`rubik/more/pz-nxn.js`): mô hình 3D, ký hiệu (Rw, 2R, 3Rw…), hướng dẫn ghép về 3×3, luyện tay với hình trải và bấm giờ. Chưa có bộ giải tự động và chưa có công thức parity đã kiểm chứng.

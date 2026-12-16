@@ -132,5 +132,6 @@ $('bJoin').onclick=function(){var c=$('code').value.trim().toUpperCase();if(c.le
 </script>
 <div class="card"><h3>TURN riêng (Metered.ca, miễn phí 20GB/tháng)</h3><p class="muted small">Đăng ký metered.ca → Dashboard → lấy tên app và API Key, dán vào đây. Làm trên mỗi thiết bị cần chơi.</p><input id="tuApp" placeholder="tên app (phần trước .metered.live)" style="width:100%;margin:4px 0"><input id="tuKey" placeholder="API key" style="width:100%;margin:4px 0"><button class="btn" id="tuSave" type="button">Lưu và thử lấy thông tin</button> <span id="tuMsg" class="muted small"></span></div>
 <script>document.getElementById('tuSave').onclick=function(){var a=document.getElementById('tuApp').value.trim(),k=document.getElementById('tuKey').value.trim(),m=document.getElementById('tuMsg');if(!a||!k){m.textContent='Nhập đủ tên app và API key';return}var u='https://'+a+'.metered.live/api/v1/turn/credentials?apiKey='+encodeURIComponent(k);m.textContent='Đang lấy…';fetch(u).then(function(r){return r.json()}).then(function(j){if(!j||!j.length)throw 0;localStorage.setItem('net.turnUrl',u);localStorage.setItem('net.turnCache',JSON.stringify(j));m.textContent='Đã lưu ('+j.length+' máy chủ). Tải lại trang rồi bấm Chạy kiểm tra.'}).catch(function(){m.textContent='Không lấy được: kiểm tra lại tên app / API key'})};</script>
+<script src="../ver.js"></script>
 </body>
 </html>
