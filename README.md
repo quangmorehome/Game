@@ -504,3 +504,5 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 - v160: thêm 8 tranh + 8 thành ngữ mới (Chó ngáp phải ruồi, Con sâu làm rầu nồi canh, Một con ngựa đau cả tàu bỏ cỏ, Cáo mượn oai hùm, Chim sa cá lặn, Cá chép hóa rồng, Nhà dột từ nóc, Chân lấm tay bùn); 145 câu, 48 câu dùng tranh.
 
 - v161: thêm 10 câu đuổi hình bằng biểu tượng (155 câu) và 5 biểu tượng Twemoji còn thiếu.
+
+- v162: gộp Đua Hình Chữ vào Đuổi hình bắt chữ (trong Ngũ phương thập địa): bỏ thẻ riêng ở trang chủ, /duahinh/ chuyển hướng sang /dobua/.
