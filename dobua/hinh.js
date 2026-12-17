@@ -145,5 +145,15 @@ window.DB_HINH = [
 ["h", ":tr_chimsa:", "Chim sa cá lặn", ["Chim trời cá nước", "Chim bay cá nhảy", "Cá chậu chim lồng"], "Vẻ đẹp khiến chim rơi, cá lặn: nói về người phụ nữ rất đẹp.", "Nói về sắc đẹp."],
 ["h", ":tr_cachep:", "Cá chép hóa rồng", ["Rồng bay phượng múa", "Cá nhảy đầu thuyền", "Cá lớn nuốt cá bé"], "Cá chép vượt vũ môn thì hóa rồng: vượt khó khăn để thành đạt.", "Vượt qua cổng đỏ trên thác."],
 ["h", ":tr_nhadot:", "Nhà dột từ nóc", ["Nhà tranh vách đất", "Mưa dầm thấm lâu", "Nhà giàu tiền nhiều"], "Nhà dột từ mái xuống: cái xấu thường bắt đầu từ người đứng đầu, bề trên.", "Chỗ cao nhất của ngôi nhà."],
-["h", ":tr_chanlam:", "Chân lấm tay bùn", ["Tay làm hàm nhai", "Cày sâu cuốc bẫm", "Mồ hôi nước mắt"], "Chân tay dính đầy bùn đất: người lao động vất vả ngoài đồng.", "Người nông dân bên con trâu."]
+["h", ":tr_chanlam:", "Chân lấm tay bùn", ["Tay làm hàm nhai", "Cày sâu cuốc bẫm", "Mồ hôi nước mắt"], "Chân tay dính đầy bùn đất: người lao động vất vả ngoài đồng.", "Người nông dân bên con trâu."],
+["h", "🐔🥚🥚🥚", "Đếm gà trước khi trứng nở", ["Gà mẹ đẻ trứng vàng", "Gà trống nuôi con", "Trứng chọi đá"], "Mới có trứng mà đã đếm số gà: tính toán quá sớm khi việc chưa chắc chắn.", "Chưa nở mà đã đếm."],
+["h", "🐢🐇🏁", "Rùa thắng thỏ", ["Thỏ đua với chó", "Chậm mà chắc", "Rùa rụt cổ"], "Rùa chậm mà về đích trước thỏ: kiên trì thắng nhanh nhưng chủ quan.", "Cuộc đua nổi tiếng trong truyện ngụ ngôn."],
+["h", "🐘🐜", "Voi và kiến", ["Voi đầu đàn", "Kiến tha lâu đầy tổ", "Voi chê cơm nguội"], "Con voi to lớn bên con kiến bé tí: sự chênh lệch quá lớn về kích cỡ.", "To nhất và nhỏ nhất."],
+["h", "🌧️☔", "Mưa dầm thấm lâu", ["Mưa thuận gió hòa", "Trời nắng chang chang", "Gió thổi mây bay"], "Mưa rả rích kéo dài làm đất thấm sâu: kiên nhẫn tác động lâu dài sẽ có kết quả.", "Mưa nhẹ nhưng kéo dài."],
+["h", "🌳🍎👨‍🌾", "Ăn quả nhớ kẻ trồng cây", ["Cây cao bóng cả", "Trồng cây gây rừng", "Quả chín cây rụng"], "Người trồng cây và quả ngọt: nhớ ơn người đã tạo ra thành quả cho mình hưởng.", "Phải biết ơn."],
+["h", "🔥🌊", "Nước sôi lửa bỏng", ["Nước lã mà vã nên hồ", "Lửa thử vàng", "Thuận buồm xuôi gió"], "Lửa và nước dữ dội: tình thế vô cùng nguy cấp.", "Hai thứ đối nghịch cùng lúc."],
+["h", "🐍🐸🌙", "Rắn đêm bắt ếch", ["Ếch ngồi đáy giếng", "Rắn mất đầu", "Rắn không đầu"], "Rắn rình ếch trong đêm tối: kẻ mạnh ra tay khi đối phương không ngờ.", "Ban đêm, săn mồi."],
+["h", "🌹🌿🩸", "Hoa hồng có gai", ["Hoa thơm bướm đậu", "Hoa nở có kỳ", "Cây khô nảy lộc"], "Đóa hồng đẹp nhưng có gai: cái đẹp đi kèm nguy hiểm, không dễ có được.", "Loài hoa tình yêu."],
+["h", "🦉🌙📚", "Mọt sách thức khuya", ["Chăm học có ngày thi đỗ", "Học thầy không tày học bạn", "Sách là nguồn tri thức"], "Cú đêm, trăng và sách: người học khuya, mê đọc sách.", "Cú mèo và vầng trăng."],
+["h", "🐝🌸🍯", "Ong chăm chỉ làm mật", ["Ong bướm đưa tin", "Mật ngọt chết ruồi", "Hoa thơm ong đến"], "Ong hút hoa làm mật: chăm chỉ tích lũy thì có thành quả ngọt ngào.", "Loài vật cần mẫn."]
 ];

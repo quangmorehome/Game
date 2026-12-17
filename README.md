@@ -502,3 +502,5 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 - v159: vẽ lại toàn bộ 38 tranh (dobua/tranh2.js, đè lên tranh.js): nét viền, đổ bóng, nền phong cảnh nhiều lớp, nhân vật có mặt/dáng, thêm chi tiết phụ (người xem, côn trùng, đồ vật, hiệu ứng).
 
 - v160: thêm 8 tranh + 8 thành ngữ mới (Chó ngáp phải ruồi, Con sâu làm rầu nồi canh, Một con ngựa đau cả tàu bỏ cỏ, Cáo mượn oai hùm, Chim sa cá lặn, Cá chép hóa rồng, Nhà dột từ nóc, Chân lấm tay bùn); 145 câu, 48 câu dùng tranh.
+
+- v161: thêm 10 câu đuổi hình bằng biểu tượng (155 câu) và 5 biểu tượng Twemoji còn thiếu.
