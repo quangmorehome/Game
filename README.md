@@ -500,3 +500,5 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 - v158: thêm 10 tranh tự vẽ (tổng 38 tranh) + 5 thành ngữ mới (Đàn gảy tai trâu, Mò kim đáy bể, Vẽ rắn thêm chân, Cưỡi ngựa xem hoa, Đi guốc trong bụng); kho đuổi hình 137 câu, 40 câu dùng tranh. Cả Ngũ phương thập địa và Đua Hình Chữ dùng chung.
 
 - v159: vẽ lại toàn bộ 38 tranh (dobua/tranh2.js, đè lên tranh.js): nét viền, đổ bóng, nền phong cảnh nhiều lớp, nhân vật có mặt/dáng, thêm chi tiết phụ (người xem, côn trùng, đồ vật, hiệu ứng).
+
+- v160: thêm 8 tranh + 8 thành ngữ mới (Chó ngáp phải ruồi, Con sâu làm rầu nồi canh, Một con ngựa đau cả tàu bỏ cỏ, Cáo mượn oai hùm, Chim sa cá lặn, Cá chép hóa rồng, Nhà dột từ nóc, Chân lấm tay bùn); 145 câu, 48 câu dùng tranh.

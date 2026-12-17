@@ -137,5 +137,13 @@ window.DB_HINH = [
 ["h", ":tr_mokim:", "Mò kim đáy bể", ["Câu cá ao làng", "Lặn biển tìm san hô", "Cá lớn nuốt cá bé"], "Tìm cây kim ở đáy biển: việc gần như không thể tìm thấy.", "Vật nhỏ trong chỗ mênh mông."],
 ["h", ":tr_vera:", "Vẽ rắn thêm chân", ["Rắn đến nhà gà", "Bắt rắn bằng tay", "Vẽ voi bằng bút chì"], "Vẽ con rắn xong lại thêm chân: làm thừa, phá hỏng việc đã tốt.", "Thêm thứ rắn không cần."],
 ["h", ":tr_cuoingua:", "Cưỡi ngựa xem hoa", ["Ngựa quen đường cũ", "Chạy đua ngựa", "Ngựa chạy đường dài"], "Phi ngựa nhanh nên hoa bên đường chỉ thoáng qua: làm việc qua loa, không tìm hiểu kỹ.", "Nhìn mà chẳng kịp thấy."],
-["h", ":tr_diguoc:", "Đi guốc trong bụng", ["Chân đi guốc mộc", "Bụng chứa đầy chữ", "Bụng bảo dạ"], "Đi guốc ngay trong bụng người khác: hiểu rõ suy nghĩ của họ.", "Biết người đến từng ý nghĩ."]
+["h", ":tr_diguoc:", "Đi guốc trong bụng", ["Chân đi guốc mộc", "Bụng chứa đầy chữ", "Bụng bảo dạ"], "Đi guốc ngay trong bụng người khác: hiểu rõ suy nghĩ của họ.", "Biết người đến từng ý nghĩ."],
+["h", ":tr_chodayngap:", "Chó ngáp phải ruồi", ["Chó treo mèo đậy", "Chó cắn áo rách", "Mèo mù vớ cá rán"], "Con chó ngáp, tình cờ nuốt trúng con ruồi: gặp may bất ngờ.", "Con vật há miệng ngáp."],
+["h", ":tr_consau:", "Con sâu làm rầu nồi canh", ["Nồi nào úp vung nấy", "Rau nào sâu nấy", "Canh chua cá lóc"], "Một con sâu rơi vào nồi canh làm hỏng cả nồi: một người xấu làm hỏng cả tập thể.", "Vật nhỏ làm hỏng món ăn."],
+["h", ":tr_nguadau:", "Một con ngựa đau cả tàu bỏ cỏ", ["Ngựa quen đường cũ", "Ngựa non háu đá", "Ngựa chạy có bầy"], "Một con ngựa ốm thì cả tàu ngựa không ăn cỏ: một người gặp nạn, mọi người cùng chia sẻ.", "Cả đàn buồn theo một con."],
+["h", ":tr_cao:", "Cáo mượn oai hùm", ["Hổ phụ sinh hổ tử", "Cọp chết để da", "Thỏ chạy cùng cáo"], "Con cáo đi trước nhờ con hổ đi sau mà dọa được muôn thú: dựa vào quyền thế của người khác để hống hách.", "Kẻ yếu nhờ kẻ mạnh đứng sau."],
+["h", ":tr_chimsa:", "Chim sa cá lặn", ["Chim trời cá nước", "Chim bay cá nhảy", "Cá chậu chim lồng"], "Vẻ đẹp khiến chim rơi, cá lặn: nói về người phụ nữ rất đẹp.", "Nói về sắc đẹp."],
+["h", ":tr_cachep:", "Cá chép hóa rồng", ["Rồng bay phượng múa", "Cá nhảy đầu thuyền", "Cá lớn nuốt cá bé"], "Cá chép vượt vũ môn thì hóa rồng: vượt khó khăn để thành đạt.", "Vượt qua cổng đỏ trên thác."],
+["h", ":tr_nhadot:", "Nhà dột từ nóc", ["Nhà tranh vách đất", "Mưa dầm thấm lâu", "Nhà giàu tiền nhiều"], "Nhà dột từ mái xuống: cái xấu thường bắt đầu từ người đứng đầu, bề trên.", "Chỗ cao nhất của ngôi nhà."],
+["h", ":tr_chanlam:", "Chân lấm tay bùn", ["Tay làm hàm nhai", "Cày sâu cuốc bẫm", "Mồ hôi nước mắt"], "Chân tay dính đầy bùn đất: người lao động vất vả ngoài đồng.", "Người nông dân bên con trâu."]
 ];
