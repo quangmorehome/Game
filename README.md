@@ -478,3 +478,7 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 
 ### v150 – Square-1: gợi ý lời giải cho khối trộn nhẹ
 - Tìm hai chiều (từ khối hiện tại và từ khối đã giải, mỗi chiều tối đa 13 nước đơn vị: xoay lớp 30° hoặc cắt). Giải được khối lệch khoảng 5 nhát cắt trở lại; khối trộn nặng thì báo chưa tìm được. Thử 4 mức trộn 2–5 nhát cắt: đều giải đúng (khoảng 1,5–2,5 giây trên máy thử). Có nút "Trộn nhẹ (3 nhát cắt)" và "Chạy lời giải".
+
+### v151 – Ngũ phương thập địa: nhánh Đuổi hình bắt chữ
+- `dobua/hinh.js`: 35 câu đố hình do mình tự soạn bằng chuỗi biểu tượng (thành ngữ, tục ngữ, món ăn, cụm từ), mỗi câu có 3 đáp án nhiễu, giải thích cách đọc và gợi ý. Không sao chép hình từ nguồn khác để tránh vướng bản quyền.
+- Màn đầu có nút "🧩 Đuổi hình bắt chữ" chơi riêng 10 câu từ kho này (lưu câu đã gặp riêng `db.seenH`); "Chơi tiếp" ở kết quả giữ đúng chế độ. Ván hỗn hợp giữ nguyên.
