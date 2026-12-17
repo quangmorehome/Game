@@ -62,7 +62,7 @@ h1{font-size:1.2rem;margin:0;white-space:nowrap;order:3;flex:1 0 100%;text-align
 .shake{animation:shake .3s}
 @media(min-width:520px){.opts{grid-template-columns:1fr 1fr}h1{order:0;flex:1 1 auto}}
 @media(prefers-reduced-motion:reduce){.pop,.shake{animation:none}.tm i,.prog .bar i{transition:none}}
-.rebus .tw{width:1.15em;height:1.15em;vertical-align:middle;margin:0 .04em}.rebus{font-size:2.4rem;line-height:1.3;text-align:center;letter-spacing:.12em;padding:10px 0;word-break:keep-all}@media(max-width:420px){.rebus{font-size:2rem}}</style>
+.rebus .tw.tranh{width:100%;max-width:340px;height:auto;display:block;margin:0 auto;border-radius:14px;box-shadow:0 2px 10px #0006}.rebus .tw{width:1.15em;height:1.15em;vertical-align:middle;margin:0 .04em}.rebus{font-size:2.4rem;line-height:1.3;text-align:center;letter-spacing:.12em;padding:10px 0;word-break:keep-all}@media(max-width:420px){.rebus{font-size:2rem}}</style>
 </head>
 <body>
 <div class="wrap">
@@ -113,6 +113,7 @@ h1{font-size:1.2rem;margin:0;white-space:nowrap;order:3;flex:1 0 100%;text-align
 <script src="qs.js"></script>
 <p style="text-align:center;font-size:.7rem;opacity:.6;margin:18px 8px 6px">Hình biểu tượng: <a href="https://github.com/jdecked/twemoji" style="color:inherit">Twemoji</a> © Twitter/X &amp; contributors, giấy phép <a href="https://creativecommons.org/licenses/by/4.0/" style="color:inherit">CC-BY 4.0</a></p>
 <script src="ve.js"></script>
+<script src="tranh.js"></script>
 <script src="hinh.js"></script>
 <script>
 (function(){
@@ -148,7 +149,7 @@ function paintMenu(){
   $('wal').textContent=fmt(W.c);$('sBest').textContent=fmt(ST.best);$('sPlay').textContent=ST.play;$('sAcc').textContent=ST.all?Math.round(ST.ok*100/ST.all)+'%':'0%';
   $('bRelief').hidden=W.c>=100;
 }
-window.__r=rebusImg;function rebusImg(el,t){el.textContent='';t.split(/(:\w+:)/).forEach(function(p){var m=/^:(\w+):$/.exec(p);if(m&&window.DB_VE&&DB_VE[m[1]]){var im=new Image();im.className='tw';im.alt=m[1];im.draggable=false;im.src='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">'+DB_VE[m[1]]+'</svg>');el.appendChild(im)}else if(p)rebusEmo(el,p)})}
+window.__r=rebusImg;function rebusImg(el,t){el.textContent='';t.split(/(:\w+:)/).forEach(function(p){var m=/^:(\w+):$/.exec(p);var tr=m&&m[1].slice(0,3)==='tr_'&&window.DB_TRANH&&DB_TRANH[m[1]];if(tr||(m&&window.DB_VE&&DB_VE[m[1]])){var im=new Image();im.className=tr?'tw tranh':'tw';im.alt=m[1];im.draggable=false;im.src='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="'+(tr?'0 0 320 180':'0 0 64 64')+'">'+(tr||DB_VE[m[1]])+'</svg>');el.appendChild(im)}else if(p)rebusEmo(el,p)})}
 function rebusEmo(el,t){var seg=window.Intl&&Intl.Segmenter?[...new Intl.Segmenter('en',{granularity:'grapheme'}).segment(t)].map(function(x){return x.segment}):[...t];
  seg.forEach(function(g){if(!/[^\x00-\x7f]/.test(g)){el.appendChild(document.createTextNode(g));return}
   var cp=[...g].map(function(c){return c.codePointAt(0).toString(16)}),full=cp.join('-'),bare=cp.filter(function(x){return x!=='fe0f'}).join('-');

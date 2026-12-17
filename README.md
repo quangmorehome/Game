@@ -486,3 +486,5 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 - v152: Đuổi hình bắt chữ mở rộng lên 94 câu (thành ngữ, địa danh/tỉnh thành, món ăn, phim/bài hát). Hình minh họa dùng Twemoji SVG (CC-BY 4.0, đã ghi công) lưu ở dobua/tw/ thay cho font emoji của máy.
 
 - v153: Đuổi hình bắt chữ lên 131 câu; thêm 16 hình tự vẽ SVG (dobua/ve.js: sung, tộ, gậy, bèo, cóc, sào, kim, sắt, diều, đèn lồng, nón lá, trống đồng, bánh chưng, sen, thuyền, giếng) dùng qua cú pháp :tên: trong chuỗi hình.
+
+- v154: Đuổi hình bắt chữ có 16 tranh minh hoạ tự vẽ cỡ lớn (dobua/tranh.js, dùng :tr_tên:) thay cho emoji ở 15 câu thành ngữ + thêm 'Chuột sa chĩnh gạo'; bank 132 câu.
