@@ -472,3 +472,6 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 
 ### v148 – Rà soát Rubik
 - Duyệt 11 khối × mọi mục × mọi tab ở màn 390 px: không tràn ngang, không lỗi trang sau khi sửa. Sửa lỗi Megaminx (hình trải 6 mặt chỉ dành cho khối lập phương) làm tab Luyện báo lỗi.
+
+### v149 – Công thức ghép cạnh 4×4/5×5
+- Máy tìm commutator `[X,Y]` (X tới 3 nước, Y tới 2 nước) trên mô hình, lọc theo điều kiện chỉ đổi mảnh cạnh, tâm và góc nguyên vẹn. Thêm bốn công thức 8 nước vào mục "Ghép cạnh" (tab Tra cứu) của 4×4 và 5×5, đã kiểm chứng trên cả hai kích thước.
