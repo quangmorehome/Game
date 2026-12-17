@@ -112,6 +112,7 @@ h1{font-size:1.2rem;margin:0;white-space:nowrap;order:3;flex:1 0 100%;text-align
 </div>
 <script src="qs.js"></script>
 <p style="text-align:center;font-size:.7rem;opacity:.6;margin:18px 8px 6px">Hình biểu tượng: <a href="https://github.com/jdecked/twemoji" style="color:inherit">Twemoji</a> © Twitter/X &amp; contributors, giấy phép <a href="https://creativecommons.org/licenses/by/4.0/" style="color:inherit">CC-BY 4.0</a></p>
+<script src="ve.js"></script>
 <script src="hinh.js"></script>
 <script>
 (function(){
@@ -147,7 +148,8 @@ function paintMenu(){
   $('wal').textContent=fmt(W.c);$('sBest').textContent=fmt(ST.best);$('sPlay').textContent=ST.play;$('sAcc').textContent=ST.all?Math.round(ST.ok*100/ST.all)+'%':'0%';
   $('bRelief').hidden=W.c>=100;
 }
-window.__r=rebusImg;function rebusImg(el,t){el.textContent='';var seg=window.Intl&&Intl.Segmenter?[...new Intl.Segmenter('en',{granularity:'grapheme'}).segment(t)].map(function(x){return x.segment}):[...t];
+window.__r=rebusImg;function rebusImg(el,t){el.textContent='';t.split(/(:\w+:)/).forEach(function(p){var m=/^:(\w+):$/.exec(p);if(m&&window.DB_VE&&DB_VE[m[1]]){var im=new Image();im.className='tw';im.alt=m[1];im.draggable=false;im.src='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">'+DB_VE[m[1]]+'</svg>');el.appendChild(im)}else if(p)rebusEmo(el,p)})}
+function rebusEmo(el,t){var seg=window.Intl&&Intl.Segmenter?[...new Intl.Segmenter('en',{granularity:'grapheme'}).segment(t)].map(function(x){return x.segment}):[...t];
  seg.forEach(function(g){if(!/[^\x00-\x7f]/.test(g)){el.appendChild(document.createTextNode(g));return}
   var cp=[...g].map(function(c){return c.codePointAt(0).toString(16)}),full=cp.join('-'),bare=cp.filter(function(x){return x!=='fe0f'}).join('-');
   var im=new Image();im.alt=g;im.className='tw';im.draggable=false;var n=0;

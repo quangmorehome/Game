@@ -484,3 +484,5 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 - Màn đầu có nút "🧩 Đuổi hình bắt chữ" chơi riêng 10 câu từ kho này (lưu câu đã gặp riêng `db.seenH`); "Chơi tiếp" ở kết quả giữ đúng chế độ. Ván hỗn hợp giữ nguyên.
 
 - v152: Đuổi hình bắt chữ mở rộng lên 94 câu (thành ngữ, địa danh/tỉnh thành, món ăn, phim/bài hát). Hình minh họa dùng Twemoji SVG (CC-BY 4.0, đã ghi công) lưu ở dobua/tw/ thay cho font emoji của máy.
+
+- v153: Đuổi hình bắt chữ lên 131 câu; thêm 16 hình tự vẽ SVG (dobua/ve.js: sung, tộ, gậy, bèo, cóc, sào, kim, sắt, diều, đèn lồng, nón lá, trống đồng, bánh chưng, sen, thuyền, giếng) dùng qua cú pháp :tên: trong chuỗi hình.
