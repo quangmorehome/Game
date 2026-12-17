@@ -488,3 +488,5 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 - v153: Đuổi hình bắt chữ lên 131 câu; thêm 16 hình tự vẽ SVG (dobua/ve.js: sung, tộ, gậy, bèo, cóc, sào, kim, sắt, diều, đèn lồng, nón lá, trống đồng, bánh chưng, sen, thuyền, giếng) dùng qua cú pháp :tên: trong chuỗi hình.
 
 - v154: Đuổi hình bắt chữ có 16 tranh minh hoạ tự vẽ cỡ lớn (dobua/tranh.js, dùng :tr_tên:) thay cho emoji ở 15 câu thành ngữ + thêm 'Chuột sa chĩnh gạo'; bank 132 câu.
+
+- v155: thêm 12 tranh tự vẽ (tổng 28 tranh trong dobua/tranh.js) cho các thành ngữ còn lại; sửa tranh Đầu voi đuôi chuột.
