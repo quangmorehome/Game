@@ -490,3 +490,9 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 - v154: Đuổi hình bắt chữ có 16 tranh minh hoạ tự vẽ cỡ lớn (dobua/tranh.js, dùng :tr_tên:) thay cho emoji ở 15 câu thành ngữ + thêm 'Chuột sa chĩnh gạo'; bank 132 câu.
 
 - v155: thêm 12 tranh tự vẽ (tổng 28 tranh trong dobua/tranh.js) cho các thành ngữ còn lại; sửa tranh Đầu voi đuôi chuột.
+
+### v157 – Game mới: Đua Hình Chữ (`/duahinh/`)
+- Quiz đua tốc độ dùng lại kho `dobua/` (qs.js + hinh.js + tranh vẽ). Mọi người cùng thấy một câu: đúng đầu tiên 10 điểm, rồi 7, 5, 4…; sai trừ 3 và mất lượt câu đó. Sau người đúng đầu tiên còn 6 giây cho người khác.
+- Xen kẽ vòng **xếp chữ** (chỉ với câu đuổi hình có 3–7 từ): các từ của đáp án bị xáo, chạm theo thứ tự; sai trừ 2 và khoá 3 giây.
+- Ba cách chơi: đấu máy (1–7 máy, 3 mức khó), **chung một màn hình** 2–4 người (nút chuông giành quyền, 7 giây trả lời), **online** tối đa 8 người qua `Room` (chủ phòng tính điểm, máy lấp ghế trống, khách mất kết nối thì ghế hoá máy). Chat/biểu cảm dùng sẵn của Room.
+- Thử bằng Playwright: đấu máy trọn 8 câu (có cả vòng xếp chữ), chung màn hình (chuông, sai/đúng), online hai trang (`?net=bc`). Chưa thử qua mạng thật.
