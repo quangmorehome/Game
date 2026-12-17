@@ -498,3 +498,5 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 - Thử bằng Playwright: đấu máy trọn 8 câu (có cả vòng xếp chữ), chung màn hình (chuông, sai/đúng), online hai trang (`?net=bc`). Chưa thử qua mạng thật.
 
 - v158: thêm 10 tranh tự vẽ (tổng 38 tranh) + 5 thành ngữ mới (Đàn gảy tai trâu, Mò kim đáy bể, Vẽ rắn thêm chân, Cưỡi ngựa xem hoa, Đi guốc trong bụng); kho đuổi hình 137 câu, 40 câu dùng tranh. Cả Ngũ phương thập địa và Đua Hình Chữ dùng chung.
+
+- v159: vẽ lại toàn bộ 38 tranh (dobua/tranh2.js, đè lên tranh.js): nét viền, đổ bóng, nền phong cảnh nhiều lớp, nhân vật có mặt/dáng, thêm chi tiết phụ (người xem, côn trùng, đồ vật, hiệu ứng).
