@@ -62,7 +62,7 @@ h1{font-size:1.2rem;margin:0;white-space:nowrap;order:3;flex:1 0 100%;text-align
 .shake{animation:shake .3s}
 @media(min-width:520px){.opts{grid-template-columns:1fr 1fr}h1{order:0;flex:1 1 auto}}
 @media(prefers-reduced-motion:reduce){.pop,.shake{animation:none}.tm i,.prog .bar i{transition:none}}
-.rebus{font-size:2.4rem;line-height:1.3;text-align:center;letter-spacing:.12em;padding:10px 0;word-break:keep-all}@media(max-width:420px){.rebus{font-size:2rem}}</style>
+.rebus .tw{width:1.15em;height:1.15em;vertical-align:middle;margin:0 .04em}.rebus{font-size:2.4rem;line-height:1.3;text-align:center;letter-spacing:.12em;padding:10px 0;word-break:keep-all}@media(max-width:420px){.rebus{font-size:2rem}}</style>
 </head>
 <body>
 <div class="wrap">
@@ -111,6 +111,7 @@ h1{font-size:1.2rem;margin:0;white-space:nowrap;order:3;flex:1 0 100%;text-align
   </section>
 </div>
 <script src="qs.js"></script>
+<p style="text-align:center;font-size:.7rem;opacity:.6;margin:18px 8px 6px">Hình biểu tượng: <a href="https://github.com/jdecked/twemoji" style="color:inherit">Twemoji</a> © Twitter/X &amp; contributors, giấy phép <a href="https://creativecommons.org/licenses/by/4.0/" style="color:inherit">CC-BY 4.0</a></p>
 <script src="hinh.js"></script>
 <script>
 (function(){
@@ -146,6 +147,12 @@ function paintMenu(){
   $('wal').textContent=fmt(W.c);$('sBest').textContent=fmt(ST.best);$('sPlay').textContent=ST.play;$('sAcc').textContent=ST.all?Math.round(ST.ok*100/ST.all)+'%':'0%';
   $('bRelief').hidden=W.c>=100;
 }
+window.__r=rebusImg;function rebusImg(el,t){el.textContent='';var seg=window.Intl&&Intl.Segmenter?[...new Intl.Segmenter('en',{granularity:'grapheme'}).segment(t)].map(function(x){return x.segment}):[...t];
+ seg.forEach(function(g){if(!/[^\x00-\x7f]/.test(g)){el.appendChild(document.createTextNode(g));return}
+  var cp=[...g].map(function(c){return c.codePointAt(0).toString(16)}),full=cp.join('-'),bare=cp.filter(function(x){return x!=='fe0f'}).join('-');
+  var im=new Image();im.alt=g;im.className='tw';im.draggable=false;var n=0;
+  im.onerror=function(){if(n++===0&&bare!==full){im.src='tw/'+bare+'.svg'}else{im.replaceWith(document.createTextNode(g))}};
+  im.src='tw/'+full+'.svg';el.appendChild(im)})}
 function start(mode){
   mode=mode==='h'?'h':'';var ids=mode?pickH():pick();
   G={mode:mode,bank:mode?HB:QS,ids:ids,i:0,sc:0,streak:0,res:[],ok:0,got:0,t0:0,left:TIME,done:false,fifty:false,hint:false};
@@ -156,7 +163,7 @@ function load(){
   var q=G.bank[G.ids[G.i]];G.q=q;G.done=false;G.fifty=false;G.hint=false;G.skipped=false;
   var o=shuffle([{t:q[2],c:true}].concat(q[3].map(function(t){return{t:t,c:false}})));G.o=o;
   $('pn').textContent='Câu '+(G.i+1)+'/'+N;$('pb').style.width=(G.i/N*100)+'%';$('pc').textContent=fmt(G.got)+' xu';
-  $('qt').textContent=TOP[q[0]]||'Đố';$('qq').textContent=q[1];$('qq').className=q[0]==='h'?'q rebus':'q';
+  $('qt').textContent=TOP[q[0]]||'Đố';if(q[0]==='h')rebusImg($('qq'),q[1]);else $('qq').textContent=q[1];$('qq').className=q[0]==='h'?'q rebus':'q';
   $('hint').hidden=true;$('exp').hidden=true;$('bNext').hidden=true;$('tools').hidden=false;
   var h='';o.forEach(function(x,k){h+='<button type="button" class="opt" data-k="'+k+'"><b>'+'ABCD'[k]+'</b><span></span></button>'});
   $('opts').innerHTML=h;[].forEach.call($('opts').children,function(b,k){b.lastChild.textContent=o[k].t});

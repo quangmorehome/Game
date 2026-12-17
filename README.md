@@ -482,3 +482,5 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 ### v151 – Ngũ phương thập địa: nhánh Đuổi hình bắt chữ
 - `dobua/hinh.js`: 35 câu đố hình do mình tự soạn bằng chuỗi biểu tượng (thành ngữ, tục ngữ, món ăn, cụm từ), mỗi câu có 3 đáp án nhiễu, giải thích cách đọc và gợi ý. Không sao chép hình từ nguồn khác để tránh vướng bản quyền.
 - Màn đầu có nút "🧩 Đuổi hình bắt chữ" chơi riêng 10 câu từ kho này (lưu câu đã gặp riêng `db.seenH`); "Chơi tiếp" ở kết quả giữ đúng chế độ. Ván hỗn hợp giữ nguyên.
+
+- v152: Đuổi hình bắt chữ mở rộng lên 94 câu (thành ngữ, địa danh/tỉnh thành, món ăn, phim/bài hát). Hình minh họa dùng Twemoji SVG (CC-BY 4.0, đã ghi công) lưu ở dobua/tw/ thay cho font emoji của máy.
