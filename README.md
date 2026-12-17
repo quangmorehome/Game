@@ -475,3 +475,6 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 
 ### v149 – Công thức ghép cạnh 4×4/5×5
 - Máy tìm commutator `[X,Y]` (X tới 3 nước, Y tới 2 nước) trên mô hình, lọc theo điều kiện chỉ đổi mảnh cạnh, tâm và góc nguyên vẹn. Thêm bốn công thức 8 nước vào mục "Ghép cạnh" (tab Tra cứu) của 4×4 và 5×5, đã kiểm chứng trên cả hai kích thước.
+
+### v150 – Square-1: gợi ý lời giải cho khối trộn nhẹ
+- Tìm hai chiều (từ khối hiện tại và từ khối đã giải, mỗi chiều tối đa 13 nước đơn vị: xoay lớp 30° hoặc cắt). Giải được khối lệch khoảng 5 nhát cắt trở lại; khối trộn nặng thì báo chưa tìm được. Thử 4 mức trộn 2–5 nhát cắt: đều giải đúng (khoảng 1,5–2,5 giây trên máy thử). Có nút "Trộn nhẹ (3 nhát cắt)" và "Chạy lời giải".

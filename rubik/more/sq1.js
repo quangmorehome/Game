@@ -141,6 +141,24 @@
     }
     return { s: s, txt: out.join(' ') };
   }
+  /* gợi ý lời giải cho khối trộn nhẹ: tìm hai chiều (từ khối hiện tại và từ khối đã giải), mỗi chiều tối đa DEP nước đơn vị */
+  function skey(s) { var o = '', i, e; for (i = 0; i < 12; i++) { e = s.top[i]; o += e.t + e.h + e.c + e.cap; } o += '|'; for (i = 0; i < 12; i++) { e = s.bot[i]; o += e.t + e.h + e.c + e.cap; } return o + '|' + s.mid.join(''); }
+  var UM = [{ k: 't', n: 1 }, { k: 't', n: -1 }, { k: 'b', n: 1 }, { k: 'b', n: -1 }, { k: 's' }];
+  function apply1(s, mv) { if (mv.k === 't') return Object.assign(clone(s), { top: shift(s.top, mv.n) }); if (mv.k === 'b') return Object.assign(clone(s), { bot: shift(s.bot, mv.n) }); return canSlash(s) ? slash(s) : null; }
+  function expand(startS, depth) {
+    var seen = new Map(), layer = [startS], k0 = skey(startS), i; seen.set(k0, []);
+    for (var d = 0; d < depth; d++) { var nx = []; for (i = 0; i < layer.length; i++) { var s = layer[i], path = seen.get(skey(s)); for (var m = 0; m < 5; m++) { var t = apply1(s, UM[m]); if (!t) continue; var k = skey(t); if (seen.has(k)) continue; seen.set(k, path.concat(m)); nx.push(t); } } layer = nx; }
+    return seen;
+  }
+  var DEP = 13;
+  function hint(s0) {
+    var A = expand(s0, DEP), B = expand(solved(), DEP), best = null;
+    A.forEach(function (pa, k) { var pb = B.get(k); if (pb && (!best || pa.length + pb.length < best.a.length + best.b.length)) best = { a: pa, b: pb }; });
+    if (!best) return null;
+    var inv1 = [1, 0, 3, 2, 4], seq = best.a.slice().concat(best.b.slice().reverse().map(function (m) { return inv1[m]; }));
+    var out = []; seq.forEach(function (m) { var mv = UM[m], last = out[out.length - 1]; if (mv.k !== 's' && last && last.k === mv.k) last.n += mv.n; else out.push(mv.k === 's' ? { k: 's' } : { k: mv.k, n: mv.n }); });
+    return out.filter(function (m) { return m.k === 's' || m.n; });
+  }
   function parse(str) {
     var mv = [], re = /\(?\s*(-?\d+)\s*,\s*(-?\d+)\s*\)?\s*(\/)?|(\/)/g, m;
     while ((m = re.exec(str))) { if (m[4]) mv.push({ k: 's' }); else { if (+m[1]) mv.push({ k: 't', n: +m[1] }); if (+m[2]) mv.push({ k: 'b', n: +m[2] }); if (m[3]) mv.push({ k: 's' }); } }
@@ -159,15 +177,20 @@
       '<div class="row"><button class="btn primary" data-m="s">/ Cắt</button><button class="btn" id="sqUndo">Lùi một nước</button><button class="btn" id="sqReset">Khối đã giải</button></div>' +
       '<div class="row"><input id="sqIn" type="text" placeholder="Ví dụ: (3,0)/ (0,-3)/" aria-label="Nhập công thức" style="flex:1;min-width:160px;padding:9px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:inherit"><button class="btn" id="sqRun">Chạy</button></div>' +
       '<label class="small">Tốc độ <input type="range" id="sqSp" min="0.5" max="4" step="0.5" value="' + speed + '"></label><div id="sqHist" class="small muted"></div><div id="sqMsg"></div></div>' +
-      '<div class="box stack"><h2>Luyện và bấm giờ</h2><div class="timer" id="sqTime">0.00</div><div class="row"><button class="btn primary" id="sqScr">Xáo trộn và sẵn sàng</button></div><p class="small muted">Bấm xáo trộn (khối tự xoay đến thế trộn), thời gian tự chạy ở nước đầu tiên và dừng khi khối được giải.</p><div id="sqList"></div></div>';
+      '<div class="box stack"><h2>Luyện và bấm giờ</h2><div class="timer" id="sqTime">0.00</div><div class="row"><button class="btn primary" id="sqScr">Xáo trộn và sẵn sàng</button></div><p class="small muted">Bấm xáo trộn (khối tự xoay đến thế trộn), thời gian tự chạy ở nước đầu tiên và dừng khi khối được giải.</p><div id="sqList"></div></div>' +
+      '<div class="box stack"><h2>Gợi ý lời giải</h2><p class="small muted">Tìm lời giải cho khối đang cầm khi nó chỉ còn lệch ít (khoảng 5 nhát cắt trở lại). Khối trộn nặng thì máy không tìm được.</p><div class="row"><button class="btn" id="sqLight">Trộn nhẹ (3 nhát cắt)</button><button class="btn primary" id="sqHint">Gợi ý lời giải</button><button class="btn" id="sqRunHint" hidden>Chạy lời giải</button></div><div id="sqHintOut" class="small"></div></div>';
     msgEl = $('sqMsg'); histEl = $('sqHist'); timeEl = $('sqTime'); listTimes();
     $('panel').addEventListener('click', function (e) { var b = e.target.closest('[data-m]'); if (!b) return; var m = b.dataset.m; push(m === 's' ? { k: 's' } : { k: m[0], n: +m.slice(1) }); });
     $('sqUndo').onclick = function () { if (!hist.length || busy) return; var mv = hist.pop(); queue.push({ mv: inv(mv), cb: function () { histEl.textContent = hist.length ? 'Đã đi ' + hist.length + ' nước' : ''; } }); pump(); };
     $('sqReset').onclick = function () { reset(solved()); tm.run = false; tm.ready = false; timeEl.textContent = '0.00'; say('Khối đã giải.'); };
     $('sqRun').onclick = function () { var mv = parse($('sqIn').value); if (!mv.length) { say('Không đọc được. Dùng dạng (3,0)/ (0,-3)/', true); return; } mv.forEach(function (m) { push(m); }); };
     $('sqSp').oninput = function () { speed = +$('sqSp').value; lsSet('sq1.speed', speed); };
+    var hintSol = null;
+    $('sqLight').onclick = function () { var s = solved(), out = [], n = 0; while (out.length < 3 && n++ < 500) { var a = ((Math.random() * 12) | 0) - 5, b = ((Math.random() * 12) | 0) - 5; if (!a && !b) continue; var t = Object.assign(clone(s), { top: shift(s.top, a), bot: shift(s.bot, b) }); if (!canSlash(t)) continue; s = slash(t); out.push('(' + a + ',' + b + ')/'); } reset(s); tm.run = false; tm.ready = true; timeEl.textContent = '0.00'; $('sqHintOut').textContent = ''; $('sqRunHint').hidden = true; say('Trộn nhẹ: <b>' + out.join(' ') + '</b>'); };
+    $('sqHint').onclick = function () { $('sqHintOut').textContent = 'Đang tìm…'; $('sqRunHint').hidden = true; setTimeout(function () { var r = isSolved(st) ? [] : hint(st); if (r === null) { $('sqHintOut').textContent = 'Khối còn lệch quá nhiều, máy chưa tìm được. Hãy tự đưa về gần trạng thái giải hơn rồi thử lại.'; return; } hintSol = r; $('sqHintOut').innerHTML = r.length ? 'Lời giải (' + r.length + ' bước): <b>' + r.map(function (m) { return m.k === 's' ? '/' : (m.k === 't' ? 'Trên ' : 'Dưới ') + (m.n > 0 ? '+' : '') + m.n; }).join(' · ') + '</b>' : 'Khối đã được giải.'; $('sqRunHint').hidden = !r.length; }, 30); };
+    $('sqRunHint').onclick = function () { if (hintSol) hintSol.forEach(function (m) { push(m, false); }); $('sqRunHint').hidden = true; };
     $('sqScr').onclick = function () { var r = randScr(); reset(r.s); tm.run = false; tm.ready = true; timeEl.textContent = '0.00'; say('Xáo trộn: <b>' + r.txt + '</b>. Bắt đầu đi nước đầu tiên là tính giờ.'); };
   }
   mount(); build(st, null); fit();
-  window.__sq1 = { get st() { return st; }, solved: solved, slash: slash, shift: shift, canSlash: canSlash, isSolved: isSolved, parse: parse, push: push, reset: reset };
+  window.__sq1 = { hint: hint, apply1: apply1, UM: UM, get st() { return st; }, solved: solved, slash: slash, shift: shift, canSlash: canSlash, isSolved: isSolved, parse: parse, push: push, reset: reset };
 })();
