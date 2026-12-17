@@ -496,3 +496,5 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 - Xen kẽ vòng **xếp chữ** (chỉ với câu đuổi hình có 3–7 từ): các từ của đáp án bị xáo, chạm theo thứ tự; sai trừ 2 và khoá 3 giây.
 - Ba cách chơi: đấu máy (1–7 máy, 3 mức khó), **chung một màn hình** 2–4 người (nút chuông giành quyền, 7 giây trả lời), **online** tối đa 8 người qua `Room` (chủ phòng tính điểm, máy lấp ghế trống, khách mất kết nối thì ghế hoá máy). Chat/biểu cảm dùng sẵn của Room.
 - Thử bằng Playwright: đấu máy trọn 8 câu (có cả vòng xếp chữ), chung màn hình (chuông, sai/đúng), online hai trang (`?net=bc`). Chưa thử qua mạng thật.
+
+- v158: thêm 10 tranh tự vẽ (tổng 38 tranh) + 5 thành ngữ mới (Đàn gảy tai trâu, Mò kim đáy bể, Vẽ rắn thêm chân, Cưỡi ngựa xem hoa, Đi guốc trong bụng); kho đuổi hình 137 câu, 40 câu dùng tranh. Cả Ngũ phương thập địa và Đua Hình Chữ dùng chung.
