@@ -510,3 +510,5 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 - v164: vẽ lại tranh "Một con ngựa đau cả tàu bỏ cỏ" (ngựa ốm nằm, nhiệt kế, túi chườm; hai ngựa kia buồn không ăn).
 
 - v165: game mới **Tính Nhanh** (/tinhnhanh/): cả phòng tính nhẩm đua điểm; online tối đa 8 người, chung màn hình (bấm chuông), hoặc đấu với máy.
+
+- v166: Tính Nhanh thêm 6 dạng câu (dãy số, số còn thiếu, bình phương/phần trăm, phép lớn/nhỏ nhất, phép sai), chọn đối tượng (trẻ em/người lớn/hỗn hợp), combo, đếm ngược có tiếng tick.

@@ -104,7 +104,7 @@ function lg(k,d){try{var v=localStorage.getItem(k);return v==null?d:JSON.parse(v
 function ls(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function shuf(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.random()*(i+1)|0,t=a[i];a[i]=a[j];a[j]=t}return a}
-var O=Object.assign({rounds:10,bank:'mix',bots:3,lvl:1,loc:3,name:''},lg('tn.opt',{}));
+var O=Object.assign({rounds:10,bank:'mix',age:'mix',bots:3,lvl:1,loc:3,name:''},lg('tn.opt',{}));
 var G=null,ON=null,ST=null,RK=-1,MYPICK=-1,SEL=[],BT=[],HT=null,FLASH='';
 function sfx(k){try{SFX.play(k)}catch(e){}}
 function ME(){return ON?ON.seat:0}
@@ -112,22 +112,50 @@ function ME(){return ON?ON.seat:0}
 /* ---------- kho câu hỏi ---------- */
 function seenSet(){return lg('tn.seen',{})}
 function ri(a,b){return a+(Math.random()*(b-a+1)|0)}
+function pk(a){return a[ri(0,a.length-1)]}
+function distract(ans,n,spread){var w={},o=[],t=0,d=[1,2,3,5,10,-1,-2,-3,-5,-10,11,-11,20,-20];
+  while(o.length<n&&t++<120){var v=ans+(ri(0,2)===0?ri(-spread,spread):pk(d));if(v!==ans&&v>=0&&!w[v]){w[v]=1;o.push(String(v))}}
+  var k=1;while(o.length<n){var v2=ans+30+k++;o.push(String(v2))}return o}
+function scaleOf(){return O.age==='kid'?0:O.age==='adult'?1:ri(0,1)}
 function genQ(r){
-  var lv=Math.min(2,r<4?0:r<8?1:2),L=O.bank==='de'?0:O.bank==='kho'?2:lv,a,b,c,ans,t;
-  var k=ri(0,L===0?1:L===1?3:4);
-  if(k===0){a=ri(12,89);b=ri(12,89);ans=a+b;t=a+' + '+b}
-  else if(k===1){a=ri(40,99);b=ri(11,a-5);ans=a-b;t=a+' − '+b}
-  else if(k===2){a=ri(3,12);b=ri(3,12);ans=a*b;t=a+' × '+b}
-  else if(k===3){a=ri(6,19);b=ri(6,19);c=ri(5,40);ans=a*b+c;t=a+' × '+b+' + '+c}
-  else{b=ri(3,12);ans=ri(6,25);a=b*ans;c=ri(10,60);ans=ans+c;t=a+' ÷ '+b+' + '+c}
-  var w={},o=[],d=[1,2,3,5,10,-1,-2,-3,-5,-10,20,-20,11,-11],tries=0;
-  while(o.length<3&&tries++<80){var v=ans+d[ri(0,d.length-1)];if(ri(0,3)===0)v=ans+ri(-9,9);if(v!==ans&&v>0&&!w[v]){w[v]=1;o.push(String(v))}}
-  while(o.length<3){var v=ans+o.length+20;o.push(String(v))}
-  return ['q',t+' = ?',String(ans),o,t+' = '+ans,'Tính nhẩm nhanh nào.'];
+  var lv=Math.min(2,r<4?0:r<8?1:2),L=O.bank==='de'?0:O.bank==='kho'?2:lv,sc=scaleOf(),a,b,c,ans,t,k;
+  var kinds=L===0?[0,0,1,1,2,6]:L===1?[0,1,2,3,5,6,7,8]:[3,4,5,6,7,8,9,10];
+  k=pk(kinds);
+  var H=sc?2.2:1;
+  function mc(txt,ansv,opts,ex,hint){return ['q',txt,String(ansv),opts,ex,hint||'Tính nhẩm nhanh nào.']}
+  if(k===0){a=ri(12,Math.round(89*H));b=ri(12,Math.round(89*H));ans=a+b;t=a+' + '+b;return mc(t+' = ?',ans,distract(ans,3,9),t+' = '+ans)}
+  if(k===1){a=ri(40,Math.round(99*H));b=ri(11,a-5);ans=a-b;t=a+' − '+b;return mc(t+' = ?',ans,distract(ans,3,9),t+' = '+ans)}
+  if(k===2){a=ri(3,sc?16:12);b=ri(3,sc?19:12);ans=a*b;t=a+' × '+b;return mc(t+' = ?',ans,distract(ans,3,12),t+' = '+ans)}
+  if(k===3){a=ri(6,sc?29:19);b=ri(6,sc?19:19);c=ri(5,sc?90:40);ans=a*b+c;t=a+' × '+b+' + '+c;return mc(t+' = ?',ans,distract(ans,3,15),t+' = '+ans)}
+  if(k===4){b=ri(3,sc?16:12);ans=ri(6,sc?40:25);a=b*ans;c=ri(10,sc?99:60);ans=ans+c;t=a+' ÷ '+b+' + '+c;return mc(t+' = ?',ans,distract(ans,3,12),t+' = '+ans)}
+  if(k===5){ // số còn thiếu
+    b=ri(3,sc?15:12);c=ri(3,sc?15:12);ans=pk([b,c]);var m=b*c;
+    return mc(b+' × ? = '+m,c,distract(c,3,4),b+' × '+c+' = '+m,'Số nào nhân với '+b+' ra '+m+'?')}
+  if(k===6){ // dãy số
+    var typ=ri(0,L===0?0:3),seq=[],st,d;
+    if(typ===0){st=ri(1,20);d=ri(2,L?9:5);for(var i=0;i<5;i++)seq.push(st+d*i)}
+    else if(typ===1){st=ri(2,5);d=ri(2,3);for(var i=0;i<5;i++)seq.push(st*Math.pow(d,i))}
+    else if(typ===2){st=ri(1,6);for(var i=0;i<5;i++)seq.push((st+i)*(st+i))}
+    else{var x=ri(1,5),y=ri(1,6);seq=[x,y];for(var i=2;i<5;i++)seq.push(seq[i-1]+seq[i-2])}
+    ans=seq[4];return mc(seq.slice(0,4).join(', ')+', ?',ans,distract(ans,3,Math.max(3,Math.round(ans/6))),'Quy luật dãy số: '+seq.join(', '),'Tìm quy luật của dãy số.')}
+  if(k===7){ // bình phương / phần trăm
+    if(sc&&ri(0,1)){var pc=pk([10,20,25,50,75]),base=pk([40,60,80,120,200,240]);ans=pc*base/100;return mc(pc+'% của '+base+' = ?',ans,distract(ans,3,10),pc+'% của '+base+' = '+ans)}
+    a=ri(5,sc?25:15);ans=a*a;return mc(a+'² = ?',ans,distract(ans,3,Math.max(8,a)),a+'² = '+a+' × '+a+' = '+ans)}
+  if(k===8){ // phép nào lớn nhất
+    var ex=[],vals=[],tries=0;
+    while(ex.length<4&&tries++<60){var x=ri(3,sc?19:12),y=ri(3,sc?19:12),op=pk(['+','×','−']);if(op==='−'&&x<=y)continue;var v=op==='+'?x+y:op==='×'?x*y:x-y;if(vals.indexOf(v)>=0)continue;vals.push(v);ex.push(x+' '+op+' '+y)}
+    while(ex.length<4){ex.push((ex.length+20)+' + 1');vals.push(ex.length+20)}
+    var big=pk(['max','min']),bi=0;for(var i=1;i<4;i++)if(big==='max'?vals[i]>vals[bi]:vals[i]<vals[bi])bi=i;
+    return ['q','Phép nào có kết quả '+(big==='max'?'LỚN NHẤT':'NHỎ NHẤT')+'?',ex[bi],ex.filter(function(_,i){return i!==bi}),ex.map(function(e,i){return e+' = '+vals[i]}).join('  ·  '),'Tính nhẩm cả bốn phép.']}
+  // k>=9: tìm phép tính SAI
+  var eq=[],bad=ri(0,3),guard=0;
+  for(var i=0;i<4&&guard++<60;i++){var x=ri(6,sc?29:19),y=ri(3,sc?19:12),op=pk(['+','×','−']);if(op==='−'&&x<=y){x+=y}var v=op==='+'?x+y:op==='×'?x*y:x-y;
+    if(i===bad)v+=pk([1,-1,2,-2,10,-10]);var e1=x+' '+op+' '+y+' = '+v;if(eq.indexOf(e1)>=0){i--;continue}eq.push(e1)}
+  return ['q','Phép tính nào SAI?',eq[bad],eq.filter(function(_,i){return i!==bad}),'Phép sai là '+eq[bad],'Ba phép đúng, một phép sai.']
 }
 function pickQ(){return genQ(G?G.round:0)}
 /* ---------- chủ phòng / một mình ---------- */
-function mkGame(mode,names,kinds){
+function mkGame(mode,names,kinds){STK=0;LASTR=-1;
   clearTimeout(HT);BT.forEach(clearTimeout);BT=[];
   G={mode:mode,n:names.length,names:names,kinds:kinds,score:names.map(function(){return 0}),round:0,rounds:O.rounds,phase:'new',cur:null,lvl:O.lvl};
   ST=null;RK=-1;push();render();HT=setTimeout(startRound,1300);
@@ -248,7 +276,7 @@ function render(){
   }
   m.innerHTML=h;
   if(c.kind==='h')rebusInto($('qq'),c.text);else $('qq').textContent=c.text;
-  bindMain(V);buzzBar(V);timerUpdate();
+  bindMain(V);buzzBar(V);timerUpdate();fx(V);
 }
 function buzzBar(V){
   var b=$('buz');if(V.mode!=='local'||V.phase!=='ask'){b.hidden=true;return}
@@ -274,9 +302,19 @@ function bindMain(V){
 }
 function lockLeft(V){var c=V.cur;if(!c||!c.lk)return 0;var l=c.lk[ME()];return ON&&ON.role==='guest'?l-(Date.now()-V.at):l}
 function sendAct(a){if(ON&&ON.role==='guest'){try{Room.send({t:'act',a:a})}catch(e){}}else act(ME(),a)}
+var STK=0,LASTR=-1,LASTTK=-1;
+function popTxt(t){var d=document.createElement('div');d.className='pop';d.textContent=t;document.body.appendChild(d);setTimeout(function(){d.remove()},1000)}
+function fx(V){
+  if(!V||V.phase!=='rev'||!V.cur||V.round===LASTR)return;LASTR=V.round;var me=ME(),r=V.cur.res[me];
+  if(V.mode==='local')return;
+  if(r==='ok'){STK++;var f=V.cur.done.indexOf(me)===0;
+    if(STK>=2){popTxt('🔥 Combo ×'+STK);sfx(STK>=4?'jackpot':'chip');try{SFX.confetti&&STK>=4&&SFX.confetti()}catch(e){}}
+    else if(f)popTxt('⚡ Nhanh nhất!')}
+  else{if(STK>=3)popTxt('Đứt combo ×'+STK);STK=0}
+}
 function timerUpdate(){
   var V=G||ST?view():null;if(!V||V.phase!=='ask'||!V.cur)return;var c=V.cur,r=remOf(V),i=$('tmi'),n=$('tmn');
-  if(i)i.style.transform='scaleX('+Math.max(0,Math.min(1,r/(c.dur*1000)))+')';if(n)n.textContent=Math.ceil(r/1000)+'s';
+  if(i)i.style.transform='scaleX('+Math.max(0,Math.min(1,r/(c.dur*1000)))+')';if(n){n.textContent=Math.ceil(r/1000)+'s';n.style.color=r<4000?'#ff7a7a':'';if(r<3200&&MYPICK<0){var sec=Math.ceil(r/1000);if(sec!==LASTTK){LASTTK=sec;if(sec>0)sfx('tick')}}}
   var l=$('lst');if(l){if(c.buz>=0){var br=G?Math.max(0,G.cur.bdl-Date.now()):0;l.innerHTML='<b style="color:'+COL[c.buz]+'">'+esc(V.names[c.buz])+'</b> đang trả lời — còn '+Math.ceil(br/1000)+'s'}else l.innerHTML='<b>Bấm chuông của bạn để giành quyền trả lời!</b> Trả lời sai bị trừ 3 điểm và mất lượt câu này.'}
 }
 setInterval(timerUpdate,120);
@@ -323,13 +361,13 @@ function menu(){
   c.innerHTML='<h2>⚡ Tính Nhanh</h2><div class="muted small" style="text-align:center">Cả phòng cùng tính một phép tính, ai đúng nhanh nhất được nhiều điểm nhất. Sai bị trừ điểm.</div>'+
    '<label>Số câu mỗi ván'+sel('oR',[[8,'8 câu'],[10,'10 câu'],[15,'15 câu']],O.rounds)+'</label>'+
    '<label>Độ khó phép tính'+sel('oB',[['mix','Tăng dần độ khó'],['de','Chỉ phép dễ'],['kho','Chỉ phép khó']],O.bank)+'</label>'+
-   '<label>Độ khó của máy'+sel('oL',[[0,'Dễ'],[1,'Vừa'],[2,'Khó']],O.lvl)+'</label>'+
+   '<label>Đối tượng chơi'+sel('oA',[['mix','Hỗn hợp (cả nhà)'],['kid','Trẻ em (số nhỏ)'],['adult','Người lớn (số lớn)']],O.age)+'</label>'+'<label>Độ khó của máy'+sel('oL',[[0,'Dễ'],[1,'Vừa'],[2,'Khó']],O.lvl)+'</label>'+
    '<label>Số máy khi đấu một mình'+sel('oBt',[[1,'1 máy'],[2,'2 máy'],[3,'3 máy'],[5,'5 máy'],[7,'7 máy']],O.bots)+'</label>'+
    '<label>Số người chung màn hình'+sel('oLc',[[2,'2 người'],[3,'3 người'],[4,'4 người']],O.loc)+'</label>'+
    '<button class="btn primary" id="mSolo" type="button">🤖 Đấu với máy</button><button class="btn" id="mLoc" type="button">👥 Chung một màn hình (bấm chuông giành quyền)</button><button class="btn" id="mOn" type="button">🌐 Chơi online với bạn bè (tối đa 8 người)</button>'+
    '<button class="btn" id="mX" type="button">Đóng</button>';
   $('ov').hidden=false;
-  function rd(){O.rounds=+$('oR').value;O.bank=$('oB').value;O.lvl=+$('oL').value;O.bots=+$('oBt').value;O.loc=+$('oLc').value;ls('tn.opt',O);}
+  function rd(){O.rounds=+$('oR').value;O.bank=$('oB').value;O.age=$('oA').value;O.lvl=+$('oL').value;O.bots=+$('oBt').value;O.loc=+$('oLc').value;ls('tn.opt',O);}
   $('mSolo').onclick=function(){rd();$('ov').hidden=true;startSolo()};
   $('mLoc').onclick=function(){rd();$('ov').hidden=true;startLocal()};
   $('mOn').onclick=function(){rd();$('ov').hidden=true;Room.show()};
@@ -337,7 +375,7 @@ function menu(){
 }
 $('bMenu').onclick=menu;
 try{SFX.mount()}catch(e){}
-window.__dh={act:act,G:function(){return G},ON:function(){return ON},O:O,startSolo:startSolo,startLocal:startLocal};
+window.__tn={genQ:genQ,O:O};window.__dh={act:act,G:function(){return G},ON:function(){return ON},O:O,startSolo:startSolo,startLocal:startLocal};
 if(!/[?&]room=/.test(location.search))menu();
 })();
 </script>
