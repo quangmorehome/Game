@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#101a3a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ma sói">
+<title>Ma sói</title>
+<link rel="apple-touch-icon" href="../icons/icon-180.png">
+<link rel="icon" href="../icons/icon-192.png">
+<script src="../net/ui.js"></script>
+<style>
+:root{--bg:#0b0d1c;--panel:rgba(255,255,255,.08);--ink:#eef0ff;--muted:#a7acd0;--line:rgba(150,160,255,.32);--gold:#ffd166;--goldg:linear-gradient(180deg,#fff0b0,#ffc83d 55%,#d99a00);--good:#6dffb0;--bad:#ff8a80;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{background:radial-gradient(120% 70% at 50% -10%,rgba(90,60,200,.35),transparent 60%),radial-gradient(90% 60% at 100% 100%,rgba(200,60,60,.18),transparent 60%),var(--bg);min-height:100dvh;color:var(--ink);font:16px/1.45 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:max(10px,env(safe-area-inset-top)) 12px max(14px,env(safe-area-inset-bottom))}
+body.day{background:radial-gradient(120% 70% at 50% -10%,rgba(255,200,80,.35),transparent 60%),radial-gradient(90% 60% at 0% 100%,rgba(80,160,255,.2),transparent 60%),#1d2340}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit}
+.wrap{width:min(640px,100%);margin:0 auto;display:flex;flex-direction:column;gap:10px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.back{text-decoration:none;color:var(--muted);font-weight:600;font-size:.9rem;padding:6px 12px;border-radius:999px;background:var(--panel);border:1px solid var(--line)}
+h1{font-size:1.25rem;margin:0;text-align:center;background:var(--goldg);-webkit-background-clip:text;background-clip:text;color:transparent}
+.box{background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.03));border:1px solid var(--line);border-radius:22px;padding:14px;box-shadow:0 12px 30px rgba(0,0,0,.35)}
+.btn{border:1px solid var(--line);background:var(--panel);border-radius:16px;padding:10px 14px;font-weight:700;min-height:46px;cursor:pointer;text-align:center}
+.btn:active{transform:scale(.97)}.btn:disabled{opacity:.4}
+.btn.primary{background:var(--goldg);color:#2a1d05;border-color:#fff0b0;font-weight:800}
+.btn.red{background:linear-gradient(180deg,#ff6b6b,#c62828);color:#fff;border-color:#ffb4b4;font-weight:900}
+.muted{color:var(--muted)}.small{font-size:.88rem}
+.role{display:flex;align-items:center;gap:12px;border-radius:16px;padding:10px 14px;background:rgba(255,255,255,.08);border:1px solid var(--line)}
+.role .ic{font-size:2.2rem}.role b{display:block;font-size:1.1rem}
+.ban{text-align:center;font-weight:900;font-size:1.2rem;margin:2px 0}
+.info{text-align:center;min-height:2.4em;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.pt{border:2px solid var(--line);background:var(--panel);border-radius:14px;padding:8px 6px;text-align:center;cursor:default;min-height:58px;line-height:1.25}
+.pt b{display:block;font-size:.9rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pt.pick{cursor:pointer;border-color:var(--gold)}.pt.pick:active{transform:scale(.97)}
+.pt.sel{background:rgba(255,209,102,.28);box-shadow:0 0 0 2px var(--gold)}
+.pt.dead{opacity:.5;filter:grayscale(.6)}.pt.me{outline:1px solid #fff6}
+.pt i{font-style:normal;font-size:.76rem;color:var(--muted);display:block}
+.pt .vt{color:var(--gold);font-weight:900}
+.log{max-height:170px;overflow:auto;font-size:.88rem;color:var(--muted);border-top:1px solid var(--line);padding-top:6px}.log div{margin:2px 0}
+.tmw{height:8px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden}.tmw i{display:block;height:100%;background:var(--gold);transform-origin:left;transition:transform .15s linear}
+.acts{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:6px}
+.rk{display:flex;align-items:center;gap:10px;width:100%;padding:8px 12px;border-radius:14px;background:var(--panel);margin:4px 0;font-weight:700}.rk span{flex:1}
+.ov{position:fixed;inset:0;background:rgba(5,6,18,.82);display:grid;place-items:center;padding:16px;z-index:50}
+.ov .box{width:min(460px,100%);max-height:92vh;overflow:auto;display:flex;flex-direction:column;gap:10px}
+.ov h2{margin:0;text-align:center}.ov label{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:600}
+.ov select{font:inherit;padding:8px 10px;border-radius:10px;background:#141735;color:var(--ink);border:1px solid var(--line);min-width:9em}
+.pop{position:fixed;left:50%;top:26%;transform:translateX(-50%);font-weight:900;font-size:1.8rem;color:var(--gold);text-shadow:0 2px 12px #000a;pointer-events:none;animation:pop 1.2s ease-out forwards;z-index:60;white-space:nowrap}
+@keyframes pop{0%{opacity:0;transform:translate(-50%,10px) scale(.7)}20%{opacity:1;transform:translate(-50%,0) scale(1.1)}100%{opacity:0;transform:translate(-50%,-50px) scale(1)}}
+@media(prefers-reduced-motion:reduce){.pop{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a class="back" href="../">← Trang chủ</a><button class="btn" id="bMenu" type="button" style="min-height:36px;padding:4px 14px">☰ Menu</button></div>
+  <h1>🐺 Ma sói</h1>
+  <div class="box" id="main"></div>
+  <div class="muted small" style="text-align:center">Game tự làm quản trò. Ban đêm sói cắn, tiên tri soi, bảo vệ che, phù thủy cứu hoặc đầu độc. Ban ngày cả làng bỏ phiếu treo cổ. Sói hết thì dân thắng; sói đông bằng dân thì sói thắng.</div>
+</div>
+<div class="ov" id="ov" hidden><div class="box" id="ovc"></div></div>
+<script src="../net/sfx.js"></script>
+<script src="../net/net.js"></script>
+<script src="../net/lobby.js"></script>
+<script src="../net/room.js"></script>
+<script>
+(function(){
+'use strict';
+var $=function(i){return document.getElementById(i)};
+function lg(k,d){try{var v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}}
+function ls(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function shuf(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.random()*(i+1)|0,t=a[i];a[i]=a[j];a[j]=t}return a}
+function sfx(k){try{SFX.play(k)}catch(e){}}
+function rnd(a,b){return a+Math.random()*(b-a)}
+function pk(a){return a[Math.random()*a.length|0]}
+var O=Object.assign({n:8},lg('masoi.opt',{}));
+var G=null,ON=null,ST=null,TM=[],LASTP='';
+var RL={wolf:['🐺','Sói','Mỗi đêm cùng đồng bọn chọn một người để cắn.'],dan:['🧑‍🌾','Dân làng','Không có kỹ năng. Dựa vào suy luận và lá phiếu.'],seer:['🔮','Tiên tri','Mỗi đêm soi một người xem có phải Sói không.'],guard:['🛡️','Bảo vệ','Mỗi đêm che chắn một người (không che cùng một người hai đêm liền).'],hunter:['🏹','Thợ săn','Khi chết (trừ bị đầu độc) được bắn chết một người.'],witch:['🧪','Phù thủy','Có 1 bình cứu và 1 bình độc, mỗi loại dùng một lần.']};
+var STEPS=['wolf','seer','guard','witch'];
+function ME(){return ON?ON.seat:0}
+function setup(n){var w=Math.floor((n+1)/4),r=[],i;for(i=0;i<w;i++)r.push('wolf');r.push('seer');if(n>=6)r.push('guard');if(n>=7)r.push('hunter');if(n>=9)r.push('witch');while(r.length<n)r.push('dan');return shuf(r)}
+function alive(){var a=[];for(var i=0;i<G.n;i++)if(G.al[i])a.push(i);return a}
+function aliveRole(r){return alive().filter(function(i){return G.role[i]===r})}
+function say(m){G.log.push(m);if(G.log.length>60)G.log.shift()}
+/* ---------- khởi tạo ---------- */
+function mkGame(names,kinds){
+  var n=names.length;
+  G={n:n,names:names,kinds:kinds,role:setup(n),al:names.map(function(){return true}),phase:'night',step:'',day:0,log:[],nt:{wolf:{},seer:-1,guard:-1,save:false,poison:-1,done:{}},
+     pot:{save:true,poison:true},lastGuard:-1,know:{},votes:{},ready:{},victim:-1,deaths:[],hunter:-1,win:'',tdl:0,mode:'',res:null,vres:null,hid:false};
+  say('Ván bắt đầu với '+n+' người: '+countRoles());
+  startNight();
+}
+function countRoles(){var c={};G.role.forEach(function(r){c[r]=(c[r]||0)+1});return Object.keys(c).map(function(r){return c[r]+' '+RL[r][1]}).join(', ')}
+/* ---------- đêm ---------- */
+function startNight(){
+  G.day++;G.phase='night';G.nt={wolf:{},seer:-1,guard:-1,save:false,poison:-1,done:{}};G.victim=-1;G.votes={};G.ready={};G.vres=null;G.res=null;
+  say('🌙 Đêm '+G.day+' buông xuống…');
+  stepTo(0);
+}
+function stepTo(k){
+  if(k>=STEPS.length)return dawn();
+  var s=STEPS[k];G.step=s;
+  var actors=aliveRole(s);
+  if(s==='witch'){G.victim=pickVictim()}
+  commit(actors.length?(s==='wolf'?40000:30000):rnd(2000,3500),function(){endStep(k)});
+  // bots
+  actors.forEach(function(a){if(G.kinds[a]==='bot')later(function(){botNight(a,s)},rnd(1500,3500))});
+  checkStepDone(k);
+}
+function later(f,ms){TM.push(setTimeout(function(){if(G)f()},ms))}
+function checkStepDone(k){
+  var s=STEPS[k],actors=aliveRole(s);
+  if(!actors.length)return;
+  if(actors.every(function(a){return G.nt.done[a+':'+s]}))later(function(){if(G.step===s&&G.phase==='night')endStep(k)},700);
+}
+function endStep(k){
+  if(G.phase!=='night'||G.step!==STEPS[k])return;
+  stepTo(k+1);
+}
+function pickVictim(){var t={},best=[],mx=0;Object.keys(G.nt.wolf).forEach(function(w){var v=G.nt.wolf[w];t[v]=(t[v]||0)+1});
+  Object.keys(t).forEach(function(v){if(t[v]>mx){mx=t[v];best=[+v]}else if(t[v]===mx)best.push(+v)});
+  if(!best.length){var c=alive().filter(function(i){return G.role[i]!=='wolf'});return c.length?pk(c):-1}return pk(best)}
+function botNight(a,s){
+  if(!G||G.phase!=='night'||G.step!==s||!G.al[a])return;
+  var others=alive().filter(function(i){return i!==a});
+  if(s==='wolf'){var c=others.filter(function(i){return G.role[i]!=='wolf'});nightAct(a,{a:'wolf',t:pk(c)})}
+  else if(s==='seer'){var k=G.know[a]||{},c2=others.filter(function(i){return k[i]===undefined});nightAct(a,{a:'seer',t:pk(c2.length?c2:others)})}
+  else if(s==='guard'){var c3=alive().filter(function(i){return i!==G.lastGuard});nightAct(a,{a:'guard',t:pk(c3)})}
+  else if(s==='witch'){var save=G.pot.save&&G.victim>=0&&G.victim!==a&&Math.random()<.65||G.pot.save&&G.victim===a&&G.day===1&&Math.random()<.5;
+    var po=-1;if(G.pot.poison&&G.day>=2&&Math.random()<.3){var k2=G.know[a]||{};var c4=others.filter(function(i){return G.role[i]!=='wolf'?false:true});po=Math.random()<.5&&c4.length?pk(c4):-1}
+    nightAct(a,{a:'witch',save:!!save,poison:po})}
+}
+function nightAct(a,m){
+  if(!G||G.phase!=='night'||!G.al[a])return false;
+  var s=m.a;if(G.step!==s||G.role[a]!==s)return false;
+  if(G.nt.done[a+':'+s])return false;
+  var t=m.t;
+  if(s==='wolf'||s==='seer'||s==='guard'){if(t==null||t<0||t>=G.n||!G.al[t])return false}
+  if(s==='guard'&&t===G.lastGuard)return false;
+  if(s==='wolf'){if(G.role[t]==='wolf')return false;G.nt.wolf[a]=t}
+  else if(s==='seer'){G.nt.seer=t;G.know[a]=G.know[a]||{};G.know[a][t]=G.role[t]==='wolf';G.nt.res=t}
+  else if(s==='guard'){G.nt.guard=t}
+  else if(s==='witch'){if(m.save&&G.pot.save&&G.victim>=0){G.nt.save=true;G.pot.save=false}if(m.poison>=0&&G.pot.poison&&G.al[m.poison]){G.nt.poison=m.poison;G.pot.poison=false}}
+  G.nt.done[a+':'+s]=true;
+  var k=STEPS.indexOf(s);commitKeep();checkStepDone(k);return true}
+function dawn(){
+  var dead=[],v=G.victim;
+  if(v>=0&&!G.nt.save&&G.nt.guard!==v)dead.push(v);
+  if(G.nt.poison>=0&&dead.indexOf(G.nt.poison)<0)dead.push(G.nt.poison);
+  G.lastGuard=G.nt.guard;
+  G.phase='dawn';G.step='';G.deaths=dead;
+  say('☀️ Trời sáng (ngày '+G.day+')');
+  if(!dead.length)say('Đêm qua không ai chết.');
+  var hunterShot=-1;
+  dead.forEach(function(d){G.al[d]=false;say('💀 '+G.names[d]+' đã chết — là '+RL[G.role[d]][1]);if(G.role[d]==='hunter'&&d!==G.nt.poison)hunterShot=d});
+  if(winCheck())return;
+  commit(5000,function(){if(hunterShot>=0)hunterPhase(hunterShot,'day');else startDay()});
+}
+function hunterPhase(h,next){
+  G.phase='hunter';G.hunter=h;G.after=next;G.step='';
+  say('🏹 Thợ săn '+G.names[h]+' bắn một người trước khi gục!');
+  var tg=alive();
+  commit(30000,function(){shoot(h,pk(tg))});
+  if(G.kinds[h]==='bot')later(function(){var c=alive();var w=c.filter(function(i){return G.role[i]==='wolf'&&Math.random()<.35});shoot(h,pk(w.length?w:c))},rnd(1500,2800));
+}
+function shoot(h,t){
+  if(G.phase!=='hunter'||G.hunter!==h||t==null||!G.al[t])return false;
+  G.al[t]=false;say('💥 '+G.names[h]+' bắn '+G.names[t]+' — là '+RL[G.role[t]][1]);G.hunter=-1;
+  if(G.role[t]==='hunter'){/* thợ săn bị bắn không bắn lại */}
+  if(winCheck())return true;
+  if(G.after==='day')startDay();else startNight();return true}
+/* ---------- ngày ---------- */
+function humans(){return alive().filter(function(i){return G.kinds[i]==='hu'})}
+function startDay(){
+  G.phase='day';G.step='';G.ready={};
+  var hn=humans().length,dur=hn>1?90000:14000;
+  say('🗣️ Thảo luận: ai là Sói?');
+  commit(dur,startVote);
+  // bot nói chuyện
+  var al=alive();
+  al.filter(function(i){return G.kinds[i]==='bot'}).forEach(function(b){
+    if(Math.random()<.8)later(function(){if(G.phase!=='day')return;
+      var o=alive().filter(function(i){return i!==b});var k=G.know[b]||{};var known=o.filter(function(i){return k[i]===true});
+      var tg=G.role[b]==='wolf'?pk(o.filter(function(i){return G.role[i]!=='wolf'})):(known.length?known[0]:pk(o));
+      if(tg==null)return;
+      var L=known.length&&G.role[b]!=='wolf'?['Tôi nghi '+G.names[tg]+' lắm!','Tin tôi đi, '+G.names[tg]+' là Sói.']:['Tôi thấy '+G.names[tg]+' hơi đáng ngờ.','Ai đồng ý bỏ phiếu '+G.names[tg]+' không?','Tôi là dân, đừng nghi tôi nhé.','Cẩn thận '+G.names[tg]+' đấy.'];
+      say('💬 '+G.names[b]+': '+pk(L));commitKeep()},rnd(1500,dur*.7))});
+  checkReady();
+}
+function checkReady(){var h=humans();if(G.phase==='day'&&h.length>1&&h.every(function(i){return G.ready[i]}))later(startVote,500)}
+function startVote(){
+  if(G.phase!=='day')return;
+  G.phase='vote';G.votes={};say('🗳️ Bỏ phiếu treo cổ!');
+  commit(45000,tally);
+  alive().filter(function(i){return G.kinds[i]==='bot'}).forEach(function(b){later(function(){botVote(b)},rnd(2000,9000))});
+}
+function botVote(b){
+  if(G.phase!=='vote'||!G.al[b]||G.votes[b]!=null)return;
+  var o=alive().filter(function(i){return i!==b}),k=G.know[b]||{},t;
+  var known=o.filter(function(i){return k[i]===true});
+  if(G.role[b]==='wolf'){var v=o.filter(function(i){return G.role[i]!=='wolf'});
+    // sói cùng dồn phiếu vào một người
+    var wolfVotes={};Object.keys(G.votes).forEach(function(w){if(G.role[w]==='wolf')wolfVotes[G.votes[w]]=1});var ex=v.filter(function(i){return wolfVotes[i]});
+    t=ex.length?ex[0]:pk(v)}
+  else if(known.length)t=known[0];
+  else{var cnt={};Object.keys(G.votes).forEach(function(w){cnt[G.votes[w]]=(cnt[G.votes[w]]||0)+1});
+    var pop=o.filter(function(i){return cnt[i]>=1});t=pop.length&&Math.random()<.55?pk(pop):pk(o)}
+  G.votes[b]=t;commitKeep();checkVoteDone();
+}
+function checkVoteDone(){if(G.phase==='vote'&&alive().every(function(i){return G.votes[i]!=null}))later(tally,900)}
+function tally(){
+  if(G.phase!=='vote')return;
+  var c={},mx=0,best=[];Object.keys(G.votes).forEach(function(w){if(G.al[w]){var t=G.votes[w];c[t]=(c[t]||0)+1}});
+  Object.keys(c).forEach(function(t){if(c[t]>mx){mx=c[t];best=[+t]}else if(c[t]===mx)best.push(+t)});
+  G.vres={c:c};
+  G.phase='lynch';
+  if(best.length===1){var d=best[0];G.al[d]=false;say('⚖️ '+G.names[d]+' bị treo cổ ('+mx+' phiếu) — là '+RL[G.role[d]][1]);G.vres.dead=d;
+    if(winCheck())return;
+    commit(5000,function(){if(G.role[d]==='hunter')hunterPhase(d,'night');else startNight()})}
+  else{say('⚖️ Hòa phiếu, không ai bị treo cổ.');commit(4000,startNight)}
+}
+function winCheck(){
+  var w=alive().filter(function(i){return G.role[i]==='wolf'}).length,o=alive().length-w;
+  if(w===0){end('dan');return true}if(w>=o){end('wolf');return true}return false}
+function end(side){
+  clearT();G.phase='end';G.win=side;G.step='';
+  say(side==='dan'?'🎉 Dân làng thắng — hết Sói!':'🐺 Sói thắng!');push();render()}
+/* ---------- điều phối ---------- */
+function clearT(){TM.forEach(clearTimeout);TM=[]}
+var CUR=null;
+function commit(ms,fn){clearT();G.tdl=Date.now()+ms;G.dur=ms;if(fn)TM.push(setTimeout(function(){if(G)fn()},ms));push();render()}
+function commitKeep(){push();render()}
+function act(s,a){
+  if(!G)return;
+  if(a.a==='wolf'||a.a==='seer'||a.a==='guard'||a.a==='witch')nightAct(s,a);
+  else if(a.a==='vote'){if(G.phase==='vote'&&G.al[s]&&a.t!==s&&G.al[a.t]){G.votes[s]=a.t;commitKeep();checkVoteDone()}}
+  else if(a.a==='ready'){if(G.phase==='day'&&G.al[s]){G.ready[s]=true;commitKeep();checkReady()}}
+  else if(a.a==='shoot'){if(G.phase==='hunter'&&G.hunter===s)shoot(s,a.t)}
+  else if(a.a==='next'&&s===0&&G.phase==='end')again();
+}
+function pub(){var p=JSON.parse(JSON.stringify(G));p.rem=Math.max(0,G.tdl-Date.now());return p}
+function push(){if(ON&&ON.role==='host'&&G){try{Room.send({t:'st',g:pub()})}catch(e){}}}
+/* ---------- giao diện ---------- */
+function view(){return ON&&ON.role==='guest'?ST:G}
+function send(a){if(ON&&ON.role==='guest'){try{Room.send({t:'act',a:a})}catch(e){}}else act(ME(),a)}
+var PICKED=-1,WS=false,WP=-1;
+function popTxt(t){var d=document.createElement('div');d.className='pop';d.textContent=t;document.body.appendChild(d);setTimeout(function(){d.remove()},1200)}
+function render(){
+  var V=view(),m=$('main'),me=ME();
+  if(!V){m.innerHTML='<div class="info muted">Đang chờ chủ phòng bắt đầu ván…</div>';return}
+  document.body.className=(V.phase==='night'||V.phase==='end'&&V.win==='wolf')?'':'day';
+  var my=V.role[me],R=RL[my],al=V.al[me],h='';
+  h+='<div class="role"><span class="ic">'+R[0]+'</span><div><b>'+(al?'':'💀 ')+'Bạn là '+R[1]+'</b><span class="small muted">'+R[2]+'</span></div></div>';
+  if(my==='wolf'){var mates=[];for(var i=0;i<V.n;i++)if(V.role[i]==='wolf'&&i!==me)mates.push(V.names[i]+(V.al[i]?'':' 💀'));h+='<div class="small muted" style="margin-top:4px">Đồng bọn: '+(mates.length?esc(mates.join(', ')):'không có')+'</div>'}
+  if(my==='seer'&&V.know[me]){var kk=Object.keys(V.know[me]);if(kk.length)h+='<div class="small" style="margin-top:4px">Đã soi: '+kk.map(function(k){return esc(V.names[k])+' = '+(V.know[me][k]?'🐺 Sói':'✅ Dân')}).join(' · ')+'</div>'}
+  if(my==='witch')h+='<div class="small muted" style="margin-top:4px">Bình cứu: '+(V.pot.save?'còn':'đã dùng')+' · Bình độc: '+(V.pot.poison?'còn':'đã dùng')+'</div>';
+  var title=V.phase==='night'?'🌙 Đêm '+V.day:V.phase==='end'?'🏁 Kết thúc':V.phase==='hunter'?'🏹 Thợ săn':'☀️ Ngày '+V.day;
+  h+='<div class="ban" style="margin-top:8px">'+title+'</div><div class="tmw"><i id="tmi"></i></div>';
+  var info='',pick=null,extra='';
+  var sel=function(){return PICKED};
+  if(V.phase==='night'){
+    var s=V.step,done=V.nt&&V.nt.done&&V.nt.done[me+':'+s];
+    var NAME={wolf:'Sói thức dậy…',seer:'Tiên tri thức dậy…',guard:'Bảo vệ thức dậy…',witch:'Phù thủy thức dậy…'};
+    if(!al)info='Bạn đã chết. Hãy xem các bạn chơi tiếp.';
+    else if(my===s&&!done){
+      if(s==='wolf'){info='Chọn nạn nhân để cắn';pick={ok:function(i){return V.al[i]&&V.role[i]!=='wolf'},mode:'wolf'}}
+      else if(s==='seer'){info='Chọn người muốn soi';pick={ok:function(i){return V.al[i]&&i!==me},mode:'seer'}}
+      else if(s==='guard'){info='Chọn người bảo vệ'+(V.lastGuard>=0?' (không chọn lại '+V.names[V.lastGuard]+')':'');pick={ok:function(i){return V.al[i]&&i!==V.lastGuard},mode:'guard'}}
+      else if(s==='witch'){info=(V.victim>=0?'Đêm nay <b>'+esc(V.names[V.victim])+'</b> bị sói cắn.':'Đêm nay không rõ ai bị cắn.');
+        extra='<div class="acts">'+(V.pot.save&&V.victim>=0?'<button class="btn '+(WS?'primary':'')+'" id="bWS" type="button">🧪 '+(WS?'Sẽ cứu':'Cứu người này')+'</button>':'')+'</div>'+(V.pot.poison?'<div class="small muted" style="text-align:center;margin-top:6px">Muốn đầu độc ai thì bấm tên người đó (bấm lần nữa để bỏ):</div>':'')+'<div class="acts"><button class="btn primary" id="bWD" type="button">Xong</button></div>';
+        pick=V.pot.poison?{ok:function(i){return V.al[i]&&i!==me},mode:'witch'}:null}
+    }
+    else if(my===s&&done)info='Đã xong, chờ trời sáng…';
+    else info=NAME[s]||'Trời tối, đang có người hành động…';
+  }
+  else if(V.phase==='dawn')info='Trời sáng…';
+  else if(V.phase==='day'){info=al?'Thảo luận: ai là Sói? (có thể bàn bằng giọng nói bên ngoài)':'Bạn đã chết, xem tiếp.';
+    if(al)extra='<div class="acts"><button class="btn primary" id="bRd" type="button"'+(V.ready[me]?' disabled':'')+'>'+(V.ready[me]?'Đã sẵn sàng':'Sẵn sàng bỏ phiếu')+'</button></div>'}
+  else if(V.phase==='vote'){info=al?'Bỏ phiếu treo cổ — chọn một người':'Chờ cả làng bỏ phiếu…';if(al)pick={ok:function(i){return V.al[i]&&i!==me},mode:'vote'}}
+  else if(V.phase==='lynch')info='Kết quả bỏ phiếu…';
+  else if(V.phase==='hunter'){if(V.hunter===me){info='Bạn là Thợ săn đã gục — bắn một người!';pick={ok:function(i){return V.al[i]},mode:'shoot'}}else info='Thợ săn '+V.names[V.hunter]+' đang ngắm bắn…'}
+  else if(V.phase==='end'){info=V.win==='dan'?'🎉 DÂN LÀNG THẮNG':'🐺 SÓI THẮNG'}
+  h+='<div class="info">'+info+'</div>';
+  h+='<div class="grid">';
+  for(var i2=0;i2<V.n;i2++){
+    var show=!V.al[i2]||V.phase==='end'||i2===me||(my==='wolf'&&V.role[i2]==='wolf');
+    var isPick=pick&&pick.ok(i2),cls='pt'+(V.al[i2]?'':' dead')+(i2===me?' me':'')+(isPick?' pick':'')+(sel()===i2?' sel':'');
+    var vt='';if(V.phase==='vote'||V.phase==='lynch'){var c=0;Object.keys(V.votes||{}).forEach(function(w){if(V.votes[w]===i2)c++});if(c)vt='<span class="vt">'+c+' phiếu</span>'}
+    var st=!V.al[i2]?'💀':(V.phase==='vote'&&V.votes[i2]!=null&&V.al[i2]?'đã bỏ phiếu':'');
+    h+='<div class="'+cls+'" data-i="'+i2+'"><b>'+esc(V.names[i2])+(i2===me?' (bạn)':'')+'</b><i>'+(show?RL[V.role[i2]][0]+' '+RL[V.role[i2]][1]:st||'còn sống')+'</i>'+vt+'</div>'}
+  h+='</div>'+extra;
+  if(V.phase==='end'){var host=!ON||ON.role==='host';h+='<div class="acts">'+(host?'<button class="btn primary" id="bNext" type="button">Chơi ván mới</button>':'<span class="muted small">Chờ chủ phòng bắt ván mới…</span>')+'</div>'}
+  h+='<div class="log" id="log" style="margin-top:8px">'+V.log.slice(-14).reverse().map(function(l){return '<div>'+esc(l)+'</div>'}).join('')+'</div>';
+  m.innerHTML=h;bind(V,pick);timerUpdate();
+  var key=V.phase+V.day+V.step;if(key!==LASTP){LASTP=key;if(V.phase==='night'&&V.day>=1&&V.step==='wolf'){sfx('turn');PICKED=-1;WS=false;WP=-1}else if(V.phase==='dawn')sfx('flip');else if(V.phase==='vote'){sfx('turn');PICKED=-1}else if(V.phase==='end'){popTxt(V.win==='dan'?'🎉 Dân thắng!':'🐺 Sói thắng!');sfx('jackpot')}}
+}
+function bind(V,pick){
+  var me=ME(),b;
+  var g=document.querySelector('.grid');
+  if(g)g.onclick=function(e){var d=e.target.closest('.pt');if(!d)return;var i=+d.dataset.i;if(!pick||!pick.ok(i))return;sfx('click');
+    var md=pick.mode;
+    if(md==='witch'){WP=WP===i?-1:i;PICKED=WP;render();return}
+    if(md==='vote'){PICKED=i;send({a:'vote',t:i});render();return}
+    if(md==='shoot'){PICKED=i;send({a:'shoot',t:i});return}
+    PICKED=i;send({a:md,t:i});render()};
+  if(b=$('bWS'))b.onclick=function(){WS=!WS;render()};
+  if(b=$('bWD'))b.onclick=function(){send({a:'witch',save:WS,poison:WP});WS=false;WP=-1;PICKED=-1};
+  if(b=$('bRd'))b.onclick=function(){send({a:'ready'})};
+  if(b=$('bNext'))b.onclick=function(){send({a:'next'})};
+}
+function timerUpdate(){var V=view();if(!V||!V.dur)return;var i=$('tmi');if(!i)return;
+  var r=ON&&ON.role==='guest'?Math.max(0,V.rem-(Date.now()-(V.at||Date.now()))):Math.max(0,G.tdl-Date.now());
+  i.style.transform='scaleX('+Math.max(0,Math.min(1,r/V.dur))+')'}
+setInterval(timerUpdate,200);
+/* ---------- bắt đầu ---------- */
+function again(){if(ON&&ON.role==='host')onlineStart(ON.info);else if(!ON)startSolo()}
+function startSolo(){ON=null;try{Room.hide()}catch(e){}var nm=['Bạn'],kd=['hu'];for(var i=1;i<O.n;i++){nm.push('Máy '+i);kd.push('bot')}PICKED=-1;LASTP='';mkGame(nm,kd)}
+function onlineStart(info){
+  $('ov').hidden=true;ON={role:info.seat===0?'host':'guest',seat:info.seat,info:info};PICKED=-1;LASTP='';
+  if(ON.role==='guest'){G=null;ST=null;render();return}
+  var st=info.settings||{};var total=Math.min(12,Math.max(6,info.total,info.names.length,st.n||0)),nm=[],kd=[];
+  for(var k=0;k<total;k++){if(k<info.names.length){nm.push(info.names[k]);kd.push('hu')}else{nm.push('Máy '+(k-info.names.length+1));kd.push('bot')}}
+  mkGame(nm,kd);
+}
+Room.init({app:'masoi',title:'Ma sói',max:12,defTotal:6,
+  getSettings:function(){return{n:O.n}},onStart:onlineStart,
+  getSave:function(){return null},
+  onRestore:function(){},
+  onMsg:function(m,seat){if(!ON)return;
+    if(ON.role==='guest'){if(m.t==='st'&&m.g){ST=m.g;ST.at=Date.now();render()}return}
+    if(m.t==='act'&&G&&seat>0&&G.kinds[seat]==='hu')act(seat,m.a)},
+  onSeatLeft:function(seat,name){if(!ON||!G)return;G.kinds[seat]='bot';G.names[seat]=name+' (máy)';
+    var s=G.step;if(G.phase==='night'&&s&&G.role[seat]===s&&G.al[seat]&&!G.nt.done[seat+':'+s])later(function(){botNight(seat,s)},1500);
+    if(G.phase==='vote'&&G.al[seat])later(function(){botVote(seat)},1500);if(G.phase==='hunter'&&G.hunter===seat)later(function(){shoot(seat,pk(alive()))},1500);commitKeep()},
+  onSeatFree:function(name){return -1},
+  onRejoin:function(){push()},
+  onLeave:function(){if(ON){ON=null;ST=null;startSolo()}}});
+function menu(){
+  var c=$('ovc');
+  function sel(id,opts,cur){return '<select id="'+id+'">'+opts.map(function(o){return '<option value="'+o[0]+'"'+(String(o[0])===String(cur)?' selected':'')+'>'+o[1]+'</option>'}).join('')+'</select>'}
+  c.innerHTML='<h2>🐺 Ma sói</h2><div class="muted small" style="text-align:center">Game tự làm quản trò. Vai: Sói, Dân, Tiên tri, Bảo vệ (từ 6 người), Thợ săn (từ 7), Phù thủy (từ 9).</div>'+
+   '<label>Tổng số người (cả máy)'+sel('oN',[6,7,8,9,10,11,12].map(function(n){return [n,n+' người']}),O.n)+'</label>'+
+   '<button class="btn primary" id="mSolo" type="button">🤖 Chơi với máy</button><button class="btn" id="mOn" type="button">🌐 Chơi online với bạn bè (tối đa 12 người)</button><button class="btn" id="mX" type="button">Đóng</button>';
+  $('ov').hidden=false;
+  function rd(){O.n=+$('oN').value;ls('masoi.opt',O)}
+  $('mSolo').onclick=function(){rd();$('ov').hidden=true;startSolo()};
+  $('mOn').onclick=function(){rd();$('ov').hidden=true;Room.show()};
+  $('mX').onclick=function(){rd();$('ov').hidden=true};
+}
+$('bMenu').onclick=menu;$('ov').addEventListener('click',function(e){if(e.target===$('ov'))$('ov').hidden=true});
+try{SFX.mount()}catch(e){}
+window.__ms={G:function(){return G},ON:function(){return ON},O:O,act:act,startSolo:startSolo,mk:mkGame,botNight:botNight};
+if(!/[?&]room=/.test(location.search))startSolo();
+})();
+</script>
+<script src="../ver.js"></script>
+</body>
+</html>

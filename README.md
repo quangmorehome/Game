@@ -516,3 +516,5 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 - v167: game mới **Uno** (/uno/): 2–10 người, luật chuẩn có dồn +2/+4, bấm UNO / bắt UNO, tính điểm tới 100/200/500, online hoặc đấu máy.
 
 - v168: game mới **Chắn** (/chan/): 100 lá, 19 lá/người, ăn chắn/cạ, chíu, ù (10 bộ, ≥6 chắn), tính cước cơ bản (xuông, chíu, thiên ù, tám đỏ, bạch định, thập thành, lèo, tôm). 2–4 người, online hoặc đấu máy. Chưa có phần phạt lỗi, ù đền, gà.
+
+- v169: game mới **Ma sói** (/masoi/): 6–12 người, game tự làm quản trò; vai Sói/Dân/Tiên tri/Bảo vệ/Thợ săn/Phù thủy; đêm, ngày thảo luận, bỏ phiếu; máy điền chỗ trống. Không có chat văn bản (bàn bằng giọng nói ngoài game).
