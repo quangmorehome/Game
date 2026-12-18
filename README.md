@@ -520,3 +520,5 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 - v169: game mới **Ma sói** (/masoi/): 6–12 người, game tự làm quản trò; vai Sói/Dân/Tiên tri/Bảo vệ/Thợ săn/Phù thủy; đêm, ngày thảo luận, bỏ phiếu; máy điền chỗ trống. Không có chat văn bản (bàn bằng giọng nói ngoài game).
 
 - v170: thay ảnh bìa Tính Nhanh, Chắn, Ma sói, Uno bằng logo do người dùng cung cấp.
+
+- v171: Chắn và Uno chuyển lên nhóm Game bài. Rà luật: Uno theo luật quốc tế (không dồn +2/+4 mặc định, +4 có thể bị thách thức, lá đầu là lá chức năng xử lý đúng, thắng khi đạt 500 điểm, tuỳ chọn dồn bật/tắt); Ma sói (thứ tự đêm bảo vệ → tiên tri → sói → phù thủy, bảo vệ + cứu cùng người thì vẫn chết, thợ săn bắn cả khi bị đầu độc, hòa phiếu bỏ phiếu lại); Chắn thêm Thông và Địa ù.

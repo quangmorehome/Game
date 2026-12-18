@@ -60,7 +60,7 @@ h1{font-size:1.25rem;margin:0;text-align:center;background:var(--goldg);-webkit-
   <div class="top"><a class="back" href="../">← Trang chủ</a><button class="btn" id="bMenu" type="button" style="min-height:36px;padding:4px 14px">☰ Menu</button></div>
   <h1>🐺 Ma sói</h1>
   <div class="box" id="main"></div>
-  <div class="muted small" style="text-align:center">Game tự làm quản trò. Ban đêm sói cắn, tiên tri soi, bảo vệ che, phù thủy cứu hoặc đầu độc. Ban ngày cả làng bỏ phiếu treo cổ. Sói hết thì dân thắng; sói đông bằng dân thì sói thắng.</div>
+  <div class="muted small" style="text-align:center">Game tự làm quản trò. Ban đêm sói cắn, tiên tri soi, bảo vệ che, phù thủy cứu hoặc đầu độc. Ban ngày cả làng bỏ phiếu treo cổ (hòa phiếu thì bỏ phiếu lại giữa những người hòa; hòa lần nữa thì không ai chết). Bảo vệ và phù thủy cùng cứu một người thì người đó vẫn chết (luật gốc). Sói hết thì dân thắng; sói đông bằng dân thì sói thắng.</div>
 </div>
 <div class="ov" id="ov" hidden><div class="box" id="ovc"></div></div>
 <script src="../net/sfx.js"></script>
@@ -80,8 +80,8 @@ function rnd(a,b){return a+Math.random()*(b-a)}
 function pk(a){return a[Math.random()*a.length|0]}
 var O=Object.assign({n:8},lg('masoi.opt',{}));
 var G=null,ON=null,ST=null,TM=[],LASTP='';
-var RL={wolf:['🐺','Sói','Mỗi đêm cùng đồng bọn chọn một người để cắn.'],dan:['🧑‍🌾','Dân làng','Không có kỹ năng. Dựa vào suy luận và lá phiếu.'],seer:['🔮','Tiên tri','Mỗi đêm soi một người xem có phải Sói không.'],guard:['🛡️','Bảo vệ','Mỗi đêm che chắn một người (không che cùng một người hai đêm liền).'],hunter:['🏹','Thợ săn','Khi chết (trừ bị đầu độc) được bắn chết một người.'],witch:['🧪','Phù thủy','Có 1 bình cứu và 1 bình độc, mỗi loại dùng một lần.']};
-var STEPS=['wolf','seer','guard','witch'];
+var RL={wolf:['🐺','Sói','Mỗi đêm cùng đồng bọn chọn một người để cắn.'],dan:['🧑‍🌾','Dân làng','Không có kỹ năng. Dựa vào suy luận và lá phiếu.'],seer:['🔮','Tiên tri','Mỗi đêm soi một người xem có phải Sói không.'],guard:['🛡️','Bảo vệ','Mỗi đêm che chắn một người (không che cùng một người hai đêm liền).'],hunter:['🏹','Thợ săn','Khi chết (kể cả bị cắn, treo cổ hay đầu độc) được bắn chết một người.'],witch:['🧪','Phù thủy','Có 1 bình cứu và 1 bình độc, mỗi loại dùng một lần.']};
+var STEPS=['guard','seer','wolf','witch'];
 function ME(){return ON?ON.seat:0}
 function setup(n){var w=Math.floor((n+1)/4),r=[],i;for(i=0;i<w;i++)r.push('wolf');r.push('seer');if(n>=6)r.push('guard');if(n>=7)r.push('hunter');if(n>=9)r.push('witch');while(r.length<n)r.push('dan');return shuf(r)}
 function alive(){var a=[];for(var i=0;i<G.n;i++)if(G.al[i])a.push(i);return a}
@@ -98,7 +98,7 @@ function mkGame(names,kinds){
 function countRoles(){var c={};G.role.forEach(function(r){c[r]=(c[r]||0)+1});return Object.keys(c).map(function(r){return c[r]+' '+RL[r][1]}).join(', ')}
 /* ---------- đêm ---------- */
 function startNight(){
-  G.day++;G.phase='night';G.nt={wolf:{},seer:-1,guard:-1,save:false,poison:-1,done:{}};G.victim=-1;G.votes={};G.ready={};G.vres=null;G.res=null;
+  G.day++;G.cand=null;G.phase='night';G.nt={wolf:{},seer:-1,guard:-1,save:false,poison:-1,done:{}};G.victim=-1;G.votes={};G.ready={};G.vres=null;G.res=null;
   say('🌙 Đêm '+G.day+' buông xuống…');
   stepTo(0);
 }
@@ -150,14 +150,14 @@ function nightAct(a,m){
   var k=STEPS.indexOf(s);commitKeep();checkStepDone(k);return true}
 function dawn(){
   var dead=[],v=G.victim;
-  if(v>=0&&!G.nt.save&&G.nt.guard!==v)dead.push(v);
+  if(v>=0){var prot=(G.nt.save?1:0)+(G.nt.guard===v?1:0);if(prot!==1)dead.push(v)} // bảo vệ + cứu cùng lúc: nạn nhân vẫn chết (luật gốc)
   if(G.nt.poison>=0&&dead.indexOf(G.nt.poison)<0)dead.push(G.nt.poison);
   G.lastGuard=G.nt.guard;
   G.phase='dawn';G.step='';G.deaths=dead;
   say('☀️ Trời sáng (ngày '+G.day+')');
   if(!dead.length)say('Đêm qua không ai chết.');
   var hunterShot=-1;
-  dead.forEach(function(d){G.al[d]=false;say('💀 '+G.names[d]+' đã chết — là '+RL[G.role[d]][1]);if(G.role[d]==='hunter'&&d!==G.nt.poison)hunterShot=d});
+  dead.forEach(function(d){G.al[d]=false;say('💀 '+G.names[d]+' đã chết — là '+RL[G.role[d]][1]);if(G.role[d]==='hunter')hunterShot=d});
   if(winCheck())return;
   commit(5000,function(){if(hunterShot>=0)hunterPhase(hunterShot,'day');else startDay()});
 }
@@ -194,14 +194,15 @@ function startDay(){
 }
 function checkReady(){var h=humans();if(G.phase==='day'&&h.length>1&&h.every(function(i){return G.ready[i]}))later(startVote,500)}
 function startVote(){
-  if(G.phase!=='day')return;
-  G.phase='vote';G.votes={};say('🗳️ Bỏ phiếu treo cổ!');
+  if(G.phase!=='day'&&G.phase!=='lynch')return;
+  G.phase='vote';G.votes={};say(G.cand?'🗳️ Hòa phiếu — bỏ phiếu lại giữa: '+G.cand.map(function(i){return G.names[i]}).join(', '):'🗳️ Bỏ phiếu treo cổ!');
   commit(45000,tally);
   alive().filter(function(i){return G.kinds[i]==='bot'}).forEach(function(b){later(function(){botVote(b)},rnd(2000,9000))});
 }
 function botVote(b){
   if(G.phase!=='vote'||!G.al[b]||G.votes[b]!=null)return;
-  var o=alive().filter(function(i){return i!==b}),k=G.know[b]||{},t;
+  var o=alive().filter(function(i){return i!==b&&(!G.cand||G.cand.indexOf(i)>=0)}),k=G.know[b]||{},t;
+  if(!o.length)o=alive().filter(function(i){return i!==b});
   var known=o.filter(function(i){return k[i]===true});
   if(G.role[b]==='wolf'){var v=o.filter(function(i){return G.role[i]!=='wolf'});
     // sói cùng dồn phiếu vào một người
@@ -222,7 +223,8 @@ function tally(){
   if(best.length===1){var d=best[0];G.al[d]=false;say('⚖️ '+G.names[d]+' bị treo cổ ('+mx+' phiếu) — là '+RL[G.role[d]][1]);G.vres.dead=d;
     if(winCheck())return;
     commit(5000,function(){if(G.role[d]==='hunter')hunterPhase(d,'night');else startNight()})}
-  else{say('⚖️ Hòa phiếu, không ai bị treo cổ.');commit(4000,startNight)}
+  else if(!G.cand&&best.length>1){G.cand=best;say('⚖️ Hòa phiếu giữa '+best.map(function(i){return G.names[i]}).join(', ')+' — bỏ phiếu lại.');commit(3500,startVote)}
+  else{say('⚖️ Hòa phiếu lần nữa, không ai bị treo cổ.');commit(4000,startNight)}
 }
 function winCheck(){
   var w=alive().filter(function(i){return G.role[i]==='wolf'}).length,o=alive().length-w;
@@ -238,7 +240,7 @@ function commitKeep(){push();render()}
 function act(s,a){
   if(!G)return;
   if(a.a==='wolf'||a.a==='seer'||a.a==='guard'||a.a==='witch')nightAct(s,a);
-  else if(a.a==='vote'){if(G.phase==='vote'&&G.al[s]&&a.t!==s&&G.al[a.t]){G.votes[s]=a.t;commitKeep();checkVoteDone()}}
+  else if(a.a==='vote'){if(G.phase==='vote'&&G.al[s]&&a.t!==s&&G.al[a.t]&&(!G.cand||G.cand.indexOf(a.t)>=0)){G.votes[s]=a.t;commitKeep();checkVoteDone()}}
   else if(a.a==='ready'){if(G.phase==='day'&&G.al[s]){G.ready[s]=true;commitKeep();checkReady()}}
   else if(a.a==='shoot'){if(G.phase==='hunter'&&G.hunter===s)shoot(s,a.t)}
   else if(a.a==='next'&&s===0&&G.phase==='end')again();
@@ -281,7 +283,7 @@ function render(){
   else if(V.phase==='dawn')info='Trời sáng…';
   else if(V.phase==='day'){info=al?'Thảo luận: ai là Sói? (có thể bàn bằng giọng nói bên ngoài)':'Bạn đã chết, xem tiếp.';
     if(al)extra='<div class="acts"><button class="btn primary" id="bRd" type="button"'+(V.ready[me]?' disabled':'')+'>'+(V.ready[me]?'Đã sẵn sàng':'Sẵn sàng bỏ phiếu')+'</button></div>'}
-  else if(V.phase==='vote'){info=al?'Bỏ phiếu treo cổ — chọn một người':'Chờ cả làng bỏ phiếu…';if(al)pick={ok:function(i){return V.al[i]&&i!==me},mode:'vote'}}
+  else if(V.phase==='vote'){info=al?'Bỏ phiếu treo cổ — chọn một người':'Chờ cả làng bỏ phiếu…';if(al)pick={ok:function(i){return V.al[i]&&i!==me&&(!V.cand||V.cand.indexOf(i)>=0)},mode:'vote'}}
   else if(V.phase==='lynch')info='Kết quả bỏ phiếu…';
   else if(V.phase==='hunter'){if(V.hunter===me){info='Bạn là Thợ săn đã gục — bắn một người!';pick={ok:function(i){return V.al[i]},mode:'shoot'}}else info='Thợ săn '+V.names[V.hunter]+' đang ngắm bắn…'}
   else if(V.phase==='end'){info=V.win==='dan'?'🎉 DÂN LÀNG THẮNG':'🐺 SÓI THẮNG'}

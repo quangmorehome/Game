@@ -50,7 +50,7 @@ h1{font-size:1.25rem;margin:0;text-align:center;background:var(--goldg);-webkit-
 .card.back{background:linear-gradient(135deg,#1b1b1b,#3a3a3a);border-color:#fff}.card.back .o{background:var(--R);inset:22px 4px}.card.back .v{color:#ffeb3b;font-size:.95rem;-webkit-text-stroke:0;transform:rotate(-25deg)}
 .deck{cursor:pointer}.deck small{position:absolute;bottom:-20px;left:0;right:0;text-align:center;font-size:.74rem;color:var(--muted);font-weight:700}
 .dot{width:26px;height:26px;border-radius:50%;border:3px solid #fff;background:var(--c);box-shadow:0 0 14px var(--c);display:inline-block;vertical-align:middle}
-.dot.R{--c:var(--R)}.dot.Y{--c:var(--Y)}.dot.G{--c:var(--G)}.dot.B{--c:var(--B)}
+.dot.W{background:conic-gradient(var(--R) 0 25%,var(--B) 0 50%,var(--G) 0 75%,var(--Y) 0);box-shadow:none}.dot.R{--c:var(--R)}.dot.Y{--c:var(--Y)}.dot.G{--c:var(--G)}.dot.B{--c:var(--B)}
 .info{text-align:center;min-height:2.6em;font-weight:700}
 .hand{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;padding:14px 0 4px}
 .hand .card{width:54px;height:80px;cursor:pointer;transition:transform .12s;margin-left:-14px}
@@ -78,7 +78,7 @@ h1{font-size:1.25rem;margin:0;text-align:center;background:var(--goldg);-webkit-
   <h1>🃏 Uno</h1>
   <div id="pls" class="pls"></div>
   <div class="box" id="main"></div>
-  <div class="muted small" style="text-align:center">Luật chuẩn: dồn +2 lên +2, +4 lên +4, nhớ bấm UNO khi còn 1 lá (quên bị bắt phạt 2 lá). Đủ điểm thì thắng cả ván.</div>
+  <div class="muted small" style="text-align:center">Luật quốc tế (Mattel): không dồn +2/+4 (bị đánh là ăn bài và mất lượt), +4 chỉ nên đánh khi hết màu đang chơi và có thể bị thách thức, nhớ bấm UNO khi còn 1 lá (quên bị bắt phạt 2 lá). Đủ 500 điểm thì thắng cả ván.</div>
 </div>
 <div class="ov" id="ov" hidden><div class="box" id="ovc"></div></div>
 <script src="../net/sfx.js"></script>
@@ -96,7 +96,7 @@ function shuf(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.random()*(
 function sfx(k){try{SFX.play(k)}catch(e){}}
 function rnd(a,b){return a+Math.random()*(b-a)}
 var CN={R:'Đỏ',Y:'Vàng',G:'Xanh lá',B:'Xanh dương'},CS=['R','Y','G','B'];
-var O=Object.assign({bots:3,target:200,name:''},lg('uno.opt',{}));
+var O=Object.assign({bots:3,target:500,stack:false,name:''},lg('uno.opt',{}));
 var G=null,ON=null,ST=null,TM=[],SAID=false,LASTMSG='';
 var TURN_MS=45000,UNOWIN=2800;
 function ME(){return ON?ON.seat:0}
@@ -113,14 +113,14 @@ function nxt(s,k){var n=G.n;return ((s+G.dir*(k||1))%n+n)%n}
 function drawN(s,k){var got=0;for(var i=0;i<k;i++){if(!G.deck.length){var t=G.disc.pop();G.deck=shuf(G.disc);G.disc=[t];if(!G.deck.length)break}G.hands[s].push(G.deck.pop());got++}sortHand(G.hands[s]);return got}
 function legal(c){
   var t=top();
-  if(G.pend>0)return val(c)===G.pendT;          // chỉ được dồn cùng loại
-  if(col(c)==='W')return true;
+  if(G.pend>0)return !!G.stack&&val(c)===G.pendT;   // luật quốc tế: không dồn; luật nhà: dồn cùng loại
+  if(col(c)==='W'||G.col==null)return true;
   return col(c)===G.col||val(c)===val(t)&&col(t)!=='W';
 }
 /* ---------- khởi tạo ---------- */
 function mkGame(names,kinds,keep){
   var n=names.length;
-  G={n:n,names:names,kinds:kinds,sc:keep?keep.sc:names.map(function(){return 0}),round:keep?keep.round:0,target:O.target,hands:[],deck:[],disc:[],col:'R',dir:1,turn:0,pend:0,pendT:'',drew:'',phase:'play',uno:-1,unoAt:0,said:[],msg:'',tdl:0,win:-1,gain:0,gl:[]};
+  G={n:n,names:names,kinds:kinds,sc:keep?keep.sc:names.map(function(){return 0}),round:keep?keep.round:0,target:O.target,stack:!!O.stack,f4:null,hands:[],deck:[],disc:[],col:'R',dir:1,turn:0,pend:0,pendT:'',drew:'',phase:'play',uno:-1,unoAt:0,said:[],msg:'',tdl:0,win:-1,gain:0,gl:[]};
   newRound();
 }
 function newRound(){
@@ -128,9 +128,14 @@ function newRound(){
   for(var i=0;i<G.n;i++){G.hands.push([]);G.said.push(false)}
   for(var k=0;k<7;k++)for(i=0;i<G.n;i++)G.hands[i].push(G.deck.pop());
   G.hands.forEach(sortHand);
-  var c;do{c=G.deck.pop();if(/^[RYGB]\d$/.test(c))break;G.deck.unshift(c)}while(true);
-  G.disc.push(c);G.col=col(c);G.turn=(G.round-1)%G.n;
+  var c;do{c=G.deck.pop();if(c!=='F')break;G.deck.unshift(c)}while(true);
+  G.disc.push(c);G.col=col(c);G.turn=(G.round-1)%G.n;G.f4=null;
   G.msg='Ván '+G.round+' bắt đầu — '+G.names[G.turn]+' đi trước';
+  var v0=val(c),f0=G.turn;
+  if(v0==='W'){G.col=null;G.msg+=' (lá đầu là đổi màu: người đi trước đánh lá nào cũng được)'}
+  else if(v0==='S'){G.turn=nxt(f0);G.msg='Lá đầu là ⊘: '+G.names[f0]+' mất lượt, '+G.names[G.turn]+' đi trước'}
+  else if(v0==='R'){G.dir=-1;G.msg='Lá đầu là ⇄: đảo chiều, '+G.names[f0]+' vẫn đi trước'}
+  else if(v0==='D'){drawN(f0,2);G.turn=nxt(f0);G.msg='Lá đầu là +2: '+G.names[f0]+' ăn 2 lá và mất lượt, '+G.names[G.turn]+' đi trước'}
   commit();
 }
 /* ---------- luật ---------- */
@@ -141,7 +146,8 @@ function doPlay(s,i,cc){
   var c=G.hands[s][i];if(!c||!legal(c))return false;
   if(G.drew&&c!==G.drew)return false;
   var v=val(c),w=col(c)==='W';if(w&&CS.indexOf(cc)<0)return false;
-  G.hands[s].splice(i,1);G.disc.push(c);G.col=w?cc:col(c);G.uno=-1;
+  var prevCol=G.col,hadCol=v==='F'&&G.hands[s].some(function(x,k){return k!==i&&col(x)!=='W'&&col(x)===prevCol});
+  G.hands[s].splice(i,1);G.disc.push(c);G.col=w?cc:col(c);G.uno=-1;G.f4=v==='F'&&!G.stack?{by:s,bad:hadCol}:null;
   var nm=G.names[s],t;
   if(!G.hands[s].length)return finish(s);
   if(G.hands[s].length===1){if(G.said[s]){say(nm+': UNO! ✋')}else{G.uno=s;G.unoAt=Date.now();say(nm+' còn 1 lá — ai bấm "Bắt UNO" trước thì phạt!')}}
@@ -155,8 +161,8 @@ function doPlay(s,i,cc){
 }
 function doDraw(s){
   if(!G||G.phase!=='play'||G.turn!==s||G.drew)return false;
-  var nm=G.names[s];
-  if(G.pend>0){drawN(s,G.pend);say(nm+' ăn '+G.pend+' lá');G.pend=0;G.pendT='';G.uno=G.uno===s?-1:G.uno;endTurnTo(nxt(s));commit();return true}
+  var nm=G.names[s];if(G.uno>=0&&G.uno!==s)G.uno=-1;
+  if(G.pend>0){drawN(s,G.pend);say(nm+' ăn '+G.pend+' lá');G.pend=0;G.pendT='';G.f4=null;G.uno=G.uno===s?-1:G.uno;endTurnTo(nxt(s));commit();return true}
   var before=G.hands[s].length;drawN(s,1);if(G.uno===s)G.uno=-1;
   var c=G.hands[s].slice().filter(function(x,k){return true}).pop();
   // lá vừa rút nằm đâu sau khi sắp xếp: tìm lại theo nội dung
@@ -169,7 +175,12 @@ var lastDrawn='';
 (function(){var o=drawN;drawN=function(s,k){var b=G.hands[s].length,r;
   var before=G.hands[s].slice();r=o(s,k);var after=G.hands[s].slice();
   before.forEach(function(c){var i=after.indexOf(c);if(i>=0)after.splice(i,1)});lastDrawn=after.length?after[after.length-1]:'';return r}})();
-function doPass(s){if(!G||G.phase!=='play'||G.turn!==s||!G.drew)return false;say(G.names[s]+' bỏ lượt');endTurnTo(nxt(s));commit();return true}
+function doChallenge(s){
+  if(!G||G.phase!=='play'||G.turn!==s||G.pendT!=='F'||!G.f4||G.stack)return false;
+  var f=G.f4,by=f.by;G.f4=null;G.uno=-1;
+  if(f.bad){drawN(by,4);G.pend=0;G.pendT='';say(G.names[s]+' thách thức đúng! '+G.names[by]+' đánh +4 sai luật, phạt ăn 4 lá');G.drew='';commit();return true}
+  drawN(s,6);G.pend=0;G.pendT='';say(G.names[s]+' thách thức sai — ăn 6 lá và mất lượt');endTurnTo(nxt(s));commit();return true}
+function doPass(s){if(!G||G.phase!=='play'||G.turn!==s||!G.drew)return false;if(G.uno>=0&&G.uno!==s)G.uno=-1;say(G.names[s]+' bỏ lượt');endTurnTo(nxt(s));commit();return true}
 function doUno(s){
   if(!G||G.phase!=='play')return false;
   if(G.uno===s&&Date.now()-G.unoAt<UNOWIN+400){G.uno=-1;say(G.names[s]+': UNO! ✋');commit();return true}
@@ -190,9 +201,12 @@ function finish(s){
 function botMove(s){
   if(!G||G.phase!=='play'||G.turn!==s)return;
   var h=G.hands[s],nx=G.hands[nxt(s)].length;
-  if(G.pend>0){var k=h.findIndex(function(c){return val(c)===G.pendT});if(k>=0&&Math.random()<.92)return pl(s,k);return doDraw(s)}
+  if(G.pend>0){if(G.stack){var k=h.findIndex(function(c){return val(c)===G.pendT});if(k>=0&&Math.random()<.92)return pl(s,k)}
+    else if(G.pendT==='F'&&G.f4&&Math.random()<.3)return doChallenge(s);
+    return doDraw(s)}
   var best=-1,bs=-1e9,cnt={R:0,Y:0,G:0,B:0};h.forEach(function(c){if(col(c)!=='W')cnt[col(c)]++});
   h.forEach(function(c,i){if(!legal(c))return;if(G.drew&&c!==G.drew)return;var v=val(c),sc=Math.random()*6;
+    if(v==='F'&&h.some(function(x){return col(x)!=='W'&&col(x)===G.col}))sc-=60;
     if(col(c)==='W'){sc+=(h.length<=2||h.every(function(x){return col(x)==='W'||!legal(x)}))?(v==='F'&&nx>2&&h.length>2?-30:-5):-40;if(v==='F'&&nx<=2)sc+=60}
     else{sc+=cnt[col(c)]*3;if(v==='S'||v==='R'||v==='D')sc+=nx<=3?30:8;sc+=(pts(c)>=10?5:0);if(col(c)!==G.col)sc+=2}
     if(sc>bs){bs=sc;best=i}});
@@ -208,7 +222,7 @@ function commit(){
   clearT();G.tdl=Date.now()+TURN_MS;
   if(G.phase==='play'){
     var s=G.turn;
-    if(G.kinds[s]==='bot')TM.push(setTimeout(function(){botMove(s)},rnd(1100,2000)));
+    if(G.kinds[s]==='bot')TM.push(setTimeout(function(){botMove(s)},rnd(1100,2000)+(G.uno>=0?1500:0)));
     else TM.push(setTimeout(function(){autoMove(s)},TURN_MS));
     if(G.uno>=0){var u=G.uno,bots=[];for(var k=0;k<G.n;k++)if(G.kinds[k]==='bot'&&k!==u)bots.push(k);
       if(G.kinds[u]==='bot'){if(Math.random()<.85)TM.push(setTimeout(function(){if(G&&G.uno===u)doUno(u)},rnd(500,1200)))}
@@ -219,10 +233,10 @@ function commit(){
 function autoMove(s){if(!G||G.phase!=='play'||G.turn!==s)return;if(G.drew)doPass(s);else{var k=G.hands[s].findIndex(function(c){return legal(c)});if(k>=0&&G.pend===0){var c=G.hands[s][k];doPlay(s,k,col(c)==='W'?'R':null)}else doDraw(s)}}
 function act(s,a){
   if(!G)return;
-  if(a.a==='play')doPlay(s,a.i,a.c);else if(a.a==='draw')doDraw(s);else if(a.a==='pass')doPass(s);else if(a.a==='uno')doUno(s);else if(a.a==='catch')doCatch(s);
+  if(a.a==='play')doPlay(s,a.i,a.c);else if(a.a==='draw')doDraw(s);else if(a.a==='pass')doPass(s);else if(a.a==='uno')doUno(s);else if(a.a==='catch')doCatch(s);else if(a.a==='chal')doChallenge(s);
   else if(a.a==='next'&&s===0&&G.phase==='rend')newRound();
 }
-function pub(){var p=JSON.parse(JSON.stringify(G));p.deckN=G.deck.length;p.deck=null;p.disc=[G.disc[G.disc.length-1]];p.rem=Math.max(0,G.tdl-Date.now());return p}
+function pub(){var p=JSON.parse(JSON.stringify(G));p.deckN=G.deck.length;p.deck=null;p.f4=!!G.f4;p.disc=[G.disc[G.disc.length-1]];p.rem=Math.max(0,G.tdl-Date.now());return p}
 function push(){if(ON&&ON.role==='host'){try{Room.send({t:'st',g:pub()})}catch(e){}}}
 /* ---------- giao diện ---------- */
 function view(){return ON&&ON.role==='guest'?ST:G}
@@ -237,7 +251,7 @@ function render(){
   for(i=0;i<V.n;i++)h+='<div class="pl'+(V.turn===i&&V.phase==='play'?' turn':'')+(i===me?' me':'')+(V.uno===i?' u':'')+'"><b>'+esc(V.names[i])+'</b><s>🂠 '+V.hands[i].length+'</s><i>'+V.sc[i]+' điểm</i></div>';
   $('pls').innerHTML=h;
   var myT=V.turn===me&&V.phase==='play',hand=V.hands[me]||[];
-  h='<div class="mid"><div class="card back deck" id="dk"><i class="o"></i><span class="v">UNO</span><small>rút ('+deckN+')</small></div><div>'+cardH(tp,'big')+'</div><div style="text-align:center"><span class="dot '+V.col+'"></span><div class="muted small">'+CN[V.col]+'</div><div class="muted small">'+(V.dir>0?'↻':'↺')+'</div></div></div>';
+  h='<div class="mid"><div class="card back deck" id="dk"><i class="o"></i><span class="v">UNO</span><small>rút ('+deckN+')</small></div><div>'+cardH(tp,'big')+'</div><div style="text-align:center"><span class="dot '+(V.col||'W')+'"></span><div class="muted small">'+(V.col?CN[V.col]:'tự do')+'</div><div class="muted small">'+(V.dir>0?'↻':'↺')+'</div></div></div>';
   h+='<div class="tmw"><i id="tmi"></i></div>';
   h+='<div class="info" id="inf">'+esc(V.msg)+(V.pend>0?'<br><span style="color:var(--bad)">Đang dồn +'+V.pend+'</span>':'')+'</div>';
   if(V.phase==='play'){
@@ -249,6 +263,7 @@ function render(){
   if(PICK>=0&&myT)h+='<div class="info">Chọn màu:</div><div class="cp">'+CS.map(function(c){return '<button type="button" class="'+c+'" data-c="'+c+'" aria-label="'+CN[c]+'"></button>'}).join('')+'</div>';
   h+='<div class="acts">';
   if(V.phase==='play'){
+    if(myT&&V.pend>0&&V.pendT==='F'&&V.f4&&!V.stack)h+='<button class="btn red" id="bChal" type="button">Thách thức +4</button>';
     if(myT&&!V.drew)h+='<button class="btn primary" id="bDraw" type="button">'+(V.pend>0?'Ăn '+V.pend+' lá':'Rút bài')+'</button>';
     if(myT&&V.drew)h+='<button class="btn" id="bPass" type="button">Bỏ lượt</button>';
     if(hand.length===2&&myT||V.uno===me)h+='<button class="btn uno" id="bUno" type="button">UNO!</button>';
@@ -265,7 +280,7 @@ function render(){
   m.innerHTML=h;bind(V);timerUpdate();
   if(V.msg!==LASTMSG){LASTMSG=V.msg;if(/UNO! ✋/.test(V.msg))sfx('chip');if(/bắt .* quên UNO/.test(V.msg)){popTxt('😈 Bị bắt!');sfx('sap')}else if(V.phase!=='play'&&V.win>=0)sfx(V.win===me?'jackpot':'lose');else if(V.turn===me&&V.phase==='play')sfx('turn')}
 }
-function legalV(V,c){var t=V.disc[V.disc.length-1];if(V.pend>0)return val(c)===V.pendT;if(col(c)==='W')return true;return col(c)===V.col||val(c)===val(t)&&col(t)!=='W'}
+function legalV(V,c){var t=V.disc[V.disc.length-1];if(V.pend>0)return !!V.stack&&val(c)===V.pendT;if(col(c)==='W'||V.col==null)return true;return col(c)===V.col||val(c)===val(t)&&col(t)!=='W'}
 function bind(V){
   var me=ME(),hd=$('hand');
   if(hd)hd.onclick=function(e){var d=e.target.closest('[data-k]');if(!d)return;var k=+d.dataset.k,c=V.hands[me][k];
@@ -274,6 +289,7 @@ function bind(V){
   var cp=document.querySelectorAll('.cp button');for(var i=0;i<cp.length;i++)cp[i].onclick=function(){var k=PICK;PICK=-1;sfx('click');send({a:'play',i:k,c:this.dataset.c})};
   var b;if(b=$('bDraw'))b.onclick=function(){PICK=-1;sfx('flip');send({a:'draw'})};
   if(b=$('dk'))b.onclick=function(){if(V.turn===me&&V.phase==='play'&&!V.drew){sfx('flip');send({a:'draw'})}};
+  if(b=$('bChal'))b.onclick=function(){send({a:'chal'})};
   if(b=$('bPass'))b.onclick=function(){send({a:'pass'})};
   if(b=$('bUno'))b.onclick=function(){send({a:'uno'})};
   if(b=$('bCatch'))b.onclick=function(){send({a:'catch'})};
@@ -290,13 +306,13 @@ function startSolo(){ON=null;try{Room.hide()}catch(e){}var nm=['Bạn'],kd=['hu'
 function onlineStart(info){
   $('ov').hidden=true;ON={role:info.seat===0?'host':'guest',seat:info.seat,info:info};PICK=-1;LASTMSG='';
   if(ON.role==='guest'){G=null;ST=null;render();return}
-  var st=info.settings||{};if(st.target!=null)O.target=st.target;
+  var st=info.settings||{};if(st.target!=null)O.target=st.target;if(st.stack!=null)O.stack=!!st.stack;
   var total=Math.min(10,Math.max(2,info.total,info.names.length)),nm=[],kd=[];
   for(var k=0;k<total;k++){if(k<info.names.length){nm.push(info.names[k]);kd.push('hu')}else{nm.push('Máy '+(k-info.names.length+1));kd.push('bot')}}
   mkGame(nm,kd);
 }
 Room.init({app:'uno',title:'Uno',max:10,defTotal:4,
-  getSettings:function(){return{target:O.target}},onStart:onlineStart,
+  getSettings:function(){return{target:O.target,stack:O.stack}},onStart:onlineStart,
   getSave:function(){return ON&&ON.role==='host'&&G?G:null},
   onRestore:function(d){ON={role:'host',seat:0};G=d;if(G.deck==null)G.deck=deck();commit()},
   onMsg:function(m,seat){if(!ON)return;
@@ -310,18 +326,19 @@ function menu(){
   var c=$('ovc');
   function sel(id,opts,cur){return '<select id="'+id+'">'+opts.map(function(o){return '<option value="'+o[0]+'"'+(String(o[0])===String(cur)?' selected':'')+'>'+o[1]+'</option>'}).join('')+'</select>'}
   c.innerHTML='<h2>🃏 Uno</h2><div class="muted small" style="text-align:center">Hết bài trước thì ăn điểm bài còn lại của mọi người.</div>'+
-   '<label>Thắng khi đạt'+sel('oT',[[0,'1 ván duy nhất'],[100,'100 điểm'],[200,'200 điểm'],[500,'500 điểm']],O.target)+'</label>'+
+   '<label>Thắng khi đạt'+sel('oT',[[0,'1 ván duy nhất'],[100,'100 điểm'],[200,'200 điểm'],[500,'500 điểm (chuẩn)']],O.target)+'</label>'+
+   '<label>Dồn +2/+4 (luật nhà)'+sel('oS',[[0,'Tắt — luật quốc tế'],[1,'Bật — được dồn']],O.stack?1:0)+'</label>'+
    '<label>Số máy khi chơi một mình'+sel('oB',[[1,'1 máy'],[2,'2 máy'],[3,'3 máy'],[4,'4 máy'],[5,'5 máy'],[7,'7 máy'],[9,'9 máy']],O.bots)+'</label>'+
    '<button class="btn primary" id="mSolo" type="button">🤖 Đấu với máy</button><button class="btn" id="mOn" type="button">🌐 Chơi online với bạn bè (tối đa 10 người)</button><button class="btn" id="mX" type="button">Đóng</button>';
   $('ov').hidden=false;
-  function rd(){O.target=+$('oT').value;O.bots=+$('oB').value;ls('uno.opt',O)}
+  function rd(){O.stack=!!+$('oS').value;O.target=+$('oT').value;O.bots=+$('oB').value;ls('uno.opt',O)}
   $('mSolo').onclick=function(){rd();$('ov').hidden=true;startSolo()};
   $('mOn').onclick=function(){rd();$('ov').hidden=true;Room.show()};
   $('mX').onclick=function(){rd();$('ov').hidden=true};
 }
 $('bMenu').onclick=menu;$('ov').addEventListener('click',function(e){if(e.target===$('ov'))$('ov').hidden=true});
 try{SFX.mount()}catch(e){}
-window.__uno={botMove:botMove,newRound:newRound,act:act,G:function(){return G},ON:function(){return ON},O:O,startSolo:startSolo,legal:legal,doPlay:doPlay,doDraw:doDraw,mk:mkGame};
+window.__uno={botMove:botMove,newRound:newRound,act:act,G:function(){return G},ON:function(){return ON},O:O,startSolo:startSolo,legal:legal,doChallenge:doChallenge,doPlay:doPlay,doDraw:doDraw,mk:mkGame};
 if(!/[?&]room=/.test(location.search))startSolo();
 })();
 </script>

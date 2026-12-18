@@ -134,7 +134,7 @@ function nx(s,k){return (s+(k||1))%G.n}
 function mkGame(names,kinds,keep){
   var n=names.length;
   G={n:n,names:names,kinds:kinds,sc:keep?keep.sc.slice():names.map(function(){return 0}),round:keep?keep.round:0,dealer:keep?keep.dealer:0,
-     P:[],noc:[],out:[],face:'',from:-1,fk:'',step:'',turn:0,cq:[],drawn:false,phase:'play',msg:'',tdl:0,win:-1,pay:[],cuoc:[],hid:false};
+     P:[],noc:[],draws:0,lastWin:keep&&keep.lastWin!=null?keep.lastWin:-1,out:[],face:'',from:-1,fk:'',step:'',turn:0,cq:[],drawn:false,phase:'play',msg:'',tdl:0,win:-1,pay:[],cuoc:[],hid:false};
   newRound();
 }
 function newRound(){
@@ -142,7 +142,7 @@ function newRound(){
   for(var i=0;i<G.n;i++){G.P.push({hand:[],melds:[]});G.out.push([])}
   for(var k=0;k<19;k++)for(i=0;i<G.n;i++)G.P[i].hand.push(d.pop());
   G.P[G.dealer].hand.push(d.pop());G.P.forEach(function(p){sortH(p.hand)});
-  G.noc=d;G.face='';G.from=-1;G.fk='';G.cq=[];G.phase='play';G.win=-1;G.pay=[];G.cuoc=[];G.turn=G.dealer;G.step='disc';
+  G.noc=d;G.draws=0;G.face='';G.from=-1;G.fk='';G.cq=[];G.phase='play';G.win=-1;G.pay=[];G.cuoc=[];G.turn=G.dealer;G.step='disc';
   G.msg='Ván '+G.round+' — '+G.names[G.dealer]+' cái, đánh trước';
   if(canWin(G.P[G.dealer],null)){return doWin(G.dealer,'thien')}
   commit();
@@ -192,7 +192,7 @@ function doLeave(s){ // không ăn
     commit();return true}
   if(G.step==='eat'){ // bỏ lá đó, bốc nọc
     if(!G.noc.length)return draw0();
-    var c=G.noc.pop();if(G.fk!=='dis')G.out[G.from>=0?G.from:s].push(G.face);
+    var c=G.noc.pop();G.draws++;if(G.fk!=='dis')G.out[G.from>=0?G.from:s].push(G.face);
     say(G.names[s]+' bốc nọc: '+nm(c));G.drawnBy=s;
     setFace(c,s,'draw');return true}
   return false}
@@ -208,7 +208,8 @@ function doWin(s,kind){
   function add(n,p,d){cu.push([n,p,d])}
   var chiu=P.melds.filter(function(m){return m.length===4}).length;
   var red=all.filter(isRed).length;
-  if(kind==='thien')add('Thiên ù',3,1);else if(kind==='chiu')add('Chíu ù',4,1);else if(chiu)add('Có chíu'+(chiu>1?' ×'+chiu:''),3,1);
+  if(kind==='thien')add('Thiên ù',3,1);else if(kind==='chiu')add('Chíu ù',4,1);else if(kind==='dis'&&G.draws===0)add('Địa ù',3,1);
+  if(G.lastWin===s)add('Thông',3,1);else if(chiu)add('Có chíu'+(chiu>1?' ×'+chiu:''),3,1);
   if(ch>=10)add('Thập thành',12,9);
   if(red===8)add('Tám đỏ',8,5);
   if(red===0)add('Bạch định',7,4);
@@ -262,7 +263,7 @@ function act(s,a){
   else if(a.a==='next'&&s===0&&G.phase==='end')nextRound();
 }
 function nextRound(){mkKeep()}
-function mkKeep(){var k={sc:G.sc,round:G.round,dealer:G.win>=0?G.win:G.dealer};mkGame(G.names,G.kinds,k)}
+function mkKeep(){var k={sc:G.sc,round:G.round,dealer:G.win>=0?G.win:G.dealer,lastWin:G.win};mkGame(G.names,G.kinds,k)}
 function pub(){var p=JSON.parse(JSON.stringify(G));p.nocN=G.noc.length;p.noc=null;p.rem=Math.max(0,G.tdl-Date.now());return p}
 function push(){if(ON&&ON.role==='host'){try{Room.send({t:'st',g:pub()})}catch(e){}}}
 /* ---------- giao diện ---------- */
@@ -355,7 +356,7 @@ Room.init({app:'chan',title:'Chắn',max:4,defTotal:4,
 function menu(){
   var c=$('ovc');
   function sel(id,opts,cur){return '<select id="'+id+'">'+opts.map(function(o){return '<option value="'+o[0]+'"'+(String(o[0])===String(cur)?' selected':'')+'>'+o[1]+'</option>'}).join('')+'</select>'}
-  c.innerHTML='<h2>🀄 Chắn</h2><div class="muted small" style="text-align:center">Bộ 100 lá, mỗi người 19 lá, cái 20 lá. Điểm: xuông 2, chíu 3, tám đỏ, bạch định, thập thành, lèo, tôm…</div>'+
+  c.innerHTML='<h2>🀄 Chắn</h2><div class="muted small" style="text-align:center">Bộ 100 lá, mỗi người 19 lá, cái 20 lá. Điểm: xuông 2, chíu 3, thiên ù, địa ù, thông, tám đỏ, bạch định, thập thành, lèo, tôm…</div>'+
    '<label>Số máy khi chơi một mình'+sel('oB',[[1,'1 máy (2 người)'],[2,'2 máy (3 người)'],[3,'3 máy (4 người)']],O.bots)+'</label>'+
    '<button class="btn primary" id="mSolo" type="button">🤖 Đấu với máy</button><button class="btn" id="mOn" type="button">🌐 Chơi online với bạn bè (tối đa 4 người)</button><button class="btn" id="mX" type="button">Đóng</button>';
   $('ov').hidden=false;
