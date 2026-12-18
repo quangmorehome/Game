@@ -20,7 +20,6 @@ body{background:radial-gradient(120% 70% at 50% -10%,rgba(90,60,200,.35),transpa
 body.day{background:radial-gradient(120% 70% at 50% -10%,rgba(255,200,80,.35),transparent 60%),radial-gradient(90% 60% at 0% 100%,rgba(80,160,255,.2),transparent 60%),#1d2340}
 [hidden]{display:none!important}
 button{font:inherit;color:inherit}
-.wrap{width:min(640px,100%);margin:0 auto;display:flex;flex-direction:column;gap:10px}
 .top{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .back{text-decoration:none;color:var(--muted);font-weight:600;font-size:.9rem;padding:6px 12px;border-radius:999px;background:var(--panel);border:1px solid var(--line)}
 h1{font-size:1.25rem;margin:0;text-align:center;background:var(--goldg);-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -30,22 +29,6 @@ h1{font-size:1.25rem;margin:0;text-align:center;background:var(--goldg);-webkit-
 .btn.primary{background:var(--goldg);color:#2a1d05;border-color:#fff0b0;font-weight:800}
 .btn.red{background:linear-gradient(180deg,#ff6b6b,#c62828);color:#fff;border-color:#ffb4b4;font-weight:900}
 .muted{color:var(--muted)}.small{font-size:.88rem}
-.role{display:flex;align-items:center;gap:12px;border-radius:16px;padding:10px 14px;background:rgba(255,255,255,.08);border:1px solid var(--line)}
-.role .ic{font-size:2.2rem}.role b{display:block;font-size:1.1rem}
-.ban{text-align:center;font-weight:900;font-size:1.2rem;margin:2px 0}
-.info{text-align:center;min-height:2.4em;font-weight:700}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
-.pt{border:2px solid var(--line);background:var(--panel);border-radius:14px;padding:8px 6px;text-align:center;cursor:default;min-height:58px;line-height:1.25}
-.pt b{display:block;font-size:.9rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pt.pick{cursor:pointer;border-color:var(--gold)}.pt.pick:active{transform:scale(.97)}
-.pt.sel{background:rgba(255,209,102,.28);box-shadow:0 0 0 2px var(--gold)}
-.pt.dead{opacity:.5;filter:grayscale(.6)}.pt.me{outline:1px solid #fff6}
-.pt i{font-style:normal;font-size:.76rem;color:var(--muted);display:block}
-.pt .vt{color:var(--gold);font-weight:900}
-.log{max-height:170px;overflow:auto;font-size:.88rem;color:var(--muted);border-top:1px solid var(--line);padding-top:6px}.log div{margin:2px 0}
-.tmw{height:8px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden}.tmw i{display:block;height:100%;background:var(--gold);transform-origin:left;transition:transform .15s linear}
-.acts{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:6px}
-.rk{display:flex;align-items:center;gap:10px;width:100%;padding:8px 12px;border-radius:14px;background:var(--panel);margin:4px 0;font-weight:700}.rk span{flex:1}
 .ov{position:fixed;inset:0;background:rgba(5,6,18,.82);display:grid;place-items:center;padding:16px;z-index:50}
 .ov .box{width:min(460px,100%);max-height:92vh;overflow:auto;display:flex;flex-direction:column;gap:10px}
 .ov h2{margin:0;text-align:center}.ov label{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:600}
@@ -53,14 +36,52 @@ h1{font-size:1.25rem;margin:0;text-align:center;background:var(--goldg);-webkit-
 .pop{position:fixed;left:50%;top:26%;transform:translateX(-50%);font-weight:900;font-size:1.8rem;color:var(--gold);text-shadow:0 2px 12px #000a;pointer-events:none;animation:pop 1.2s ease-out forwards;z-index:60;white-space:nowrap}
 @keyframes pop{0%{opacity:0;transform:translate(-50%,10px) scale(.7)}20%{opacity:1;transform:translate(-50%,0) scale(1.1)}100%{opacity:0;transform:translate(-50%,-50px) scale(1)}}
 @media(prefers-reduced-motion:reduce){.pop{animation:none}}
+
+html,body{height:100dvh;overflow:hidden}
+body{padding:max(6px,env(safe-area-inset-top)) 8px max(6px,env(safe-area-inset-bottom))}
+.wrap{width:min(1180px,100%);height:100%;margin:0 auto;display:flex;flex-direction:column;gap:6px}
+.top h1{font-size:1.15rem}.top .back,.top .btn{min-height:34px;padding:3px 12px;font-size:.85rem}
+.stage{position:relative;flex:1;min-height:0;border-radius:26px;border:9px solid #1c1740;box-shadow:0 0 0 2px #6c5bd0,inset 0 0 50px rgba(0,0,0,.6),0 14px 36px rgba(0,0,0,.55);overflow:hidden;display:grid;grid-template-rows:1fr auto;--fm:0px;
+ background:radial-gradient(70% 60% at 50% 45%,#1d2a5c,#101739 60%,#080b22);transition:background .6s}
+.stage.dy{background:radial-gradient(70% 60% at 50% 45%,#4e7fc6,#34609e 60%,#233f73);border-color:#3b3a66}
+.stage.ev{background:radial-gradient(70% 60% at 50% 45%,#5a1f2a,#341019 60%,#1a070c)}
+.stage .stars{position:absolute;inset:0;background-image:radial-gradient(1.5px 1.5px at 12% 18%,#fff,transparent),radial-gradient(1px 1px at 30% 8%,#fff,transparent),radial-gradient(1.5px 1.5px at 70% 14%,#fff,transparent),radial-gradient(1px 1px at 88% 30%,#fff,transparent),radial-gradient(1px 1px at 52% 6%,#fff,transparent),radial-gradient(1.5px 1.5px at 6% 60%,#fff,transparent),radial-gradient(1px 1px at 94% 72%,#fff,transparent);opacity:.7;pointer-events:none}
+.stage.dy .stars{opacity:0}
+.tbl{position:relative;min-height:0}
+.grid{position:absolute;inset:0}
+.pt{position:absolute;transform:translate(-50%,-50%);width:78px;display:flex;flex-direction:column;align-items:center;gap:1px;text-align:center;line-height:1.15;z-index:2;cursor:default}
+.pt .av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:1.5rem;background:radial-gradient(circle at 35% 30%,#f4efff,#a89be0);border:3px solid #4a3f9a;box-shadow:0 3px 8px rgba(0,0,0,.5);position:relative}
+.pt b{font-size:.7rem;max-width:78px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pt i{font-style:normal;font-size:.64rem;color:var(--muted);white-space:nowrap}
+.pt.me .av{border-color:#fff}
+.pt.pick{cursor:pointer}.pt.pick .av{border-color:var(--gold);box-shadow:0 0 0 3px rgba(255,209,102,.45),0 0 16px var(--gold);animation:pl 1s infinite alternate}@keyframes pl{to{transform:scale(1.08)}}
+.pt.pick:active .av{transform:scale(.94)}
+.pt.sel .av{background:radial-gradient(circle at 35% 30%,#fff3c4,#ffd166);border-color:#fff}
+.pt.dead{opacity:.55;filter:grayscale(.7)}
+.pt .vt{position:absolute;right:-14px;top:-6px;min-width:22px;height:22px;padding:0 5px;border-radius:99px;background:#d32f2f;color:#fff;font-size:.72rem;font-weight:900;display:grid;place-items:center;border:2px solid #fff}
+.ctr{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center;width:min(52%,300px);z-index:1}
+.sky{font-size:clamp(2rem,9vw,3.4rem);line-height:1;filter:drop-shadow(0 0 16px rgba(255,230,150,.6))}
+.ban{font-weight:900;font-size:1.05rem}
+.info{font-weight:800;font-size:.88rem;text-shadow:0 2px 6px #000a;min-height:1.3em}
+.tmw{width:min(220px,90%);height:7px;border-radius:99px;background:rgba(0,0,0,.35);overflow:hidden}.tmw i{display:block;height:100%;background:var(--gold);transform-origin:left;transition:transform .15s linear}
+.bot{position:relative;z-index:4;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 8px 6px 48px;flex-wrap:wrap;background:rgba(0,0,0,.35);border-top:1px solid var(--line)}
+.role{display:flex;align-items:center;gap:8px;border-radius:14px;padding:5px 10px;background:rgba(255,255,255,.1);border:1px solid var(--line);min-width:0;flex:1 1 200px}
+.role .ic{font-size:1.8rem}.role b{display:block;font-size:.95rem}.role .small{font-size:.74rem;line-height:1.25;display:block}
+.acts{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;align-items:center}
+.acts .btn{min-height:38px;padding:5px 14px}
+.logp{position:absolute;inset:8px 8px 70px;z-index:12;background:rgba(5,6,22,.94);border:1px solid var(--line);border-radius:16px;padding:10px;overflow:auto;font-size:.85rem;color:var(--muted)}.logp div{margin:3px 0}
+.res{position:absolute;inset:0;z-index:20;background:rgba(5,6,22,.9);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:12px;text-align:center}
+.res h3{margin:0;font-size:1.6rem}
+@media(min-width:900px){.pt{width:104px}.pt .av{width:58px;height:58px;font-size:2rem}.pt b{font-size:.84rem;max-width:104px}.pt i{font-size:.74rem}.info{font-size:1rem}.role .small{font-size:.82rem}.acts .btn{min-height:44px}}
+@media(max-height:520px){body{padding:4px 8px}.wrap{gap:4px}.top .back,.top .btn{min-height:28px;padding:2px 10px;font-size:.78rem}.top h1{font-size:.95rem}.stage{border-width:6px;border-radius:18px}
+ .pt{width:64px}.pt .av{width:30px;height:30px;font-size:1.05rem;border-width:2px}.pt b{font-size:.58rem;max-width:64px}.pt i{font-size:.54rem}.pt .vt{min-width:17px;height:17px;font-size:.6rem}
+ .sky{font-size:1.7rem}.ban{font-size:.82rem}.info{font-size:.7rem}.ctr{gap:2px;width:min(38%,300px)}.tmw{height:5px}.bot{padding:3px 6px;flex-wrap:nowrap}.role{padding:2px 8px;flex:1 1 auto}.role .ic{font-size:1.3rem}.role b{font-size:.8rem}.role .small{display:none}.acts .btn{min-height:30px;padding:3px 10px;font-size:.78rem}.logp{inset:6px 6px 46px}}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div class="top"><a class="back" href="../">← Trang chủ</a><button class="btn" id="bMenu" type="button" style="min-height:36px;padding:4px 14px">☰ Menu</button></div>
-  <h1>🐺 Ma sói</h1>
-  <div class="box" id="main"></div>
-  <div class="muted small" style="text-align:center">Game tự làm quản trò. Ban đêm sói cắn, tiên tri soi, bảo vệ che, phù thủy cứu hoặc đầu độc. Ban ngày cả làng bỏ phiếu treo cổ (hòa phiếu thì bỏ phiếu lại giữa những người hòa; hòa lần nữa thì không ai chết). Bảo vệ và phù thủy cùng cứu một người thì người đó vẫn chết (luật gốc). Sói hết thì dân thắng; sói đông bằng dân thì sói thắng.</div>
+  <div class="top"><a class="back" href="../">← Trang chủ</a><h1>🐺 Ma sói</h1><button class="btn" id="bMenu" type="button">☰ Menu</button></div>
+  <div class="stage" id="main"></div>
 </div>
 <div class="ov" id="ov" hidden><div class="box" id="ovc"></div></div>
 <script src="../net/sfx.js"></script>
@@ -252,17 +273,13 @@ function view(){return ON&&ON.role==='guest'?ST:G}
 function send(a){if(ON&&ON.role==='guest'){try{Room.send({t:'act',a:a})}catch(e){}}else act(ME(),a)}
 var PICKED=-1,WS=false,WP=-1;
 function popTxt(t){var d=document.createElement('div');d.className='pop';d.textContent=t;document.body.appendChild(d);setTimeout(function(){d.remove()},1200)}
+var AVS=['🧑','👩','👴','👵','🧔','👲','👳','🧓','👸','🤴','🧙','🧑‍🌾'],LOGON=false;
 function render(){
   var V=view(),m=$('main'),me=ME();
-  if(!V){m.innerHTML='<div class="info muted">Đang chờ chủ phòng bắt đầu ván…</div>';return}
-  document.body.className=(V.phase==='night'||V.phase==='end'&&V.win==='wolf')?'':'day';
-  var my=V.role[me],R=RL[my],al=V.al[me],h='';
-  h+='<div class="role"><span class="ic">'+R[0]+'</span><div><b>'+(al?'':'💀 ')+'Bạn là '+R[1]+'</b><span class="small muted">'+R[2]+'</span></div></div>';
-  if(my==='wolf'){var mates=[];for(var i=0;i<V.n;i++)if(V.role[i]==='wolf'&&i!==me)mates.push(V.names[i]+(V.al[i]?'':' 💀'));h+='<div class="small muted" style="margin-top:4px">Đồng bọn: '+(mates.length?esc(mates.join(', ')):'không có')+'</div>'}
-  if(my==='seer'&&V.know[me]){var kk=Object.keys(V.know[me]);if(kk.length)h+='<div class="small" style="margin-top:4px">Đã soi: '+kk.map(function(k){return esc(V.names[k])+' = '+(V.know[me][k]?'🐺 Sói':'✅ Dân')}).join(' · ')+'</div>'}
-  if(my==='witch')h+='<div class="small muted" style="margin-top:4px">Bình cứu: '+(V.pot.save?'còn':'đã dùng')+' · Bình độc: '+(V.pot.poison?'còn':'đã dùng')+'</div>';
-  var title=V.phase==='night'?'🌙 Đêm '+V.day:V.phase==='end'?'🏁 Kết thúc':V.phase==='hunter'?'🏹 Thợ săn':'☀️ Ngày '+V.day;
-  h+='<div class="ban" style="margin-top:8px">'+title+'</div><div class="tmw"><i id="tmi"></i></div>';
+  if(!V){m.innerHTML='<div class="ctr"><div class="info muted">Đang chờ chủ phòng bắt đầu ván…</div></div>';return}
+  var isNight=V.phase==='night'||V.phase==='end'&&V.win==='wolf';
+  document.body.className=isNight?'':'day';
+  var my=V.role[me],R=RL[my],al=V.al[me],h='',i;
   var info='',pick=null,extra='';
   var sel=function(){return PICKED};
   if(V.phase==='night'){
@@ -273,8 +290,8 @@ function render(){
       if(s==='wolf'){info='Chọn nạn nhân để cắn';pick={ok:function(i){return V.al[i]&&V.role[i]!=='wolf'},mode:'wolf'}}
       else if(s==='seer'){info='Chọn người muốn soi';pick={ok:function(i){return V.al[i]&&i!==me},mode:'seer'}}
       else if(s==='guard'){info='Chọn người bảo vệ'+(V.lastGuard>=0?' (không chọn lại '+V.names[V.lastGuard]+')':'');pick={ok:function(i){return V.al[i]&&i!==V.lastGuard},mode:'guard'}}
-      else if(s==='witch'){info=(V.victim>=0?'Đêm nay <b>'+esc(V.names[V.victim])+'</b> bị sói cắn.':'Đêm nay không rõ ai bị cắn.');
-        extra='<div class="acts">'+(V.pot.save&&V.victim>=0?'<button class="btn '+(WS?'primary':'')+'" id="bWS" type="button">🧪 '+(WS?'Sẽ cứu':'Cứu người này')+'</button>':'')+'</div>'+(V.pot.poison?'<div class="small muted" style="text-align:center;margin-top:6px">Muốn đầu độc ai thì bấm tên người đó (bấm lần nữa để bỏ):</div>':'')+'<div class="acts"><button class="btn primary" id="bWD" type="button">Xong</button></div>';
+      else if(s==='witch'){info=(V.victim>=0?'Đêm nay <b>'+esc(V.names[V.victim])+'</b> bị sói cắn.':'Đêm nay không rõ ai bị cắn.')+(V.pot.poison?'<br><span class="small muted">Muốn đầu độc ai thì bấm vào người đó (bấm lần nữa để bỏ)</span>':'');
+        extra=(V.pot.save&&V.victim>=0?'<button class="btn '+(WS?'primary':'')+'" id="bWS" type="button">🧪 '+(WS?'Sẽ cứu':'Cứu người này')+'</button>':'')+'<button class="btn primary" id="bWD" type="button">Xong</button>';
         pick=V.pot.poison?{ok:function(i){return V.al[i]&&i!==me},mode:'witch'}:null}
     }
     else if(my===s&&done)info='Đã xong, chờ trời sáng…';
@@ -282,34 +299,47 @@ function render(){
   }
   else if(V.phase==='dawn')info='Trời sáng…';
   else if(V.phase==='day'){info=al?'Thảo luận: ai là Sói? (có thể bàn bằng giọng nói bên ngoài)':'Bạn đã chết, xem tiếp.';
-    if(al)extra='<div class="acts"><button class="btn primary" id="bRd" type="button"'+(V.ready[me]?' disabled':'')+'>'+(V.ready[me]?'Đã sẵn sàng':'Sẵn sàng bỏ phiếu')+'</button></div>'}
+    if(al)extra='<button class="btn primary" id="bRd" type="button"'+(V.ready[me]?' disabled':'')+'>'+(V.ready[me]?'Đã sẵn sàng':'Sẵn sàng bỏ phiếu')+'</button>'}
   else if(V.phase==='vote'){info=al?'Bỏ phiếu treo cổ — chọn một người':'Chờ cả làng bỏ phiếu…';if(al)pick={ok:function(i){return V.al[i]&&i!==me&&(!V.cand||V.cand.indexOf(i)>=0)},mode:'vote'}}
   else if(V.phase==='lynch')info='Kết quả bỏ phiếu…';
-  else if(V.phase==='hunter'){if(V.hunter===me){info='Bạn là Thợ săn đã gục — bắn một người!';pick={ok:function(i){return V.al[i]},mode:'shoot'}}else info='Thợ săn '+V.names[V.hunter]+' đang ngắm bắn…'}
+  else if(V.phase==='hunter'){if(V.hunter===me){info='Bạn là Thợ săn đã gục — bắn một người!';pick={ok:function(i){return V.al[i]},mode:'shoot'}}else info='Thợ săn '+esc(V.names[V.hunter])+' đang ngắm bắn…'}
   else if(V.phase==='end'){info=V.win==='dan'?'🎉 DÂN LÀNG THẮNG':'🐺 SÓI THẮNG'}
-  h+='<div class="info">'+info+'</div>';
-  h+='<div class="grid">';
-  for(var i2=0;i2<V.n;i2++){
-    var show=!V.al[i2]||V.phase==='end'||i2===me||(my==='wolf'&&V.role[i2]==='wolf');
-    var isPick=pick&&pick.ok(i2),cls='pt'+(V.al[i2]?'':' dead')+(i2===me?' me':'')+(isPick?' pick':'')+(sel()===i2?' sel':'');
-    var vt='';if(V.phase==='vote'||V.phase==='lynch'){var c=0;Object.keys(V.votes||{}).forEach(function(w){if(V.votes[w]===i2)c++});if(c)vt='<span class="vt">'+c+' phiếu</span>'}
-    var st=!V.al[i2]?'💀':(V.phase==='vote'&&V.votes[i2]!=null&&V.al[i2]?'đã bỏ phiếu':'');
-    h+='<div class="'+cls+'" data-i="'+i2+'"><b>'+esc(V.names[i2])+(i2===me?' (bạn)':'')+'</b><i>'+(show?RL[V.role[i2]][0]+' '+RL[V.role[i2]][1]:st||'còn sống')+'</i>'+vt+'</div>'}
-  h+='</div>'+extra;
-  if(V.phase==='end'){var host=!ON||ON.role==='host';h+='<div class="acts">'+(host?'<button class="btn primary" id="bNext" type="button">Chơi ván mới</button>':'<span class="muted small">Chờ chủ phòng bắt ván mới…</span>')+'</div>'}
-  h+='<div class="log" id="log" style="margin-top:8px">'+V.log.slice(-14).reverse().map(function(l){return '<div>'+esc(l)+'</div>'}).join('')+'</div>';
+  var title=V.phase==='night'?'Đêm '+V.day:V.phase==='end'?'Kết thúc':V.phase==='hunter'?'Thợ săn':V.phase==='vote'||V.phase==='lynch'?'Bỏ phiếu · Ngày '+V.day:'Ngày '+V.day;
+  var sky=V.phase==='night'?'🌙':V.phase==='dawn'?'🌅':V.phase==='hunter'?'🏹':V.phase==='vote'||V.phase==='lynch'?'🗳️':V.phase==='end'?(V.win==='dan'?'🏆':'🐺'):'☀️';
+  m.className='stage '+(V.phase==='night'?'':V.phase==='end'&&V.win==='wolf'?'ev':'dy');
+  h+='<div class="stars"></div><div class="tbl"><div class="grid" id="grid">';
+  var land=innerHeight<=520;
+  for(i=0;i<V.n;i++){
+    var k=(i-me+V.n)%V.n,a=2*Math.PI*k/V.n,x=50-Math.sin(a)*41,y=(land?50:50)+Math.cos(a)*(land?37:42);
+    var show=!V.al[i]||V.phase==='end'||i===me||(my==='wolf'&&V.role[i]==='wolf');
+    var isPick=pick&&pick.ok(i),cls='pt'+(V.al[i]?'':' dead')+(i===me?' me':'')+(isPick?' pick':'')+(sel()===i?' sel':'');
+    var vt='';if(V.phase==='vote'||V.phase==='lynch'){var c=0;Object.keys(V.votes||{}).forEach(function(w){if(V.votes[w]===i)c++});if(c)vt='<span class="vt">'+c+'</span>'}
+    var st=!V.al[i]?'💀':(V.phase==='vote'&&V.votes[i]!=null&&V.al[i]?'đã bỏ phiếu':'');
+    h+='<div class="'+cls+'" data-i="'+i+'" style="left:'+x+'%;top:'+y+'%"><div class="av">'+(V.al[i]?AVS[i%AVS.length]:'💀')+vt+'</div><b>'+esc(V.names[i])+(i===me?' (bạn)':'')+'</b><i>'+(show?RL[V.role[i]][0]+' '+RL[V.role[i]][1]:st||'còn sống')+'</i></div>'}
+  h+='</div><div class="ctr"><div class="sky">'+sky+'</div><div class="ban">'+title+'</div><div class="tmw"><i id="tmi"></i></div><div class="info">'+info+'</div></div></div>';
+  var ri='';
+  if(my==='wolf'){var mates=[];for(i=0;i<V.n;i++)if(V.role[i]==='wolf'&&i!==me)mates.push(V.names[i]+(V.al[i]?'':' 💀'));ri='Đồng bọn: '+(mates.length?esc(mates.join(', ')):'không có')}
+  if(my==='seer'&&V.know[me]){var kk=Object.keys(V.know[me]);if(kk.length)ri='Đã soi: '+kk.map(function(k){return esc(V.names[k])+' = '+(V.know[me][k]?'🐺 Sói':'✅ Dân')}).join(' · ')}
+  if(my==='witch')ri='Bình cứu: '+(V.pot.save?'còn':'đã dùng')+' · Bình độc: '+(V.pot.poison?'còn':'đã dùng');
+  h+='<div class="bot"><div class="role"><span class="ic">'+R[0]+'</span><div><b>'+(al?'':'💀 ')+'Bạn là '+R[1]+'</b><span class="small muted">'+R[2]+(ri?' · '+ri:'')+'</span></div></div><div class="acts">'+extra+'<button class="btn" id="bLog" type="button">📜</button></div></div>';
+  if(LOGON)h+='<div class="logp" id="logp">'+V.log.slice(-30).reverse().map(function(l){return '<div>'+esc(l)+'</div>'}).join('')+'</div>';
+  if(V.phase==='end'){var host=!ON||ON.role==='host';
+    h+='<div class="res"><h3>'+(V.win==='dan'?'🎉 Dân làng thắng':'🐺 Sói thắng')+'</h3><div class="small muted">'+(V.win==='dan'?'Đã loại hết Sói.':'Sói đã chiếm làng.')+'</div>'+(host?'<button class="btn primary" id="bNext" type="button">Chơi ván mới</button>':'<span class="muted small">Chờ chủ phòng bắt ván mới…</span>')+'<button class="btn" id="bShow" type="button">Xem bàn</button></div>'}
   m.innerHTML=h;bind(V,pick);timerUpdate();
   var key=V.phase+V.day+V.step;if(key!==LASTP){LASTP=key;if(V.phase==='night'&&V.day>=1&&V.step==='wolf'){sfx('turn');PICKED=-1;WS=false;WP=-1}else if(V.phase==='dawn')sfx('flip');else if(V.phase==='vote'){sfx('turn');PICKED=-1}else if(V.phase==='end'){popTxt(V.win==='dan'?'🎉 Dân thắng!':'🐺 Sói thắng!');sfx('jackpot')}}
 }
+var RZ=null;window.addEventListener('resize',function(){clearTimeout(RZ);RZ=setTimeout(render,120)});window.addEventListener('orientationchange',function(){setTimeout(render,250)});
 function bind(V,pick){
   var me=ME(),b;
-  var g=document.querySelector('.grid');
+  var g=$('grid');
   if(g)g.onclick=function(e){var d=e.target.closest('.pt');if(!d)return;var i=+d.dataset.i;if(!pick||!pick.ok(i))return;sfx('click');
     var md=pick.mode;
     if(md==='witch'){WP=WP===i?-1:i;PICKED=WP;render();return}
     if(md==='vote'){PICKED=i;send({a:'vote',t:i});render();return}
     if(md==='shoot'){PICKED=i;send({a:'shoot',t:i});return}
     PICKED=i;send({a:md,t:i});render()};
+  if(b=$('bLog'))b.onclick=function(){LOGON=!LOGON;render()};
+  if(b=$('bShow'))b.onclick=function(){var r=document.querySelector('.res');if(r)r.remove()};
   if(b=$('bWS'))b.onclick=function(){WS=!WS;render()};
   if(b=$('bWD'))b.onclick=function(){send({a:'witch',save:WS,poison:WP});WS=false;WP=-1;PICKED=-1};
   if(b=$('bRd'))b.onclick=function(){send({a:'ready'})};
@@ -345,7 +375,7 @@ Room.init({app:'masoi',title:'Ma sói',max:12,defTotal:6,
 function menu(){
   var c=$('ovc');
   function sel(id,opts,cur){return '<select id="'+id+'">'+opts.map(function(o){return '<option value="'+o[0]+'"'+(String(o[0])===String(cur)?' selected':'')+'>'+o[1]+'</option>'}).join('')+'</select>'}
-  c.innerHTML='<h2>🐺 Ma sói</h2><div class="muted small" style="text-align:center">Game tự làm quản trò. Vai: Sói, Dân, Tiên tri, Bảo vệ (từ 6 người), Thợ săn (từ 7), Phù thủy (từ 9).</div>'+
+  c.innerHTML='<h2>🐺 Ma sói</h2><div class="muted small" style="text-align:center">Game tự làm quản trò. Vai: Sói, Dân, Tiên tri, Bảo vệ (từ 6 người), Thợ săn (từ 7), Phù thủy (từ 9). Ban đêm sói cắn, tiên tri soi, bảo vệ che, phù thủy cứu hoặc đầu độc. Ban ngày cả làng bỏ phiếu treo cổ (hòa phiếu thì bỏ phiếu lại giữa những người hòa; hòa lần nữa thì không ai chết). Bảo vệ và phù thủy cùng cứu một người thì người đó vẫn chết (luật gốc). Sói hết thì dân thắng; sói đông bằng dân thì sói thắng.</div>'+
    '<label>Tổng số người (cả máy)'+sel('oN',[6,7,8,9,10,11,12].map(function(n){return [n,n+' người']}),O.n)+'</label>'+
    '<button class="btn primary" id="mSolo" type="button">🤖 Chơi với máy</button><button class="btn" id="mOn" type="button">🌐 Chơi online với bạn bè (tối đa 12 người)</button><button class="btn" id="mX" type="button">Đóng</button>';
   $('ov').hidden=false;
