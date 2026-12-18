@@ -508,3 +508,5 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 - v162: gộp Đua Hình Chữ vào Đuổi hình bắt chữ (trong Ngũ phương thập địa): bỏ thẻ riêng ở trang chủ, /duahinh/ chuyển hướng sang /dobua/.
 
 - v164: vẽ lại tranh "Một con ngựa đau cả tàu bỏ cỏ" (ngựa ốm nằm, nhiệt kế, túi chườm; hai ngựa kia buồn không ăn).
+
+- v165: game mới **Tính Nhanh** (/tinhnhanh/): cả phòng tính nhẩm đua điểm; online tối đa 8 người, chung màn hình (bấm chuông), hoặc đấu với máy.
