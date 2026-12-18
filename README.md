@@ -506,3 +506,5 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 - v161: thêm 10 câu đuổi hình bằng biểu tượng (155 câu) và 5 biểu tượng Twemoji còn thiếu.
 
 - v162: gộp Đua Hình Chữ vào Đuổi hình bắt chữ (trong Ngũ phương thập địa): bỏ thẻ riêng ở trang chủ, /duahinh/ chuyển hướng sang /dobua/.
+
+- v164: vẽ lại tranh "Một con ngựa đau cả tàu bỏ cỏ" (ngựa ốm nằm, nhiệt kế, túi chườm; hai ngựa kia buồn không ăn).
