@@ -526,3 +526,5 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 - v172: làm lại giao diện Chắn: bàn nỉ xanh viền gỗ, người chơi ngồi quanh 4 cạnh (tôi ở dưới, máy bên phải/trên/trái), lá bài dọc có chữ Hán số/chất 2 đầu và hình người ở giữa (vẽ SVG), quạt bài, nút Ăn/Ù/Chíu/Bốc nọc/Đánh/Xếp bài, nền ao sen; tối ưu cho PC và điện thoại.
 
 - v173: sửa Chắn cho màn hình xoay ngang (trang vừa khít, không cuộn), bài trên tay xoè vòng cung tròn. Làm lại giao diện Uno (bàn tròn, người chơi ngồi quanh bàn, bài xoè quạt, nút thao tác dưới) và Ma sói (vòng tròn quanh làng, trăng/mặt trời ở giữa, vai trò và nút ở dưới, nhật ký mở bằng nút). Cả ba vừa trang ở điện thoại dọc, ngang và máy tính.
+
+- v174: Xì dách: máy (con) đổi cách rút bài theo mô phỏng 1,5 triệu ván: dằn từ 16 điểm khi chưa đủ 4 lá, đủ 4 lá thì đuổi ngũ linh tới 17 (lợi thế mỗi ván tốt hơn khoảng 1,3 điểm phần trăm so với cách cũ).

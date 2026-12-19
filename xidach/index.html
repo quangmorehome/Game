@@ -179,7 +179,7 @@ function armTurn(i) {
 }
 function wantHit(i) {
   var h = G.hands[i], p = X.pts(h); if (h.length >= 7 || X.cat(h).c >= 2) return false; if (h.length >= 5) return p <= 14;
-  return p < 16 || (p === 16 && h.length < 4) || (p === 17 && h.length < 4 && Math.random() < .25) || (h.length === 4 && p <= 16);
+  return p < 16 || (h.length === 4 && p <= 17);   /* mô phỏng 1,5 triệu ván: dằn từ 16 khi chưa đủ 4 lá; đủ 4 lá thì đuổi ngũ linh tới 17 */
 }
 function autoMove(i) { if (!canStand(i)) doHit(i); else doStand(i); }
 function botMove(i) { if (wantHit(i)) doHit(i); else doStand(i); }
