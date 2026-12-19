@@ -42,6 +42,7 @@ button,select{font:inherit;color:var(--ink)}
 .seg{display:flex;gap:6px;justify-content:center}.seg button{border:0;border-radius:999px;padding:8px 14px;background:var(--panel);color:var(--muted);font-weight:700;cursor:pointer;min-height:38px}.seg button.on{background:var(--accent);color:#fff}
 #scr{overflow:auto;max-width:100%}
 
+.c.hs{outline:3px solid #2ee59d;outline-offset:-3px;animation:hp .6s infinite alternate}.c.hm{outline:3px solid #ff5a6a;outline-offset:-3px;animation:hp .6s infinite alternate}@keyframes hp{to{filter:brightness(1.5)}}
 </style>
 </head>
 <body>
@@ -51,7 +52,7 @@ button,select{font:inherit;color:var(--ink)}
   <div class="stats"><div class="st"><small>Mìn còn</small><b id="mc">10</b></div><div class="st"><small>Thời gian</small><b id="tm">0</b></div><div class="st"><small>Kỷ lục</small><b id="bt">–</b></div></div>
   <div id="msg">Chạm để mở ô. Bật chế độ 🚩 hoặc nhấn giữ để cắm cờ</div>
   <div id="scr"><div id="bd"></div></div>
-  <div class="row"><button class="btn primary" id="bNew" type="button">Ván mới</button><button class="btn" id="bFlag" type="button">🚩 Cắm cờ: tắt</button></div>
+  <div class="row"><button class="btn primary" id="bNew" type="button">Ván mới</button><button class="btn" id="bFlag" type="button">🚩 Cắm cờ: tắt</button><button class="btn" id="bHint" type="button">💡 Gợi ý</button></div>
 </div>
 <div class="ovl" id="ov" hidden><div class="ovc" id="ovc"></div></div>
 <script src="../net/sfx.js"></script>
@@ -101,9 +102,26 @@ $('bd').addEventListener('pointerleave',function(){clearTimeout(pressT)});
 $('bd').addEventListener('pointercancel',function(){clearTimeout(pressT)});
 $('bd').addEventListener('contextmenu',function(e){e.preventDefault();var b=e.target.closest('.c');if(b){clearTimeout(pressT);longHit=true;flag(+b.getAttribute('data-i'))}});
 $('bFlag').onclick=function(){flagMode=!flagMode;$('bFlag').classList.toggle('on',flagMode);$('bFlag').textContent='🚩 Cắm cờ: '+(flagMode?'bật':'tắt')};
+
+function hintFind(){var cons=[];cells.forEach(function(c,i){if(!c.o||!c.n)return;var u=nb(i).filter(function(x){return !cells[x].o});if(u.length)cons.push({u:u,k:c.n})});
+  var safe={},mine={};
+  cons.forEach(function(a){if(a.k===0)a.u.forEach(function(x){safe[x]=1});if(a.k===a.u.length)a.u.forEach(function(x){mine[x]=1})});
+  if(Object.keys(safe).length||Object.keys(mine).length)return{safe:safe,mine:mine};
+  for(var i=0;i<cons.length;i++)for(var j=0;j<cons.length;j++){if(i===j)continue;var A=cons[i],B=cons[j];
+    if(A.u.length>=B.u.length)continue;if(!A.u.every(function(x){return B.u.indexOf(x)>=0}))continue;
+    var d=B.u.filter(function(x){return A.u.indexOf(x)<0}),dk=B.k-A.k;
+    if(dk===0)d.forEach(function(x){safe[x]=1});else if(dk===d.length)d.forEach(function(x){mine[x]=1})}
+  return{safe:safe,mine:mine}}
+$('bHint').onclick=function(){
+  if(state==='over'||state==='won')return;
+  if(state==='ready'){$('msg').textContent='Hãy mở một ô trước, rồi bấm Gợi ý.';return}
+  draw();var h=hintFind(),ks=Object.keys(h.safe),km=Object.keys(h.mine),els=$('bd').children;
+  if(!ks.length&&!km.length){$('msg').textContent='Không có ô nào chắc chắn. Bạn phải đoán (nên chọn ô ít nguy hiểm nhất).';return}
+  if(ks.length){ks.forEach(function(x){els[x].classList.add('hs')});$('msg').textContent='💡 Ô viền xanh chắc chắn AN TOÀN.'}
+  else{km.forEach(function(x){els[x].classList.add('hm')});$('msg').textContent='💡 Ô viền đỏ chắc chắn có MÌN (hãy cắm cờ).'}};
 $('bNew').onclick=newGame;
 $('lv').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;lv=+b.getAttribute('data-l');lsS('mn.lv',lv);newGame()});
-$('bHelp').onclick=function(){help('<ul><li>Chạm để mở ô. Số trong ô là số mìn nằm ở 8 ô xung quanh.</li><li>Nhấn giữ (hoặc bật nút 🚩) để cắm cờ vào ô bạn nghĩ có mìn.</li><li>Chạm vào ô số đã đủ cờ xung quanh để mở nhanh các ô còn lại.</li><li>Lần mở đầu tiên luôn an toàn. Mở hết ô không có mìn là thắng.</li></ul>')};
+$('bHelp').onclick=function(){help('<ul><li>Chạm để mở ô. Số trong ô là số mìn nằm ở 8 ô xung quanh.</li><li>Nhấn giữ (hoặc bật nút 🚩) để cắm cờ vào ô bạn nghĩ có mìn.</li><li>Chạm vào ô số đã đủ cờ xung quanh để mở nhanh các ô còn lại.</li><li>Nút 💡 Gợi ý chỉ chỉ ra ô chắc chắn an toàn hoặc chắc chắn có mìn bằng suy luận, không đoán mò.</li><li>Lần mở đầu tiên luôn an toàn. Mở hết ô không có mìn là thắng.</li></ul>')};
 window.addEventListener('resize',function(){if(cells.length){build();draw()}});
 newGame();
 window.__m=function(){return{cells:cells,state:state,open:open,flag:flag,R:R,C:C,M:M}};
