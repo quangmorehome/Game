@@ -540,3 +540,4 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 - v179: Game mới **Phòng thủ tháp** (thap/): 5 loại tháp (cung, pháo, băng, sét, bắn tỉa) nâng 3 cấp, 5 loại địch, 30 đợt có boss, 3 bản đồ, 3 mức khó, tăng tốc x3, tự bắt đầu đợt, kỷ lục.
 
 - v180: Game mới **Bắn bong bóng đấu máy** (bong/): đấu 2 bàn với máy 3 mức khó, nổ nhóm, làm rơi bóng, phạt thêm hàng, ngắm có tia nảy tường, bóng chờ đổi được.
+- v181: Sửa Phòng thủ tháp bị lệch ô khi chạm (tính lại kích thước bàn khi khung đổi).
