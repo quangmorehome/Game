@@ -536,3 +536,5 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 - v177: Game mới **Đua xe 3D** (dua3d/): Three.js, 3 đường đua (ngày, hoàng hôn, đêm), 6 xe, máy lái 3 mức khó, nitro, drift, khói lốp, nghiêng máy hoặc nút cảm ứng, bản đồ nhỏ, kỷ lục vòng.
 
 - v178: Game mới **Rắn săn mồi** (ran/): đấu trường tròn, 12–20 rắn máy (3 mức khó), ăn chấm sáng, tăng tốc, đồ họa phát sáng, bảng xếp hạng, bản đồ nhỏ, 8 màu rắn, kỷ lục.
+
+- v179: Game mới **Phòng thủ tháp** (thap/): 5 loại tháp (cung, pháo, băng, sét, bắn tỉa) nâng 3 cấp, 5 loại địch, 30 đợt có boss, 3 bản đồ, 3 mức khó, tăng tốc x3, tự bắt đầu đợt, kỷ lục.
