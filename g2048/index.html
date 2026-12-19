@@ -51,7 +51,7 @@ button,select{font:inherit;color:var(--ink)}
   <div class="stats"><div class="st"><small>Điểm</small><b id="sc">0</b></div><div class="st"><small>Cao nhất</small><b id="bs">0</b></div></div>
   <div id="msg">Vuốt hoặc dùng phím mũi tên để gộp các ô giống nhau</div>
   <div id="bd"></div>
-  <div class="row"><button class="btn primary" id="bNew" type="button">Ván mới</button><button class="btn" id="bUndo" type="button">↶ Đi lại</button></div>
+  <div class="row"><button class="btn primary" id="bNew" type="button">Ván mới</button><button class="btn" id="bUndo" type="button">↶ Đi lại</button><button class="btn" id="bHint" type="button">💡 Gợi ý</button></div>
 </div>
 <div class="ovl" id="ov" hidden><div class="ovc" id="ovc"></div></div>
 <script src="../net/sfx.js"></script>
@@ -107,6 +107,28 @@ function draw(dead){
 function end(win){var h=win?'<h2>🎉 Bạn đã đạt 2048!</h2><div>Điểm '+score+'. Tiếp tục để lên cao hơn?</div><div class="row"><button class="btn primary" id="oc">Chơi tiếp</button><button class="btn" id="on">Ván mới</button></div>':'<h2>Hết nước đi</h2><div>Điểm '+score+(score>=best?' — kỷ lục mới!':'')+'</div><div class="row"><button class="btn primary" id="on">Ván mới</button><button class="btn" id="ou">↶ Đi lại</button></div>';
   $('ovc').innerHTML=h;$('ov').hidden=false;if($('oc'))$('oc').onclick=function(){$('ov').hidden=true;over=false;cont=true};$('on').onclick=newGame;if($('ou'))$('ou').onclick=undo}
 function undo(){if(!hist.length)return;restore(hist.pop());Object.keys(els).forEach(function(k){els[k].remove();delete els[k]});$('ov').hidden=true;save();draw()}
+
+function gridNow(){var g=[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]];tiles.forEach(function(t){g[t.r][t.c]=t.v});return g}
+function slide(g,d){var o=[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]],mv=false,i,j;
+  for(i=0;i<4;i++){var l=[];for(j=0;j<4;j++){var v=d===0?g[i][j]:d===1?g[i][3-j]:d===2?g[j][i]:g[3-j][i];if(v)l.push(v)}
+    var r=[];for(j=0;j<l.length;j++){if(l[j]===l[j+1]){r.push(l[j]*2);j++}else r.push(l[j])}
+    while(r.length<4)r.push(0);
+    for(j=0;j<4;j++){var a=d===0?[i,j]:d===1?[i,3-j]:d===2?[j,i]:[3-j,i];o[a[0]][a[1]]=r[j];if(g[a[0]][a[1]]!==r[j])mv=true}}
+  return mv?o:null}
+function heur(g){var e=0,mono=0,sm=0,i,j,mx=0;
+  for(i=0;i<4;i++)for(j=0;j<4;j++){var v=g[i][j];if(!v){e++;continue}var l=Math.log2(v);mx=Math.max(mx,l);
+    if(j<3&&g[i][j+1])sm-=Math.abs(l-Math.log2(g[i][j+1]));if(i<3&&g[i+1][j])sm-=Math.abs(l-Math.log2(g[i+1][j]))}
+  function line(a){var up=0,dn=0;for(var k=0;k<3;k++){var x=a[k]?Math.log2(a[k]):0,y=a[k+1]?Math.log2(a[k+1]):0;if(x>y)dn+=x-y;else up+=y-x}return -Math.min(up,dn)}
+  for(i=0;i<4;i++){mono+=line(g[i]);mono+=line([g[0][i],g[1][i],g[2][i],g[3][i]])}
+  var cor=Math.max(g[0][0],g[0][3],g[3][0],g[3][3])===Math.pow(2,mx)?mx*2:0;
+  return e*2.7+mono*1.2+sm*.4+cor+(e?0:-50)}
+function expect(g,dep){var em=[],i,j;for(i=0;i<4;i++)for(j=0;j<4;j++)if(!g[i][j])em.push([i,j]);
+  if(!em.length)return heur(g);var tot=0,smp=em.length>4?em.sort(function(){return Math.random()-.5}).slice(0,4):em;
+  smp.forEach(function(c){[[2,.9],[4,.1]].forEach(function(vp){var h=g.map(function(r){return r.slice()});h[c[0]][c[1]]=vp[0];tot+=vp[1]*maxv(h,dep-1)})});return tot/smp.length}
+function maxv(g,dep){if(dep<=0)return heur(g);var b=-1e9;for(var d=0;d<4;d++){var n=slide(g,d);if(n){var v=expect(n,dep);if(v>b)b=v}}return b===-1e9?-1e6:b}
+$('bHint').onclick=function(){if(over)return;var g=gridNow(),best=-1,bv=-1e12,d,names=['⬅️ Trái','➡️ Phải','⬆️ Lên','⬇️ Xuống'];
+  for(d=0;d<4;d++){var n=slide(g,d);if(!n)continue;var v=0,k;v=expect(n,2);if(v>bv){bv=v;best=d}}
+  $('msg').textContent=best<0?'Không còn nước đi.':'💡 Gợi ý: '+names[best]+'  (nên giữ ô lớn nhất ở một góc)'};
 $('bNew').onclick=newGame;$('bUndo').onclick=undo;
 $('bHelp').onclick=function(){help('<ul><li>Vuốt (hoặc dùng phím mũi tên / WASD) để dồn tất cả ô về một phía.</li><li>Hai ô cùng số chạm nhau sẽ gộp thành một ô gấp đôi và cộng điểm.</li><li>Sau mỗi nước có thêm ô 2 hoặc 4. Hết chỗ và không còn gộp được là thua.</li><li>Đạt ô 2048 là thắng, nhưng bạn có thể chơi tiếp.</li></ul>')};
 document.addEventListener('keydown',function(e){var m={ArrowLeft:0,ArrowRight:1,ArrowUp:2,ArrowDown:3,a:0,d:1,w:2,s:3}[e.key];if(m!=null){e.preventDefault();move(m)}});
@@ -115,7 +137,7 @@ bd.addEventListener('touchstart',function(e){if(e.touches.length!==1)return;tx=e
 bd.addEventListener('touchmove',function(e){if(on)e.preventDefault()},{passive:false});
 bd.addEventListener('touchend',function(e){if(!on)return;on=false;var t=e.changedTouches[0],dx=t.clientX-tx,dy=t.clientY-ty;if(Math.max(Math.abs(dx),Math.abs(dy))<24)return;move(Math.abs(dx)>Math.abs(dy)?(dx<0?0:1):(dy<0?2:3))});
 var sv=lsG('g2048.save',null);if(sv){try{restore(sv);if(!canMove())throw 0;draw()}catch(e){newGame()}}else newGame();
-window.__g=function(){return{tiles:tiles,score:score,move:move,over:over,newGame:newGame}};
+window.__g=function(){return{hint:function(){$('bHint').click();return $('msg').textContent},tiles:tiles,score:score,move:move,over:over,newGame:newGame}};
 
 })();
 </script>

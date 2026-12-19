@@ -530,3 +530,5 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 - v174: Xì dách: máy (con) đổi cách rút bài theo mô phỏng 1,5 triệu ván: dằn từ 16 điểm khi chưa đủ 4 lá, đủ 4 lá thì đuổi ngũ linh tới 17 (lợi thế mỗi ván tốt hơn khoảng 1,3 điểm phần trăm so với cách cũ).
 
 - v175: Dò mìn: thêm nút Gợi ý (suy luận chỉ ra ô chắc chắn an toàn hoặc chắc chắn có mìn).
+
+- v176: 2048: thêm nút Gợi ý (tìm nước đi tốt nhất bằng tìm kiếm 2 nước, theo dõi góc và độ đơn điệu).
