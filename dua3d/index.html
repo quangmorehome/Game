@@ -34,6 +34,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1020;color:var(--in
 #nitro i{display:block;height:100%;width:0;background:linear-gradient(90deg,#27d3ff,#7c5cff);transition:width .1s}
 #nitro.on i{background:linear-gradient(90deg,#ffb020,#ff3d54)}
 #say{position:absolute;left:0;right:0;top:34%;text-align:center;font-weight:900;font-size:clamp(3rem,16vw,7rem);text-shadow:0 4px 22px #000c;pointer-events:none;letter-spacing:.02em}
+#lts{position:absolute;left:50%;top:14%;transform:translateX(-50%);display:flex;gap:10px;padding:10px 14px;border-radius:16px;background:rgba(10,12,20,.8);border:2px solid #333}#lts i{width:clamp(26px,7vw,40px);height:clamp(26px,7vw,40px);border-radius:50%;background:#2a0a0e;border:2px solid #000;box-shadow:inset 0 3px 6px #000a}#lts i.on{background:radial-gradient(circle at 35% 30%,#ff9a9a,#e01020);box-shadow:0 0 18px #f22}#lts i.go{background:radial-gradient(circle at 35% 30%,#b6ffc6,#1fcf55);box-shadow:0 0 18px #2f6}
+#pen{position:absolute;left:50%;transform:translateX(-50%);top:calc(max(8px,env(safe-area-inset-top)) + 52px);font-weight:800;color:#ffb347;text-shadow:0 2px 6px #000}
 #say.pop{animation:pop .9s ease-out both}@keyframes pop{0%{transform:scale(1.8);opacity:0}25%{opacity:1}100%{transform:scale(.9);opacity:0}}
 .ctl{position:absolute;bottom:max(14px,env(safe-area-inset-bottom));pointer-events:auto;border-radius:22px;border:2px solid var(--line);background:rgba(10,16,34,.45);display:grid;place-items:center;font-size:2.4rem;font-weight:900;color:#fff;backdrop-filter:blur(3px)}
 .ctl.on{background:rgba(255,200,61,.35);border-color:var(--gold)}
@@ -79,7 +81,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1020;color:var(--in
   <button id="bMenu" class="chip" type="button">☰</button>
   <div id="spd"><b id="sp">0</b><small>km/h</small></div>
   <div id="nitro"><i id="ni"></i></div>
-  <div id="say"></div>
+  <div id="say"></div><div id="lts"><i></i><i></i><i></i><i></i><i></i></div><div id="pen"></div>
   <div id="wheel"><b>◀</b><b>▶</b><i id="wk"></i></div><div class="ctl" id="bN">NITRO</div><div class="ctl" id="bB">PHANH</div>
 </div>
 <div class="ov" id="menu" hidden><div class="card" id="mc"></div></div>
@@ -226,10 +228,10 @@ function newRace(){
     var m=makeCar(CARC[ci]);scene.add(m.g);if(k===0&&THEME[tdef.th].tree===3){var sp=new T.SpotLight(0xfff0d0,260,90,.55,.6,1);sp.position.set(0,1.1,1.5);sp.target.position.set(0,0,22);m.g.add(sp);m.g.add(sp.target)}var c={m:m,id:k,isP:k===0,name:names[k===0?0:ci+0],col:CARC[ci],x:p.x+r.x*lat,z:p.z+r.z*lat,a:Math.atan2(t.x,t.z),vx:0,vz:0,sp:0,idx:ix,prev:ix,lap:-1,prog:0,fin:0,ft:0,nit:1,nitT:0,steer:0,off:0,lat:lat,slip:0,lane:(Math.random()-.5)*trk.W*.45,skill:0,bump:0,lapT:0,lastLap:-1,bestLap:1e9,tgtLane:0};
     if(!c.isP){var lv=LV[cfg.lv];c.skill=lv.sk*(.96+Math.random()*.06);c.name=['Tia Chớp','Bão Táp','Sao Băng','Hỏa Tiễn','Mãng Xà'][k-1]}
     c.prog=-N+ix;cars.push(c)});
-  S={t:0,state:'count',cd:3.4,laps:cfg.laps,fin:[],start:0,over:false,shake:0};
+  S={t:0,state:'count',cd:4.6+Math.random()*.9,cd0:0,warn:0,pen:0,offT:0,wasOff:0,laps:cfg.laps,fin:[],start:0,over:false,shake:0};
   $('lt').textContent=cfg.laps;$('pt').textContent=cars.length;
   cam.position.set(cars[0].x-Math.sin(cars[0].a)*12,6,cars[0].z-Math.cos(cars[0].a)*12);
-  mkParts();drawMini();updateCars(0);resize();
+  S.cd0=S.cd;mkParts();drawMini();updateCars(0);resize();gantry();lights(0);hud2();
 }
 function mkParts(){smoke=[];for(var i=0;i<70;i++){var s=new T.Mesh(new T.SphereGeometry(.5,6,5),new T.MeshBasicMaterial({color:0xdddddd,transparent:true,opacity:0,depthWrite:false}));s.visible=false;scene.add(s);smoke.push({m:s,l:0,vx:0,vy:0,vz:0})}parts={n:0}}
 function puff(x,y,z,vx,vz,col){var p=smoke[parts.n=(parts.n+1)%smoke.length];p.l=.9;p.m.visible=true;p.m.position.set(x,y,z);p.vx=vx*.2+(Math.random()-.5);p.vz=vz*.2+(Math.random()-.5);p.vy=1.2+Math.random();p.m.material.color.set(col||0xe5e5e5);p.m.scale.setScalar(.6)}
@@ -290,21 +292,33 @@ function inputs(){var s=0;if(cfg.steer==='tilt'&&Math.abs(tiltV)>.01)s=clamp(til
 function update(dt){
   if(!S)return;S.t+=dt;var pl=cars[0];
   if(S.state==='count'){var prevC=Math.ceil(S.cd);S.cd-=dt;var nc=Math.ceil(S.cd);
-    if(nc!==prevC){if(nc>0&&nc<=3){say(String(nc));beep(440,.18)}else if(nc<=0){say('XUẤT PHÁT!');beep(880,.5,.12)}}
-    if(S.cd<=0){S.state='race';S.start=S.t}
+    var li=Math.min(5,Math.max(0,Math.floor((S.cd0-S.cd)/.6)));if(li!==S.li){S.li=li;lights(li);if(li>0&&li<=5)beep(420+li*40,.16)}if(nc!==prevC&&nc<=0){lights(-1);say('XUẤT PHÁT!');beep(880,.5,.12)}
+    if(S.cd<=0){S.state='race';S.start=S.t;setTimeout(function(){lights(0)},1200)}
     cars.forEach(function(c){c.vx=c.vz=0;c.sp=0;c.vf=0});engine(0,0,false);
     if(S.cd<=.35&&S.cd>-.1){/* rev */engine(20,1,true)}}
   else{
     var rt=S.t-S.start,inp=inputs();
     cars.forEach(function(c){
       if(c.fin&&!c.isP){aiAfter(c,dt);return}
-      if(c.isP){if(c.fin)stepCar(c,dt,0,.6,0,false);else stepCar(c,dt,inp.thr,inp.brk,inp.str,inp.nit)}else aiDrive(c,dt);
+      if(c.isP){if(c.fin)stepCar(c,dt,0,.6,0,false);else{stepCar(c,dt,inp.thr,inp.brk,inp.str,inp.nit);track(c,dt)}}else aiDrive(c,dt);
       if(!c.fin&&c.lap>=S.laps){c.fin=1;c.ft=rt;S.fin.push(c);if(c.isP)endRace()}
       if(c.lap!==c.lastLap){if(c.lap>=1){var lt=rt-c.lapT;if(lt<c.bestLap)c.bestLap=lt;if(c.isP)bestNote(lt)}if(c.lap>=0)c.lapT=rt;c.lastLap=c.lap}});
     collide();engine(pl.sp,inp.thr,!S.over||true);
   }
   updateCars(dt);camera(dt);hud();
 }
+function lights(n){var e=$('lts');if(!e)return;e.hidden=n===0&&S&&S.state==='race';Array.prototype.forEach.call(e.children,function(d,i){d.className=n>i?'on':n<0?'go':''});if(n===0&&S&&S.state==='count')e.hidden=false}
+function gantry(){var N=trk.N,p=trk.P[0],r=trk.R[0],t=trk.T[0],W=trk.W,gp=new T.Group();
+  var steel=new T.MeshStandardMaterial({color:0x2a2f3c,metalness:.6,roughness:.4});
+  [-1,1].forEach(function(sd){var po=new T.Mesh(new T.CylinderGeometry(.35,.4,9,10),steel);po.position.set(r.x*sd*(W/2+1.6),4.5,r.z*sd*(W/2+1.6));po.castShadow=true;gp.add(po)});
+  var cw=document.createElement('canvas');cw.width=512;cw.height=96;var x=cw.getContext('2d');x.fillStyle='#111';x.fillRect(0,0,512,96);for(var i=0;i<32;i++)for(var j=0;j<6;j++){x.fillStyle=(i+j)%2?'#fff':'#111';x.fillRect(i*16,j*16,16,16)}x.fillStyle='rgba(0,0,0,.65)';x.fillRect(120,18,272,60);x.fillStyle='#ffd166';x.font='900 46px system-ui,sans-serif';x.textAlign='center';x.fillText('XUẤT PHÁT',256,64);
+  var tx=new T.CanvasTexture(cw);tx.colorSpace=T.SRGBColorSpace;var bn=new T.Mesh(new T.BoxGeometry(W+4.4,2.4,.5),[steel,steel,steel,steel,new T.MeshStandardMaterial({map:tx,roughness:.6}),new T.MeshStandardMaterial({map:tx,roughness:.6})]);bn.position.set(p.x,8.6,p.z);bn.rotation.y=Math.atan2(t.x,t.z);
+  gp.add(bn);scene.add(gp);S.gan=gp}
+function track(c,dt){/* luật giới hạn đường đua: ra khỏi vạch trắng 3 lần bị phạt 5 giây */
+  if(c.off&&c.sp>14&&!S.wasOff&&S.t-S.offT>2){S.wasOff=1;S.offT=S.t;S.warn++;if(S.warn%3===0){S.pen+=5;say('⛔ Phạt +5s');beep(180,.4,.1)}else{say('⚠️ Ra ngoài '+(S.warn%3)+'/3');beep(260,.2,.08)}hud2()}
+  if(!c.off)S.wasOff=0}
+function hud2(){var e=$('pen');if(e)e.textContent=S.pen?'Phạt +'+S.pen+'s':S.warn?'Cảnh cáo '+(S.warn%3)+'/3':''}
+var F1PTS=[25,18,15,12,10,8];
 function aiAfter(c,dt){stepCar(c,dt,.4,0,0,false)}
 function bestNote(lt){var key='t'+cfg.track,b=best[key]||{};if(!b.lap||lt<b.lap){b.lap=lt;best[key]=b;lsS('dx.best',best);$('tb').textContent='⭐ Kỷ lục vòng!'}else $('tb').textContent='Vòng: '+fmt(lt)}
 function say(t){var e=$('say');e.textContent=t;e.classList.remove('pop');void e.offsetWidth;e.classList.add('pop')}
@@ -342,11 +356,11 @@ function drawMini(r){var g=mmG,w=mmC.width,h=mmC.height;if(!trk)return;if(!mmCac
   g.strokeStyle='rgba(20,28,50,.95)';g.lineWidth=9;g.stroke();g.fillStyle='#fff';g.fillRect(X(trk.P[0].x)-7,Z(trk.P[0].z)-2,14,4);
   cars.slice().reverse().forEach(function(c){g.fillStyle=c.col;g.strokeStyle=c.isP?'#fff':'rgba(0,0,0,.6)';g.lineWidth=c.isP?4:2;g.beginPath();g.arc(X(c.x),Z(c.z),c.isP?8:6,0,TAU);g.fill();g.stroke()})}
 /* ================= kết thúc ================= */
-function endRace(){S.over=true;var r=rank();
+function endRace(){S.over=true;cars[0].ft+=S.pen;var r=rank();
   var rows=r.map(function(c,i){var t=c.fin?fmt(c.ft):'—';return'<div class="rk'+(c.isP?' me':'')+'"><em>'+(i+1)+'</em><i style="background:'+c.col+'"></i><span>'+c.name+'</span><small>'+t+'</small></div>'}).join('');
   var p=r.indexOf(cars[0])+1,key='t'+cfg.track,b=best[key]||{},pt=cars[0].ft;if(p===1&&(!b.race||pt<b.race)){b.race=pt;best[key]=b;lsS('dx.best',best)}
-  var title=p===1?'🏆 Về nhất!':p===2?'🥈 Hạng nhì':p===3?'🥉 Hạng ba':'Hạng '+p;
-  setTimeout(function(){$('rc').innerHTML='<h2>'+title+'</h2><div class="sub">'+TRACKS[cfg.track].n+' • '+LV[cfg.lv].n+' • '+S.laps+' vòng'+(b.race?' • Kỷ lục: '+fmt(b.race):'')+(b.lap?' • Vòng nhanh: '+fmt(b.lap):'')+'</div>'+rows+'<div class="row2"><button class="btn" id="rM">Đổi đường/xe</button><button class="btn go" style="margin-top:0" id="rA">Đua lại</button></div>';$('res').hidden=false;
+  var pts=F1PTS[p-1]||0,tp=(lsG('dx.pts',0)||0)+pts;lsS('dx.pts',tp);var title=p===1?'🏆 Về nhất!':p===2?'🥈 Hạng nhì':p===3?'🥉 Hạng ba':'Hạng '+p;
+  setTimeout(function(){$('rc').innerHTML='<h2>'+title+'</h2><div class="sub">'+TRACKS[cfg.track].n+' • '+LV[cfg.lv].n+' • '+S.laps+' vòng'+(b.race?' • Kỷ lục: '+fmt(b.race):'')+(b.lap?' • Vòng nhanh: '+fmt(b.lap):'')+'</div>'+rows+(S.pen?'<div class="sub">Đã cộng phạt +'+S.pen+'s (vượt vạch trắng)</div>':'')+'<div class="sub">Điểm giải đua (thang F1): <b>+'+pts+'</b> • Tổng '+tp+'</div><div class="row2"><button class="btn" id="rM">Đổi đường/xe</button><button class="btn go" style="margin-top:0" id="rA">Đua lại</button></div>';$('res').hidden=false;
     $('rA').onclick=function(){$('res').hidden=true;start()};$('rM').onclick=function(){$('res').hidden=true;showMenu()}},1800)}
 /* ================= menu ================= */
 function thumb(def){var c=document.createElement('canvas');c.width=180;c.height=110;var g=c.getContext('2d'),th=THEME[def.th],gr=g.createLinearGradient(0,0,0,110);gr.addColorStop(0,th.sky[0]);gr.addColorStop(1,th.sky[2]);g.fillStyle=gr;g.fillRect(0,0,180,110);
