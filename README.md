@@ -541,3 +541,4 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 
 - v180: Game mới **Bắn bong bóng đấu máy** (bong/): đấu 2 bàn với máy 3 mức khó, nổ nhóm, làm rơi bóng, phạt thêm hàng, ngắm có tia nảy tường, bóng chờ đổi được.
 - v181: Sửa Phòng thủ tháp bị lệch ô khi chạm (tính lại kích thước bàn khi khung đổi).
+- v182: Đua xe 3D: tạo lại mẫu xe (thân bo tròn, kính, mâm 5 chấu, đèn, gương, cánh gió) và thay 2 nút ◀ ▶ bằng vô lăng tròn kéo vuốt (lái mượt theo độ lệch).

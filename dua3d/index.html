@@ -41,7 +41,13 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1020;color:var(--in
 #bR{left:calc(max(14px,env(safe-area-inset-left)) + 102px);width:92px;height:92px}
 #bB{right:max(14px,env(safe-area-inset-right));width:76px;height:76px;font-size:1rem;bottom:calc(max(14px,env(safe-area-inset-bottom)))}
 #bN{right:calc(max(14px,env(safe-area-inset-right)) + 86px);width:92px;height:92px;font-size:1.05rem;border-color:#27d3ff;color:#bff3ff}
-.tilt #bL,.tilt #bR{display:none}
+#wheel{position:absolute;left:max(16px,env(safe-area-inset-left));bottom:max(16px,env(safe-area-inset-bottom));width:160px;height:160px;border-radius:50%;pointer-events:auto;border:3px solid rgba(255,255,255,.35);background:radial-gradient(circle,rgba(255,255,255,.1) 0,rgba(10,16,34,.5) 62%,rgba(10,16,34,.6));display:flex;align-items:center;justify-content:space-between;padding:0 16px;font-size:1.5rem;color:rgba(255,255,255,.6);backdrop-filter:blur(3px)}
+#wheel b{font-weight:900;pointer-events:none}#wheel.on{border-color:var(--gold)}
+#wk{position:absolute;left:50%;top:50%;width:68px;height:68px;margin:-34px 0 0 -34px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#ffd166 40%,#e08a00);box-shadow:0 4px 14px #0008;pointer-events:none}
+.tilt #wheel{display:none}
+@media(max-height:480px){#wheel{width:130px;height:130px}#wk{width:56px;height:56px;margin:-28px 0 0 -28px}}
+@media(min-width:900px) and (pointer:fine){#wheel{display:none}}
+
 @media(min-width:900px) and (pointer:fine){.ctl{display:none}#spd,#nitro{bottom:max(24px,env(safe-area-inset-bottom))}#nitro{bottom:calc(max(24px,env(safe-area-inset-bottom)) - 14px)}}
 @media(max-width:480px){#bL,#bR{width:78px;height:78px}#bR{left:calc(max(14px,env(safe-area-inset-left)) + 86px)}#bN{width:84px;height:84px;right:calc(max(14px,env(safe-area-inset-right)) + 80px)}#bB{width:70px;height:70px}}
 @media(max-height:480px){#mm{width:86px;height:86px}#bMenu{top:calc(max(8px,env(safe-area-inset-top)) + 94px)}#pos b{font-size:2rem}#lap{top:calc(max(8px,env(safe-area-inset-top)) + 80px)}#spd b{font-size:2rem}#bL,#bR{width:78px;height:78px}#bR{left:calc(max(14px,env(safe-area-inset-left)) + 88px)}#bN{width:78px;height:78px;right:calc(max(14px,env(safe-area-inset-right)) + 80px)}#bB{width:66px;height:66px}#spd{bottom:calc(max(10px,env(safe-area-inset-bottom)) + 92px)}#nitro{bottom:calc(max(10px,env(safe-area-inset-bottom)) + 78px)}}
@@ -74,7 +80,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1020;color:var(--in
   <div id="spd"><b id="sp">0</b><small>km/h</small></div>
   <div id="nitro"><i id="ni"></i></div>
   <div id="say"></div>
-  <div class="ctl" id="bL">◀</div><div class="ctl" id="bR">▶</div><div class="ctl" id="bN">NITRO</div><div class="ctl" id="bB">PHANH</div>
+  <div id="wheel"><b>◀</b><b>▶</b><i id="wk"></i></div><div class="ctl" id="bN">NITRO</div><div class="ctl" id="bB">PHANH</div>
 </div>
 <div class="ov" id="menu" hidden><div class="card" id="mc"></div></div>
 <div class="ov" id="res" hidden><div class="card" id="rc"></div></div>
@@ -168,18 +174,35 @@ function buildTrack(def){
   return {g:g,P:P,T:Tn,R:Rt,K:K,N:N,W:W,ds:ds,len:len,BR:BR,cx:cx,cz:cz,def:def}}
 /* ================= xe ================= */
 function makeCar(col){
-  var g=new T.Group(),c=new T.Color(col),body=new T.MeshPhysicalMaterial({color:c,metalness:.3,roughness:.32,clearcoat:1,clearcoatRoughness:.08,envMapIntensity:1.1}),dark=new T.MeshStandardMaterial({color:0x10131c,roughness:.5,metalness:.4});
-  function bx(w,h,d,m,x,y,z,sh){var o=new T.Mesh(new T.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;g.add(o);return o}
-  bx(2.0,.55,4.5,body,0,.62,0);bx(1.8,.4,1.6,body,0,.78,1.6);   // thân + mui trước
-  var cab=bx(1.55,.52,1.9,new T.MeshPhysicalMaterial({color:0x0b1626,metalness:.9,roughness:.08,clearcoat:1}),0,1.06,-.25);cab.scale.set(1,1,1);
-  bx(1.9,.12,.5,dark,0,1.12,-2.05);bx(.12,.5,.14,dark,-.8,.9,-2.0);bx(.12,.5,.14,dark,.8,.9,-2.0);   // cánh gió
-  bx(2.05,.16,.55,dark,0,.38,2.2);bx(2.1,.12,4.6,dark,0,.34,0);                                        // cản + sàn
-  bx(.5,.06,1.2,new T.MeshStandardMaterial({color:0xffffff,roughness:.4}),0,.9,.95);                    // sọc đua
-  [-.7,.7].forEach(function(x){bx(.45,.18,.1,new T.MeshBasicMaterial({color:0xfff6cf}),x,.72,2.27)});
-  var tail=new T.MeshBasicMaterial({color:0xff2038});car_t=[];[-.7,.7].forEach(function(x){var t=bx(.5,.16,.08,tail,x,.78,-2.27);car_t.push(t)});
-  var wm=new T.MeshStandardMaterial({color:0x111111,roughness:.8}),wr=new T.MeshStandardMaterial({color:0xc8ccd6,metalness:.8,roughness:.3}),wheels=[];
-  [[-1.05,1.45],[1.05,1.45],[-1.05,-1.45],[1.05,-1.45]].forEach(function(p,k){var w=new T.Group(),t=new T.Mesh(new T.CylinderGeometry(.46,.46,.4,18),wm);t.rotation.z=Math.PI/2;t.castShadow=true;w.add(t);var r=new T.Mesh(new T.CylinderGeometry(.28,.28,.42,10),wr);r.rotation.z=Math.PI/2;w.add(r);w.rotation.order='YXZ';w.position.set(p[0],.46,p[1]);g.add(w);wheels.push(w)});
-  var fl=[];[-.6,.6].forEach(function(x){var f=new T.Mesh(new T.ConeGeometry(.3,2.2,10),new T.MeshBasicMaterial({color:0xffa030,transparent:true,opacity:.9}));f.rotation.x=-Math.PI/2;f.position.set(x,.55,-3.4);f.visible=false;g.add(f);fl.push(f)});
+  var g=new T.Group(),c=new T.Color(col),body=new T.MeshPhysicalMaterial({color:c,metalness:.45,roughness:.28,clearcoat:1,clearcoatRoughness:.06,envMapIntensity:1.25}),dark=new T.MeshStandardMaterial({color:0x10131c,roughness:.55,metalness:.4}),glass=new T.MeshPhysicalMaterial({color:0x0a1a2e,metalness:.9,roughness:.05,clearcoat:1,envMapIntensity:1.5});
+  function ext(pts,w,bev,mat,sx){var sh=new T.Shape();pts.forEach(function(p,i){i?sh.lineTo(p[0],p[1]):sh.moveTo(p[0],p[1])});var gm=new T.ExtrudeGeometry(sh,{depth:w-bev*2,bevelEnabled:true,bevelThickness:bev,bevelSize:bev,bevelSegments:4,curveSegments:8});gm.translate(0,0,-(w-bev*2)/2);gm.rotateY(-Math.PI/2);var o=new T.Mesh(gm,mat);o.castShadow=true;g.add(o);return o}
+  function bx(w,h,d,m,x,y,z){var o=new T.Mesh(new T.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;g.add(o);return o}
+  // thân xe: bên hông bo tròn (z = trước)
+  ext([[-2.25,.42],[-2.3,.7],[-2.05,.92],[-1.2,.98],[.3,1.02],[1.3,.92],[2.05,.72],[2.3,.55],[2.2,.38],[1.9,.32],[-1.9,.32]],1.78,.14,body);
+  // cabin kính, thuôn
+  ext([[-1.25,.95],[-.8,1.42],[.45,1.46],[1.15,.98]],1.36,.12,glass);
+  // nóc cùng màu thân
+  ext([[-.85,1.43],[-.7,1.52],[.3,1.55],[.5,1.47]],1.2,.08,body);
+  // sọc đua trên nắp capo + cánh gió
+  bx(.34,.04,1.3,new T.MeshStandardMaterial({color:0xffffff,roughness:.35}),0,1.03,1.1);
+  bx(1.9,.09,.5,dark,0,1.22,-2.2);bx(.1,.34,.12,dark,-.7,1.05,-2.18);bx(.1,.34,.12,dark,.7,1.05,-2.18);
+  bx(1.9,.14,.5,dark,0,.3,2.28);bx(1.8,.1,4.5,dark,0,.26,0);   // cản trước + sàn
+  // gương
+  bx(.2,.12,.18,body,-.98,1.08,.45);bx(.2,.12,.18,body,.98,1.08,.45);
+  // đèn
+  var hl=new T.MeshBasicMaterial({color:0xfff6cf});[-.62,.62].forEach(function(x){bx(.5,.14,.1,hl,x,.68,2.3)});
+  var tail=new T.MeshBasicMaterial({color:0xff2038});car_t=[];bx(1.5,.1,.08,tail,0,.84,-2.33);[-.65,.65].forEach(function(x){car_t.push(bx(.48,.16,.08,tail,x,.76,-2.33))});
+  bx(.14,.1,.14,new T.MeshStandardMaterial({color:0xaaaaaa,metalness:.9,roughness:.3}),-.5,.38,-2.34);bx(.14,.1,.14,new T.MeshStandardMaterial({color:0xaaaaaa,metalness:.9,roughness:.3}),.5,.38,-2.34);
+  // bánh
+  var wm=new T.MeshStandardMaterial({color:0x151515,roughness:.85}),wr=new T.MeshStandardMaterial({color:0xd5d9e4,metalness:.85,roughness:.25}),wheels=[];
+  [[-.98,1.45],[.98,1.45],[-.98,-1.45],[.98,-1.45]].forEach(function(p){
+    var arch=new T.Mesh(new T.CylinderGeometry(.62,.62,.3,18),dark);arch.rotation.z=Math.PI/2;arch.position.set(p[0]*.93,.52,p[1]);g.add(arch);
+    var w=new T.Group(),t=new T.Mesh(new T.CylinderGeometry(.5,.5,.38,20),wm);t.rotation.z=Math.PI/2;t.castShadow=true;w.add(t);
+    var side=p[0]<0?-1:1,rim=new T.Mesh(new T.CylinderGeometry(.34,.34,.4,18),wr);rim.rotation.z=Math.PI/2;w.add(rim);
+    for(var k=0;k<5;k++){var sp=new T.Mesh(new T.BoxGeometry(.05,.5,.06),dark);sp.position.x=side*.21;sp.rotation.x=k*Math.PI/5;w.add(sp)}
+    var hub=new T.Mesh(new T.CylinderGeometry(.08,.08,.44,10),dark);hub.rotation.z=Math.PI/2;w.add(hub);
+    w.rotation.order='YXZ';w.position.set(p[0],.5,p[1]);g.add(w);wheels.push(w)});
+  var fl=[];[-.55,.55].forEach(function(x){var f=new T.Mesh(new T.ConeGeometry(.3,2.2,10),new T.MeshBasicMaterial({color:0xffa030,transparent:true,opacity:.9}));f.rotation.x=-Math.PI/2;f.position.set(x,.5,-3.5);f.visible=false;g.add(f);fl.push(f)});
   return {g:g,wheels:wheels,flames:fl,tail:car_t,tailMat:tail,col:col}}
 var car_t;
 /* ================= âm thanh ================= */
@@ -188,7 +211,7 @@ function audioInit(){if(AU.ctx||AU.fail)return;try{var A=window.AudioContext||wi
 function beep(f,d,v){if(!AU.ctx||AU.mute)return;try{var o=AU.ctx.createOscillator(),g=AU.ctx.createGain();o.type='square';o.frequency.value=f;g.gain.value=v||.08;o.connect(g);g.connect(AU.ctx.destination);o.start();g.gain.exponentialRampToValueAtTime(.001,AU.ctx.currentTime+d);o.stop(AU.ctx.currentTime+d+.02)}catch(e){}}
 function engine(sp,thr,on){if(!AU.ok)return;var t=AU.ctx.currentTime,f=55+sp*3.4;AU.o1.frequency.setTargetAtTime(f,t,.05);AU.o2.frequency.setTargetAtTime(f*.5,t,.05);AU.lp.frequency.setTargetAtTime(500+sp*22,t,.05);AU.gn.gain.setTargetAtTime(AU.mute||!on?0:.045+.03*thr,t,.08)}
 /* ================= trạng thái đua ================= */
-var S=null,keys={},touch={L:0,R:0,N:0,B:0},tiltV=0,clock=new T.Clock(),parts=null,smoke=[];
+var S=null,keys={},touch={S:0,N:0,B:0},tiltV=0,clock=new T.Clock(),parts=null,smoke=[];
 function newRace(){
   var tdef=TRACKS[cfg.track];if(world){scene.remove(world)}
   scene=new T.Scene();var th=THEME[tdef.th];scene.background=skyTex(th);scene.fog=new T.FogExp2(th.fog,th.fogd);scene.environment=envTex(th);R.toneMappingExposure=th.exp;
@@ -262,7 +285,7 @@ function aiDrive(c,dt){
 }
 /* ================= vòng lặp ================= */
 function fmt(t){if(!isFinite(t)||t>=1e8)return'--:--.-';var m=Math.floor(t/60),s=t-m*60;return m+':'+(s<10?'0':'')+s.toFixed(1)}
-function inputs(){var s=0;if(cfg.steer==='tilt'&&Math.abs(tiltV)>.01)s=clamp(tiltV,-1,1);else s=(touch.R||keys.ArrowRight||keys.d?1:0)-(touch.L||keys.ArrowLeft||keys.a?1:0);
+function inputs(){var s=0;if(cfg.steer==='tilt'&&Math.abs(tiltV)>.01)s=clamp(tiltV,-1,1);else{s=(keys.ArrowRight||keys.d?1:0)-(keys.ArrowLeft||keys.a?1:0);if(Math.abs(touch.S||0)>.04)s=touch.S}
   return{str:s,brk:(touch.B||keys.ArrowDown||keys.s?1:0),nit:!!(touch.N||keys[' ']||keys.Shift),thr:(keys.ArrowDown||keys.s)&&!keys.ArrowUp&&!keys.w?0:1}}
 function update(dt){
   if(!S)return;S.t+=dt;var pl=cars[0];
@@ -346,7 +369,9 @@ function start(){lsS('dx.cfg',cfg);document.body.classList.add('racing');documen
 /* ================= vào/ra ================= */
 function bindBtn(id,k){var e=$(id);function on(ev){ev.preventDefault();touch[k]=1;e.classList.add('on');try{e.setPointerCapture(ev.pointerId)}catch(x){}}function off(ev){touch[k]=0;e.classList.remove('on')}
   e.addEventListener('pointerdown',on);e.addEventListener('pointerup',off);e.addEventListener('pointercancel',off);e.addEventListener('pointerleave',off)}
-bindBtn('bL','L');bindBtn('bR','R');bindBtn('bN','N');bindBtn('bB','B');
+(function(){var w=$('wheel'),k=$('wk');function mv(ev){var r=w.getBoundingClientRect(),R=r.width/2,dx=ev.clientX-(r.left+R),dy=ev.clientY-(r.top+R),d=Math.hypot(dx,dy),m=R*.6;if(d>m){dx*=m/d;dy*=m/d}touch.S=Math.max(-1,Math.min(1,dx/(R*.5)));k.style.transform='translate('+dx+'px,'+dy+'px)'}
+  w.addEventListener('pointerdown',function(ev){ev.preventDefault();w.classList.add('on');try{w.setPointerCapture(ev.pointerId)}catch(x){}mv(ev)});w.addEventListener('pointermove',function(ev){if(w.classList.contains('on'))mv(ev)});
+  function up(){w.classList.remove('on');touch.S=0;k.style.transform=''}w.addEventListener('pointerup',up);w.addEventListener('pointercancel',up)})();bindBtn('bN','N');bindBtn('bB','B');
 addEventListener('keydown',function(e){keys[e.key.length===1?e.key.toLowerCase():e.key]=true;if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown',' '].indexOf(e.key)>=0)e.preventDefault()});
 addEventListener('keyup',function(e){keys[e.key.length===1?e.key.toLowerCase():e.key]=false});
 $('bMenu').onclick=showMenu;
