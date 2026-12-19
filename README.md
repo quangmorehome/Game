@@ -532,3 +532,5 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 - v175: Dò mìn: thêm nút Gợi ý (suy luận chỉ ra ô chắc chắn an toàn hoặc chắc chắn có mìn).
 
 - v176: 2048: thêm nút Gợi ý (tìm nước đi tốt nhất bằng tìm kiếm 2 nước, theo dõi góc và độ đơn điệu).
+
+- v177: Game mới **Đua xe 3D** (dua3d/): Three.js, 3 đường đua (ngày, hoàng hôn, đêm), 6 xe, máy lái 3 mức khó, nitro, drift, khói lốp, nghiêng máy hoặc nút cảm ứng, bản đồ nhỏ, kỷ lục vòng.
