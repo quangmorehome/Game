@@ -543,3 +543,5 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 - v181: Sửa Phòng thủ tháp bị lệch ô khi chạm (tính lại kích thước bàn khi khung đổi).
 - v182: Đua xe 3D: tạo lại mẫu xe (thân bo tròn, kính, mâm 5 chấu, đèn, gương, cánh gió) và thay 2 nút ◀ ▶ bằng vô lăng tròn kéo vuốt (lái mượt theo độ lệch).
 - v183: Rà soát 4 game mới. Đua xe 3D: đèn xuất phát 5 đèn kiểu F1, cổng xuất phát, luật giới hạn đường đua (ra vạch trắng 3 lần phạt +5s), điểm giải thang F1. Rắn săn mồi: 4 vật phẩm (nam châm, khiên, siêu tốc, điểm x2), lưỡi rắn. Phòng thủ tháp: tháp Lửa (gây cháy), địch bay (pháo không bắn được), địch hồi máu, 4 kiểu nhắm, không kích 💥, xem trước đợt sau, cổng ma thuật và lâu đài. Bắn bong bóng: bóng bom, bóng cầu vồng, nòng pháo xoay, chỉ báo trần hạ.
+
+- v184: Game mới **Khối Nổ** (khoi/): xếp khối 8×8 kiểu Block Blast, 30 hình khối, liên hoàn nhân điểm, hoàn tác 1 lần, đổi bộ khối 1 lần, chế độ chạy đua 90 giây, sạch bảng +100.
