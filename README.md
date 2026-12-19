@@ -538,3 +538,5 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 - v178: Game mới **Rắn săn mồi** (ran/): đấu trường tròn, 12–20 rắn máy (3 mức khó), ăn chấm sáng, tăng tốc, đồ họa phát sáng, bảng xếp hạng, bản đồ nhỏ, 8 màu rắn, kỷ lục.
 
 - v179: Game mới **Phòng thủ tháp** (thap/): 5 loại tháp (cung, pháo, băng, sét, bắn tỉa) nâng 3 cấp, 5 loại địch, 30 đợt có boss, 3 bản đồ, 3 mức khó, tăng tốc x3, tự bắt đầu đợt, kỷ lục.
+
+- v180: Game mới **Bắn bong bóng đấu máy** (bong/): đấu 2 bàn với máy 3 mức khó, nổ nhóm, làm rơi bóng, phạt thêm hàng, ngắm có tia nảy tường, bóng chờ đổi được.
