@@ -1,6 +1,6 @@
 /* Số phiên bản hiển thị cuối trang. Mỗi lần đẩy bản mới, đổi cùng số với `V` trong sw.js. */
 (function () {
-  var VER = 'v188';
+  var VER = 'v189';
   window.GAME_VER = VER;
   if (/[?&]embed=1/.test(location.search)) return;
   function add() {

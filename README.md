@@ -553,3 +553,5 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 - v187: Game mới **Vườn Nhàn Rỗi** (vuon/): nhàn rỗi nuôi trồng, 6 loại cây, 20 ô đất, 4 loại thú nuôi, nông dân tự thu và gieo, thu nhập khi vắng mặt, nhiệm vụ, mưa, bướm vàng, chu kỳ ngày đêm, mùa mới (hạt vàng).
 
 - v188: Game mới **Phi Đội Sao** (phidoi/): bắn máy bay không gian, 5 loại địch, trùm mỗi 5 đợt, 5 cấp vũ khí, khiên, bom, combo, 3 phi thuyền, 3 mức khó.
+
+- v189: Game mới **Dòng Nước** (dongnuoc/): đố nối ống nước, màn sinh tự động luôn giải được, tăng dần kích thước, nước chảy hoạt ảnh, chấm 3 sao, gợi ý, lưu tiến độ.
