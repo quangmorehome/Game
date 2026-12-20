@@ -547,3 +547,5 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 - v184: Game mới **Khối Nổ** (khoi/): xếp khối 8×8 kiểu Block Blast, 30 hình khối, liên hoàn nhân điểm, hoàn tác 1 lần, đổi bộ khối 1 lần, chế độ chạy đua 90 giây, sạch bảng +100.
 
 - v185: Game mới **Hầm Ngục** (hamnguc/): roguelike theo lượt, bản đồ ngẫu nhiên, sương mù và đuốc, 3 nhân vật với kỹ năng riêng, 6 loại quái và trùm mỗi 5 tầng, bẫy, rương, bình thuốc, chọn phần thưởng khi lên cấp, chạm để tự đi hoặc vuốt.
+
+- v186: Game mới **Bài Phép** (baiphep/): roguelike bài poker kiểu Balatro, 8 vòng, 14 joker, cửa hàng, nâng cấp bộ bài, 2 trùm, hoạt ảnh ghi điểm.
