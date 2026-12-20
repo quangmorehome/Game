@@ -545,3 +545,5 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 - v183: Rà soát 4 game mới. Đua xe 3D: đèn xuất phát 5 đèn kiểu F1, cổng xuất phát, luật giới hạn đường đua (ra vạch trắng 3 lần phạt +5s), điểm giải thang F1. Rắn săn mồi: 4 vật phẩm (nam châm, khiên, siêu tốc, điểm x2), lưỡi rắn. Phòng thủ tháp: tháp Lửa (gây cháy), địch bay (pháo không bắn được), địch hồi máu, 4 kiểu nhắm, không kích 💥, xem trước đợt sau, cổng ma thuật và lâu đài. Bắn bong bóng: bóng bom, bóng cầu vồng, nòng pháo xoay, chỉ báo trần hạ.
 
 - v184: Game mới **Khối Nổ** (khoi/): xếp khối 8×8 kiểu Block Blast, 30 hình khối, liên hoàn nhân điểm, hoàn tác 1 lần, đổi bộ khối 1 lần, chế độ chạy đua 90 giây, sạch bảng +100.
+
+- v185: Game mới **Hầm Ngục** (hamnguc/): roguelike theo lượt, bản đồ ngẫu nhiên, sương mù và đuốc, 3 nhân vật với kỹ năng riêng, 6 loại quái và trùm mỗi 5 tầng, bẫy, rương, bình thuốc, chọn phần thưởng khi lên cấp, chạm để tự đi hoặc vuốt.
