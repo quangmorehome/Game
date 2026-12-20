@@ -558,3 +558,4 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 
 - v190: Thay logo 7 game (Đua xe 3D, Phòng thủ tháp, Bắn bong bóng, Khối Nổ, Hầm Ngục, Bài Phép, Rắn) bằng ảnh người dùng cung cấp.
 - v191: Phòng game dạng lưới biểu tượng gọn (chỉ logo + tên game).
+- v192: Game mới Sút Penalty (đá luân lưu, vuốt sút / bay người cản).
