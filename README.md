@@ -549,3 +549,5 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 - v185: Game mới **Hầm Ngục** (hamnguc/): roguelike theo lượt, bản đồ ngẫu nhiên, sương mù và đuốc, 3 nhân vật với kỹ năng riêng, 6 loại quái và trùm mỗi 5 tầng, bẫy, rương, bình thuốc, chọn phần thưởng khi lên cấp, chạm để tự đi hoặc vuốt.
 
 - v186: Game mới **Bài Phép** (baiphep/): roguelike bài poker kiểu Balatro, 8 vòng, 14 joker, cửa hàng, nâng cấp bộ bài, 2 trùm, hoạt ảnh ghi điểm.
+
+- v187: Game mới **Vườn Nhàn Rỗi** (vuon/): nhàn rỗi nuôi trồng, 6 loại cây, 20 ô đất, 4 loại thú nuôi, nông dân tự thu và gieo, thu nhập khi vắng mặt, nhiệm vụ, mưa, bướm vàng, chu kỳ ngày đêm, mùa mới (hạt vàng).
