@@ -557,3 +557,4 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 - v189: Game mới **Dòng Nước** (dongnuoc/): đố nối ống nước, màn sinh tự động luôn giải được, tăng dần kích thước, nước chảy hoạt ảnh, chấm 3 sao, gợi ý, lưu tiến độ.
 
 - v190: Thay logo 7 game (Đua xe 3D, Phòng thủ tháp, Bắn bong bóng, Khối Nổ, Hầm Ngục, Bài Phép, Rắn) bằng ảnh người dùng cung cấp.
+- v191: Phòng game dạng lưới biểu tượng gọn (chỉ logo + tên game).

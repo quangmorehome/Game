@@ -110,6 +110,16 @@ footer { margin-top: 30px; color: var(--muted); font-size: .88rem; display: flex
 .offline.on { display: inline; }
 :focus-visible { outline: 2px solid #f2b84b; outline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+.cards{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))!important;gap:14px 10px!important}
+.card{flex-direction:column!important;min-height:0!important;background:none!important;box-shadow:none!important;border-radius:0!important;align-items:center;text-align:center;overflow:visible}
+a.card:hover{box-shadow:none!important}
+.card .art{width:100%!important;height:auto!important;aspect-ratio:1/1;border-radius:22%;overflow:hidden;box-shadow:0 3px 10px rgba(0,0,0,.45);align-self:auto!important}
+.card .art svg{height:62%!important;width:auto}
+.card .body{padding:7px 2px 0!important}
+.card .body h2{font-size:.82rem!important;line-height:1.2;font-weight:600;margin:0}
+.card .body p,.card .tags,.card .sum,.card .go,.card .ribbon{display:none!important}
+@media(min-width:700px){.cards{grid-template-columns:repeat(auto-fill,minmax(124px,1fr))!important}.card .body h2{font-size:.9rem!important}}
+@media(max-width:420px){.cards{grid-template-columns:repeat(3,1fr)!important}}
 </style>
 </head>
 <body>
