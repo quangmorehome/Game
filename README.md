@@ -555,3 +555,5 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 - v188: Game mới **Phi Đội Sao** (phidoi/): bắn máy bay không gian, 5 loại địch, trùm mỗi 5 đợt, 5 cấp vũ khí, khiên, bom, combo, 3 phi thuyền, 3 mức khó.
 
 - v189: Game mới **Dòng Nước** (dongnuoc/): đố nối ống nước, màn sinh tự động luôn giải được, tăng dần kích thước, nước chảy hoạt ảnh, chấm 3 sao, gợi ý, lưu tiến độ.
+
+- v190: Thay logo 7 game (Đua xe 3D, Phòng thủ tháp, Bắn bong bóng, Khối Nổ, Hầm Ngục, Bài Phép, Rắn) bằng ảnh người dùng cung cấp.
