@@ -559,3 +559,4 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 - v190: Thay logo 7 game (Đua xe 3D, Phòng thủ tháp, Bắn bong bóng, Khối Nổ, Hầm Ngục, Bài Phép, Rắn) bằng ảnh người dùng cung cấp.
 - v191: Phòng game dạng lưới biểu tượng gọn (chỉ logo + tên game).
 - v192: Game mới Sút Penalty (đá luân lưu, vuốt sút / bay người cản).
+- v193: Rubik 4×4 có bộ giải tự động (rubik/more/solver-nxn.js): dựng tâm, ghép cạnh bằng hoán vị vòng 3 mảnh, parity cạnh (2R) và parity PLL (đổi chỗ hai cặp cạnh), rồi giải như 3×3 bằng hai pha. Thử 56/56 xáo trộn ngẫu nhiên trong node, lời giải khoảng 160–240 nước. 5×5 chưa có bộ giải.
