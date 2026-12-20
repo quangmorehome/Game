@@ -20,9 +20,9 @@
     },
     validate: function (st) { return null; }
   };
-  var NX = (N === 4 && window.NxNSolve) ? window.NxNSolve.create(P, 4) : null;
+  var NX = window.NxNSolve ? window.NxNSolve.create(P, N) : null;
   if (NX) {
-    S.validate = function (st) { var c = {}; for (var i = 0; i < st.length; i++) c[st[i]] = (c[st[i]] || 0) + 1; for (var k = 0; k < 6; k++) if (c[k] !== 16) return 'Mỗi màu phải có đúng 16 ô, hãy kiểm tra lại các ô đã tô.'; return null; };
+    S.validate = function (st) { var c = {}; for (var i = 0; i < st.length; i++) c[st[i]] = (c[st[i]] || 0) + 1; for (var k = 0; k < 6; k++) if (c[k] !== N * N) return 'Mỗi màu phải có đúng ' + N * N + ' ô, hãy kiểm tra lại các ô đã tô.'; return null; };
     S.solveSteps = function (st) { return NX.solve(st); };
     S.solveOptimal = function (st) { var r = NX.solve(st); if (!r) return null; var t = []; r.steps.forEach(function (x) { t = t.concat(x.toks); }); return t; };
   }
@@ -33,7 +33,7 @@
     colors: RX.CUBE_COLORS, colnames: ['Vàng', 'Trắng', 'Lục', 'Lam', 'Cam', 'Đỏ'],
     view: { rx: 0.5, ry: -0.75, dist: big ? 8.4 : 7.8 }, pad: pad, padSuffix: ['', "'", '2'], keys: 'UDLRFB',
     algsTitle: 'Ký hiệu ' + nm,
-    solveHelp: NX ? 'Tô màu 96 ô theo khối thật (mỗi màu đúng 16 ô) hoặc bấm Xáo trộn, rồi bấm Giải. Máy giải theo 3 bước: dựng 6 tâm, ghép 12 cạnh đôi, giải như khối 3×3 (kèm parity nếu có). Mất vài giây đến vài chục giây trên điện thoại.' : '',
+    solveHelp: NX ? 'Tô màu ' + P.n + ' ô theo khối thật (mỗi màu đúng ' + N * N + ' ô) hoặc bấm Xáo trộn, rồi bấm Giải. Máy giải theo 3 bước: dựng 6 tâm, ghép cạnh, giải như khối 3×3 (kèm parity nếu có). Mất vài giây đến vài chục giây trên điện thoại.' : '',
     trainHelp: 'Xáo trộn rồi tự xoay bằng các nút (hoặc phím U D L R F B, giữ Shift để xoay ngược). Chữ w là xoay <b>hai lớp ngoài cùng</b> (Rw = R + lớp kế bên). Khối coi là xong khi <b>mỗi mặt chỉ còn một màu</b>, không cần đúng hướng cầm. ' + 'Nước lớp trong như 2R xem ở tab Tra cứu (nút Xem).' + (NX ? ' Bấm Gợi ý hoặc Giải hết để máy giải bằng phương pháp giảm (tâm, ghép cạnh, như 3×3).' : ' Trang này chưa có bộ giải tự động.'),
     cases: function (H) {
       function it(name, tok, note) { return { name: name, alg: [tok], setup: false, focus: false, note: note }; }

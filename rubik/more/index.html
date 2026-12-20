@@ -106,7 +106,7 @@ nav button[aria-selected=true]{background:var(--accent);color:#fff}
 <script src="view.js"></script>
 <script>
 (function(){var p=(new URLSearchParams(location.search).get('p')||'2x2').replace(/[^a-z0-9]/g,'');
- var files={'2x2':['solver22.js','pz-2x2.js'],'pyraminx':['solver-pyra.js','pz-pyraminx.js'],'skewb':['solver-skewb.js','pz-skewb.js'],'megaminx':['mega.js','pz-megaminx.js'],'sq1':['sq1.js'],'ivy':['solver-skewb.js','pz-ivy.js'],'4x4':['twophase.js','cube3.js','reduce.js','solver-nxn.js','pz-nxn.js'],'5x5':['pz-nxn.js'],'3x3':['twophase.js','cube3.js','pz-cube3.js'],'mirror':['twophase.js','cube3.js','pz-cube3.js'],'axis':['twophase.js','cube3.js','pz-cube3.js']};var list=(files[p]||files['2x2']).concat(p==='sq1'?[]:['app.js']);
+ var files={'2x2':['solver22.js','pz-2x2.js'],'pyraminx':['solver-pyra.js','pz-pyraminx.js'],'skewb':['solver-skewb.js','pz-skewb.js'],'megaminx':['mega.js','pz-megaminx.js'],'sq1':['sq1.js'],'ivy':['solver-skewb.js','pz-ivy.js'],'4x4':['twophase.js','cube3.js','reduce.js','solver-nxn.js','pz-nxn.js'],'5x5':['twophase.js','cube3.js','reduce.js','solver-nxn.js','pz-nxn.js'],'3x3':['twophase.js','cube3.js','pz-cube3.js'],'mirror':['twophase.js','cube3.js','pz-cube3.js'],'axis':['twophase.js','cube3.js','pz-cube3.js']};var list=(files[p]||files['2x2']).concat(p==='sq1'?[]:['app.js']);
  function next(){var f=list.shift();if(!f)return;var s=document.createElement('script');s.src=f;s.onload=next;document.body.appendChild(s);}next();})();
 </script>
 </body>

@@ -8,7 +8,7 @@
     var R = new Reducer(P, N), P3 = RX.build(RX.nxnSpec(3)), c3 = C3.make(P3);
     function mvk(t) { return RX.nxnMove(P, t); }
     function runT(st, toks) { for (var i = 0; i < toks.length; i++) st = RX.apply(st, mvk(toks[i])); return st; }
-    var big = 0; P.st.forEach(function (t) { big = Math.max(big, Math.abs(t.c[0])); });
+    var big = 0; P.st.forEach(function (t) { big = Math.max(big, Math.abs(t.c[0]), Math.abs(t.c[1]), Math.abs(t.c[2])); }); var bigC = 0; P.st.forEach(function (t) { var m = 0; [0,1,2].forEach(function (k) { if (Math.abs(t.n[k]) < .5) m = Math.max(m, Math.abs(t.c[k])); }); bigC = Math.max(bigC, m); }); big = bigC;
     var M3 = [];
     P3.st.forEach(function (s, j) {
       var ax = s.n.findIndex(function (v) { return Math.abs(v) > .5; }), tang = [0, 1, 2].filter(function (a) { return a !== ax; });
@@ -16,14 +16,20 @@
       var found = -1;
       P.st.forEach(function (t, i) {
         if (t.face !== s.face || found >= 0) return; var ok = true;
-        tang.forEach(function (a) { var v = s.c[a], w = t.c[a] / big; if (Math.abs(v) < 1e-6) { if (!(Math.abs(w) < .6 && w > 0)) ok = false; } else if (!(Math.abs(w) > .5 && Math.sign(w) === Math.sign(v))) ok = false; });
+        tang.forEach(function (a) { var v = s.c[a], w = t.c[a] / big; if (Math.abs(v) < 1e-6) { if (N % 2 ? !(Math.abs(w) < 1e-6) : !(Math.abs(w) < .6 && w > 0)) ok = false; } else if (!(Math.abs(w) > .9 && Math.sign(w) === Math.sign(v))) ok = false; });
         if (ok) found = i;
       });
       M3[j] = found;
     });
     /* ---- cạnh (wing) ---- */
     var slots = [], slotOf = {};
-    P.pieces.forEach(function (pc) { if (pc.length === 2) { var s = pc.slice().sort(function (a, b) { return a - b; }); slotOf[s[0]] = slotOf[s[1]] = slots.length; slots.push(s); } });
+    var mids = [];
+    P.pieces.forEach(function (pc) { if (pc.length === 2) { var s = pc.slice().sort(function (a, b) { return a - b; }); var isMid = [0, 1, 2].some(function (k) { return Math.abs(P.st[s[0]].c[k]) < 1e-6 && Math.abs(P.st[s[1]].c[k]) < 1e-6; }); if (isMid) { mids.push(s); return; } slotOf[s[0]] = slotOf[s[1]] = slots.length; slots.push(s); } });
+    function midTarget(st, target) { /* cạnh giữa (khối lẻ) giữ nguyên, cạnh bên phải ghép theo nó */
+      var t = new Uint8Array(target);
+      slots.forEach(function (sl) { var fa = P.st[sl[0]].face, fb = P.st[sl[1]].face; mids.forEach(function (m) { var f0 = P.st[m[0]].face, f1 = P.st[m[1]].face; if ((f0 === fa && f1 === fb) || (f0 === fb && f1 === fa)) { m.forEach(function (x) { if (P.st[x].face === fa) t[sl[0]] = st[x]; else t[sl[1]] = st[x]; }); } }); });
+      return t;
+    }
     var A = null, TRI = null;
     function prep() {
       if (A) return; A = {}; TRI = {};
@@ -74,7 +80,7 @@
     }
     function par(p) { var s = 0, i, j; for (i = 0; i < p.length; i++) for (j = i + 1; j < p.length; j++) if (p[i] > p[j]) s++; return s & 1; }
     function cubOk(cu) { if (!cu) return false; var a = 0, b = 0; cu.co.forEach(function (v) { a += v; }); cu.eo.forEach(function (v) { b += v; }); return a % 3 === 0 && b % 2 === 0 && par(cu.cp) === par(cu.ep); }
-    function check(st, target, kind) { for (var i = 0; i < P.n; i++) if (R.kind[i] === kind && st[i] !== target[i]) return false; return true; }
+    function check(st, target, kind) { for (var i = 0; i < P.n; i++) if (R.kind[i] === kind && (kind !== 'edge' || slotOf[i] !== undefined) && st[i] !== target[i]) return false; return true; }
     var PAR = ["Rw2 U2 Rw2 Uw2 Rw2 Uw2", "Rw2 B2 U2 Lw U2 Rw' U2 Rw U2 F2 Rw F2 Lw' B2 Rw2", "Rw U2 Rw U2 Rw' U2 Rw U2 Rw U2 Rw2 U2 Rw'"];
     function cubOf(st, tg) { var s3 = new Uint8Array(P3.n); P3.st.forEach(function (s, j) { s3[j] = M3[j] < 0 ? s.face : tg.indexOf(st[M3[j]]); }); return c3.toCubies(s3); }
     function parityFix(st, tg) {
@@ -92,16 +98,17 @@
       }
       return best;
     }
+    function fixedScheme(st) { var t = []; P.st.forEach(function (s, i) { if (t[s.face] === undefined && [0, 1, 2].every(function (k) { return Math.abs(s.c[k]) < 1e-6 || Math.abs(s.n[k]) > .5; })) t[s.face] = st[i]; }); return t; }
     function solve(st0) {
-      var steps = [], st = new Uint8Array(st0), tg = R.bestScheme(st), target = R.targetFor(tg), tries, r;
+      var steps = [], st = new Uint8Array(st0), tg = N % 2 ? fixedScheme(st) : R.bestScheme(st), target = R.targetFor(tg), tries, r, odd = N % 2;
       var all = [];
       function note(title, toks, text) { if (toks.length) { steps.push({ title: title, toks: toks, note: text }); } st = runT(st, toks); }
       for (tries = 0; tries < 6; tries++) {
         r = R.solveOrbit(st, "center", target); if (!r.ok) { create.why='center'; return null; } note(tries ? 'Dựng lại tâm' : 'Bước 1: dựng 6 tâm', r.toks, 'Mỗi mặt có đủ 4 ô tâm cùng màu.');
-        var w = wings(st, target);
-        if (w === 'odd') { note('Chỉnh chẵn lẻ cạnh', ['2R'], 'Xoay lớp giữa một lần để số mảnh cạnh cần hoán vị trở thành chẵn, rồi dựng lại tâm.'); r = R.solveOrbit(st, 'center', target); if (!r.ok) { create.why='center2'; return null; } note('Dựng lại tâm', r.toks, ''); w = wings(st, target); }
+        var w = wings(st, odd ? midTarget(st, target) : target);
+        if (w === 'odd') { note('Chỉnh chẵn lẻ cạnh', ['2R'], 'Xoay lớp giữa một lần để số mảnh cạnh cần hoán vị trở thành chẵn, rồi dựng lại tâm.'); r = R.solveOrbit(st, 'center', target); if (!r.ok) { create.why='center2'; return null; } note('Dựng lại tâm', r.toks, ''); w = wings(st, odd ? midTarget(st, target) : target); }
         if (!w || w === 'odd') { create.why='wings ' + w + ' ' + create.fail; return null; } note(tries ? 'Ghép lại cạnh' : 'Bước 2: ghép 12 cạnh đôi', w, 'Mỗi cạnh gồm hai mảnh cùng màu ghép thành một.');
-        if (!check(st, target, 'center') || !check(st, target, 'edge')) { create.why='check'; return null; }
+        if (!check(st, target, 'center') || !check(st, odd ? midTarget(st, target) : target, 'edge')) { create.why='check'; return null; }
         var s3 = new Uint8Array(P3.n); P3.st.forEach(function (s, j) { s3[j] = M3[j] < 0 ? s.face : tg.indexOf(st[M3[j]]); });
         var cu = c3.toCubies(s3), sol = null;
         if (cubOk(cu)) { TP.build(); sol = TP.solveState(cu, 25, 900); }
