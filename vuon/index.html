@@ -26,10 +26,10 @@ html,body{margin:0;height:100%;overflow:hidden;background:#17381d;color:var(--in
 #lvb{position:absolute;left:max(10px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right));top:calc(max(6px,env(safe-area-inset-top)) + 42px);pointer-events:none}
 #lvb .b{height:10px;border-radius:6px;background:rgba(0,0,0,.45);border:1px solid var(--line);overflow:hidden}#lvb i{display:block;height:100%;width:0;background:linear-gradient(90deg,#9ad7ff,#2b7bd6)}
 #lvb small{display:block;text-align:center;font-weight:700;text-shadow:0 1px 3px #000;font-size:.72rem}
-#tools{position:absolute;left:8px;right:8px;bottom:6px;display:flex;gap:6px;justify-content:center}
+#tools{position:absolute;left:8px;right:8px;bottom:6px;display:flex;gap:6px;justify-content:center;flex-wrap:wrap}.chip.off{opacity:.55}.chip.on2{border-color:#7dffa0;color:#c9ffd6}.ach{opacity:.5}.ach.done{opacity:1}
 #toast{position:absolute;left:0;right:0;top:30%;text-align:center;font-weight:900;font-size:1.3rem;text-shadow:0 2px 10px #000;pointer-events:none;opacity:0}#toast.on{animation:tt 2s ease-out both}@keyframes tt{0%{opacity:0;transform:translateY(10px)}15%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0}}
 #panel{flex:1;min-height:0;display:flex;flex-direction:column;background:linear-gradient(180deg,#234d2a,#14301a);border-top:2px solid var(--line);padding-bottom:max(6px,env(safe-area-inset-bottom))}
-#tabs{display:flex}#tabs button{flex:1;padding:9px 2px;border:0;background:transparent;color:var(--muted);font:inherit;font-weight:800;font-size:.85rem;border-bottom:3px solid transparent;cursor:pointer}#tabs button.on{color:var(--gold);border-bottom-color:var(--gold)}
+#tabs{display:flex}#tabs button{flex:1;padding:9px 2px;border:0;background:transparent;color:var(--muted);font:inherit;font-weight:800;font-size:.76rem;border-bottom:3px solid transparent;cursor:pointer}#tabs button.on{color:var(--gold);border-bottom-color:var(--gold)}
 #list{flex:1;overflow:auto;padding:6px 10px;display:flex;flex-direction:column;gap:6px;-webkit-overflow-scrolling:touch;touch-action:pan-y}
 .row{display:flex;gap:10px;align-items:center;background:rgba(255,255,255,.07);border:2px solid var(--line);border-radius:14px;padding:7px 10px;color:var(--ink);font:inherit;text-align:left;cursor:pointer;width:100%}
 .row em{font-style:normal;font-size:1.9rem;width:2.1rem;text-align:center}.row .t{flex:1;min-width:0}.row b{display:block}.row small{color:var(--muted);font-size:.76rem}
@@ -50,12 +50,12 @@ html,body{margin:0;height:100%;overflow:hidden;background:#17381d;color:var(--in
 <body>
 <div id="app" hidden>
   <div id="stage"><canvas id="cv"></canvas>
-    <div id="top"><a class="chip" href="../">←</a><span class="chip" id="gd">💰 0</span><span class="chip" id="inc">+0/s</span><span class="sp"></span><button class="chip" id="mn" type="button">☰</button></div>
+    <div id="top"><a class="chip" href="../">←</a><span class="chip" id="gd">💰 0</span><span class="chip" id="inc">+0/s</span><span class="chip" id="ev" hidden></span><span class="sp"></span><button class="chip" id="mn" type="button">☰</button></div>
     <div id="lvb"><div class="b"><i></i></div><small id="lvt"></small></div>
     <div id="toast"></div>
-    <div id="tools"><button class="chip" id="tH" type="button">🧺 Thu hoạch hết</button><button class="chip" id="tP" type="button">🌱 Gieo hết</button></div>
+    <div id="tools"><button class="chip" id="tH" type="button">🧺 Thu hoạch hết</button><button class="chip" id="tP" type="button">🌱 Gieo hết</button><button class="chip" id="tAH" type="button"></button><button class="chip" id="tAP" type="button"></button></div>
   </div>
-  <div id="panel"><div id="tabs"><button data-t="seed" class="on">🌱 Gieo</button><button data-t="up">⬆ Nâng</button><button data-t="pen">🐔 Chuồng</button><button data-t="qs">📜 Việc</button><button data-t="sea">🌟 Mùa</button></div><div id="list"></div></div>
+  <div id="panel"><div id="tabs"><button data-t="seed" class="on">🌱 Gieo</button><button data-t="up">⬆ Nâng</button><button data-t="pen">🐔 Thú</button><button data-t="qs">📜 Việc</button><button data-t="ach">🏆 Mốc</button><button data-t="sea">🌟 Mùa</button></div><div id="list"></div></div>
 </div>
 <div class="ov" id="menu"><div class="card" id="mc"></div></div>
 <script>
@@ -64,11 +64,19 @@ var $=function(i){return document.getElementById(i)};
 function lsG(k,d){try{var v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}}
 function lsS(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 var TAU=Math.PI*2,rnd=Math.random;
-var CR=[{id:0,n:'Cà rốt',e:'🥕',cost:5,v:9,t:8,lv:1,xp:1},{id:1,n:'Ngô',e:'🌽',cost:15,v:32,t:20,lv:2,xp:2},{id:2,n:'Dâu',e:'🍓',cost:40,v:95,t:45,lv:4,xp:4},{id:3,n:'Cà chua',e:'🍅',cost:90,v:230,t:75,lv:6,xp:7},{id:4,n:'Bí ngô',e:'🎃',cost:220,v:600,t:120,lv:9,xp:12},{id:5,n:'Dưa hấu',e:'🍉',cost:600,v:1800,t:200,lv:12,xp:20}];
-var AN=[{id:0,n:'Gà',e:'🐔',cost:100,inc:.5},{id:1,n:'Heo',e:'🐖',cost:500,inc:2.2},{id:2,n:'Bò',e:'🐄',cost:2600,inc:9},{id:3,n:'Cừu',e:'🐑',cost:13000,inc:38}];
+var CR=[{id:0,n:'Cà rốt',e:'🥕',cost:5,v:9,t:8,lv:1,xp:1},{id:1,n:'Ngô',e:'🌽',cost:15,v:32,t:20,lv:2,xp:2},{id:2,n:'Dâu',e:'🍓',cost:40,v:95,t:45,lv:4,xp:4},{id:3,n:'Cà chua',e:'🍅',cost:90,v:230,t:75,lv:6,xp:7},{id:4,n:'Bí ngô',e:'🎃',cost:220,v:600,t:120,lv:9,xp:12},{id:5,n:'Dưa hấu',e:'🍉',cost:600,v:1800,t:200,lv:12,xp:20},{id:6,n:'Nho',e:'🍇',cost:1500,v:4800,t:300,lv:15,xp:32},{id:7,n:'Dứa',e:'🍍',cost:4000,v:14000,t:420,lv:18,xp:50},{id:8,n:'Sen',e:'🪷',cost:11000,v:42000,t:600,lv:22,xp:80},{id:9,n:'Trái rồng',e:'🐉',cost:32000,v:130000,t:900,lv:26,xp:130}];
+var AN=[{id:0,n:'Gà',e:'🐔',cost:100,inc:.5},{id:1,n:'Heo',e:'🐖',cost:500,inc:2.2},{id:2,n:'Bò',e:'🐄',cost:2600,inc:9},{id:3,n:'Cừu',e:'🐑',cost:13000,inc:38},{id:4,n:'Ngựa',e:'🐎',cost:70000,inc:160},{id:5,n:'Rồng con',e:'🐲',cost:420000,inc:700}];
+var ACH=[];(function(){function A(id,e,n,d,f,rw){ACH.push({id:id,e:e,n:n,d:d,f:f,rw:rw})}
+[10,100,1000,10000].forEach(function(k,i){A('h'+k,'🧺','Thu hoạch '+k,'Thu hoạch '+k+' cây',function(){return S.harv>=k?1:S.harv/k},200*Math.pow(8,i))});
+[5,10,20,30].forEach(function(k,i){A('l'+k,'⭐','Cấp '+k,'Đạt cấp '+k,function(){return Math.min(1,S.lv/k)},300*Math.pow(10,i))});
+[8,12,20].forEach(function(k,i){A('p'+k,'🟫','Đất '+k+' ô','Mở '+k+' ô đất',function(){return Math.min(1,S.plots.length/k)},500*Math.pow(12,i))});
+[10,50,150].forEach(function(k,i){A('a'+k,'🐾','Trang trại '+k+' thú','Nuôi tổng cộng '+k+' con',function(){return Math.min(1,S.an.reduce(function(a,b){return a+b},0)/k)},1500*Math.pow(10,i))});
+[1e3,1e5,1e7,1e9].forEach(function(k,i){A('g'+k,'💰','Kiếm '+fmt(k),'Tổng vàng mùa này đạt '+fmt(k),function(){return Math.min(1,S.total/k)},400*Math.pow(15,i))});
+[3,10].forEach(function(k){A('q'+k,'📜',k+' nhiệm vụ','Hoàn thành '+k+' nhiệm vụ',function(){return Math.min(1,(S.qd||0)/k)},800*k)});
+A('bf','🦋','Bắt bướm','Bắt 5 con bướm vàng',function(){return Math.min(1,(S.bg||0)/5)},3000);A('s1','🌟','Mùa thứ hai','Bắt đầu mùa mới',function(){return Math.min(1,S.sea/1)},5000);A('s3','🌠','Nhà nông lão luyện','Chơi sang mùa 4',function(){return Math.min(1,S.sea/3)},50000);A('dr','🐉','Vườn rồng','Trồng trái rồng lần đầu',function(){return S.dragon?1:0},20000)})();
 var COLS=5,ROWS=4,MAXP=COLS*ROWS;
-var S=null,sel=0,tab='seed',cv=$('cv'),g=cv.getContext('2d'),W=0,H=0,DPR=1,fxs=[],AC=null,mute=false,lay={},bug=null,rain=0,nextBug=40,nextRain=80,ahT=0,saveT=0,clock=0,anim=[];
-function fresh(){return{gold:10,xp:0,lv:1,plots:[{c:-1,g:0,r:0},{c:-1,g:0,r:0},{c:-1,g:0,r:0},{c:-1,g:0,r:0}],up:{fert:0,sell:0,ah:0,ap:0},an:[0,0,0,0],seeds:0,total:0,last:0,qs:[],stamp:Date.now(),harv:0,sea:0,acc:0}}
+var boom=0,nextBoom=150,achT=0;var S=null,sel=0,tab='seed',cv=$('cv'),g=cv.getContext('2d'),W=0,H=0,DPR=1,fxs=[],AC=null,mute=false,lay={},bug=null,rain=0,nextBug=40,nextRain=80,ahT=0,saveT=0,clock=0,anim=[];
+function fresh(){return{gold:10,xp:0,lv:1,plots:[{c:-1,g:0,r:0},{c:-1,g:0,r:0},{c:-1,g:0,r:0},{c:-1,g:0,r:0}],up:{fert:0,sell:0,ah:0,ap:0},an:[0,0,0,0,0,0],seeds:0,total:0,last:0,qs:[],stamp:Date.now(),harv:0,sea:0,acc:0,auto:{h:1,p:1},ach:{},qd:0,bg:0,day:'',streak:0,dragon:0}}
 function ac(){if(AC!==null)return;try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){AC=0}}
 function tone(f,d,v,ty,sl){if(!AC||mute)return;try{var o=AC.createOscillator(),gn=AC.createGain();o.type=ty||'sine';o.frequency.value=f;if(sl)o.frequency.exponentialRampToValueAtTime(sl,AC.currentTime+d);gn.gain.value=v||.04;o.connect(gn);gn.connect(AC.destination);o.start();gn.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.stop(AC.currentTime+d+.02)}catch(e){}}
 function fmt(n){n=Math.floor(n);if(n<1e4)return String(n);var u=['','K','M','B','T'],i=0,x=n;while(x>=1000&&i<4){x/=1000;i++}return (x<10?x.toFixed(2):x<100?x.toFixed(1):Math.round(x))+u[i]}
@@ -76,7 +84,7 @@ function toast(m){var e=$('toast');e.textContent=m;e.classList.remove('on');void
 /* ---------- số liệu ---------- */
 function mult(){return(1+.2*S.up.sell)*(1+.05*S.seeds)}
 function growT(c){return CR[c].t*Math.pow(.9,S.up.fert)}
-function val(c){return CR[c].v*mult()}
+function val(c){return CR[c].v*mult()*(boom>0?2:1)}
 function aiv(){var s=0;AN.forEach(function(a,i){s+=a.inc*S.an[i]});return s*mult()}
 function costUp(k){var b={fert:[40,1.8],sell:[60,1.9],ah:[150,3],ap:[400,1]}[k];return Math.round(b[0]*Math.pow(b[1],S.up[k]))}
 function costPlot(){return Math.round(50*Math.pow(1.9,S.plots.length-4))}
@@ -89,17 +97,17 @@ function ensureQs(){while(S.qs.length<3)S.qs.push(newQuest())}
 /* ---------- hành động ---------- */
 function plant(i){var p=S.plots[i];if(p.c>=0||sel<0)return false;var c=CR[sel];if(c.lv>S.lv||S.gold<c.cost)return false;S.gold-=c.cost;p.c=sel;p.g=0;p.r=0;S.last=sel;tone(420,.08,.04,'triangle',620);dirt(i);return true}
 function harvest(i){var p=S.plots[i];if(p.c<0||p.g<growT(p.c))return false;var c=CR[p.c],v=Math.round(val(p.c));S.gold+=v;S.total+=v;S.harv++;S.xp+=c.xp;S.qs.forEach(function(q){if(q.c===p.c)q.p++});
-  var pos=plotPos(i);fxs.push({k:'coin',x:pos.x,y:pos.y,s:'+'+fmt(v),e:c.e,l:.9,m:.9});for(var k=0;k<6;k++)fxs.push({k:'sp',x:pos.x,y:pos.y,vx:(rnd()-.5)*160,vy:-60-rnd()*120,l:.6,m:.6});tone(700+rnd()*200,.1,.04,'triangle',1100);p.c=-1;p.g=0;
+  var pos=plotPos(i);fxs.push({k:'coin',x:pos.x,y:pos.y,s:'+'+fmt(v),e:c.e,l:.9,m:.9});for(var k=0;k<6;k++)fxs.push({k:'sp',x:pos.x,y:pos.y,vx:(rnd()-.5)*160,vy:-60-rnd()*120,l:.6,m:.6});tone(700+rnd()*200,.1,.04,'triangle',1100);if(p.c===9)S.dragon=1;p.c=-1;p.g=0;
   while(S.xp>=need()){S.xp-=need();S.lv++;toast('⭐ Lên cấp '+S.lv+'!');tone(600,.4,.07,'triangle',1300);var nc=CR.filter(function(x){return x.lv===S.lv})[0];if(nc)setTimeout(function(){toast('Mở khoá '+nc.e+' '+nc.n)},1200)}
   checkQs();return true}
-function checkQs(){S.qs.forEach(function(q,i){if(q.p>=q.n){S.gold+=q.rw;S.total+=q.rw;toast('📜 Xong nhiệm vụ! +'+fmt(q.rw)+'💰');tone(800,.3,.06,'triangle',1400);S.qs[i]=newQuest()}});if(tab==='qs')render()}
+function checkQs(){S.qs.forEach(function(q,i){if(q.p>=q.n){S.qd=(S.qd||0)+1;S.gold+=q.rw;S.total+=q.rw;toast('📜 Xong nhiệm vụ! +'+fmt(q.rw)+'💰');tone(800,.3,.06,'triangle',1400);S.qs[i]=newQuest()}});if(tab==='qs')render()}
 function dirt(i){var p=plotPos(i);for(var k=0;k<5;k++)fxs.push({k:'sp',x:p.x,y:p.y+8,vx:(rnd()-.5)*90,vy:-40-rnd()*60,l:.4,m:.4,d:1})}
 function harvestAll(){var n=0;for(var i=0;i<S.plots.length;i++)if(harvest(i))n++;if(!n)toast('Chưa có cây nào chín');hud()}
 function plantAll(){var n=0;for(var i=0;i<S.plots.length;i++)if(plant(i))n++;if(!n)toast(sel<0?'Chọn hạt giống':'Không đủ vàng hoặc hết ô trống');hud()}
 function buyUp(k){var c=costUp(k);if(S.gold<c)return;if(k==='ap'&&S.up.ap)return;S.gold-=c;S.up[k]++;tone(600,.2,.06,'triangle',1000);render();hud()}
 function buyPlot(){var c=costPlot();if(S.gold<c||S.plots.length>=MAXP)return;S.gold-=c;S.plots.push({c:-1,g:0,r:0});tone(500,.25,.06,'triangle',900);layout();render();hud()}
 function buyAn(i){var c=costAn(i);if(S.gold<c)return;S.gold-=c;S.an[i]++;tone(300,.2,.06,'square',500);render();hud()}
-function prestige(){var gn=seedsGain();if(gn<1)return;S.seeds+=gn;var keep={seeds:S.seeds,sea:S.sea+1};S=fresh();S.seeds=keep.seeds;S.sea=keep.sea;ensureQs();sel=0;layout();save();render();hud();toast('🌟 Mùa mới! +'+gn+' hạt vàng')}
+function prestige(){var gn=seedsGain();if(gn<1)return;S.seeds+=gn;var keep={seeds:S.seeds,sea:S.sea+1,ach:S.ach,auto:S.auto,day:S.day,streak:S.streak,qd:S.qd,bg:S.bg,dragon:S.dragon,harv:S.harv};S=fresh();S.seeds=keep.seeds;S.sea=keep.sea;S.ach=keep.ach;S.auto=keep.auto;S.day=keep.day;S.streak=keep.streak;S.qd=keep.qd;S.bg=keep.bg;S.dragon=keep.dragon;S.harv=keep.harv;ensureQs();sel=0;layout();save();render();hud();toast('🌟 Mùa mới! +'+gn+' hạt vàng')}
 /* ---------- bố cục & vẽ ---------- */
 function plotPos(i){var c=i%COLS,r=Math.floor(i/COLS);return{x:lay.x0+c*lay.ts+lay.ts/2,y:lay.y0+r*lay.ts+lay.ts/2}}
 function layout(){DPR=Math.min(devicePixelRatio||1,2);var st=$('stage');W=st.clientWidth;H=st.clientHeight;cv.width=W*DPR;cv.height=H*DPR;
@@ -136,21 +144,26 @@ function draw(t){g.setTransform(DPR,0,0,DPR,0,0);var a=skyCol(),day=Math.max(0,M
   fxs.forEach(function(f){var u=f.l/f.m;if(f.k==='coin'){g.globalAlpha=Math.min(1,u*2);g.font='900 '+Math.round(lay.ts*.3)+'px system-ui';g.textAlign='center';g.lineWidth=4;g.strokeStyle='rgba(0,0,0,.7)';var yy=f.y-(1-u)*lay.ts*.8-10;g.strokeText(f.s,f.x,yy);g.fillStyle='#ffe08a';g.fillText(f.s,f.x,yy);g.globalAlpha=1}else if(f.k==='sp'){g.globalAlpha=u;g.fillStyle=f.d?'#8a5a30':'#ffe08a';g.beginPath();g.arc(f.x,f.y,3,0,TAU);g.fill();g.globalAlpha=1}})}
 function rr(x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
 /* ---------- giao diện ---------- */
-function hud(){$('gd').textContent='💰 '+fmt(S.gold);var inc=aiv();$('inc').textContent='+'+fmt(inc)+'/s';$('lvb').querySelector('i').style.width=(S.xp/need()*100)+'%';$('lvt').textContent='Cấp '+S.lv+'  •  '+S.xp+' / '+need()+' XP'+(S.seeds?'  •  🌟 '+S.seeds+' hạt vàng (+'+S.seeds*5+'%)':'');updBtns()}
+function hud(){autoUI();var ev=$('ev');if(boom>0){ev.hidden=false;ev.textContent='✨ Giá ×2 '+Math.ceil(boom)+'s'}else ev.hidden=true;$('gd').textContent='💰 '+fmt(S.gold);var inc=aiv();$('inc').textContent='+'+fmt(inc)+'/s';$('lvb').querySelector('i').style.width=(S.xp/need()*100)+'%';$('lvt').textContent='Cấp '+S.lv+'  •  '+S.xp+' / '+need()+' XP'+(S.seeds?'  •  🌟 '+S.seeds+' hạt vàng (+'+S.seeds*5+'%)':'');updBtns()}
 function updBtns(){var l=$('list');Array.prototype.forEach.call(l.querySelectorAll('.buy[data-c]'),function(b){b.disabled=S.gold<+b.dataset.c})}
 function render(){var h='',l=$('list');Array.prototype.forEach.call($('tabs').children,function(b){b.classList.toggle('on',b.dataset.t===tab)});
   if(tab==='seed'){CR.forEach(function(c){var lock=c.lv>S.lv;h+='<button class="row '+(sel===c.id?'sel ':'')+(lock?'lock':'')+'" data-s="'+c.id+'"><em>'+(lock?'🔒':c.e)+'</em><span class="t"><b>'+c.n+(lock?' • cấp '+c.lv:'')+'</b><small>Giá hạt 💰'+fmt(c.cost)+' → bán 💰'+fmt(val(c.id))+' • '+Math.round(growT(c.id)*10)/10+'s • lãi '+(Math.round((val(c.id)-c.cost)/growT(c.id)*10)/10)+'/s</small></span></button>'});h+='<div class="sub" style="text-align:center">Chọn hạt giống, rồi chạm ô đất trống để gieo. Chạm cây chín để thu hoạch.</div>'}
   else if(tab==='up'){var u=S.up;h+=upRow('fert','🧪','Phân bón','Cây lớn nhanh hơn 10% mỗi cấp',u.fert,costUp('fert'),u.fert>=15)+upRow('sell','💎','Giá bán','Tăng 20% giá bán mỗi cấp',u.sell,costUp('sell'),u.sell>=20)+upRow('ah','🧑‍🌾','Nông dân','Tự thu hoạch cây chín (cấp càng cao càng nhanh)',u.ah,costUp('ah'),u.ah>=5)+(u.ap?'<div class="row"><em>🤖</em><span class="t"><b>Tự gieo lại</b><small>Đã mở: tự gieo lại giống vừa thu</small></span></div>':upRow('ap','🤖','Tự gieo lại','Tự gieo lại giống vừa thu hoạch (cần Nông dân)',0,costUp('ap'),false))+'<div class="row"><em>🟫</em><span class="t"><b>Mở thêm ô đất ('+S.plots.length+'/'+MAXP+')</b><small>Thêm một ô trồng trọt</small></span>'+(S.plots.length<MAXP?'<button class="buy" data-c="'+costPlot()+'" data-p="1" '+(S.gold<costPlot()?'disabled':'')+'>💰 '+fmt(costPlot())+'</button>':'<b>Tối đa</b>')+'</div>'}
+  else if(tab==='ach'){var nd=0;ACH.forEach(function(a){if(S.ach[a.id])nd++});h+='<div class="sub" style="text-align:center">Đã đạt '+nd+' / '+ACH.length+' mốc. Mỗi mốc tự thưởng vàng khi đạt.</div>';ACH.forEach(function(a){var d=!!S.ach[a.id],p=Math.min(1,a.f());h+='<div class="row ach'+(d?' done':'')+'"><em>'+(d?'✅':a.e)+'</em><span class="t"><b>'+a.n+'</b><small>'+a.d+' • thưởng 💰 '+fmt(achRw(a))+'</small>'+(d?'':'<div class="qd"><i style="width:'+(p*100)+'%"></i></div>')+'</span></div>'})}
   else if(tab==='pen'){AN.forEach(function(a,i){h+='<div class="row"><em>'+a.e+'</em><span class="t"><b>'+a.n+' ×'+S.an[i]+'</b><small>Mỗi con +'+(Math.round(a.inc*mult()*10)/10)+' 💰/giây, kể cả khi bạn không chơi</small></span><button class="buy" data-c="'+costAn(i)+'" data-a="'+i+'" '+(S.gold<costAn(i)?'disabled':'')+'>💰 '+fmt(costAn(i))+'</button></div>'})}
   else if(tab==='qs'){ensureQs();S.qs.forEach(function(q){var c=CR[q.c];h+='<div class="row"><em>'+c.e+'</em><span class="t"><b>Thu hoạch '+q.n+' '+c.n+'</b><small>Thưởng 💰 '+fmt(q.rw)+' • '+q.p+' / '+q.n+'</small><div class="qd"><i style="width:'+Math.min(100,q.p/q.n*100)+'%"></i></div></span></div>'})}
   else{var gn=seedsGain();h+='<div class="row"><em>🌟</em><span class="t"><b>Mùa '+(S.sea+1)+'</b><small>Mỗi hạt vàng tăng 5% mọi thu nhập, giữ vĩnh viễn. Bạn đang có '+S.seeds+' hạt vàng. Tổng vàng kiếm được mùa này: '+fmt(S.total)+'.</small></span></div><div class="row"><em>🔄</em><span class="t"><b>Bắt đầu mùa mới</b><small>'+(gn>=1?'Nhận +'+gn+' hạt vàng, nhưng vàng, đất, thú nuôi và nâng cấp quay về ban đầu.':'Cần kiếm thêm vàng (tối thiểu 1500 tổng) để có hạt vàng.')+'</small></span><button class="buy" data-pr="1" '+(gn<1?'disabled':'')+'>Bắt đầu</button></div>'}
   l.innerHTML=h}
+function achRw(a){return Math.round(a.rw*(1+S.seeds*.05)+aiv()*60)}
+function checkAch(){ACH.forEach(function(a){if(S.ach[a.id])return;if(a.f()>=1){S.ach[a.id]=1;var r=achRw(a);S.gold+=r;S.total+=r;toast('🏆 '+a.n+'! +'+fmt(r)+'💰');tone(700,.5,.07,'triangle',1500);if(tab==='ach')render()}})}
+function autoUI(){var a=S.auto||(S.auto={h:1,p:1});var h=$('tAH'),p=$('tAP');h.textContent='🧑‍🌾 Tự thu: '+(S.up.ah?(a.h?'Bật':'Tắt'):'🔒');p.textContent='🤖 Tự gieo: '+(S.up.ap?(a.p?'Bật':'Tắt'):'🔒');h.className='chip '+(S.up.ah?(a.h?'on2':'off'):'off');p.className='chip '+(S.up.ap?(a.p?'on2':'off'):'off')}
 function upRow(k,e,n,d,lv,c,max){return'<div class="row"><em>'+e+'</em><span class="t"><b>'+n+' (cấp '+lv+')</b><small>'+d+'</small></span>'+(max?'<b>Tối đa</b>':'<button class="buy" data-c="'+c+'" data-u="'+k+'" '+(S.gold<c?'disabled':'')+'>💰 '+fmt(c)+'</button>')+'</div>'}
 $('list').addEventListener('click',function(e){ac();var b=e.target.closest('[data-s],[data-u],[data-a],[data-p],[data-pr]');if(!b)return;if(b.dataset.s!==undefined){var c=CR[+b.dataset.s];if(c.lv>S.lv){toast('Cần cấp '+c.lv);return}sel=+b.dataset.s;render()}else if(b.dataset.u)buyUp(b.dataset.u);else if(b.dataset.a!==undefined)buyAn(+b.dataset.a);else if(b.dataset.p)buyPlot();else if(b.dataset.pr){if(confirm('Bắt đầu mùa mới? Vàng, đất, thú nuôi và nâng cấp sẽ quay về ban đầu, bạn giữ hạt vàng.'))prestige()}});
 $('tabs').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;tab=b.dataset.t;render()});
+$('tAH').onclick=function(){ac();if(!S.up.ah){toast('Mở khoá Nông dân ở tab Nâng');return}S.auto.h=S.auto.h?0:1;autoUI();toast(S.auto.h?'Đã bật tự thu hoạch':'Đã tắt tự thu hoạch')};$('tAP').onclick=function(){ac();if(!S.up.ap){toast('Mở khoá Tự gieo lại ở tab Nâng');return}S.auto.p=S.auto.p?0:1;autoUI();toast(S.auto.p?'Đã bật tự gieo lại':'Đã tắt tự gieo lại')};
 $('tH').onclick=function(){ac();harvestAll()};$('tP').onclick=function(){ac();plantAll()};
 cv.addEventListener('pointerdown',function(e){ac();if(!S)return;var r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
-  if(bug&&Math.hypot(x-bug.x,y-bug.y)<34){var bn=Math.max(50,aiv()*60+S.plots.length*20);S.gold+=bn;S.total+=bn;fxs.push({k:'coin',x:bug.x,y:bug.y,s:'+'+fmt(bn),l:1.1,m:1.1});toast('🦋 Bướm vàng! +'+fmt(bn)+'💰');tone(900,.4,.07,'triangle',1500);bug=null;hud();return}
+  if(bug&&Math.hypot(x-bug.x,y-bug.y)<34){S.bg=(S.bg||0)+1;var bn=Math.max(50,aiv()*60+S.plots.length*20);S.gold+=bn;S.total+=bn;fxs.push({k:'coin',x:bug.x,y:bug.y,s:'+'+fmt(bn),l:1.1,m:1.1});toast('🦋 Bướm vàng! +'+fmt(bn)+'💰');tone(900,.4,.07,'triangle',1500);bug=null;hud();return}
   for(var i=0;i<S.plots.length;i++){var p=plotPos(i);if(Math.abs(x-p.x)<lay.ts/2&&Math.abs(y-p.y)<lay.ts/2){var pl=S.plots[i];if(pl.c<0){if(!plant(i)){var c=CR[sel];if(sel>=0&&S.gold<c.cost)toast('Không đủ vàng')}}else harvest(i);hud();return}}});
 $('mn').onclick=function(){showMenu()};
 function showMenu(){$('mc').innerHTML='<h2>🌾 Vườn Nhàn Rỗi</h2><div class="sub">Gieo hạt, thu hoạch, nuôi thú và mở rộng nông trại. Thú nuôi và nông dân vẫn kiếm tiền khi bạn thoát ra. Gom hạt vàng ở tab Mùa để làm giàu nhanh hơn.</div><div class="stat"><span>Cấp</span><b>'+(S?S.lv:1)+'</b></div><div class="stat"><span>Tổng thu hoạch</span><b>'+(S?S.harv:0)+'</b></div><div class="row2"><button class="btn" id="mu" type="button">'+(mute?'🔇 Tắt tiếng':'🔊 Có tiếng')+'</button><button class="btn" id="rs" type="button">🗑 Xoá dữ liệu</button></div><button class="btn go2" id="gg" type="button">▶ '+(S?'Tiếp tục':'Vào vườn')+'</button>';$('menu').hidden=false;
@@ -158,11 +171,15 @@ function showMenu(){$('mc').innerHTML='<h2>🌾 Vườn Nhàn Rỗi</h2><div cla
   $('gg').onclick=function(){ac();if(AC&&AC.state==='suspended')AC.resume();$('menu').hidden=true;$('app').hidden=false;document.body.classList.add('play');layout();render();hud()}}
 /* ---------- vòng lặp & lưu ---------- */
 function save(){S.stamp=Date.now();lsS('vn.save',S)}
-function load(){var d=lsG('vn.save',null);S=d&&d.plots?Object.assign(fresh(),d):fresh();ensureQs();var off=Math.min(8*3600,Math.max(0,(Date.now()-(S.stamp||Date.now()))/1000));
+function load(){var d=lsG('vn.save',null);S=d&&d.plots?Object.assign(fresh(),d):fresh();while(S.an.length<AN.length)S.an.push(0);if(!S.auto)S.auto={h:1,p:1};if(!S.ach)S.ach={};ensureQs();
+  var today=new Date().toDateString(),yest=new Date(Date.now()-864e5).toDateString();if(S.day!==today){S.streak=S.day===yest?(S.streak||0)+1:1;S.day=today;var dr=Math.round((60+aiv()*90+S.lv*25)*(1+Math.min(S.streak,7)*.3));S.gold+=dr;S.total+=dr;setTimeout(function(){toast('🎁 Quà mỗi ngày (chuỗi '+S.streak+' ngày): +'+fmt(dr)+'💰')},2200)}
+var off=Math.min(8*3600,Math.max(0,(Date.now()-(S.stamp||Date.now()))/1000));
   if(off>10){S.plots.forEach(function(p){if(p.c>=0)p.g+=off});var inc=aiv()*off*.5;if(inc>=1){S.gold+=inc;S.total+=inc;setTimeout(function(){toast('Chào mừng trở lại! Thú nuôi kiếm được +'+fmt(inc)+'💰')},800)}}}
 function step(dt){if(!S)return;clock+=dt;var sp=rain>0?2:1;
   S.plots.forEach(function(p,i){if(p.c<0)return;var tot=growT(p.c);if(p.g<tot){p.g+=dt*sp;if(p.g>=tot){p.g=tot;p.r=0;tone(1000,.08,.02,'sine')}}
-    else if(S.up.ah){p.r+=dt;if(p.r>=ahDelay()){harvest(i);if(S.up.ap&&S.last>=0&&CR[S.last].lv<=S.lv){var c0=sel;sel=S.last;plant(i);sel=c0}hud()}}});
+    else if(S.up.ah&&S.auto.h){p.r+=dt;if(p.r>=ahDelay()){harvest(i);if(S.up.ap&&S.auto.p&&S.last>=0&&CR[S.last].lv<=S.lv){var c0=sel;sel=S.last;plant(i);sel=c0}hud()}}});
+  if(boom>0)boom-=dt;nextBoom-=dt;if(nextBoom<=0&&boom<=0){nextBoom=160+rnd()*140;boom=20;toast('✨ Mùa vàng! Giá bán ×2 trong 20 giây');tone(800,.4,.07,'triangle',1400)}
+  achT+=dt;if(achT>1){achT=0;checkAch()}
   var ai=aiv();if(ai>0){S.gold+=ai*dt;S.total+=ai*dt}
   ahT+=dt;if(ahT>.25){ahT=0;hud()}
   nextBug-=dt;if(nextBug<=0&&!bug){nextBug=50+rnd()*60;bug={x:-30,y:H*.25+rnd()*H*.25,vx:60+rnd()*40,l:14}}

@@ -565,3 +565,4 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 - v196: Game mới Xếp Hình (kiểu Tetris: cất khối, bóng gợi ý, 3 mức khó, điều khiển vuốt).
 - v197: Game mới Ném Rổ (60 giây, kéo thả, rổ dịch chuyển).
 - v198: Rà soát 40 trang game (khổ dọc và ngang): không có lỗi JS hay thiếu file. Sửa trang kiểm tra kết nối bị tràn ngang; thêm lớp giao diện chung trong ver.js (nút quay lại và nút chữ ≥ 38–40px, viền focus bàn phím, giảm chuyển động, bỏ trễ chạm đúp); tăng nút cược Liêng và nhãn vị trí Poker.
+- v199: Vườn Nhàn Rỗi: nút bật/tắt Tự thu và Tự gieo, thêm 4 cây (nho, dứa, sen, trái rồng), 2 thú (ngựa, rồng con), tab Mốc với 24 thành tựu, quà mỗi ngày theo chuỗi, sự kiện Mùa vàng (giá ×2 trong 20 giây).
