@@ -45,7 +45,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1b1f4a;color:var(--in
 (function(){
 var $=function(i){return document.getElementById(i)},cv=$('cv'),cx=cv.getContext('2d');
 var W=1000,H=500,sc=1,ox=0,oy=0,DPR=1,GY=400;
-function layout(){DPR=Math.min(devicePixelRatio||1,2);var w=innerWidth,h=innerHeight;cv.width=w*DPR;cv.height=h*DPR;sc=Math.min(w/W,h/H);ox=(w-W*sc)/2;oy=(h-H*sc)/2}
+function layout(){DPR=Math.min(devicePixelRatio||1,2);var w=innerWidth,h=innerHeight;cv.width=w*DPR;cv.height=h*DPR;var PTm=h>w*1.1,VW=PTm?620:W;sc=Math.min(w/VW,h/H);ox=PTm?0:(w-W*sc)/2;oy=(h-H*sc)/2}
 addEventListener('resize',layout);
 var DF=[{n:'Dễ',v:330,a:6,g:.8},{n:'Vừa',v:400,a:9,g:1},{n:'Khó',v:480,a:12,g:1.2}];
 var cfg={d:1,s:1},best=[0,0,0];
@@ -103,7 +103,7 @@ function draw(){cx.setTransform(DPR,0,0,DPR,0,0);var w=innerWidth,h=innerHeight;
 function showMenu(){paused=true;document.body.classList.remove('play');$('top').hidden=true;$('menu').hidden=false;
  $('df').innerHTML='';DF.forEach(function(d,i){var b=document.createElement('button');b.className='btn'+(i===cfg.d?' on':'');b.textContent=d.n;b.onclick=function(){cfg.d=i;save();showMenu()};$('df').appendChild(b)});
  $('snd').textContent=cfg.s?'🔊 Có tiếng':'🔇 Tắt tiếng';$('snd').onclick=function(){cfg.s=cfg.s?0:1;save();showMenu()};
- $('st').innerHTML='<div class="stat">Kỷ lục ('+DF[cfg.d].n+')<b>'+best[cfg.d]+'</b></div>'}
+ $('st').innerHTML='<div class="stat">Kỷ lục ('+DF[cfg.d].n+')<b>'+best[cfg.d]+'</b></div>';var oldR=$('rs');if(oldR)oldR.remove();var lv_=!!(S&&!S.dead);$('gg').className='btn'+(lv_?'':' go2');if(lv_){$('gg').style.width='100%';$('gg').style.marginTop='8px';$('gg').textContent='Ván mới';var rb=document.createElement('button');rb.id='rs';rb.type='button';rb.className='btn go2';rb.textContent='▶ Tiếp tục';rb.onclick=function(){$('menu').hidden=true;$('top').hidden=false;document.body.classList.add('play');paused=false;last=performance.now()};$('gg').parentNode.insertBefore(rb,$('gg'))}else{$('gg').style.width='';$('gg').style.marginTop=''}}
 $('gg').onclick=function(){ac();if(AC&&AC.state==='suspended')AC.resume();newRun();paused=false;$('menu').hidden=true;$('top').hidden=false;document.body.classList.add('play')};
 $('mb').onclick=showMenu;
 var last=performance.now();

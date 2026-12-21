@@ -45,7 +45,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#2a1a12;color:var(--in
 (function(){
 var $=function(i){return document.getElementById(i)},cv=$('cv'),cx=cv.getContext('2d');
 var W=800,H=500,sc=1,ox=0,oy=0,DPR=1,GY=450;
-function layout(){DPR=Math.min(devicePixelRatio||1,2);var w=innerWidth,h=innerHeight;cv.width=w*DPR;cv.height=h*DPR;sc=Math.min(w/W,h/H);ox=(w-W*sc)/2;oy=(h-H*sc)/2}
+function layout(){DPR=Math.min(devicePixelRatio||1,2);var w=innerWidth,h=innerHeight;cv.width=w*DPR;cv.height=h*DPR;var PTm=h>w*1.1,VW=PTm?700:W;sc=Math.min(w/VW,h/H);ox=PTm?0:(w-W*sc)/2;oy=(h-H*sc)/2}
 addEventListener('resize',layout);
 var DF=[{n:'Dễ',mv:0,t:60},{n:'Vừa',mv:1,t:60},{n:'Khó',mv:2,t:60}];
 var cfg={d:0,s:1},best=[0,0,0];
@@ -70,7 +70,7 @@ function step(dt){if(paused||!S)return;if(S.over){S.overT+=dt;return}
  // bảng
  var bx=h.x+HR+14;if(b.x+BR>bx&&b.x-BR<bx+14&&b.y>h.y-120&&b.y<h.y+10){b.vx=-Math.abs(b.vx)*.6;b.x=bx-BR;tone(200,.06,'square',.08)}
  [rl,rr].forEach(function(r){var dx=b.x-r.x,dy=b.y-r.y,d=Math.hypot(dx,dy);if(d<BR+5){var nx=dx/d,ny=dy/d,vn=b.vx*nx+b.vy*ny;if(vn<0){b.vx-=1.7*vn*nx;b.vy-=1.7*vn*ny;b.vx*=.8;b.vy*=.8;b.x=r.x+nx*(BR+5);b.y=r.y+ny*(BR+5);b.hitRim=true;tone(520,.08,'square',.08)}}});
- if(!b.scored&&py<h.y&&b.y>=h.y&&b.vy>0&&b.x>rl.x+4&&b.x<rr.x-4){b.scored=true;var swish=!b.hitRim,pts=swish?3:2;S.score+=pts;S.streak++;if(S.streak>=3)S.score+=1;S.msg=swish?'SWISH! +'+pts+(S.streak>=3?' +1 chuỗi':''):'Vào rổ! +'+pts;S.mt=1.2;tone(660,.3,'sine',.12,1100);S.hoopY0=R(150,300);S.hoop.x=R(520,720)}
+ if(!b.scored&&py<h.y&&b.y>=h.y&&b.vy>0&&b.x>rl.x+4&&b.x<rr.x-4){b.scored=true;var swish=!b.hitRim,pts=swish?3:2;S.score+=pts;S.streak++;if(S.streak>=3)S.score+=1;S.msg=swish?'SWISH! +'+pts+(S.streak>=3?' +1 chuỗi':''):'Vào rổ! +'+pts;S.mt=1.2;tone(660,.3,'sine',.12,1100);S.hoopY0=R(150,300);S.hoop.x=R(500,innerHeight>innerWidth*1.1?590:720)}
  if(b.y>GY-BR&&b.vy>0){if(b.scored||Math.abs(b.vy)<120){respawn();if(!b.scored){S.streak=0}}else{b.y=GY-BR;b.vy*=-.55;b.vx*=.8;tone(120,.06,'sine',.1);if(!b.scored)b.pass++}}
  if(b.x>W+60||b.x<-60){if(!b.scored)S.streak=0;respawn()}}
 function draw(){cx.setTransform(DPR,0,0,DPR,0,0);var w=innerWidth,h=innerHeight;cx.fillStyle='#2a1a12';cx.fillRect(0,0,w,h);cx.save();cx.translate(ox,oy);cx.scale(sc,sc);
@@ -94,7 +94,7 @@ function draw(){cx.setTransform(DPR,0,0,DPR,0,0);var w=innerWidth,h=innerHeight;
 function showMenu(){paused=true;document.body.classList.remove('play');$('top').hidden=true;$('menu').hidden=false;
  $('df').innerHTML='';DF.forEach(function(d,i){var b=document.createElement('button');b.className='btn'+(i===cfg.d?' on':'');b.textContent=d.n;b.onclick=function(){cfg.d=i;save();showMenu()};$('df').appendChild(b)});
  $('snd').textContent=cfg.s?'🔊 Có tiếng':'🔇 Tắt tiếng';$('snd').onclick=function(){cfg.s=cfg.s?0:1;save();showMenu()};
- $('st').innerHTML='<div class="stat">Kỷ lục ('+DF[cfg.d].n+')<b>'+best[cfg.d]+'</b></div><div class="sub" style="margin-top:6px">Dễ: rổ đứng yên · Vừa: rổ trượt lên xuống · Khó: trượt nhanh và rộng</div>'}
+ $('st').innerHTML='<div class="stat">Kỷ lục ('+DF[cfg.d].n+')<b>'+best[cfg.d]+'</b></div><div class="sub" style="margin-top:6px">Dễ: rổ đứng yên · Vừa: rổ trượt lên xuống · Khó: trượt nhanh và rộng</div>';var oldR=$('rs');if(oldR)oldR.remove();var lv_=!!(S&&!S.over);$('gg').className='btn'+(lv_?'':' go2');if(lv_){$('gg').style.width='100%';$('gg').style.marginTop='8px';$('gg').textContent='Ván mới';var rb=document.createElement('button');rb.id='rs';rb.type='button';rb.className='btn go2';rb.textContent='▶ Tiếp tục';rb.onclick=function(){$('menu').hidden=true;$('top').hidden=false;document.body.classList.add('play');paused=false;last=performance.now()};$('gg').parentNode.insertBefore(rb,$('gg'))}else{$('gg').style.width='';$('gg').style.marginTop=''}}
 $('gg').onclick=function(){ac();if(AC&&AC.state==='suspended')AC.resume();newGame();S.hoopY0=240;paused=false;$('menu').hidden=true;$('top').hidden=false;document.body.classList.add('play')};
 $('mb').onclick=showMenu;
 var last=performance.now();
