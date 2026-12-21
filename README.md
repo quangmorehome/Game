@@ -564,3 +564,4 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 - v195: Game mới Chạy Nhảy (chạy vô tận, nhảy đôi, nhặt xu).
 - v196: Game mới Xếp Hình (kiểu Tetris: cất khối, bóng gợi ý, 3 mức khó, điều khiển vuốt).
 - v197: Game mới Ném Rổ (60 giây, kéo thả, rổ dịch chuyển).
+- v198: Rà soát 40 trang game (khổ dọc và ngang): không có lỗi JS hay thiếu file. Sửa trang kiểm tra kết nối bị tràn ngang; thêm lớp giao diện chung trong ver.js (nút quay lại và nút chữ ≥ 38–40px, viền focus bàn phím, giảm chuyển động, bỏ trễ chạm đúp); tăng nút cược Liêng và nhãn vị trí Poker.
