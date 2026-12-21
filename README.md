@@ -563,3 +563,4 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 - v194: Rubik 5×5 có bộ giải tự động (cùng solver-nxn.js: tâm, ghép cạnh theo cạnh giữa, giải như 3×3). Thử 36/36 xáo trộn trong node, khoảng 220–320 nước, và chạy được trong trình duyệt Chromium.
 - v195: Game mới Chạy Nhảy (chạy vô tận, nhảy đôi, nhặt xu).
 - v196: Game mới Xếp Hình (kiểu Tetris: cất khối, bóng gợi ý, 3 mức khó, điều khiển vuốt).
+- v197: Game mới Ném Rổ (60 giây, kéo thả, rổ dịch chuyển).
