@@ -20,7 +20,16 @@
   var FK = ['`1qaz', '2wsx', '3edc', '45rfvtgb', '', '', '67yhnujm', '8ik,', '9ol.', "0p;/-=[]'\\"];
   var HOME = ['a', 's', 'd', 'f', ' ', ' ', 'j', 'k', 'l', ';'];
   var FNAME = ['Út trái', 'Áp út trái', 'Giữa trái', 'Trỏ trái', 'Ngón cái', 'Ngón cái', 'Trỏ phải', 'Giữa phải', 'Áp út phải', 'Út phải'];
-  var BASE = [[94, 254], [124, 242], [156, 236], [188, 244], [206, 280], [314, 280], [332, 244], [364, 236], [396, 242], [426, 254]];
+  // đầu ngón khi đặt tay ở hàng cơ sở (0..4 tay trái, 5..9 tay phải = đối xứng qua x=270)
+  var TIP = [[91, 104], [131, 95], [171, 91], [210, 101], [248, 185], [292, 185], [330, 101], [369, 91], [409, 95], [449, 104]];
+  var HAND = 'M96 420 C97 360 95 316 86 286 C74 262 70 232 74 206 C78 180 77 140 78 112 C78 99 83 93 91 93 C99 93 104 99 104 112 C105 138 105 160 108 181 C110 189 114 189 116 181 C116 150 116 122 117 100 C118 88 123 82 131 82 C139 82 145 88 145 100 C146 126 145 152 148 173 C150 181 154 181 156 173 C156 144 156 116 157 95 C158 83 163 77 171 77 C180 77 185 83 185 95 C186 122 184 150 186 174 C188 184 193 184 195 175 C196 150 196 126 196 106 C197 94 202 88 210 88 C219 88 224 94 224 106 C226 136 224 170 229 196 C231 208 231 214 233 216 C236 204 236 190 239 182 C243 171 253 169 259 175 C266 182 263 196 258 210 C250 236 244 258 232 276 C216 298 204 322 202 350 C201 376 202 400 203 420 Z';
+  var LINES = 'M80 188 Q91 193 102 188 M119 176 Q131 182 144 175 M159 169 Q171 176 184 169 M198 180 Q210 186 224 179 M80 146 Q91 150 102 146 M119 135 Q131 139 143 135 M159 130 Q171 135 183 130 M198 140 Q210 144 222 140 M237 208 Q248 216 259 212 M108 236 Q150 222 214 232 M104 262 Q160 244 206 262';
+  function handSvg(right) {
+    var nails = '', i;
+    for (i = 0; i < 4; i++) nails += '<ellipse cx="' + TIP[i][0] + '" cy="' + (TIP[i][1] - 1) + '" rx="7.5" ry="10"/>';
+    nails += '<ellipse cx="250" cy="184" rx="7.5" ry="10" transform="rotate(24 250 184)"/>';
+    return '<g class="hand"' + '><g' + (right ? ' transform="translate(540 0) scale(-1 1)"' : '') + '><path class="skin" d="' + HAND + '"/><path class="crease" d="' + LINES + '"/><g class="nail">' + nails + '</g></g></g>';
+  }
   function fingerOf(k) { if (k === ' ') return 5; if (k === 'back' || k === 'enter' || k === 'shr') return 9; if (k === 'shl' || k === 'tab' || k === 'caps') return 0; for (var i = 0; i < 10; i++) if (FK[i].indexOf(k) >= 0) return i; return -1; }
   function center(k, f) { var p = POS[k]; if (k === ' ') return [f === 4 ? p.x + 62 : p.x + p.w - 62, p.y + 22]; return [p.x + p.w / 2, p.y + 22]; }
   var CODE = { Space: ' ', Semicolon: ';', Quote: "'", Comma: ',', Period: '.', Slash: '/', Backspace: 'back', Enter: 'enter', Tab: 'tab', ShiftLeft: 'shl', ShiftRight: 'shr', CapsLock: 'caps', Minus: '-', Equal: '=', BracketLeft: '[', BracketRight: ']', Backslash: '\\', Backquote: '`' };
@@ -35,26 +44,23 @@
         h += '<g class="kk f' + (f < 0 ? 'x' : f) + '" data-k="' + (k[0] === '\\' ? '\\' : k[0].replace('"', '&quot;')) + '"><rect x="' + (p.x + 2) + '" y="' + (p.y + 2) + '" width="' + (p.w - 4) + '" height="36" rx="7"/><text x="' + (p.x + p.w / 2) + '" y="' + (p.y + 25) + '">' + esc(lab) + '</text>' + (k[0] === 'f' || k[0] === 'j' ? '<line x1="' + (p.x + 14) + '" x2="' + (p.x + 26) + '" y1="' + (p.y + 32) + '" y2="' + (p.y + 32) + '"/>' : '') + '</g>';
       });
     });
-    h += '<g class="hands"><g class="hand"><path d="M92 300 C92 280 78 268 82 254 C86 238 110 232 124 232 C138 224 170 224 184 234 C202 236 206 254 208 264 C224 272 226 288 210 296 L198 300 Z"/><g class="fg"></g></g><g class="hand"><path d="M322 300 L310 296 C294 288 296 272 312 264 C314 254 318 236 336 234 C350 224 382 224 396 232 C410 232 434 238 438 254 C442 268 428 280 428 300 Z"/><g class="fg"></g></g></g><g class="tips"></g></svg>';
+    h += '<defs><radialGradient id="skinG" cx="45%" cy="62%" r="70%"><stop offset="0" stop-color="#ffd9bd"/><stop offset="1" stop-color="#d99a78"/></radialGradient></defs><g class="hands">' + handSvg(0) + handSvg(1) + '</g><g class="tips"></g></svg>';
     box.innerHTML = h;
-    var svg = box.firstChild, fg = svg.querySelectorAll('.fg'), tips = svg.querySelector('.tips'), lines = [], dots = [], keys = {};
+    var svg = box.firstChild, hands = svg.querySelectorAll('.hand'), tips = svg.querySelector('.tips'), dots = [], keys = {}, off = [[0, 0], [0, 0]];
     Array.prototype.forEach.call(svg.querySelectorAll('.kk'), function (g) { keys[g.getAttribute('data-k')] = g; });
     var NS = 'http://www.w3.org/2000/svg';
-    for (var i = 0; i < 10; i++) {
-      var l = document.createElementNS(NS, 'path'); l.setAttribute('class', 'finger'); l.style.strokeWidth = (i === 4 || i === 5) ? '30px' : (i === 0 || i === 9) ? '21px' : '24px'; fg[i < 5 ? 0 : 1].appendChild(l); lines.push(l);
-      var d = document.createElementNS(NS, 'circle'); d.setAttribute('class', 'dot'); d.setAttribute('r', '6'); tips.appendChild(d); dots.push(d);
-    }
+    for (var i = 0; i < 10; i++) { var d = document.createElementNS(NS, 'circle'); d.setAttribute('class', 'dot'); d.setAttribute('r', '6'); d.setAttribute('cx', TIP[i][0]); d.setAttribute('cy', TIP[i][1]); tips.appendChild(d); dots.push(d); }
     var cur = null;
-    function place(i, k, on) {
-      var c = center(k, i), b = BASE[i];
-      lines[i].setAttribute('d', 'M' + b[0] + ' ' + b[1] + ' Q' + (b[0] + c[0]) / 2 + ' ' + ((b[1] + c[1]) / 2 + 8) + ' ' + c[0] + ' ' + c[1]);
-      lines[i].classList.toggle('on', !!on); dots[i].setAttribute('cx', c[0]); dots[i].setAttribute('cy', c[1]); dots[i].classList.toggle('on', !!on);
+    function move(h, x, y) { // dời cả bàn tay
+      off[h] = [x, y]; hands[h].style.transform = 'translate(' + x + 'px,' + y + 'px)';
+      for (var i = h * 5; i < h * 5 + 5; i++) dots[i].style.transform = 'translate(' + x + 'px,' + y + 'px)';
     }
-    function rest() { for (var i = 0; i < 10; i++) place(i, HOME[i], false); }
+    function reach(f, k) { var c = center(k, f), h = f < 5 ? 0 : 1; if (k === ' ') move(h, 0, 0); else move(h, c[0] - TIP[f][0], c[1] - TIP[f][1]); }
+    function rest() { move(0, 0, 0); move(1, 0, 0); dots.forEach(function (d) { d.classList.remove('on'); }); hands[0].classList.remove('on'); hands[1].classList.remove('on'); }
     function target(k) {
       if (cur && keys[cur]) keys[cur].classList.remove('next');
       cur = k; rest(); if (!k || !keys[k]) return -1;
-      keys[k].classList.add('next'); var f = fingerOf(k); if (f >= 0) place(f, k, true); return f;
+      keys[k].classList.add('next'); var f = fingerOf(k); if (f >= 0) { reach(f, k); dots[f].classList.add('on'); hands[f < 5 ? 0 : 1].classList.add('on'); } return f;
     }
     function flash(k, ok) {
       var g = keys[k]; if (!g) return; var c = ok ? 'good' : 'bad', f = fingerOf(k);
