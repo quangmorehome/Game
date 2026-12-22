@@ -570,3 +570,4 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 - v201: tăng cỡ chữ tối thiểu Cờ tỷ phú, Chắn, Poker
 - v202: Luyện 10 ngón (gõ lời nhạc, Karaoke Sync + Đua WPM, Telex)
 - v203: Luyện 10 ngón: tự sang câu khi gõ xong chữ cuối (ghi từ sai), thêm bài MP3/YouTube + đóng nhịp
+- v204: logo mới cho 9 game (Xếp Hình, Bài Phép, Vườn, Phi Đội Sao, Dòng Nước, Penalty, Luyện 10 ngón, Ném Rổ, Chạy Nhảy)
