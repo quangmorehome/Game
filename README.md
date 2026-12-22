@@ -572,3 +572,4 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 - v203: Luyện 10 ngón: tự sang câu khi gõ xong chữ cuối (ghi từ sai), thêm bài MP3/YouTube + đóng nhịp
 - v204: logo mới cho 9 game (Xếp Hình, Bài Phép, Vườn, Phi Đội Sao, Dòng Nước, Penalty, Luyện 10 ngón, Ném Rổ, Chạy Nhảy)
 - v205: sửa viền trắng logo (Uno, Sudoku, 2048, Rắn, Hầm Ngục, Bắn bong bóng, Phòng thủ tháp, Ma sói, Tính Nhanh); chuyển Domino, Cờ tỷ phú, Sudoku, Cờ cá ngựa sang mục Cờ; Ma sói, Bài Phép sang mục Bài
+- v206: Luyện 10 ngón: 10 bài Nhạc trẻ AI (MP3 giọng Việt + nhạc đệm, mốc thời gian sẵn); dựng lại bằng luyen10/tools/make_songs.py
