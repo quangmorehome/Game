@@ -569,3 +569,4 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 - v200: Rà soát game mới: Xếp Hình có nút điều khiển trên màn hình (◀ ▼ ▶ CẤT ⟳ ⤓) và bố cục dọc lớn hơn; Sút Penalty, Chạy Nhảy, Ném Rổ phóng to ở khổ dọc và có nút Tiếp tục; menu khổ ngang gọn lại, nút Bắt đầu luôn dính cuối khung để không phải cuộn.
 - v201: tăng cỡ chữ tối thiểu Cờ tỷ phú, Chắn, Poker
 - v202: Luyện 10 ngón (gõ lời nhạc, Karaoke Sync + Đua WPM, Telex)
+- v203: Luyện 10 ngón: tự sang câu khi gõ xong chữ cuối (ghi từ sai), thêm bài MP3/YouTube + đóng nhịp
