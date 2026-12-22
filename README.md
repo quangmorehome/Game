@@ -575,3 +575,4 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 - v206: Luyện 10 ngón: 10 bài Nhạc trẻ AI (MP3 giọng Việt + nhạc đệm, mốc thời gian sẵn); dựng lại bằng luyen10/tools/make_songs.py
 - v207: Luyện 10 ngón: bố cục điện thoại/PC, video giữa khung, bàn phím ảo + bàn tay, bảng thành tích, 13 bài tập 10 ngón
 - v208: Luyện 10 ngón: vẽ lại bàn tay (di chuyển cả bàn), 3 cỡ video, tự trỏ vào ô gõ, bỏ dấu câu
+- v209: Luyện 10 ngón: bỏ 24 bài cũ; 12 MV YouTube với lời đồng bộ tải từ LRCLIB lúc chơi; bảng xếp hạng mới
