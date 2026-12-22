@@ -85,11 +85,89 @@ textarea.tx{width:100%;min-height:120px;border-radius:10px;border:1px solid var(
 .sl{font-size:1.1rem;text-align:center;margin:8px 0;min-height:3.2em}
 @media (max-height:480px){#stage{gap:4px}.ln.prev{display:none}.ln.cur{font-size:clamp(18px,4vw,28px)}#inp{min-height:44px}.hint{display:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* PC + điện thoại */
+#ytBox,#syYt{width:100%;height:100%}
+#ytBox iframe,#syBox iframe{display:block;width:100%;height:100%;border:0}
+#ytWrap{width:min(100%,360px,56vh)}
+#kbWrap{flex:none;width:min(100%,780px,66vh);margin:6px auto 0}
+#kbWrap:empty{display:none}
+.kbsvg{display:block;width:100%;height:auto;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.kk rect{fill:#2b1a5c;stroke:#6d55c0;stroke-width:1.5}
+.kk text{fill:#e9e0ff;font:700 13px system-ui,sans-serif;text-anchor:middle;pointer-events:none}
+.kk line{stroke:#e9e0ff;stroke-width:2.5}
+.kk.next rect{fill:#2f6fd6;stroke:#9fd0ff;stroke-width:2.5}
+.kk.good rect{fill:#1fb86a;stroke:#b6ffd6}
+.kk.bad rect{fill:#e0334f;stroke:#ffc0ca}
+.hands{pointer-events:none}
+.hand{opacity:.3;fill:#f3d9c4;color:#f3d9c4}
+.finger{fill:none;stroke:#f3d9c4;stroke-linecap:round}
+.finger.on{stroke:#8fd0ff}
+.dot{fill:#fff;opacity:.55;pointer-events:none}
+.dot.on{fill:#7fd4ff;opacity:1;filter:drop-shadow(0 0 6px #35b4ff)}
+.dot.good{fill:#4dff9d;opacity:1;filter:drop-shadow(0 0 8px #1fe07c)}
+.dot.bad{fill:#ff5d73;opacity:1;filter:drop-shadow(0 0 8px #ff2b4c)}
+#game>*{width:100%;max-width:1100px;margin-left:auto;margin-right:auto}
+#game>#ytWrap{width:min(100%,360px,56vh)}
+#game>#kbWrap{width:min(100%,780px,80vh)}
+@media (min-width:900px){
+ .wrap{max-width:1140px}
+ .list{grid-template-columns:repeat(auto-fill,minmax(330px,1fr))}
+ .card{width:min(640px,100%)}
+ #game>#ytWrap{width:min(100%,960px,90vh)}
+ #game>#ytWrap.sm{width:200px}
+ #game.hasKb>#ytWrap{width:min(100%,800px,54vh)}
+ .ln.cur{font-size:clamp(28px,3.4vw,46px)}.ln.next{font-size:clamp(20px,2vw,28px)}.ln.prev{font-size:clamp(17px,1.7vw,22px)}
+ #inp{max-width:820px;font-size:1.5rem}
+ #game.hasKb>#kbWrap{width:min(100%,900px,88vh)}
+ #game.hasKb.hasVid>#kbWrap{width:min(100%,700px,54vh)}
+ #game.hasVid .ln.prev,#game.hasVid .ln.next~.ln.next{display:none}
+ #game.hasKb .hint{display:none}
+}
+@media (pointer:coarse){
+ #stage{justify-content:flex-end;gap:6px;padding-bottom:4px}
+ #game.kbup{padding-top:4px;padding-bottom:4px}
+ #game.kbup .bar{margin:4px 0;height:4px;flex:none}
+ #game.kbup .hint,#game.kbup .ln.prev,#game.kbup .ln.next~.ln.next{display:none}
+ #game.kbup .ln.cur{font-size:clamp(19px,5.4vw,26px);line-height:1.35;padding:4px}
+ #game.kbup .ln.next{font-size:15px;line-height:1.3}
+ #game.kbup .btn.sm{min-height:32px}
+ #game.kbup>#ytWrap{width:min(62%,24vh * 1.6,240px);margin-top:0}
+ #game.kbup>#ytWrap.sm{width:120px}
+ #game.kbup #msg{font-size:.85rem;min-height:1.2em}
+ #game.kbup #inp{min-height:44px;font-size:1.1rem}
+}
+/* thành tích */
+.card.ach{width:min(1060px,100%);background:#141416}
+.ahd{display:flex;gap:10px;align-items:center;margin-bottom:12px}
+.aprof{display:flex;gap:14px;align-items:center;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:14px}
+.ava{width:66px;height:66px;border-radius:50%;background:linear-gradient(135deg,#0cc6e8,#2476e8);display:flex;align-items:center;justify-content:center;font-size:32px}
+.ainfo{flex:1;min-width:170px}.ainfo>b{font-size:1.25rem}.ainfo .sub{margin:2px 0 6px}
+.astats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;flex:1 1 300px;max-width:400px}
+.astats div{border:1px solid var(--line);border-radius:12px;padding:10px 6px;text-align:center;background:rgba(255,255,255,.04)}
+.astats b{display:block;font-size:1.2rem}.astats span,.acard span,.acard small{display:block;color:#9aa3b5;font-size:.76rem}
+.agrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media (min-width:900px){.agrid{grid-template-columns:repeat(6,1fr)}}
+.acard{border:1px solid var(--line);border-radius:14px;padding:14px 10px;text-align:center;background:rgba(255,255,255,.03)}
+.acard.done{border-color:var(--gold);background:rgba(255,209,102,.1)}
+.aic{font-size:28px;filter:grayscale(1);opacity:.55}.acard.done .aic{filter:none;opacity:1}
+.abar{height:6px;border-radius:9px;background:#242c38;overflow:hidden;margin:8px 0 6px}.abar i{display:block;height:100%;background:linear-gradient(90deg,#2a8cff,#39c0ff)}
+/* bài tập */
+#les{position:fixed;inset:0;z-index:15;overflow:auto;padding:max(8px,env(safe-area-inset-top)) 12px 16px}
+#les>*{max-width:1100px;margin-left:auto;margin-right:auto}
+.lgrid{display:grid;gap:8px}@media (min-width:900px){.lgrid{grid-template-columns:1fr 1fr}}
+#lesPlay{text-align:center}
+#lesText{font:700 clamp(22px,4.4vw,44px)/1.6 ui-monospace,Menlo,Consolas,monospace;white-space:nowrap;overflow:hidden;background:rgba(255,255,255,.06);border-radius:16px;padding:6px;margin:6px 0}
+#lesText span{display:inline-block;min-width:.6em;color:var(--muted)}
+#lesText .ok{color:var(--ok)}#lesText .cur{color:#fff;background:#2f6fd6;border-radius:5px}#lesText .cur.bad{background:var(--bad)}
+#lesVi{font-size:1.5rem;font-weight:800;color:var(--gold);min-height:1.4em}
+#lesKb{width:min(100%,820px,100vh);margin:0 auto}
+#lesDone{background:var(--panel);border:1px solid var(--gold);border-radius:16px;padding:12px;margin:8px auto;max-width:460px}
 </style>
 </head>
 <body>
 <div class="wrap" id="menu">
   <div class="top"><a class="back" href="../">← Trang chủ</a><h1>⌨️ Luyện 10 ngón</h1><button class="btn sm" id="bSet">⚙ Bộ gõ</button></div>
+  <div class="row" style="justify-content:center"><button class="btn go" id="bLes">✋ Học gõ 10 ngón (từ cơ bản)</button><button class="btn" id="bAch">🏅 Thành tích</button></div>
   <p class="sub" style="text-align:center;margin:0 0 8px;color:var(--muted)">Gõ lời bài hát có dấu tiếng Việt, đồng bộ theo nhạc, đo WPM và xếp hạng.</p>
   <div class="chips" id="chips"></div>
   <div class="list" id="list"></div>
@@ -102,13 +180,14 @@ textarea.tx{width:100%;min-height:120px;border-radius:10px;border:1px solid var(
   <div class="hud">
     <button class="btn sm" id="bQuit">✕ Thoát</button>
     <div class="st"><span id="sW">0<i>WPM</i></span><span id="sA">100%<i>chính xác</i></span><span id="sT">0:00</span></div>
-    <button class="btn sm" id="bPause">⏸</button>
+    <button class="btn sm" id="bKb" hidden aria-label="Bật tắt bàn phím ảo">⌨</button><button class="btn sm" id="bPause">⏸</button>
   </div>
   <div class="bar"><div id="prog"></div></div>
   <div id="ytWrap" hidden><div id="ytBox"></div></div>
   <div id="stage"></div>
   <div id="msg"></div>
   <input id="inp" lang="vi" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="text" enterkeyhint="done" placeholder="Gõ lời bài hát ở đây…">
+  <div id="kbWrap"></div>
   <div class="hint" id="hint">Gõ xong chữ cuối là tự sang câu kế (sai cũng được ghi lại) · Enter: sang câu · Tab: bỏ qua · Esc: dừng</div>
 </div>
 
@@ -157,10 +236,23 @@ textarea.tx{width:100%;min-height:120px;border-radius:10px;border:1px solid var(
   <button class="tap" id="syTap">BẤM KHI BẮT ĐẦU HÁT</button>
   <div class="row"><button class="btn sm" id="syUndo">↶ Lùi 1 câu</button><button class="btn sm" id="syCancel">Hủy</button><button class="btn go" id="sySave" disabled>Lưu bài</button></div>
 </div></div>
+<div class="ov" id="ovAch" hidden><div class="card ach" id="achBox"></div></div>
+<div id="les" hidden>
+  <div class="top"><button class="back" id="lesBack">← Quay lại</button><h1>✋ Học gõ 10 ngón</h1></div>
+  <div id="lesList"></div>
+  <div id="lesPlay" hidden>
+    <b id="lesName"></b> · <span id="lesAcc">100%</span><div class="sub" id="lesDesc" style="margin:2px 0"></div>
+    <div class="bar"><div id="lesProg"></div></div>
+    <div id="lesVi"></div><div id="lesText"></div><div id="lesFinger" class="sub" style="margin:0"></div>
+    <div id="lesDone" hidden></div>
+    <div id="lesKb"></div>
+  </div>
+</div>
 <div class="ov" id="ovRes" hidden><div class="card res" id="resBox"></div></div>
 <div class="ov" id="ovBxh" hidden><div class="card" id="bxhBox"></div></div>
 
 <script src="music/songs.js"></script>
+<script src="extra.js"></script>
 <script>
 (function(){
 'use strict';
@@ -342,7 +434,8 @@ function start(){
   audioInit();if(AC&&AC.state==='suspended')AC.resume();
   var s=song,rate=cfg.mode==='kar'?cfg.rate:1;
   G={s:s,mode:cfg.mode,rate:rate,T:0,idx:0,typed:'',raw:[],stack:[],done:'',paused:false,blocked:false,over:false,
-     t0:0,okChars:0,keys:0,errs:0,wasOk:true,skipped:0,samples:[],lastSampleChars:0,lastSampleAt:0,ei:0,wi:0,wl:0,last:performance.now(),comp:false,prevLen:0,lineDone:[],wrong:[]};
+     t0:0,okChars:0,keys:0,errs:0,wasOk:true,skipped:0,samples:[],lastSampleChars:0,lastSampleAt:0,ei:0,wi:0,wl:0,last:performance.now(),comp:false,prevLen:0,lineDone:[],wrong:[],combo:0,maxCombo:0};
+  setupKb(s);
   document.body.classList.add('play');$('menu').hidden=true;$('game').hidden=false;$('msg').textContent='Chuẩn bị… nhạc dạo 4 nhịp';
   renderStage();$('inp').value='';$('inp').focus();
   cancelAnimationFrame(raf);clearInterval(iv);G.last=performance.now();
@@ -370,6 +463,16 @@ function wordsState(){ // trả về trạng thái từng từ của câu hiện
   }
   return res;
 }
+var KB=null,kbOn=lsGet('lt_kb',1);
+function setupKb(s){
+  var wide=window.matchMedia('(min-width:900px) and (min-height:600px) and (pointer:fine)').matches,g=$('game');
+  $('bKb').hidden=!wide;var show=wide&&kbOn;
+  g.classList.toggle('hasKb',!!show);g.classList.toggle('hasVid',!!(s.yt&&!s.file&&cfg.mv!==0));
+  if(show){if(!KB)KB=LTX.make($('kbWrap'))}else{$('kbWrap').innerHTML='';KB=null}
+  LTX.fit();
+}
+function kbNext(){if(KB&&G&&!G.over&&G.s.L[G.idx])KB.target(LTX.nextKey(G.s.L[G.idx].ws,G.typed,{canon:canon,decomp:decomp}))}
+$('bKb').onclick=function(){kbOn=kbOn?0:1;lsSet('lt_kb',kbOn);if(G){setupKb(G.s);kbNext();inp.focus()}};
 function renderStage(){
   var s=G.s,i=G.idx,h='',L;
   function plain(l,cls){return '<div class="ln '+cls+'">'+esc(l.tx)+'</div>'}
@@ -382,7 +485,7 @@ function renderStage(){
     else inner=esc(w);
     return '<span class="'+cls+'" data-k="'+k+'">'+inner+'</span>'}).join(' ')+'</div>';
   if(s.L[i+1])h+=plain(s.L[i+1],'next');if(s.L[i+2])h+=plain(s.L[i+2],'next');
-  $('stage').innerHTML=h;
+  $('stage').innerHTML=h;kbNext();
 }
 function singIdx(){var L=lineOk(),k=-1;for(var i=0;i<L.wt.length;i++)if(G.T>=L.wt[i])k=i;return G.T>=L.s-.05&&G.T<L.e?k:-1}
 function sched(){
@@ -455,12 +558,16 @@ function lineReady(v){ // 1: xong (đúng hoặc sai hẳn), 2: chờ dấu, 0: 
 }
 function completeLine(skip){
   var L=lineOk(),tw=G.typed.trim().split(' '),i;
-  if(!skip){for(i=0;i<L.ws.length;i++){if(canon(tw[i]||'')===canon(L.ws[i]))G.okChars+=L.ws[i].length+1;else G.wrong.push({w:L.ws[i],g:tw[i]||'(thiếu)'})}}else G.skipped++;
+  if(!skip){for(i=0;i<L.ws.length;i++){if(canon(tw[i]||'')===canon(L.ws[i])){G.okChars+=L.ws[i].length+1;G.combo++;G.maxCombo=Math.max(G.maxCombo,G.combo)}else{G.combo=0;G.wrong.push({w:L.ws[i],g:tw[i]||'(thiếu)'})}}}else{G.skipped++;G.combo=0}
   G.idx++;G.typed='';G.raw=[];G.stack=[];G.done='';$('inp').value='';G.prevLen=0;G.wasOk=true;clearTimeout(G.idleT);
   if(G.idx>=G.s.L.length){finish();return}
   renderStage();
 }
 var inp=$('inp');
+inp.addEventListener('keydown',function(e){ // nháy phím: xanh đúng, đỏ sai
+  if(!KB||!G)return;var k=LTX.keyOf(e);if(!k)return;
+  setTimeout(function(){if(KB&&G)KB.flash(k,k==='back'||G.wasOk)},30);
+},true);
 inp.addEventListener('compositionstart',function(){if(G)G.comp=true});
 inp.addEventListener('compositionend',function(){if(G){G.comp=false;onValue(inp.value,Math.max(1,inp.value.length-G.prevLen));G.prevLen=inp.value.length}});
 inp.addEventListener('input',function(){
@@ -498,6 +605,7 @@ function finish(){
   var counts=G.rate===1;
   var rec={n:cfg.name||'Ẩn danh',m:G.mode,r:G.rate,w:Math.round(net),a:Math.round(ac),c:Math.round(cons),d:Date.now()};
   var sc=allScores(),a=sc[G.s.id]||[];a.push(rec);sc[G.s.id]=a.sort(function(x,y){return y.w-x.w}).slice(0,30);lsSet('lt_sc',sc);
+  LTX.record({id:G.s.id,wpm:rec.w,acc:rec.a,combo:G.maxCombo,chars:G.okChars});
   var prevBest=0;a.forEach(function(r){if(r!==rec&&r.m===G.mode&&r.r===1)prevBest=Math.max(prevBest,r.w)});
   var title=net>=100&&ac>=97?'Cao thủ bảng vàng':net>=75?'Thành thạo 10 ngón':net>=45?'Khá, đang lên tay':'Mới làm quen, cứ luyện nhé';
   G.res={net:net,raw:raw,acc:ac,cons:cons,samples:sm};
@@ -597,6 +705,7 @@ $('sySave').onclick=function(){var u=draft;u.starts=sy.starts.slice();var a=user
 /* ================== KHỞI ĐỘNG ================== */
 Array.prototype.unshift.apply(SONGS,(window.LT_AI||[]).map(buildAI));
 loadUser();renderMenu();
+LTX.init({telex:telex});
 window.__lt={SONGS:SONGS,telex:telex,canon:canon,fold:fold,get G(){return G},cfg:cfg,onValue:onValue,start:function(id,mode,rate){song=SONGS.filter(function(s){return s.id===id})[0];cfg.mode=mode||'kar';cfg.rate=rate||1;start()}};
 })();
 </script>
