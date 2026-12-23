@@ -282,6 +282,7 @@ table{width:100%;border-collapse:collapse;font-size:.92rem}td,th{padding:5px 6px
 <div class="wrap" id="menu">
   <div class="top"><a class="back" href="../">← Trang chủ</a><h1>⌨️ Luyện 10 ngón</h1><button class="btn sm" id="bSet">⚙ Bộ gõ</button></div>
   <div class="row" style="justify-content:center"><button class="btn go" id="bLes">✋ Học gõ 10 ngón (từ cơ bản)</button><button class="btn" id="bRank">🏆 Bảng xếp hạng</button><button class="btn" id="bAch">🏅 Thành tích</button></div>
+  <div id="offsBox" style="text-align:center;margin:0 0 8px" hidden><button class="btn sm" id="bOffs">📋 Chép độ lệch các bài đã canh</button><div id="offsNote" style="color:var(--muted);font-size:.85rem"></div><textarea id="offsOut" readonly rows="6" style="width:100%;max-width:520px" hidden></textarea></div>
   <p class="sub" style="text-align:center;margin:0 0 8px;color:var(--muted)">Bay du lịch trên bản đồ hoặc gõ theo MV ca nhạc, đo WPM và xếp hạng.</p>
   <h3 class="sec">🗺️ Du lịch bản đồ <span class="sub" style="font-size:.82rem">gõ lời giới thiệu, đi ô tô hoặc máy bay qua từng nơi</span></h3>
   <div class="trips" id="trips"></div>
@@ -514,6 +515,7 @@ function renderList(){
 function renderMenu(){
   $('chips').innerHTML=GENRES.map(function(g){return '<button class="ch'+(g===genre?' on':'')+'" data-g="'+g+'">'+g+'</button>'}).join('');
   renderTrips();renderList();$('name').value=cfg.name;
+  var n=Object.keys(lsGet('lt_sync',{})).length;$('offsBox').hidden=!n;$('offsNote').textContent=n?'Có '+n+' bài đã canh trên máy này':'';$('offsOut').hidden=true;
 }
 $('chips').onclick=function(e){var b=e.target.closest('[data-g]');if(!b)return;genre=b.dataset.g;renderMenu()};
 $('list').onclick=function(e){var b=e.target.closest('[data-id]');if(!b)return;var s=byId(b.dataset.id);
@@ -526,6 +528,11 @@ var TRIPS=LTMAP.ROUTES.map(function(r){
   var L=[];r.c.forEach(function(c,i){c[3].forEach(function(tx){var t=normLine(tx);L.push({s:0,e:0,tx:t,ws:t.split(' '),wt:[],c:i})})});
   return {id:r.id,t:r.t,by:'Du lịch',d:r.d,icon:r.icon,map:r,L:L};
 });
+$('bOffs').onclick=function(){
+  var m=lsGet('lt_sync',{}),txt='Độ lệch đã canh:\n'+Object.keys(m).map(function(id){var x=byId(id);return (x?x.t:id)+' | '+id+' | '+m[id].v+' | '+m[id].o}).join('\n');
+  function manual(){$('offsOut').hidden=false;$('offsOut').value=txt;$('offsOut').select();$('offsNote').textContent='Hãy bôi đen phần dưới rồi chép'}
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(function(){$('offsNote').textContent='✅ Đã chép. Dán vào khung chat để gửi.'},manual);else manual();
+};
 function renderTrips(){
   function card(s){var b=bestOf(s.id,'map');
     return '<button class="song trip" data-trip="'+s.id+'"><b>'+s.icon+' '+esc(s.t)+'</b><span class="rt"><b>'+(b?b+' WPM':'▶')+'</b>'+(b?'kỷ lục':s.map.car?'lên đường':'cất cánh')+'</span><span class="meta">'+esc(s.d)+' · '+s.map.c.length+(s.map.vn&&!s.map.car?' sân bay · ':' điểm đến · ')+s.L.length+' câu</span></button>'}
