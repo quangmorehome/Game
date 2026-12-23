@@ -132,8 +132,74 @@ a.card:hover{box-shadow:none!important}
 
   <div class="srch" style="display:flex;gap:8px;align-items:center"><input id="q" type="search" placeholder="🔍 Tìm game (vd: cờ, bài, online, 2 người…)" autocomplete="off" aria-label="Tìm game"><button type="button" id="lobBtn" aria-label="Phòng chờ chung" style="flex:none;min-width:46px;min-height:46px;border-radius:14px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:1.2rem;cursor:pointer;position:relative">👥<span id="lobDot" hidden style="position:absolute;top:6px;right:6px;width:10px;height:10px;border-radius:50%;background:#e5484d"></span></button><button type="button" id="uiBtn" aria-label="Giao diện: sáng/tối, cỡ chữ" style="flex:none;min-width:46px;min-height:46px;border-radius:14px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:1.2rem;cursor:pointer" onclick="UI.panel()">🎨</button></div>
 <div class="recent" id="recent" hidden><span>🕘 Gần đây</span><div id="recentList"></div></div>
-<nav class="chips" id="chips" aria-label="Nhóm game"><button type="button" class="chip on" data-g="all">Tất cả</button><button type="button" class="chip" data-g="bai">🃏 Game bài</button><button type="button" class="chip" data-g="co">♟ Cờ</button><button type="button" class="chip" data-g="khac">🎲 Giải trí</button></nav>
+<nav class="chips" id="chips" aria-label="Nhóm game"><button type="button" class="chip on" data-g="all">Tất cả</button><button type="button" class="chip" data-g="tap">🎯 Luyện tập</button><button type="button" class="chip" data-g="co">♟ Cờ</button><button type="button" class="chip" data-g="bai">🃏 Game bài</button><button type="button" class="chip" data-g="khac">🎲 Giải trí</button></nav>
 <main>
+  <section class="grp" id="g-tap" data-g="tap"><div class="gh"><h2>🎯 Luyện tập</h2><span>Luyện gõ 10 ngón và Rubik</span></div><div class="cards">
+<a class="card" href="luyen10/" id="cL10" data-k="luyen 10 ngon go phim tieng viet telex vni wpm karaoke loi bai hat typing">
+      <span class="ribbon live">Mới</span>
+      <div class="art img"><img src="gameart/luyen10.webp" alt="" width="512" height="512" loading="lazy" decoding="async"></div>
+      <div class="body"><h2>Luyện 10 ngón</h2><p>Gõ theo MV ca nhạc hoặc bay du lịch trên bản đồ, đo WPM.</p><div class="tags"><span class="tag">1 người</span><span class="tag">Gõ phím</span></div></div>
+  </a>
+<a class="card" href="rubik/" id="cRubik">
+      <span class="ribbon live">Chơi được</span>
+      <div class="art img"><img src="gameart/rubik.webp" alt="" width="512" height="512" loading="lazy" decoding="async"></div>
+      <div class="body"><h2>Rubik</h2><p>Luyện giải nhanh dưới 20 giây: công thức CFOP, bấm giờ, ôn tập thông minh và giải khối thật bằng camera.</p>
+        <div class="tags"><span class="tag">Học</span><span class="tag">Luyện</span><span class="tag">Bấm giờ</span><span class="tag">Camera</span></div><div class="go">Vào Rubik →</div></div>
+    </a>
+  </div></section>
+  <section class="grp" id="g-co" data-g="co"><div class="gh"><h2>♟ Cờ</h2><span>Cờ tướng, cờ vua, caro, othello, cờ gánh, ô ăn quan, cờ tỷ phú, cờ cá ngựa, domino, sudoku · 10 game</span></div><div class="cards">
+<a class="card" href="xiangqi/" id="cXq" data-k="online truc tuyen choi cung ban be link">
+      <span class="ribbon live" id="xqRib">Chơi được</span>
+      <div class="art img"><img src="gameart/xiangqi.webp" alt="" width="512" height="512" loading="lazy" decoding="async"></div>
+      <div class="body"><h2>Cờ tướng</h2><p>Đấu với máy năm mức khó, chơi hai người trên một máy, học luật, khai cuộc và giải thế cờ chiếu bí.</p>
+        <div class="tags"><span class="tag">Đấu máy</span><span class="tag">2 người</span><span class="tag">Học cờ</span><span class="tag">Thế cờ</span></div><div class="go">Vào Cờ tướng →</div></div>
+    </a>
+<a class="card" href="chess/" id="cChess" data-k="online truc tuyen choi cung ban be link">
+      <span class="ribbon live" id="chRib">Chơi được</span>
+      <div class="art img"><img src="gameart/chess.webp" alt="" width="512" height="512" loading="lazy" decoding="async"></div>
+      <div class="body"><h2>Cờ vua</h2><p>Đấu máy năm mức khó, hai người một máy, học luật, khai cuộc và giải thế chiếu bí.</p><div class="tags"><span class="tag">Đấu máy</span><span class="tag">2 người</span><span class="tag">Học cờ</span><span class="tag">Thế cờ</span></div><div class="go">Vào Cờ vua →</div></div>
+    </a>
+<a class="card" href="caro/" id="cCaro" data-k="online truc tuyen choi cung ban be link">
+      <span class="ribbon live" id="crRib">Chơi được</span>
+      <div class="art img"><img src="gameart/caro.webp" alt="" width="512" height="512" loading="lazy" decoding="async"></div>
+      <div class="body"><h2>Caro</h2><p>Năm quân liền hàng: đấu máy năm mức, hai người, học các đòn 3-3, 4-3, 4-4 và giải thế cờ.</p><div class="tags"><span class="tag">Đấu máy</span><span class="tag">2 người</span><span class="tag">Học cờ</span><span class="tag">Thế cờ</span></div><div class="go">Vào Caro →</div></div>
+    </a>
+<a class="card" href="othello/" id="cOth" data-k="online truc tuyen choi cung ban be link co lat">
+      <span class="ribbon live">Chơi được</span>
+      <div class="art img"><img src="gameart/othello.webp" alt="" width="512" height="512" loading="lazy" decoding="async"></div>
+      <div class="body"><h2>Othello – Cờ lật</h2><p>Kẹp quân để lật, chiếm góc. Đấu máy 3 mức, 2 người một máy hoặc online qua link.</p><div class="tags"><span class="tag">Đấu máy</span><span class="tag">2 người</span><span class="tag">Online</span></div><div class="go">Vào Othello – Cờ lật →</div></div>
+    </a>
+<a class="card" href="ganh/" id="cGanh" data-k="online truc tuyen choi cung ban be link co ganh">
+      <span class="ribbon live">Chơi được</span>
+      <div class="art img"><img src="gameart/ganh.webp" alt="" width="512" height="512" loading="lazy" decoding="async"></div>
+      <div class="body"><h2>Cờ gánh</h2><p>Trò dân gian 5×5: gánh, chẹt, vây quân đối phương. Đấu máy bốn mức, hai người một máy hoặc online qua link.</p><div class="tags"><span class="tag">Đấu máy</span><span class="tag">2 người</span><span class="tag">Online</span></div><div class="go">Vào Cờ gánh →</div></div>
+    </a>
+<a class="card" href="oanquan/" id="cOq">
+      <span class="ribbon live" id="oqRib">Chơi được</span>
+      <div class="art img"><img src="gameart/oanquan.webp" alt="" width="512" height="512" loading="lazy" decoding="async"></div>
+      <div class="body"><h2>Ô ăn quan</h2><p>Trò dân gian Việt Nam: rải quân, ăn quan, ăn dân. Đấu máy bốn mức hoặc hai người một máy, có gợi ý và đi lại.</p><div class="tags"><span class="tag">Đấu máy</span><span class="tag">2 người</span><span class="tag">Dân gian</span></div><div class="go">Vào Ô ăn quan →</div></div>
+    </a>
+  <a class="card" href="domino/" id="cDomino" data-k="online truc tuyen choi cung ban be link">
+      <span class="ribbon live">Chơi được</span>
+      <div class="art img"><img src="gameart/domino.webp" alt="" width="512" height="512" loading="lazy" decoding="async"></div>
+      <div class="body"><h2>Domino</h2><p>Nối quân theo số nút, bốc bài khi bí, ai hết quân trước thắng. Chơi với máy (2–4 người) hoặc online với bạn bè.</p><div class="tags"><span class="tag">Đấu máy</span><span class="tag">2–4 người</span><span class="tag">Online</span></div><div class="go">Vào Domino →</div></div>
+    </a>
+<a class="card" href="tycoon/" id="cTy" data-k="online truc tuyen choi cung ban be link">
+      <span class="ribbon live" id="tyRib">Chơi được</span>
+      <div class="art img"><img src="gameart/tycoon.webp" alt="" width="512" height="512" loading="lazy" decoding="async"></div>
+      <div class="body"><h2>Cờ tỷ phú</h2><p>Bàn cờ 3D bản đồ Việt Nam: mua đất, xây nhà, đấu giá, trao đổi. Đấu 1–3 máy hoặc 2–4 người một máy.</p><div class="tags"><span class="tag">Đấu máy</span><span class="tag">Nhiều người</span><span class="tag">Học chơi</span></div><div class="sum" id="tySum" hidden></div><div class="go">Vào Cờ tỷ phú →</div></div>
+    </a>
+<a class="card" href="sudoku/" id="cSd">
+      <span class="ribbon live" id="sdRib">Chơi được</span>
+      <div class="art img"><img src="gameart/sudoku.webp" alt="" width="512" height="512" loading="lazy" decoding="async"></div>
+      <div class="body"><h2>Sudoku</h2><p>Bốn mức khó, ghi chú, gợi ý có giải thích, báo lỗi, ván hôm nay và phần học các kỹ thuật suy luận.</p><div class="tags"><span class="tag">Giải đố</span><span class="tag">4 mức khó</span><span class="tag">Gợi ý</span><span class="tag">Học kỹ thuật</span></div><div class="go">Vào Sudoku →</div></div>
+    </a>
+  <a class="card" href="cangua/" id="cCng" data-k="co ca ngua ludo xuc xac">
+      <span class="ribbon live">Chơi được</span>
+      <div class="art img"><img src="gameart/cangua.webp" alt="" width="512" height="512" loading="lazy" decoding="async"></div>
+      <div class="body"><h2>Cờ cá ngựa</h2><p>2–4 người, chơi với máy hoặc online, tung xúc xắc, ra 6 mới xuất chuồng, đá văng ngựa đối thủ và đưa 4 ngựa về đích.</p><div class="tags"><span class="tag">Online</span><span class="tag">Chơi một mình</span><span class="tag">Vui nhộn</span><span class="tag">Xúc xắc</span></div><div class="go">Vào Cờ cá ngựa →</div></div>
+    </a>
+  </div></section>
   <section class="grp" id="g-bai" data-g="bai"><div class="gh"><h2>🃏 Game bài</h2><span>Đánh với máy hoặc online với bạn bè, thêm Ma sói và Bài Phép · 12 game</span></div><div class="cards">
 <a class="card" href="tienlen/" id="cTl" data-k="online truc tuyen choi cung ban be link">
       <span class="ribbon live">Chơi được</span>
@@ -196,60 +262,7 @@ a.card:hover{box-shadow:none!important}
       <div class="body"><h2>Bài Phép</h2><p>Roguelike bài kiểu poker: chọn 5 lá ghi điểm, mua joker nhân điểm, nâng cấp bộ bài và hạ trùm qua 8 vòng.</p><div class="tags"><span class="tag">Chơi một mình</span></div></div>
     </a>
   </div></section>
-  <section class="grp" id="g-co" data-g="co"><div class="gh"><h2>♟ Cờ</h2><span>Cờ tướng, cờ vua, caro, othello, cờ gánh, ô ăn quan, cờ tỷ phú, cờ cá ngựa, domino, sudoku · 10 game</span></div><div class="cards">
-<a class="card" href="xiangqi/" id="cXq" data-k="online truc tuyen choi cung ban be link">
-      <span class="ribbon live" id="xqRib">Chơi được</span>
-      <div class="art img"><img src="gameart/xiangqi.webp" alt="" width="512" height="512" loading="lazy" decoding="async"></div>
-      <div class="body"><h2>Cờ tướng</h2><p>Đấu với máy năm mức khó, chơi hai người trên một máy, học luật, khai cuộc và giải thế cờ chiếu bí.</p>
-        <div class="tags"><span class="tag">Đấu máy</span><span class="tag">2 người</span><span class="tag">Học cờ</span><span class="tag">Thế cờ</span></div><div class="go">Vào Cờ tướng →</div></div>
-    </a>
-<a class="card" href="chess/" id="cChess" data-k="online truc tuyen choi cung ban be link">
-      <span class="ribbon live" id="chRib">Chơi được</span>
-      <div class="art img"><img src="gameart/chess.webp" alt="" width="512" height="512" loading="lazy" decoding="async"></div>
-      <div class="body"><h2>Cờ vua</h2><p>Đấu máy năm mức khó, hai người một máy, học luật, khai cuộc và giải thế chiếu bí.</p><div class="tags"><span class="tag">Đấu máy</span><span class="tag">2 người</span><span class="tag">Học cờ</span><span class="tag">Thế cờ</span></div><div class="go">Vào Cờ vua →</div></div>
-    </a>
-<a class="card" href="caro/" id="cCaro" data-k="online truc tuyen choi cung ban be link">
-      <span class="ribbon live" id="crRib">Chơi được</span>
-      <div class="art img"><img src="gameart/caro.webp" alt="" width="512" height="512" loading="lazy" decoding="async"></div>
-      <div class="body"><h2>Caro</h2><p>Năm quân liền hàng: đấu máy năm mức, hai người, học các đòn 3-3, 4-3, 4-4 và giải thế cờ.</p><div class="tags"><span class="tag">Đấu máy</span><span class="tag">2 người</span><span class="tag">Học cờ</span><span class="tag">Thế cờ</span></div><div class="go">Vào Caro →</div></div>
-    </a>
-<a class="card" href="othello/" id="cOth" data-k="online truc tuyen choi cung ban be link co lat">
-      <span class="ribbon live">Chơi được</span>
-      <div class="art img"><img src="gameart/othello.webp" alt="" width="512" height="512" loading="lazy" decoding="async"></div>
-      <div class="body"><h2>Othello – Cờ lật</h2><p>Kẹp quân để lật, chiếm góc. Đấu máy 3 mức, 2 người một máy hoặc online qua link.</p><div class="tags"><span class="tag">Đấu máy</span><span class="tag">2 người</span><span class="tag">Online</span></div><div class="go">Vào Othello – Cờ lật →</div></div>
-    </a>
-<a class="card" href="ganh/" id="cGanh" data-k="online truc tuyen choi cung ban be link co ganh">
-      <span class="ribbon live">Chơi được</span>
-      <div class="art img"><img src="gameart/ganh.webp" alt="" width="512" height="512" loading="lazy" decoding="async"></div>
-      <div class="body"><h2>Cờ gánh</h2><p>Trò dân gian 5×5: gánh, chẹt, vây quân đối phương. Đấu máy bốn mức, hai người một máy hoặc online qua link.</p><div class="tags"><span class="tag">Đấu máy</span><span class="tag">2 người</span><span class="tag">Online</span></div><div class="go">Vào Cờ gánh →</div></div>
-    </a>
-<a class="card" href="oanquan/" id="cOq">
-      <span class="ribbon live" id="oqRib">Chơi được</span>
-      <div class="art img"><img src="gameart/oanquan.webp" alt="" width="512" height="512" loading="lazy" decoding="async"></div>
-      <div class="body"><h2>Ô ăn quan</h2><p>Trò dân gian Việt Nam: rải quân, ăn quan, ăn dân. Đấu máy bốn mức hoặc hai người một máy, có gợi ý và đi lại.</p><div class="tags"><span class="tag">Đấu máy</span><span class="tag">2 người</span><span class="tag">Dân gian</span></div><div class="go">Vào Ô ăn quan →</div></div>
-    </a>
-  <a class="card" href="domino/" id="cDomino" data-k="online truc tuyen choi cung ban be link">
-      <span class="ribbon live">Chơi được</span>
-      <div class="art img"><img src="gameart/domino.webp" alt="" width="512" height="512" loading="lazy" decoding="async"></div>
-      <div class="body"><h2>Domino</h2><p>Nối quân theo số nút, bốc bài khi bí, ai hết quân trước thắng. Chơi với máy (2–4 người) hoặc online với bạn bè.</p><div class="tags"><span class="tag">Đấu máy</span><span class="tag">2–4 người</span><span class="tag">Online</span></div><div class="go">Vào Domino →</div></div>
-    </a>
-<a class="card" href="tycoon/" id="cTy" data-k="online truc tuyen choi cung ban be link">
-      <span class="ribbon live" id="tyRib">Chơi được</span>
-      <div class="art img"><img src="gameart/tycoon.webp" alt="" width="512" height="512" loading="lazy" decoding="async"></div>
-      <div class="body"><h2>Cờ tỷ phú</h2><p>Bàn cờ 3D bản đồ Việt Nam: mua đất, xây nhà, đấu giá, trao đổi. Đấu 1–3 máy hoặc 2–4 người một máy.</p><div class="tags"><span class="tag">Đấu máy</span><span class="tag">Nhiều người</span><span class="tag">Học chơi</span></div><div class="sum" id="tySum" hidden></div><div class="go">Vào Cờ tỷ phú →</div></div>
-    </a>
-<a class="card" href="sudoku/" id="cSd">
-      <span class="ribbon live" id="sdRib">Chơi được</span>
-      <div class="art img"><img src="gameart/sudoku.webp" alt="" width="512" height="512" loading="lazy" decoding="async"></div>
-      <div class="body"><h2>Sudoku</h2><p>Bốn mức khó, ghi chú, gợi ý có giải thích, báo lỗi, ván hôm nay và phần học các kỹ thuật suy luận.</p><div class="tags"><span class="tag">Giải đố</span><span class="tag">4 mức khó</span><span class="tag">Gợi ý</span><span class="tag">Học kỹ thuật</span></div><div class="go">Vào Sudoku →</div></div>
-    </a>
-  <a class="card" href="cangua/" id="cCng" data-k="co ca ngua ludo xuc xac">
-      <span class="ribbon live">Chơi được</span>
-      <div class="art img"><img src="gameart/cangua.webp" alt="" width="512" height="512" loading="lazy" decoding="async"></div>
-      <div class="body"><h2>Cờ cá ngựa</h2><p>2–4 người, chơi với máy hoặc online, tung xúc xắc, ra 6 mới xuất chuồng, đá văng ngựa đối thủ và đưa 4 ngựa về đích.</p><div class="tags"><span class="tag">Online</span><span class="tag">Chơi một mình</span><span class="tag">Vui nhộn</span><span class="tag">Xúc xắc</span></div><div class="go">Vào Cờ cá ngựa →</div></div>
-    </a>
-  </div></section>
-  <section class="grp" id="g-khac" data-g="khac"><div class="gh"><h2>🎲 Giải trí & luyện tập</h2><span>Luyện 10 ngón, Sút Penalty, Dòng Nước, Phi Đội Sao, Vườn Nhàn Rỗi, Hầm Ngục, Khối Nổ, Bắn bong bóng, Phòng thủ tháp, Rắn săn mồi, Đua xe 3D, Rubik, Line 98, 2048, dò mìn, bầu cua, Tính Nhanh, câu đố bựa · 21 game</span></div><div class="cards">
+  <section class="grp" id="g-khac" data-g="khac"><div class="gh"><h2>🎲 Giải trí</h2><span>Sút Penalty, Dòng Nước, Phi Đội Sao, Vườn Nhàn Rỗi, Hầm Ngục, Khối Nổ, Bắn bong bóng, Phòng thủ tháp, Rắn săn mồi, Đua xe 3D, Rubik, Line 98, 2048, dò mìn, bầu cua, Tính Nhanh, câu đố bựa · 21 game</span></div><div class="cards">
 <a class="card" href="tinhnhanh/" id="cTn" data-k="tinh nhanh nhem toan dua online nhieu nguoi phan xa cong tru nhan chia">
       <span class="ribbon live">Mới</span>
       <div class="art img"><img src="gameart/tinhnhanh.webp" alt="" width="512" height="512" loading="lazy" decoding="async"></div>
@@ -260,12 +273,7 @@ a.card:hover{box-shadow:none!important}
       <div class="art img"><img src="gameart/dobua.webp" alt="" width="512" height="512" loading="lazy" decoding="async"></div>
       <div class="body"><h2>Ngũ phương thập địa</h2><p>Câu đố bựa mà ai cũng thấy quen: đố mẹo, đời thường, meme phim nhạc, toán logic troll. Mười câu mỗi ván, có 50:50 và gợi ý. Có thêm nhánh Đuổi hình bắt chữ.</p><div class="tags"><span class="tag">Câu đố</span><span class="tag">Một người</span><span class="tag">Hài</span></div><div class="go">Vào Ngũ phương thập địa →</div></div>
     </a>
-<a class="card" href="rubik/" id="cRubik">
-      <span class="ribbon live">Chơi được</span>
-      <div class="art img"><img src="gameart/rubik.webp" alt="" width="512" height="512" loading="lazy" decoding="async"></div>
-      <div class="body"><h2>Rubik</h2><p>Luyện giải nhanh dưới 20 giây: công thức CFOP, bấm giờ, ôn tập thông minh và giải khối thật bằng camera.</p>
-        <div class="tags"><span class="tag">Học</span><span class="tag">Luyện</span><span class="tag">Bấm giờ</span><span class="tag">Camera</span></div><div class="go">Vào Rubik →</div></div>
-    </a>
+
 <a class="card" href="line98/" id="cL98">
       <span class="ribbon live" id="l98Rib">Chơi được</span>
       <div class="art img"><img src="gameart/line98.webp" alt="" width="512" height="512" loading="lazy" decoding="async"></div>
@@ -306,11 +314,7 @@ a.card:hover{box-shadow:none!important}
       <div class="art img"><img src="gameart/bongro.webp" alt="" width="512" height="512" loading="lazy" decoding="async"></div>
       <div class="body"><h2>Ném Rổ</h2><p>60 giây kéo thả ném bóng rổ, rổ dịch chuyển.</p><div class="tags"><span class="tag">1 người</span><span class="tag">Thể thao</span></div></div>
     </a>
-  <a class="card" href="luyen10/" id="cL10" data-k="luyen 10 ngon go phim tieng viet telex vni wpm karaoke loi bai hat typing">
-      <span class="ribbon live">Mới</span>
-      <div class="art img"><img src="gameart/luyen10.webp" alt="" width="512" height="512" loading="lazy" decoding="async"></div>
-      <div class="body"><h2>Luyện 10 ngón</h2><p>Gõ theo MV ca nhạc hoặc bay du lịch trên bản đồ, đo WPM.</p><div class="tags"><span class="tag">1 người</span><span class="tag">Gõ phím</span></div></div>
-  </a>
+  
   <a class="card" href="penalty/" id="cPen" data-k="sut penalty luan luu bong da the thao thu mon">
       <span class="ribbon live">Chơi được</span>
       <div class="art img"><img src="gameart/penalty.webp" alt="" width="512" height="512" loading="lazy" decoding="async"></div>

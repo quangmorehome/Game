@@ -589,3 +589,4 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 - v220: Luyện 10 ngón: nút chép độ lệch các bài đã canh.
 - v221: Luyện 10 ngón thêm 10 bài tiếng Anh (US-UK) và ô nghe/xem YouTube tùy chọn.
 - v222: Luyện 10 ngón tự xuống dòng khi hết câu, nút chép độ lệch luôn hiện, bài hàng dưới thêm dấu câu.
+- v223: mục Luyện tập lên đầu trang chủ; gõ sai không kẹt câu; lưu bài YouTube, danh sách thẻ ảnh; Luyện 10 ngón hai cột trên màn ngang; nạp thêm độ lệch.
