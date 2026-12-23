@@ -125,7 +125,7 @@
     { t: 'G và H', d: 'Hai ngón trỏ vươn vào giữa rồi quay về F, J.', g: function () { return drill('asdfghjkl', 12, 4); } },
     { t: 'Hàng trên: E R U I', d: 'Ngón vươn lên rồi trở về hàng cơ sở.', g: function () { return words(['fur', 'red', 'kid', 'if', 'see', 'sure', 'ride', 'like', 'rue', 'fire', 'idea', 'dusk'], 14); } },
     { t: 'Hàng trên: Q W T Y O P', d: 'Đủ hàng trên.', g: function () { return words(['top', 'way', 'quit', 'toy', 'port', 'type', 'your', 'quote', 'pot', 'two', 'tory', 'wipe'], 14); } },
-    { t: 'Hàng dưới: Z X C V B N M', d: 'Ngón co xuống rồi trở về.', g: function () { return words(['can', 'man', 'box', 'van', 'zoom', 'cab', 'mix', 'nab', 'bem', 'cam', 'xin', 'zen'], 14); } },
+    { t: 'Hàng dưới: Z X C V B N M , . /', d: 'Tay phải: N và M bấm ngón trỏ, dấu phẩy ngón giữa, dấu chấm ngón áp út, dấu / ngón út. Ngón co xuống rồi trở về.', g: function () { return words(['can', 'man', 'box', 'van', 'zoom', 'cab', 'mix', 'nab', 'cam', 'xin', 'zen', 'm,n.', 'k,l.', 'n,m/', ';/.,'], 14); } },
     { t: 'Ghép cả bàn phím', d: 'Ngón cái bấm phím cách.', g: function () { return words(['nam', 'hoc', 'sinh', 'xanh', 'quen', 'vui', 'trong', 'nha', 'ban', 'gio', 'mua', 'phim', 'go', 'chu', 'lam', 'thanh'], 16); } },
     { t: 'Telex: â ê ô đ', d: 'Gõ aa = â, ee = ê, oo = ô, dd = đ.', vi: 1, g: function () { return words(['caan', 'ddi', 'teen', 'coo', 'ddeem', 'laau', 'beeb', 'tooi', 'ddaau', 'ngoo'], 12); } },
     { t: 'Telex: ă ơ ư', d: 'Gõ aw = ă, ow = ơ, uw = ư.', vi: 1, g: function () { return words(['awn', 'mow', 'tuw', 'trawng', 'nhuw', 'bown', 'muwa', 'nguwowi', 'chowi', 'lawm'], 12); } },

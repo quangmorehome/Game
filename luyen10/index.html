@@ -535,7 +535,7 @@ function renderList(){
 function renderMenu(){
   $('chips').innerHTML=GENRES.map(function(g){return '<button class="ch'+(g===genre?' on':'')+'" data-g="'+g+'">'+g+'</button>'}).join('');
   renderTrips();renderList();$('name').value=cfg.name;
-  var n=Object.keys(lsGet('lt_sync',{})).length;$('offsBox').hidden=!n;$('offsNote').textContent=n?'Có '+n+' bài đã canh trên máy này':'';$('offsOut').hidden=true;
+  var n=Object.keys(lsGet('lt_sync',{})).length;$('offsBox').hidden=false;$('offsNote').textContent=n?'Có '+n+' bài đã canh trên máy này':'Máy này chưa lưu độ lệch bài nào';$('offsOut').hidden=true;
 }
 $('chips').onclick=function(e){var b=e.target.closest('[data-g]');if(!b)return;genre=b.dataset.g;renderMenu()};
 $('list').onclick=function(e){var b=e.target.closest('[data-id]');if(!b)return;var s=byId(b.dataset.id);
@@ -549,7 +549,7 @@ var TRIPS=LTMAP.ROUTES.map(function(r){
   return {id:r.id,t:r.t,by:'Du lịch',d:r.d,icon:r.icon,map:r,L:L};
 });
 $('bOffs').onclick=function(){
-  var m=lsGet('lt_sync',{}),txt='Độ lệch đã canh:\n'+Object.keys(m).map(function(id){var x=byId(id);return (x?x.t:id)+' | '+id+' | '+m[id].v+' | '+m[id].o}).join('\n');
+  var m=lsGet('lt_sync',{});if(!Object.keys(m).length){$('offsNote').textContent='Chưa có gì để chép. Mở một bài hát, bấm "Cho game tự canh lời" (trên máy tính), đợi báo đã canh xong rồi quay lại đây.';return}var txt='Độ lệch đã canh:\n'+Object.keys(m).map(function(id){var x=byId(id);return (x?x.t:id)+' | '+id+' | '+m[id].v+' | '+m[id].o}).join('\n');
   function manual(){$('offsOut').hidden=false;$('offsOut').value=txt;$('offsOut').select();$('offsNote').textContent='Hãy bôi đen phần dưới rồi chép'}
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(function(){$('offsNote').textContent='✅ Đã chép. Dán vào khung chat để gửi.'},manual);else manual();
 };
@@ -867,7 +867,7 @@ function onValue(v,keyInc){
   if(rd&&!G.comp){
     if(spaced){if(rd===2)G.errs++;completeLine();return}
     var cv=v,right=canon(v.trim().split(' ').pop())===canon(lineOk().ws[lineOk().ws.length-1]);
-    G.idleT=setTimeout(function(){if(G&&!G.over&&!G.comp&&G.typed===cv){if(rd===2)G.errs++;completeLine()}},right?800:1600);
+    G.idleT=setTimeout(function(){if(G&&!G.over&&!G.comp&&G.typed===cv){if(rd===2)G.errs++;completeLine()}},right?120:1600); // đúng từ cuối: xuống dòng ngay
   }
   renderStage();
 }
@@ -898,6 +898,7 @@ inp.addEventListener('input',function(){
   if(!G||ime()==='tel')return;
   var v=inp.value;
   if(G.comp||(typeof event!=='undefined'&&event&&event.isComposing)){onValue(v,0);return}
+  if(v&&!v.trim()){inp.value='';G.prevLen=0;return}
   var inc=Math.max(0,v.length-G.prevLen),fx=rescue(v);
   if(fx!==v){v=fx;inp.value=v}
   G.prevLen=v.length;onValue(v,inc);
