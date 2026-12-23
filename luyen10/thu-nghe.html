@@ -90,7 +90,7 @@ onmessage=e=>{const m=e.data;chain=chain.then(async()=>{
     await load(m.size);
     if(m.type!=='audio')return;
     const t0=performance.now();
-    const r=await asr(m.pcm,{language:'vietnamese',task:'transcribe',return_timestamps:'word'});
+    const r=await asr(m.pcm,{language:'vietnamese',task:'transcribe',return_timestamps:'word',max_new_tokens:100,no_repeat_ngram_size:4});
     postMessage({type:'text',id:m.id,chunks:r.chunks||[],ms:performance.now()-t0});
   }catch(err){postMessage({type:'error',msg:String(err&&err.message||err)})}
 })};

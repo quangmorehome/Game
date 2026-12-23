@@ -583,3 +583,4 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 - v214: Thêm Xuyên Việt bằng ô tô (13 địa danh, tên tỉnh theo sáp nhập); tuyến bay đủ 22 sân bay đổi tên Bay Xuyên Việt.
 - v215: Du lịch ô tô đi đủ 34 tỉnh thành (39 địa danh, 3 tuyến miền); bảng Tiến độ/WPM/Chính xác/Thời gian, chọn tuyến, nút Thoát.
 - v216: Trang thử luyen10/thu-nghe.html: tự nghe tiếng tab để canh độ lệch lời (Whisper trong trình duyệt).
+- v217: Trang thử nghe: chặn bộ nghe lặp chữ.
