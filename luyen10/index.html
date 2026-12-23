@@ -207,22 +207,33 @@ table{width:100%;border-collapse:collapse;font-size:.92rem}td,th{padding:5px 6px
 @media (min-width:700px){.trips{grid-template-columns:1fr 1fr}}
 .sec{margin:12px 0 8px;font-size:1.05rem}
 .trip{background:linear-gradient(135deg,#10386b,#2c1760)}
-#mapBox{position:relative;flex:none;height:clamp(150px,30vh,380px);border-radius:14px;overflow:hidden;background:#0b2545;border:1px solid var(--line)}
+#mapBox{position:relative;flex:none;height:clamp(190px,36vh,420px);border-radius:14px;overflow:hidden;background:#b9dcec;border:1px solid var(--line)}
 #mapBox .mapsvg{position:absolute;inset:0;width:100%;height:100%;display:block}
-.mapsvg .land{fill:#3e7a55;stroke:#9fd8a8;stroke-width:.6;vector-effect:non-scaling-stroke}
-.mapsvg .plan{fill:none;stroke:#fff;stroke-width:1.5;stroke-dasharray:5 6;opacity:.45;vector-effect:non-scaling-stroke}
-.mapsvg .flown{fill:none;stroke:#ffd166;stroke-width:3;vector-effect:non-scaling-stroke;stroke-linejoin:round}
-.mapsvg text{font:700 13px system-ui,sans-serif;fill:#fff;paint-order:stroke;stroke:#06162c;stroke-width:3.5px}
-.mapsvg .city circle{fill:#fff;stroke:#06162c;stroke-width:2}
-.mapsvg .city.was circle{fill:#ffd166}
-.mapsvg .city.to circle{fill:#ff6fb5;stroke:#fff}
+.mapsvg path{vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.mapsvg .land{fill:#e9e6dc;stroke:#a9b4b8;stroke-width:.7}
+.mapsvg .prov{fill:#fdfaf0;stroke:#6b7785;stroke-width:.8}
+.mapsvg .prov.ctry{fill:transparent;stroke:#8a96a3}
+.mapsvg .prov.was{fill:#a5e0c6}
+.mapsvg .prov.dest{fill:#ffe17d;stroke:#df7f16;stroke-width:2.2}
+.mapsvg .prov.ctry.was{fill:rgba(80,190,140,.4)}
+.mapsvg .prov.ctry.dest{fill:rgba(255,205,50,.6)}
+.mapsvg .plan{fill:none;stroke:#42536b;stroke-width:1.3;stroke-dasharray:5 6;opacity:.55}
+.mapsvg .flown{fill:none;stroke:#e4572e;stroke-width:3}
+.mapsvg text{font:700 13px system-ui,sans-serif;fill:#14213d;paint-order:stroke;stroke:#fff;stroke-width:3.5px;stroke-linejoin:round}
+.mapsvg .pname text{font-weight:600;font-size:12px;fill:#4a5563}
+.mapsvg .pname.dest text{font-weight:900;font-size:15px;fill:#7a3e00}
+.mapsvg .city circle{fill:#fff;stroke:#14213d;stroke-width:2}
+.mapsvg .city.was circle{fill:#2fb884}
+.mapsvg .city.to circle{fill:#e4572e;stroke:#fff}
 .mapsvg .city.far text{display:none}
-.mapsvg .isle circle{fill:#9fd8a8}
-.mapsvg .isle text{font-size:11px;fill:#d7ecff}
-.mapsvg .plane path{fill:#fff;stroke:#d0356f;stroke-width:1.5}
-#mapInfo{position:absolute;left:8px;top:8px;max-width:calc(100% - 16px);padding:3px 10px;border-radius:999px;background:rgba(6,22,44,.82);font-weight:800;font-size:.84rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#game.kbup>#mapBox{height:clamp(96px,19vh,200px)}
-@media (min-width:900px) and (max-height:900px){#game.hasKb>#mapBox{height:24vh}}
+.mapsvg .city.far circle{r:3px}
+.mapsvg .isle circle{fill:#5f8f6b}
+.mapsvg .isle text{font-size:11px;fill:#1c4a6e}
+.mapsvg .plane path{fill:#1f4fa8;stroke:#fff;stroke-width:1.6}
+#mapInfo{position:absolute;left:8px;top:8px;max-width:calc(100% - 16px);padding:4px 11px;border-radius:999px;background:rgba(20,33,61,.88);font-weight:800;font-size:.84rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#game.kbup>#mapBox{height:clamp(110px,22vh,220px)}
+@media (min-width:900px){#game.trip .ln.cur{font-size:clamp(22px,2.3vw,32px);line-height:1.3;padding:5px}#game.trip #stage{gap:4px}}
+@media (min-width:900px) and (max-height:900px){#game.hasKb>#mapBox{height:32vh}#game.hasKb>#mapBox~#kbWrap{width:min(100%,62vh)}}
 </style>
 </head>
 <body>
@@ -298,6 +309,7 @@ table{width:100%;border-collapse:collapse;font-size:.92rem}td,th{padding:5px 6px
 <div class="ov" id="ovBxh" hidden><div class="card bxh" id="bxhBox"></div></div>
 
 <script src="land.js"></script>
+<script src="prov.js"></script>
 <script src="map.js"></script>
 <script src="extra.js"></script>
 <script>
@@ -467,7 +479,7 @@ var TRIPS=LTMAP.ROUTES.map(function(r){
 });
 function renderTrips(){
   $('trips').innerHTML=TRIPS.map(function(s){var b=bestOf(s.id,'map');
-    return '<button class="song trip" data-trip="'+s.id+'"><b>'+s.icon+' '+esc(s.t)+'</b><span class="rt"><b>'+(b?b+' WPM':'▶')+'</b>'+(b?'kỷ lục':'cất cánh')+'</span><span class="meta">'+esc(s.d)+' · '+s.map.c.length+' điểm đến · '+s.L.length+' câu</span></button>'}).join('');
+    return '<button class="song trip" data-trip="'+s.id+'"><b>'+s.icon+' '+esc(s.t)+'</b><span class="rt"><b>'+(b?b+' WPM':'▶')+'</b>'+(b?'kỷ lục':'cất cánh')+'</span><span class="meta">'+esc(s.d)+' · '+s.map.c.length+(s.map.vn?' sân bay · ':' điểm đến · ')+''+s.L.length+' câu</span></button>'}).join('');
 }
 $('trips').onclick=function(e){var b=e.target.closest('[data-trip]');if(!b)return;song=byId(b.dataset.trip);start()};
 $('name').oninput=function(){cfg.name=this.value.trim();lsSet('lt_name',cfg.name)};
@@ -534,7 +546,7 @@ function start(){
   G={s:s,mode:mode,rate:rate,T:0,idx:0,typed:'',raw:[],stack:[],done:'',paused:false,blocked:false,over:false,
      offs:0,synced:false,t0:0,okChars:0,keys:0,errs:0,wasOk:true,skipped:0,samples:[],lastSampleChars:0,lastSampleAt:0,last:performance.now(),comp:false,prevLen:0,lineDone:[],wrong:[],combo:0,maxCombo:0};
   document.body.classList.add('play');$('menu').hidden=true;$('game').hidden=false;
-  $('mapBox').hidden=!trip;$('syncBtn').hidden=trip;$('ctl').hidden=trip;
+  $('mapBox').hidden=!trip;$('game').classList.toggle('trip',trip);$('syncBtn').hidden=trip;$('ctl').hidden=trip;
   setupKb(s);
   inp.placeholder=trip?'Gõ câu giới thiệu ở đây…':'Gõ lời bài hát ở đây…';
   if(trip){
@@ -579,15 +591,17 @@ function start(){
   loop();
 }
 function mapTick(dt,snap){
-  var s=G.s,i=Math.min(G.idx,s.L.length-1),c=s.L[i].c,n=0,k=0,j;
-  for(j=0;j<s.L.length;j++)if(s.L[j].c===c){n++;if(j<i)k++}
-  var f=c===0?0:(k+Math.min(1,G.typed.length/s.L[i].tx.length))/n;
-  G.mapv.update(c,f,dt,snap);
-  if(G.city!==c){var P=s.map.pts;
-    $('mapInfo').textContent=c===0?'🛫 Khởi hành từ '+P[0].n:'✈️ Đang bay đến '+P[c].n+' · chặng '+c+'/'+(P.length-1);
-    if(c>0&&G.city===c-1&&c>1)$('msg').textContent='🛬 Đã đến '+P[c-1].n+'!';
-    G.city=c}
-  else if(G.typed.length>6&&$('msg').textContent)$('msg').textContent='';
+  var s=G.s,i=Math.min(G.idx,s.L.length-1),c=s.L[i].c,k=0,j;
+  for(j=0;j<i;j++)if(s.L[j].c===c)k++;
+  var fr=Math.min(1,G.typed.length/s.L[i].tx.length),landed=k>0||c===0,f=c===0?0:k?1:fr;
+  G.mapv.update(c,f,landed,dt,snap);
+  var key=c+(landed?'L':'F');
+  if(G.city!==key){var r=s.map,P=r.pts,pv=r.vn?LTMAP.PNAME[r.c[c][4]]:'';
+    var nm=(r.vn?P[c].n+' · '+pv:P[c].n);
+    $('mapInfo').textContent=(c===0?'🛫 Khởi hành: ':landed?'🛬 Đã đến ':'✈️ Đang bay đến ')+nm+' ('+(c+1)+'/'+P.length+')';
+    if(c>0&&landed)$('msg').textContent='🛬 Hạ cánh '+P[c].n+'!';
+    G.city=key;G.msgAt=performance.now()}
+  else if($('msg').textContent&&performance.now()-G.msgAt>2500&&G.typed.length)$('msg').textContent='';
 }
 function showOff(){var o=G.offs,y=G.synced;$('syncBtn').textContent=y?'↺ Khớp lại lời':'♪ Bấm khi ca sĩ bắt đầu hát câu đầu';$('syncBtn').classList.toggle('go',!y);$('syncBtn').classList.toggle('sm',y);$('off').hidden=!y;
   $('offV').textContent=y?('lệch '+(o>0?'+':'')+o.toFixed(1)+'s'):''}
@@ -775,7 +789,7 @@ function finish(){
   var prevBest=0;a.forEach(function(r){if(r!==rec&&r.m===G.mode&&r.r===1)prevBest=Math.max(prevBest,r.w)});
   var title=net>=100&&ac>=97?'Cao thủ bảng xếp hạng':net>=75?'Thành thạo 10 ngón':net>=45?'Khá, đang lên tay':'Mới làm quen, cứ luyện nhé';
   G.res={net:net,raw:raw,acc:ac,cons:cons,samples:sm};
-  $('resBox').innerHTML='<h2>'+esc(G.s.t)+'</h2><div class="sub">'+(G.mode==='map'?'✈️ Bay du lịch · đã đi trọn '+G.s.map.c.length+' điểm đến':G.mode==='kar'?'Karaoke Sync '+G.rate+'x':'Đua WPM tự do')+(G.skipped?' · bỏ qua '+G.skipped+' câu':'')+'</div>'+
+  $('resBox').innerHTML='<h2>'+esc(G.s.t)+'</h2><div class="sub">'+(G.mode==='map'?'✈️ Bay du lịch · đã đi trọn '+G.s.map.c.length+' điểm':G.mode==='kar'?'Karaoke Sync '+G.rate+'x':'Đua WPM tự do')+(G.skipped?' · bỏ qua '+G.skipped+' câu':'')+'</div>'+
    '<div class="rank">'+title+(counts&&net>prevBest&&prevBest?' · 🎉 kỷ lục mới!':'')+'</div>'+
    '<div class="big"><div><b>'+Math.round(net)+'</b><span>Net WPM</span></div><div><b>'+Math.round(raw)+'</b><span>Raw WPM</span></div><div><b>'+Math.round(ac)+'%</b><span>Chính xác</span></div><div><b>'+Math.round(cons)+'%</b><span>Đều tay</span></div></div>'+
    '<canvas id="cvR" width="480" height="120"></canvas>'+

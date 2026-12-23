@@ -579,3 +579,4 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 - v210: Luyện 10 ngón: sửa gõ chữ nhảy, lời lệch video, video bật tắt; thêm bài (25 bài)
 - v211: Luyện 10 ngón: nhạc không dừng khi chưa khớp lời; nút khớp lời một lần bấm
 - v212: Luyện 10 ngón thêm chế độ Bay du lịch (Xuyên Việt, Vòng quanh thế giới) trên bản đồ Natural Earth.
+- v213: Bay du lịch có 22 sân bay Việt Nam, bản đồ sáng với ranh giới 34 tỉnh thành (thanglequoc/vietnamese-provinces-database, MIT), phóng to nơi đến.
