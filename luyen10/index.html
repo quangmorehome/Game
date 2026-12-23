@@ -830,8 +830,18 @@ inp.addEventListener('input',function(){
   if(!G||cfg.ime==='tel')return;
   var v=inp.value;
   if(G.comp||(typeof event!=='undefined'&&event&&event.isComposing)){onValue(v,0);return}
-  var inc=Math.max(0,v.length-G.prevLen);G.prevLen=v.length;onValue(v,inc);
+  var inc=Math.max(0,v.length-G.prevLen),fx=rescue(v);
+  if(fx!==v){v=fx;inp.value=v}
+  G.prevLen=v.length;onValue(v,inc);
 });
+// bộ gõ của máy đôi khi không bỏ dấu (nhất là chữ đầu câu, sau khi game tự xóa ô gõ):
+// nếu chữ còn ở dạng Telex thô và ghép ra đúng từ cần gõ thì ghép giúp
+function rescue(v){
+  var m=v.match(/^(.*?)([A-Za-z]+)( ?)$/);if(!m)return v;
+  var i=m[1].trim()?m[1].trim().split(/\s+/).length:0,tg=lineOk().ws[i];
+  if(!tg||canon(m[2])===canon(tg)||canon(telex(m[2].split('')))!==canon(tg))return v;
+  return m[1]+tg+m[3];
+}
 inp.addEventListener('keydown',function(e){
   if(!G)return;if(G.media&&!G.blocked&&!G.paused)G.media.play();
   if(e.key==='Escape'){pause(true);return}

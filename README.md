@@ -585,3 +585,4 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 - v216: Trang thử luyen10/thu-nghe.html: tự nghe tiếng tab để canh độ lệch lời (Whisper trong trình duyệt).
 - v217: Trang thử nghe: chặn bộ nghe lặp chữ.
 - v218: Luyện 10 ngón: game tự nghe để canh lời (máy tính Chrome/Edge); 3 bài đã đo sẵn độ lệch dùng được trên mọi máy.
+- v219: Luyện 10 ngón: tự ghép dấu khi bộ gõ của máy để lại chữ Telex thô.
