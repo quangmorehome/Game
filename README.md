@@ -578,3 +578,4 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 - v209: Luyện 10 ngón: bỏ 24 bài cũ; 12 MV YouTube với lời đồng bộ tải từ LRCLIB lúc chơi; bảng xếp hạng mới
 - v210: Luyện 10 ngón: sửa gõ chữ nhảy, lời lệch video, video bật tắt; thêm bài (25 bài)
 - v211: Luyện 10 ngón: nhạc không dừng khi chưa khớp lời; nút khớp lời một lần bấm
+- v212: Luyện 10 ngón thêm chế độ Bay du lịch (Xuyên Việt, Vòng quanh thế giới) trên bản đồ Natural Earth.
