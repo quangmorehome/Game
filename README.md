@@ -577,3 +577,4 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 - v208: Luyện 10 ngón: vẽ lại bàn tay (di chuyển cả bàn), 3 cỡ video, tự trỏ vào ô gõ, bỏ dấu câu
 - v209: Luyện 10 ngón: bỏ 24 bài cũ; 12 MV YouTube với lời đồng bộ tải từ LRCLIB lúc chơi; bảng xếp hạng mới
 - v210: Luyện 10 ngón: sửa gõ chữ nhảy, lời lệch video, video bật tắt; thêm bài (25 bài)
+- v211: Luyện 10 ngón: nhạc không dừng khi chưa khớp lời; nút khớp lời một lần bấm
