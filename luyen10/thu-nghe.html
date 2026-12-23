@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Bản thử: game tự nghe để canh lời</title>
+<style>
+body{margin:0;background:#141a33;color:#eef2ff;font:16px/1.5 system-ui,sans-serif}
+main{max-width:760px;margin:auto;padding:14px}
+a{color:#9fd0ff}
+h1{font-size:1.3rem;margin:.2em 0}
+button{font:700 1rem system-ui;border:0;border-radius:12px;padding:10px 16px;background:#2a3566;color:#fff;cursor:pointer;margin:0 6px 6px 0}
+button.on{background:#d9488b}button.go{background:#1f9d6b;font-size:1.1rem}button:disabled{opacity:.5}
+#yt{aspect-ratio:16/9;background:#000;border-radius:12px;overflow:hidden;max-width:560px;margin:8px auto}
+#yt iframe{width:100%;height:100%;border:0}
+.box{background:#1f2750;border-radius:14px;padding:10px 14px;margin:10px 0}
+#line{font-size:1.5rem;font-weight:800;text-align:center;min-height:2.6em}
+#next{text-align:center;opacity:.55;min-height:1.5em}
+#stat{font-weight:800;color:#ffd166}
+#log{font-size:.85rem;max-height:220px;overflow:auto;white-space:pre-wrap;opacity:.85}
+</style></head><body><main>
+<a href="./">← Luyện 10 ngón</a>
+<h1>Bản thử: game tự nghe để canh lời</h1>
+<p>Dùng <b>Chrome hoặc Edge trên máy tính</b>. Chọn bài, bấm <b>Bắt đầu nghe</b>, rồi trong hộp hỏi quyền chọn <b>chính tab này</b> và bật <b>chia sẻ âm thanh</b>. Tiếng chỉ được xử lý ngay trên máy bạn, không lưu và không gửi đi đâu.</p>
+<div id="songs"></div>
+<div>Bộ nghe: <button data-m="base" class="on">Vừa (tải nhanh hơn)</button><button data-m="small">Lớn (nghe kỹ hơn, nặng hơn)</button></div>
+<div id="yt"><div id="ytIn"></div></div>
+<button class="go" id="go" disabled>▶ Bắt đầu nghe</button><button id="stop" disabled>Dừng</button><button id="copy">Chép kết quả</button>
+<div class="box"><div id="stat">Hãy chọn một bài.</div></div>
+<div class="box"><div id="line">…</div><div id="next"></div></div>
+<div class="box"><b>Game nghe được:</b><div id="log"></div></div>
+</main>
+<script>
+var SONGS=[
+ ['Đi Về Nhà','Đen','SfVqTHW5cIU vTJdVE_gjI0','Đi Về Nhà'],
+ ['Nơi Này Có Anh','Sơn Tùng','eX6sFt4JkkI FN7ALfpGxiI','Nơi Này Có Anh'],
+ ['Mang Tiền Về Cho Mẹ','Đen','js-rEIbjYeM UVbv-PJXm14','Mang Tiền Về Cho Mẹ']
+];
+var $=function(i){return document.getElementById(i)};
+function fold(t){return String(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').toLowerCase()}
+function words(t){return fold(t).replace(/[^a-z0-9]+/g,' ').trim().split(' ').filter(Boolean)}
+function parseLrc(txt){
+  var ev=[];String(txt||'').split('\n').forEach(function(row){
+    var m,re=/\[(\d+):(\d+(?:\.\d+)?)\]/g,ts=[],end=0;
+    while((m=re.exec(row))&&m.index===end){ts.push(+m[1]*60+ +m[2]);end=re.lastIndex}
+    var tx=row.slice(end).normalize('NFC').replace(/\([^)]*\)|\[[^\]]*\]|[♪♫♬]/g,' ').trim();
+    ts.forEach(function(t){ev.push({s:t,tx:tx})})});
+  ev.sort(function(a,b){return a.s-b.s});
+  return ev.filter(function(l,i){l.e=ev[i+1]?ev[i+1].s:l.s+6;return words(l.tx).length});
+}
+// so chữ nghe được với lời bài hát, bỏ phiếu cho độ lệch (giây): giờ video = giờ lời + lệch
+function lrcWords(L){var o=[];L.forEach(function(l){var w=words(l.tx),span=Math.min(l.e-l.s,w.length*.6);w.forEach(function(x,k){o.push({w:x,t:l.s+span*.9*k/w.length})})});return o}
+function makeMatcher(L){
+  var A=lrcWords(L),idx={},votes=[];
+  for(var i=0;i<A.length;i++)for(var n=2;n<=3;n++)if(i+n<=A.length){var k=A.slice(i,i+n).map(function(a){return a.w}).join(' ');(idx[k]=idx[k]||[]).push(A[i].t)}
+  return {
+    add:function(H){ // H: [{w,t}] t = giờ video
+      for(var i=0;i<H.length;i++)for(var n=2;n<=3;n++)if(i+n<=H.length){
+        var k=H.slice(i,i+n).map(function(a){return a.w}).join(' '),hit=idx[k];
+        if(!hit)continue;
+        hit.forEach(function(t){var off=H[i].t-t;if(off>-60&&off<180)votes.push({o:off,v:(n===3?3:1)/hit.length,k:k})});
+      }
+    },
+    best:function(){
+      var top=null,second=0;
+      function around(c){var s=0,sum=0,keys={};votes.forEach(function(v){if(Math.abs(v.o-c)<=1){s+=v.v;sum+=v.o*v.v;keys[v.k]=1}});return {score:s,off:sum/s,n:Object.keys(keys).length}}
+      votes.forEach(function(v){var a=around(v.o);if(!top||a.score>top.score)top=a});
+      if(!top)return null;
+      votes.forEach(function(v){if(Math.abs(v.o-top.off)>2.5)second=Math.max(second,around(v.o).score)});
+      top.sure=top.score>=3&&top.n>=3&&top.score>=second*1.5;
+      return top;
+    }
+  };
+}
+var WORKER_SRC=`
+import {pipeline,env} from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2';
+env.allowLocalModels=false;
+let asr=null,size=null;
+async function load(s){
+  if(asr&&size===s)return;
+  const prog=p=>{if(p.status==='progress'&&p.total>1e6)postMessage({type:'load',file:p.file,pct:Math.round(p.progress)})};
+  const id='onnx-community/whisper-'+s+'_timestamped';
+  let gpu=false;try{gpu=!!(navigator.gpu&&await navigator.gpu.requestAdapter())}catch(e){}
+  try{
+    if(!gpu)throw 0;
+    asr=await pipeline('automatic-speech-recognition',id,{device:'webgpu',dtype:{encoder_model:'fp32',decoder_model_merged:'q4'},progress_callback:prog});
+  }catch(e){gpu=false;asr=await pipeline('automatic-speech-recognition',id,{device:'wasm',dtype:'q8',progress_callback:prog})}
+  size=s;postMessage({type:'ready',gpu});
+}
+let chain=Promise.resolve();
+onmessage=e=>{const m=e.data;chain=chain.then(async()=>{
+  try{
+    await load(m.size);
+    if(m.type!=='audio')return;
+    const t0=performance.now();
+    const r=await asr(m.pcm,{language:'vietnamese',task:'transcribe',return_timestamps:'word'});
+    postMessage({type:'text',id:m.id,chunks:r.chunks||[],ms:performance.now()-t0});
+  }catch(err){postMessage({type:'error',msg:String(err&&err.message||err)})}
+})};
+`;
+function mkWorker(){return window.__mkWorker?window.__mkWorker():new Worker(URL.createObjectURL(new Blob([WORKER_SRC],{type:'text/javascript'})),{type:'module'})}
+
+var song=null,L=null,M=null,P=null,W=null,size='base',stream=null,ac=null,off=null,run=0,pending={},nextId=0,logs=[];
+function stat(t){$('stat').textContent=t}
+function log(t){logs.push(t);$('log').textContent=logs.join('\n');$('log').scrollTop=1e9}
+function ytReady(){return new Promise(function(ok){
+  if(window.YT&&YT.Player)return ok();
+  window.onYouTubeIframeAPIReady=ok;var s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';document.head.appendChild(s)})}
+function mkPlayer(vid){return new Promise(function(ok,no){
+  if(P){try{P.destroy()}catch(e){}P=null}
+  $('yt').innerHTML='<div id="ytIn"></div>';
+  var p=new YT.Player('ytIn',{videoId:vid,playerVars:{rel:0,playsinline:1},events:{onReady:function(){ok(p)},onError:function(){no(new Error('video '+vid+' không phát được'))}}});
+  setTimeout(function(){no(new Error('video tải quá lâu'))},15000)})}
+async function pick(i){
+  stopAll();song=SONGS[i];off=null;L=null;logs=[];log('Bài: '+song[0]);$('go').disabled=true;$('line').textContent='…';$('next').textContent='';
+  [].forEach.call($('songs').children,function(b,j){b.className=j===i?'on':''});
+  var mine=++run;stat('Đang tải lời và video…');
+  try{
+    var r=await fetch('https://lrclib.net/api/search?track_name='+encodeURIComponent(song[3]));
+    var list=(await r.json()).filter(function(x){return x.syncedLyrics&&fold(x.artistName||'').indexOf(fold(song[1]))>=0&&parseLrc(x.syncedLyrics).length>=6});
+    if(!list.length)throw new Error('không tìm thấy lời có mốc giờ');
+    await ytReady();
+    var vids=song[2].split(' '),chosen=null,c=list[0];
+    for(var v=0;v<vids.length&&!chosen;v++){
+      if(mine!==run)return;
+      try{P=await mkPlayer(vids[v])}catch(e){log(e.message);continue}
+      var d=P.getDuration(),m=list.filter(function(x){return Math.abs(x.duration-d)<=3})[0];
+      if(m||v===vids.length-1){chosen=vids[v];c=m||c;log('Video '+vids[v]+' dài '+Math.round(d)+'s, lời dài '+Math.round(c.duration)+'s')}
+    }
+    if(mine!==run)return;
+    if(!chosen)throw new Error('không video nào phát được');
+    L=parseLrc(c.syncedLyrics);M=makeMatcher(L);$('go').disabled=false;stat('Sẵn sàng. Bấm "Bắt đầu nghe".');
+  }catch(e){if(mine===run){stat('Lỗi: '+e.message);log('Lỗi: '+e.message)}}
+}
+function stopAll(){
+  pending={};
+  if(stream){stream.getTracks().forEach(function(t){t.stop()});stream=null}
+  if(ac){ac.close();ac=null}
+  if(P&&P.pauseVideo)try{P.pauseVideo()}catch(e){}
+  $('stop').disabled=true;$('go').disabled=!L;
+}
+async function start(){
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia){stat('Trình duyệt này không cho nghe âm thanh của tab. Hãy dùng Chrome hoặc Edge trên máy tính.');return}
+  try{stream=await navigator.mediaDevices.getDisplayMedia({video:true,audio:true,preferCurrentTab:true,selfBrowserSurface:'include'})}
+  catch(e){stat('Bạn chưa cho phép nghe tab. Bấm "Bắt đầu nghe" lại.');return}
+  if(!stream.getAudioTracks().length){stopAll();stat('Chưa có âm thanh: nhớ chọn tab này và bật "Chia sẻ âm thanh".');return}
+  $('go').disabled=true;$('stop').disabled=false;off=null;M=makeMatcher(L);
+  if(!W){W=mkWorker();W.onmessage=onMsg;W.onerror=function(e){stat('Không chạy được bộ nghe: '+(e.message||'không tải được thư viện'));W=null}}
+  stat('Đang tải bộ nghe (lần đầu hơi lâu)…');
+  W.postMessage({type:'load',size:size});
+  ac=new AudioContext({sampleRate:16000});
+  var src=ac.createMediaStreamSource(new MediaStream(stream.getAudioTracks())),node=ac.createScriptProcessor(4096,1,1),mute=ac.createGain();
+  mute.gain.value=0;src.connect(node);node.connect(mute);mute.connect(ac.destination);
+  var buf=[],n=0,from=null;
+  node.onaudioprocess=function(ev){
+    if(!ac||!P||!P.getPlayerState)return;
+    var t=P.getCurrentTime(),playing=P.getPlayerState()===1;
+    if(!playing){buf=[];n=0;from=null;return}
+    var d=ev.inputBuffer.getChannelData(0);
+    if(from===null)from=t-d.length/16000;
+    buf.push(new Float32Array(d));n+=d.length;
+    if(n>=16000*10){
+      // tua hoặc quảng cáo làm giờ video nhảy: bỏ đoạn này
+      if(Math.abs((t-from)-n/16000)<1.5&&Object.keys(pending).length<3&&(off===null||t<90)){
+        var pcm=new Float32Array(n),p=0;buf.forEach(function(b){pcm.set(b,p);p+=b.length});
+        var id=++nextId;pending[id]=from;W.postMessage({type:'audio',id:id,size:size,pcm:pcm},[pcm.buffer]);
+      }
+      buf=[];n=0;from=null;
+    }
+  };
+  stream.getTracks().forEach(function(tr){tr.onended=stopAll});
+  P.seekTo(0,true);P.playVideo();
+}
+function onMsg(e){
+  var m=e.data;
+  if(m.type==='load')stat('Đang tải bộ nghe: '+m.pct+'%');
+  else if(m.type==='ready'){log('Bộ nghe '+size+(m.gpu?' (dùng card đồ họa)':' (dùng bộ xử lý, chậm hơn)'));if(off===null)stat('Đang nghe… chờ ca sĩ hát vài câu.')}
+  else if(m.type==='error'){stat('Lỗi bộ nghe: '+m.msg);log('Lỗi: '+m.msg)}
+  else if(m.type==='text'){
+    var from=pending[m.id];if(from===undefined)return;delete pending[m.id];
+    var H=[];m.chunks.forEach(function(c){var t=c.timestamp&&c.timestamp[0];if(t==null)return;words(c.text).forEach(function(w){H.push({w:w,t:from+t})})});
+    log('['+Math.round(from)+'s, xử lý '+(m.ms/1000).toFixed(1)+'s] '+(m.chunks.map(function(c){return c.text}).join('').trim()||'(không nghe ra chữ)'));
+    M.add(H);var b=M.best();
+    if(b&&b.sure){off=b.off;stat('✅ Đã canh được: lời lệch '+off.toFixed(1)+' giây ('+b.n+' cụm chữ khớp). Xem câu dưới đây có đúng lúc ca sĩ hát không.');log('→ lệch '+off.toFixed(1)+'s')}
+    else if(off===null)stat('Đang nghe… chưa đủ chữ khớp ('+(b?b.n:0)+' cụm).');
+  }
+}
+setInterval(function(){
+  if(off===null||!L||!P||!P.getCurrentTime)return;
+  var t=P.getCurrentTime()-off,i=-1;while(i+1<L.length&&L[i+1].s<=t+.15)i++;
+  $('line').textContent=i<0?'♪':L[i].tx;$('next').textContent=L[i+1]?L[i+1].tx:'';
+},150);
+SONGS.forEach(function(s,i){var b=document.createElement('button');b.textContent=s[0];b.onclick=function(){pick(i)};$('songs').appendChild(b)});
+[].forEach.call(document.querySelectorAll('[data-m]'),function(b){b.onclick=function(){size=b.dataset.m;document.querySelectorAll('[data-m]').forEach(function(x){x.className=x===b?'on':''})}});
+$('go').onclick=start;$('stop').onclick=function(){stopAll();stat('Đã dừng.')};
+$('copy').onclick=function(){var t=$('stat').textContent+'\n'+logs.join('\n');navigator.clipboard.writeText(t).then(function(){stat('Đã chép. Dán vào khung chat để gửi.')})};
+window.__t={parseLrc:parseLrc,makeMatcher:makeMatcher,words:words};
+</script></body></html>
