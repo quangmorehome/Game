@@ -359,6 +359,7 @@ table{width:100%;border-collapse:collapse;font-size:.92rem}td,th{padding:5px 6px
 <script src="land.js"></script>
 <script src="prov.js"></script>
 <script src="map.js"></script>
+<script src="nghe.js"></script>
 <script src="extra.js"></script>
 <script>
 (function(){
@@ -591,6 +592,7 @@ $('bxhBox').onclick=function(e){var b=e.target.closest('[data-k]');if(!b)return;
 $('bRank').onclick=function(){showBxh()};
 /* ================== VÁN CHƠI ================== */
 function start(){
+  stopEar();
   var s=song,trip=!!s.map,mode=trip?'map':cfg.mode,rate=mode==='kar'?cfg.rate:1;
   G={s:s,mode:mode,rate:rate,T:0,idx:0,typed:'',raw:[],stack:[],done:'',paused:false,blocked:false,over:false,
      offs:0,synced:false,t0:0,okChars:0,keys:0,errs:0,wasOk:true,skipped:0,samples:[],lastSampleChars:0,lastSampleAt:0,last:performance.now(),comp:false,prevLen:0,lineDone:[],wrong:[],combo:0,maxCombo:0};
@@ -616,7 +618,7 @@ function start(){
   function diff(d){return s.cands.reduce(function(a,c){var x=Math.abs(c.d-d);return x<a.x?{x:x,c:c}:a},{x:1e9,c:s.cands[0]})}
   function use(m,vid,f){
     if(!G.typed&&!G.idx){useLyrics(s,f.c);renderStage()}
-    G.media=m;G.vid=vid;G.vdur=m.duration();var sv=lsGet('lt_sync',{})[s.id];if(sv&&sv.v===vid){G.offs=sv.o;G.synced=true}showOff();G.loading=false;G.last=performance.now();
+    G.media=m;G.vid=vid;G.vdur=m.duration();var sv=lsGet('lt_sync',{})[s.id];if(sv&&sv.v===vid){G.offs=sv.o;G.synced=true}else if(DO_SAN[vid]!==undefined){G.offs=DO_SAN[vid];G.synced=true}showOff();G.loading=false;G.last=performance.now();
     var ok=f.x<=3;if(ok){var v=lsGet('lt_vid',{});v[s.id]=vid;lsSet('lt_vid',v)}
     $('msg').textContent='';
     m.rate(G.rate);if(!G.paused)m.play();
@@ -668,12 +670,32 @@ function mapTick(dt,snap){
     G.city=key;G.msgAt=performance.now()}
   else if($('msg').textContent&&performance.now()-G.msgAt>2500&&G.typed.length)$('msg').textContent='';
 }
-function showOff(){var o=G.offs,y=G.synced;$('syncBtn').textContent=y?'↺ Khớp lại lời':'♪ Bấm khi ca sĩ bắt đầu hát câu đầu';$('syncBtn').classList.toggle('go',!y);$('syncBtn').classList.toggle('sm',y);$('off').hidden=!y;
+// độ lệch đã đo thật bằng cách tự nghe (mã video: giây), dùng được trên mọi máy
+var DO_SAN={'SfVqTHW5cIU':.2,'eX6sFt4JkkI':.4,'js-rEIbjYeM':.2};
+function stopEar(){if(G&&G.ear){G.ear.stop();G.ear=null}}
+function autoSync(){
+  var g=G;
+  g.ear=LTNGHE.listen({
+    lines:g.s.L,
+    time:function(){return g.media.time()},
+    playing:function(){return G===g&&!g.paused&&g.media.playing()&&!(g.vdur&&Math.abs(g.media.duration()-g.vdur)>2)},
+    play:function(){if(G===g){g.media.play();inp.focus()}},
+    status:function(t){if(G===g)$('msg').textContent=t},
+    done:function(o){if(G!==g)return;g.ear=null;g.offs=o;g.synced=true;g.blockIdx=-1;saveSync();showOff();
+      g.media.seek(Math.max(0,g.s.L[Math.min(g.idx,g.s.L.length-1)].s+o-4));g.media.play();
+      $('msg').textContent='✅ Đã canh xong lời, phát lại cho khớp';renderStage();inp.focus()},
+    fail:function(why){if(G!==g)return;g.ear=null;showOff();$('msg').textContent=why+'. Bạn vẫn gõ được, hoặc bấm nút để thử lại.'}
+  });
+  showOff();
+}
+function showOff(){var o=G.offs,y=G.synced;$('syncBtn').textContent=y?'↺ Khớp lại lời':G.ear?'✕ Dừng nghe':LTNGHE.supported()?'🎧 Cho game tự canh lời':'♪ Bấm khi ca sĩ bắt đầu hát câu đầu';$('syncBtn').classList.toggle('go',!y);$('syncBtn').classList.toggle('sm',y);$('off').hidden=!y;
   $('offV').textContent=y?('lệch '+(o>0?'+':'')+o.toFixed(1)+'s'):''}
 function saveSync(){var m=lsGet('lt_sync',{});m[G.s.id]={v:G.vid,o:G.offs};lsSet('lt_sync',m)}
 $('syncBtn').onclick=function(){
   if(!G||!G.media)return;
-  if(G.synced){G.synced=false;var m=lsGet('lt_sync',{});delete m[G.s.id];lsSet('lt_sync',m);G.offs=0;G.blockIdx=-1;G.blocked=false;showOff();if(G.idx===0&&!G.typed)G.media.seek(0);G.media.play();inp.focus();return}
+  if(G.synced){G.synced=false;var m=lsGet('lt_sync',{});delete m[G.s.id];lsSet('lt_sync',m);G.offs=0;G.blockIdx=-1;G.blocked=false;showOff();if(G.idx===0&&!G.typed)G.media.seek(0);if(LTNGHE.supported()){autoSync();return}G.media.play();inp.focus();return}
+  if(G.ear){stopEar();showOff();$('msg').textContent='';inp.focus();return}
+  if(LTNGHE.supported()){autoSync();return}
   var ad=G.vdur&&Math.abs(G.media.duration()-G.vdur)>2;
   if(ad||!G.media.playing()){$('msg').textContent='Chờ nhạc chạy rồi hãy bấm';return}
   G.offs=Math.round((G.media.time()-G.s.L[0].s-.25)*10)/10;G.synced=true;G.blockIdx=-1;saveSync();showOff();$('msg').textContent='Đã khớp lời';renderStage();inp.focus()};
@@ -839,12 +861,12 @@ window.addEventListener('blur',function(){ // bấm vào video YouTube xong thì
 });
 function pause(on){if(!G||G.over)return;G.paused=on;$('ovPause').hidden=!on;if(G.media){if(on)G.media.pause();else if(!G.blocked)G.media.play()}if(on)$('pGo').focus();else{G.last=performance.now();inp.focus()}}
 $('bPause').onclick=function(){pause(true)};$('pGo').onclick=function(){pause(false)};
-function quit(){cancelAnimationFrame(raf);if(G&&(G.media||G.pending))(G.media||G.pending).destroy();$('ytWrap').hidden=true;$('mapBox').hidden=true;$('mapBox').innerHTML='';G=null;$('ovPause').hidden=true;$('ovRes').hidden=true;$('game').hidden=true;$('menu').hidden=false;document.body.classList.remove('play');renderMenu()}
+function quit(){stopEar();cancelAnimationFrame(raf);if(G&&(G.media||G.pending))(G.media||G.pending).destroy();$('ytWrap').hidden=true;$('mapBox').hidden=true;$('mapBox').innerHTML='';G=null;$('ovPause').hidden=true;$('ovRes').hidden=true;$('game').hidden=true;$('menu').hidden=false;document.body.classList.remove('play');renderMenu()}
 $('bQuit').onclick=function(){pause(true)};$('pQuit').onclick=quit;
 document.addEventListener('click',function(e){if(G&&!G.paused&&!G.over&&!e.target.closest('button,select,.ov'))inp.focus()});
 /* ----- kết quả ----- */
 function finish(){
-  G.over=true;cancelAnimationFrame(raf);if(G.media)G.media.pause();
+  G.over=true;stopEar();cancelAnimationFrame(raf);if(G.media)G.media.pause();
   var el=(performance.now()-G.t0)/1000,net=G.okChars/5/(el/60),raw=G.keys/5/(el/60),ac=acc();
   var sm=G.samples.slice(),mean=sm.reduce(function(a,b){return a+b},0)/Math.max(1,sm.length),sd=Math.sqrt(sm.reduce(function(a,b){return a+(b-mean)*(b-mean)},0)/Math.max(1,sm.length));
   var cons=sm.length>2&&mean>0?Math.max(0,Math.min(100,100-sd/mean*100)):100;

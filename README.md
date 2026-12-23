@@ -584,3 +584,4 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 - v215: Du lịch ô tô đi đủ 34 tỉnh thành (39 địa danh, 3 tuyến miền); bảng Tiến độ/WPM/Chính xác/Thời gian, chọn tuyến, nút Thoát.
 - v216: Trang thử luyen10/thu-nghe.html: tự nghe tiếng tab để canh độ lệch lời (Whisper trong trình duyệt).
 - v217: Trang thử nghe: chặn bộ nghe lặp chữ.
+- v218: Luyện 10 ngón: game tự nghe để canh lời (máy tính Chrome/Edge); 3 bài đã đo sẵn độ lệch dùng được trên mọi máy.
