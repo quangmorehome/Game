@@ -47,7 +47,7 @@ onmessage=e=>{const m=e.data;chain=chain.then(async()=>{
     await load(m.size);
     if(m.type!=='audio')return;
     const t0=performance.now();
-    const r=await asr(m.pcm,{language:'vietnamese',task:'transcribe',return_timestamps:'word',max_new_tokens:100,no_repeat_ngram_size:4});
+    const r=await asr(m.pcm,{language:m.lang||'vietnamese',task:'transcribe',return_timestamps:'word',max_new_tokens:100,no_repeat_ngram_size:4});
     postMessage({type:'text',id:m.id,chunks:r.chunks||[],ms:performance.now()-t0});
   }catch(err){postMessage({type:'error',msg:String(err&&err.message||err)})}
 })};
@@ -111,7 +111,7 @@ window.LTNGHE = {
           if (Math.abs((t - from) - n / 16000) < 1.5 && Object.keys(pending).length < 3) {
             var pcm = new Float32Array(n), p = 0; buf.forEach(function (b) { pcm.set(b, p); p += b.length; });
             var id = ++nextId; pending[id] = from; heard++;
-            W.postMessage({ type: 'audio', id: id, size: 'base', pcm: pcm }, [pcm.buffer]);
+            W.postMessage({ type: 'audio', id: id, size: 'base', lang: o.lang, pcm: pcm }, [pcm.buffer]);
           }
           buf = []; n = 0; from = null;
         }

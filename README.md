@@ -587,3 +587,4 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 - v218: Luyện 10 ngón: game tự nghe để canh lời (máy tính Chrome/Edge); 3 bài đã đo sẵn độ lệch dùng được trên mọi máy.
 - v219: Luyện 10 ngón: tự ghép dấu khi bộ gõ của máy để lại chữ Telex thô.
 - v220: Luyện 10 ngón: nút chép độ lệch các bài đã canh.
+- v221: Luyện 10 ngón thêm 10 bài tiếng Anh (US-UK) và ô nghe/xem YouTube tùy chọn.
