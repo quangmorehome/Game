@@ -2,8 +2,10 @@
 (function () {
   'use strict';
   var $ = function (i) { return document.getElementById(i); };
-  function get(k, d) { try { var v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }
-  function set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  /* mỗi người một bộ tiến độ: người đầu dùng khóa cũ */
+  function pk(k) { if (k !== 'lt_stat' && k !== 'lt_les') return k; try { var n = JSON.parse(localStorage.getItem('lt_name') || '""'), l = JSON.parse(localStorage.getItem('lt_profiles') || '[]'); return l.indexOf(n) > 0 ? k + '@' + n : k; } catch (e) { return k; } }
+  function get(k, d) { try { var v = localStorage.getItem(pk(k)); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }
+  function set(k, v) { try { localStorage.setItem(pk(k), JSON.stringify(v)); } catch (e) {} }
 
   /* ============ BÀN PHÍM + BÀN TAY ============ */
   var U = 40;
@@ -99,8 +101,8 @@
   function stat() {
     var s = get('lt_stat', null); if (s) return s;
     s = { plays: 0, exp: 0, best: 0, accSum: 0, combo: 0, songs: {} };
-    var sc = get('lt_sc', {});
-    Object.keys(sc).forEach(function (id) { sc[id].forEach(function (r) { s.plays++; s.accSum += r.a; s.best = Math.max(s.best, r.w); s.songs[id] = 1; s.exp += 25; }); });
+    var sc = get('lt_sc', {}), pf = get('lt_profiles', []), me = get('lt_name', '');
+    Object.keys(sc).forEach(function (id) { sc[id].forEach(function (r) { if (pf.indexOf(me) > 0 && r.n !== me) return; s.plays++; s.accSum += r.a; s.best = Math.max(s.best, r.w); s.songs[id] = 1; s.exp += 25; }); });
     return s;
   }
   function record(o) {
@@ -213,11 +215,12 @@
     $('lesName').textContent = (i + 1) + '. ' + l.t; $('lesDesc').textContent = l.d;
     drawLes();
   }
+  function startCustom(o) { openLessons(); var txt = o.make(); P = { i: -1, kind: o.kind, txt: txt, pos: 0, err: 0, keys: 0, t0: 0, miss: false, again: function () { startCustom(o); } }; $('lesList').hidden = true; $('lesPlay').hidden = false; $('lesDone').hidden = true; $('lesName').textContent = o.t; $('lesDesc').textContent = o.d; drawLes(); }
   function drawLes() {
     var t = P.txt, from = t.lastIndexOf(' ', Math.max(0, P.pos - 14)) + 1, to = Math.min(t.length, from + 34), h = '', i, c;
     for (i = from; i < to; i++) { c = t[i] === ' ' ? '␣' : esc(t[i]); h += '<span class="' + (i < P.pos ? 'ok' : i === P.pos ? 'cur' + (P.miss ? ' bad' : '') : '') + '">' + c + '</span>'; }
     $('lesText').innerHTML = h;
-    if (LES[P.i].vi && telex) {
+    if (P.i >= 0 && LES[P.i].vi && telex) {
       var a = t.lastIndexOf(' ', P.pos - 1) + 1, ws = t.slice(a).split(' ').slice(0, 4);
       $('lesVi').textContent = ws.map(function (w) { var r = telex(w.toLowerCase().split('')); return w && w[0] !== w[0].toLowerCase() ? r.charAt(0).toUpperCase() + r.slice(1) : r; }).join(' ');
     } else $('lesVi').textContent = '';
@@ -229,8 +232,11 @@
   function press(k) {
     if (!P || P.pos >= P.txt.length) return;
     if (k.length !== 1) return;
-    if (!P.t0) P.t0 = performance.now();
+    var now = performance.now();
+    if (!P.t0) P.t0 = now;
     P.keys++;
+    if (hooks.key) hooks.key(P.txt[P.pos], k === P.txt[P.pos], P.last ? now - P.last : 0);
+    P.last = now;
     if (k === P.txt[P.pos]) { kbL.flash(k, true); P.pos++; P.miss = false; }
     else { kbL.flash(k, false); P.err++; P.miss = true; }
     drawLes();
@@ -239,14 +245,15 @@
   function doneLes() {
     var acc = Math.round(100 * (P.keys - P.err) / P.keys), wpm = Math.round(P.txt.length / 5 / Math.max(.02, (performance.now() - P.t0) / 60000));
     var s = acc >= 97 ? 3 : acc >= 92 ? 2 : acc >= 85 ? 1 : 0, st = stars(), i = P.i;
-    if (s > (st[i] || 0)) { st[i] = s; set('lt_les', st); }
+    if (i >= 0 && s > (st[i] || 0)) { st[i] = s; set('lt_les', st); }
+    var sec = (performance.now() - P.t0) / 1000; if (hooks.done) hooks.done({ w: wpm, a: acc, sec: sec, kind: i >= 0 ? 'bai' : P.kind });
     $('lesDone').hidden = false;
     $('lesDone').innerHTML = '<b>' + (s ? '★★★'.slice(0, s) + ' Qua bài!' : 'Chưa đạt 85%, gõ chậm lại nhé') + '</b><div class="sub">Chính xác ' + acc + '% · ' + wpm + ' WPM</div><div class="row" style="justify-content:center"><button class="btn" id="lAgain">Làm lại</button>' + (i + 1 < LES.length && s ? '<button class="btn go" id="lNext">Bài tiếp ▶</button>' : '') + '</div>';
-    $('lAgain').onclick = function () { startLes(i); };
-    if ($('lNext')) $('lNext').onclick = function () { startLes(i + 1); };
+    $('lAgain').onclick = function () { if (i >= 0) startLes(i); else P.again(); };
+    if ($('lNext') && i >= 0) $('lNext').onclick = function () { startLes(i + 1); };
   }
   function openLessons() { $('les').hidden = false; $('menu').hidden = true; document.body.classList.add('play'); if (!kbL) kbL = make($('lesKb'), function (k) { var c = P && P.txt[P.pos]; press(c && k.length === 1 && baseOf(c) === k ? c : k); }); showList(); }
-  function closeLessons() { if (P) { showList(); return; } $('les').hidden = true; $('menu').hidden = false; document.body.classList.remove('play'); }
+  function closeLessons() { if (P) { var custom = P.i < 0; showList(); if (!custom) return; } $('les').hidden = true; $('menu').hidden = false; document.body.classList.remove('play'); }
   document.addEventListener('keydown', function (e) {
     if ($('les').hidden || !P || e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.key === 'Escape') { showList(); return; }
@@ -264,7 +271,9 @@
   }
   if (vv) { vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit); }
 
+  var hooks = {};
   window.LTX = {
+    hooks: hooks, startCustom: startCustom, drill: drill, raw: raw,
     make: make, keyOf: keyOf, nextKey: nextKey, record: record, showAch: showAch, fit: fit,
     init: function (h) {
       telex = h.telex;

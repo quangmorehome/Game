@@ -345,7 +345,8 @@ table{width:100%;border-collapse:collapse;font-size:.92rem}td,th{padding:5px 6px
   <div class="top"><a class="back" href="../">← Trang chủ</a><h1>⌨️ Luyện 10 ngón</h1><button class="btn sm" id="bSet">⚙ Bộ gõ</button></div>
   <div class="row" style="justify-content:center"><button class="btn go" id="bLes">✋ Học gõ 10 ngón (từ cơ bản)</button><button class="btn" id="bRank">🏆 Bảng xếp hạng</button><button class="btn" id="bAch">🏅 Thành tích</button></div>
   <div id="offsBox" style="text-align:center;margin:0 0 8px" hidden><button class="btn sm" id="bOffs">📋 Chép các bài chưa đưa lên</button><div id="offsNote" style="color:var(--muted);font-size:.85rem"></div><textarea id="offsOut" readonly rows="6" style="width:100%;max-width:520px" hidden></textarea></div>
-  <div class="tabs" id="tabs" role="tablist"><button data-t="nhac">🎤 Gõ theo nhạc</button><button data-t="map">🗺️ Du lịch bản đồ</button><button data-t="xem">📺 Tìm trên YouTube</button></div>
+  <div class="tabs" id="tabs" role="tablist"><button data-t="nhac">🎤 Gõ theo nhạc</button><button data-t="map">🗺️ Du lịch bản đồ</button><button data-t="xem">📺 Tìm trên YouTube</button><button data-t="them">🎯 Luyện thêm</button></div>
+  <section id="p-them" hidden></section>
   <section id="p-nhac">
     <div class="bhead"><h3 class="sec">Chọn bài hát <span id="nSong" class="sub" style="margin:0"></span></h3><input class="tx" id="songQ" type="search" autocomplete="off" placeholder="🔍 Tìm bài hát, ca sĩ…" aria-label="Tìm bài hát"><button class="btn go sm" id="bAdd">＋ Thêm bài từ YouTube</button></div>
     <div class="chips" id="chips"></div>
@@ -369,7 +370,7 @@ table{width:100%;border-collapse:collapse;font-size:.92rem}td,th{padding:5px 6px
         <div id="loiNote" class="sub" role="status" style="margin:4px 0"></div>
       </div><div class="row" style="justify-content:center"><button class="btn go" id="freeType" hidden>⌨️ Gõ theo bài này</button><button class="btn" id="freeSave" hidden>➕ Lưu vào danh sách</button><button class="btn" id="freeClose">✕ Đóng video</button></div></div>
   </section>
-  <div class="row" style="margin-top:6px"><span class="sub" style="margin:0">Tên người chơi:</span><input class="tx" id="name" maxlength="16" placeholder="Tên của bạn" style="flex:1;min-width:140px"></div>
+  <div class="row" style="margin-top:6px;justify-content:center"><span class="sub" style="margin:0">Người đang chơi:</span><select class="tx" id="who" aria-label="Người đang chơi"></select><button class="btn sm" id="whoAdd">＋ Thêm người</button><input class="tx" id="name" maxlength="16" placeholder="Tên của bạn" style="flex:1;min-width:140px"></div>
   <p class="sub" style="font-size:.78rem">Nhạc phát bằng trình phát YouTube. Lời do cộng đồng đóng góp tại LRCLIB, được tải khi chơi và không lưu trong game. Lời bạn tự dán chỉ lưu trên máy của bạn. Cần có mạng.</p>
 </div>
 
@@ -443,6 +444,10 @@ table{width:100%;border-collapse:collapse;font-size:.92rem}td,th{padding:5px 6px
 <script src="loi.js"></script>
 <script src="nghe.js"></script>
 <script src="extra.js"></script>
+<script src="../net/net.js"></script>
+<script src="../net/lobby.js"></script>
+<script src="../net/room.js"></script>
+<script src="them.js"></script>
 <script>
 (function(){
 'use strict';
@@ -643,8 +648,8 @@ function saveMine(s){
   MINE=[n].concat(MINE.filter(function(x){return x.id!==s.id}));renderList();
 }
 function setTab(t){
-  if(['nhac','map','xem'].indexOf(t)<0)t='nhac';lsSet('lt_tab',t);
-  ['nhac','map','xem'].forEach(function(k){$('p-'+k).hidden=k!==t});
+  if(['nhac','map','xem','them'].indexOf(t)<0)t='nhac';lsSet('lt_tab',t);
+  ['nhac','map','xem','them'].forEach(function(k){$('p-'+k).hidden=k!==t});
   Array.prototype.forEach.call($('tabs').children,function(b){b.classList.toggle('on',b.dataset.t===t)});
   if(t!=='xem')closeFree();
 }
@@ -835,6 +840,10 @@ function start(){
   $('mapBox').hidden=!trip;$('tHead').hidden=!trip;$('game').classList.toggle('trip',trip);$('syncBtn').hidden=trip;$('ctl').hidden=trip;
   setupKb(s);
   inp.placeholder=trip?'Gõ câu giới thiệu ở đây…':s.en?'Gõ lời tiếng Anh (nhớ tắt bộ gõ tiếng Việt)':'Gõ lời bài hát ở đây…';
+  if(s.text){
+    cancelAnimationFrame(raf);$('ytWrap').hidden=true;$('syncBtn').hidden=true;$('ctl').hidden=true;G.mode='text';G.limit=s.limit||0;
+    inp.placeholder='Gõ đoạn văn ở đây…';$('msg').textContent=s.wait?'':'Gõ chữ đầu tiên để bắt đầu';renderStage();inp.value='';inp.focus();G.last=performance.now();loop();return;
+  }
   if(trip){
     cancelAnimationFrame(raf);$('ytWrap').hidden=true;
     G.limit=+lsGet('lt_tl',0)||0;
@@ -1004,7 +1013,9 @@ function loop(){
   var el=G.t0?(now-G.t0)/1000:0;
   if(G.t0&&el-G.lastSampleAt>=1){var ch=curChars();G.samples.push((ch-G.lastSampleChars)/5*60);G.lastSampleChars=ch;G.lastSampleAt=Math.floor(el)}
   $('sW').firstChild.nodeValue=Math.round(netWpm());$('sA').firstChild.nodeValue=Math.round(acc())+'%';
-  $('sT').textContent=mmss(el);
+  $('sT').textContent=mmss(G.limit&&!G.mapv?Math.max(0,G.limit-el):el);
+  LTT.tick(G,el);
+  if(G.s.text&&G.limit&&el>=G.limit){G.timeUp=true;G.okChars=curChars();finish();return}
   if(G.mapv){tripHud(el);if(G.limit&&el>=G.limit){G.timeUp=true;G.okChars=curChars();finish();return}}
   $('prog').style.width=Math.min(100,(G.idx+ (G.typed.length/Math.max(1,L.tx.length)))/G.s.L.length*100)+'%';
   if(G.mode==='kar'){var sg=singIdx(),cur=$('cur');if(cur){var ch2=cur.children;for(var i=0;i<ch2.length;i++)ch2[i].classList.toggle('sing',i===sg)}}
@@ -1029,11 +1040,12 @@ function isPrefixLoose(v){ // đúng nếu các từ đã chốt đúng và từ
 function ime(){return G&&G.s.en?'sys':cfg.ime}
 function onValue(v,keyInc){
   if(!G||G.paused||G.over)return;
+  if(G.s.wait&&Date.now()<G.s.wait){inp.value='';G.prevLen=0;G.raw=[];G.stack=[];G.done='';return}
   v=v.replace(PUNCT,'').replace(/\s+/g,' ').replace(/^\s/,'');
   var spaced=/ $/.test(v);
   if(!G.t0&&v.length){G.t0=performance.now();G.lastSampleAt=0}
   G.keys+=keyInc;
-  var ok=isPrefixLoose(v);if(!ok&&G.wasOk)G.errs++;G.wasOk=ok;
+  var ok=isPrefixLoose(v);if(!ok&&G.wasOk){G.errs++;LTT.miss(LTX.nextKey(lineOk().ws,G.typed,{canon:canon,decomp:decomp}))}else if(ok&&v.length>G.typed.length)LTT.hit(LTX.nextKey(lineOk().ws,G.typed,{canon:canon,decomp:decomp}));G.wasOk=ok;
   G.typed=v;clearTimeout(G.idleT);
   var rd=lineReady(v,ok);
   if(rd&&!G.comp){
@@ -1129,7 +1141,7 @@ window.addEventListener('blur',function(){ // bấm vào video YouTube xong thì
 });
 function pause(on){if(!G||G.over)return;G.paused=on;$('ovPause').hidden=!on;if(G.media){if(on)G.media.pause();else if(!G.blocked)G.media.play()}if(on)$('pGo').focus();else{G.last=performance.now();inp.focus()}}
 $('bPause').onclick=function(){pause(true)};$('pGo').onclick=function(){pause(false)};
-function quit(){stopEar();cancelAnimationFrame(raf);if(G&&(G.media||G.pending))(G.media||G.pending).destroy();$('ytWrap').hidden=true;$('mapBox').hidden=true;$('mapBox').innerHTML='';G=null;$('ovPause').hidden=true;$('ovRes').hidden=true;$('game').hidden=true;$('menu').hidden=false;document.body.classList.remove('play');renderMenu()}
+function quit(){LTT.quit();stopEar();cancelAnimationFrame(raf);if(G&&(G.media||G.pending))(G.media||G.pending).destroy();$('ytWrap').hidden=true;$('mapBox').hidden=true;$('mapBox').innerHTML='';G=null;$('ovPause').hidden=true;$('ovRes').hidden=true;$('game').hidden=true;$('menu').hidden=false;document.body.classList.remove('play');renderMenu()}
 $('bQuit').onclick=function(){pause(true)};$('pQuit').onclick=quit;
 document.addEventListener('click',function(e){if(G&&!G.paused&&!G.over&&!e.target.closest('button,select,.ov'))inp.focus()});
 /* ----- kết quả ----- */
@@ -1141,18 +1153,19 @@ function finish(){
   var counts=G.rate===1;
   var rec={n:cfg.name||'Ẩn danh',m:G.mode,r:G.rate,w:Math.round(net),x:Math.round(raw),a:Math.round(ac),c:Math.round(cons),d:Date.now()};
   var sc=allScores(),a=sc[G.s.id]||[];a.push(rec);sc[G.s.id]=a.sort(function(x,y){return y.w-x.w}).slice(0,30);lsSet('lt_sc',sc);
+  LTT.done(G,{w:rec.w,a:rec.a,sec:el});
   LTX.record({id:G.s.id,wpm:rec.w,acc:rec.a,combo:G.maxCombo,chars:G.okChars});
   var prevBest=0;a.forEach(function(r){if(r!==rec&&r.m===G.mode&&r.r===1)prevBest=Math.max(prevBest,r.w)});
   var title=net>=100&&ac>=97?'Cao thủ bảng xếp hạng':net>=75?'Thành thạo 10 ngón':net>=45?'Khá, đang lên tay':'Mới làm quen, cứ luyện nhé';
   G.res={net:net,raw:raw,acc:ac,cons:cons,samples:sm};
-  $('resBox').innerHTML='<h2>'+esc(G.s.t)+'</h2><div class="sub">'+(G.mode==='map'?(G.s.map.car?'🚗':'✈️')+' Du lịch · '+(G.timeUp?'hết giờ, đã đến '+$('tPg').textContent+' nơi':'đã đi trọn '+G.s.map.c.length+' điểm'):G.mode==='kar'?'Karaoke Sync '+G.rate+'x':'Đua WPM tự do')+(G.skipped?' · bỏ qua '+G.skipped+' câu':'')+'</div>'+
+  $('resBox').innerHTML='<h2>'+esc(G.s.t)+'</h2><div class="sub">'+(G.mode==='text'?(G.s.sub||'Gõ văn bản')+(G.timeUp?' · hết giờ':''):G.mode==='map'?(G.s.map.car?'🚗':'✈️')+' Du lịch · '+(G.timeUp?'hết giờ, đã đến '+$('tPg').textContent+' nơi':'đã đi trọn '+G.s.map.c.length+' điểm'):G.mode==='kar'?'Karaoke Sync '+G.rate+'x':'Đua WPM tự do')+(G.skipped?' · bỏ qua '+G.skipped+' câu':'')+'</div>'+
    '<div class="rank">'+title+(counts&&net>prevBest&&prevBest?' · 🎉 kỷ lục mới!':'')+'</div>'+
    '<div class="big"><div><b>'+Math.round(net)+'</b><span>Net WPM</span></div><div><b>'+Math.round(raw)+'</b><span>Raw WPM</span></div><div><b>'+Math.round(ac)+'%</b><span>Chính xác</span></div><div><b>'+Math.round(cons)+'%</b><span>Đều tay</span></div></div>'+
    '<canvas id="cvR" width="480" height="120"></canvas>'+
    (G.wrong.length?'<div class="sub" style="margin-top:8px"><b>Từ gõ sai ('+G.wrong.length+'):</b> '+G.wrong.slice(0,12).map(function(x){return esc(x.g)+' → <b>'+esc(x.w)+'</b>'}).join(' · ')+(G.wrong.length>12?' …':'')+'</div>':'<div class="sub" style="margin-top:8px">Không sai từ nào 👏</div>')+'<div class="sub" style="margin-top:6px">'+(counts?'Đã lưu vào bảng xếp hạng.':'Chơi tốc độ chậm nên không tính bảng xếp hạng.')+'</div>'+
-   '<div class="row"><button class="btn" id="rQuit">'+(G.s.map?'Trang chính':'Danh sách bài')+'</button><button class="btn" id="rBx">🏆 Bảng xếp hạng</button><button class="btn go" id="rAgain">Chơi lại</button></div>';
+   '<div class="row"><button class="btn" id="rQuit">'+(G.s.map||G.s.text?'Trang chính':'Danh sách bài')+'</button><button class="btn" id="rBx">🏆 Bảng xếp hạng</button><button class="btn go" id="rAgain">Chơi lại</button></div>';
   $('ovRes').hidden=false;drawChart(sm);
-  $('rQuit').onclick=quit;$('rBx').onclick=function(){showBxh(G.s)};
+  $('rQuit').onclick=quit;LTT.after(G,rec);$('rBx').onclick=function(){showBxh(G.s)};
   $('rAgain').onclick=function(){var s2=G.s;if(G.media)G.media.destroy();$('ovRes').hidden=true;song=s2;start()};
 }
 function drawChart(sm){
@@ -1178,6 +1191,7 @@ $('songQ').oninput=renderList;$('tabs').onclick=function(e){var b=e.target.close
 $('bAdd').onclick=function(){setTab('xem');$('ytq').focus()};$('freeSave').onclick=function(){if(!freeSong)return;saveMine(freeSong);$('freeSave').hidden=true;$('freeNote').textContent='Đã lưu "'+freeSong.t+'" lên đầu danh sách ở mục Gõ theo nhạc.'};
 setTab(lsGet('lt_tab','nhac'));renderMenu();loadAll();
 LTX.init({telex:telex});
+LTT.init({telex:telex,canon:canon,normLine:normLine,playing:function(){return !!G},quit:function(){if(G)quit()},play:function(s){song=s;start()},refresh:function(){renderMenu()}});
 window.__lt={SONGS:SONGS,TRIPS:TRIPS,telex:telex,canon:canon,fold:fold,parseLrc:parseLrc,get G(){return G},cfg:cfg,onValue:onValue,start:function(id,mode,rate){song=byId(id);cfg.mode=mode||'kar';cfg.rate=rate||1;start()}};
 })();
 </script>

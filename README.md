@@ -597,3 +597,4 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 - v228: đưa lên 11 bài đã ghép lời (thêm 3 bài vào danh sách chung).
 - v229: Luyện 10 ngón thêm 31 bài (từng ngón, từ thông dụng, chữ hoa, số, ký tự, nâng cao), hỗ trợ phím Shift.
 - v230: thêm Cờ vây (luật Trung Quốc/Nhật, 9×9/13×13/19×19, chấp quân, đấu máy, 2 người, online, 10 bài học).
+- v231: Luyện 10 ngón thêm mục Luyện thêm (phím yếu, lộ trình ngày, biểu đồ, đua online 2-4 người, bóng ma, chữ rơi, văn bản tự dán, hồ sơ, thi tốc độ có chứng nhận).
