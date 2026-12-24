@@ -594,3 +594,4 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 - v225: Luyện 10 ngón có ô tự dán lời bài hát, máy tính nghe cả bài để chia giờ từng câu.
 - v226: Cờ vua, Cờ tướng, Sudoku, Ô ăn quan, Cờ gánh: bàn to vừa chiều cao màn hình rộng.
 - v227: Luyện 10 ngón đánh dấu tình trạng ghép lời, lọc và chép bài chưa đưa lên.
+- v228: đưa lên 11 bài đã ghép lời (thêm 3 bài vào danh sách chung).

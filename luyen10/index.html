@@ -545,7 +545,12 @@ var SONGS=[
 ['just-the-way','Just the Way You Are','Bruno Mars','LjhCEhWiKXk'],
 ['sugar','Sugar','Maroon 5','09R8_2nJtjg'],
 ['stay','Stay','The Kid LAROI, Justin Bieber','kTJczUoc26U']
-].map(function(a){return {id:'en-'+a[0],t:a[1],by:a[2],g:'US-UK',en:true,vids:[a[3]],q:a[1],qa:a[2].split(/ ft\.|,/)[0],cands:null,L:null,lvl:'',wpm:0}}));
+].map(function(a){return {id:'en-'+a[0],t:a[1],by:a[2],g:'US-UK',en:true,vids:[a[3]],q:a[1],qa:a[2].split(/ ft\.|,/)[0],cands:null,L:null,lvl:'',wpm:0}}))
+.concat([ // bài người chơi tìm và ghép lời, nay đưa vào danh sách chung: [video, tên, ca sĩ]
+['fdFRy9zBdMo','Ke Say Tinh 2 (Live Performance)','Quoc Thien'],
+['kj7FXhECpSw','Ngược Lối Yêu','Vicky Nhung'],
+['GyZQVegGqD0','Thành Đô','GUrbane']
+].map(function(a){return {id:'u-'+a[0],t:a[1],by:a[2],g:'Pop',any:true,vids:[a[0]],q:a[1],qa:a[2],cands:null,L:null,lvl:'',wpm:0}}));
 var GENRES=['Tất cả','Của bạn','Pop','Ballad','Rap','US-UK'];
 var MINE=[]; // bài người chơi lưu từ YouTube (đứng đầu danh sách)
 var LVN={de:'Dễ',vua:'Vừa',kho:'Khó'};
@@ -569,10 +574,11 @@ function viRatio(t){var m=t.toLowerCase().match(DIA);return m?m.length/t.length:
 function goodCands(list,s){ // chỉ giữ bản có lời đồng bộ, đúng tên bài, đúng ca sĩ, lời có dấu
   var name=fold(s.q),art=fold(s.qa);
   return (Array.isArray(list)?list:[]).filter(function(r){
-    return r&&r.syncedLyrics&&fold(r.trackName||'').indexOf(name)>=0&&fold(r.artistName||'').indexOf(art)>=0&&(s.en||viRatio(r.syncedLyrics.replace(/\[[^\]]*\]/g,''))>.05)&&parseLrc(r.syncedLyrics).length>=6
+    return r&&r.syncedLyrics&&fold(r.trackName||'').indexOf(name)>=0&&fold(r.artistName||'').indexOf(art)>=0&&(s.en||s.any||viRatio(r.syncedLyrics.replace(/\[[^\]]*\]/g,''))>.05)&&parseLrc(r.syncedLyrics).length>=6
   }).slice(0,8).map(function(r){return {d:+r.duration||0,x:r.syncedLyrics}});
 }
 function useLyrics(s,c){
+  if(s.any)s.en=viRatio(c.x.replace(/\[[^\]]*\]/g,''))<=.05;
   s.L=parseLrc(c.x,s.en);s.end=s.L[s.L.length-1].e;s.dur=c.d;
   var chars=0,sec=0;s.L.forEach(function(l){chars+=l.tx.length+1;sec+=Math.min(l.dur,8)});
   s.wpm=Math.round(chars/5/(sec/60));s.lvl=s.wpm<28?'de':s.wpm<45?'vua':'kho';
@@ -901,7 +907,8 @@ function mapTick(dt,snap){
 // độ lệch đã đo thật bằng cách tự nghe (mã video: giây), dùng được trên mọi máy
 var DO_SAN={'SfVqTHW5cIU':.2,'eX6sFt4JkkI':.4,'js-rEIbjYeM':.2,
   'hlGSgR8sljw':1.3,'n6Pnzi6r9NU':29.7,'hrm6nPqewHQ':0,'ayJY9ieBuEU':56.4,'F5tS5m86bOI':.9,'GyZQVegGqD0':.3,
-  'LjhCEhWiKXk':15.5,'kTJczUoc26U':0,'09R8_2nJtjg':.2,'RBumgq5yVrA':-.3,'60ItHLz5WEA':.5,'2Vv-BfVoq4g':.6};
+  'LjhCEhWiKXk':15.5,
+  'fdFRy9zBdMo':0,'kj7FXhECpSw':1.9,'xEXyWsgk9EY':0,'JtBHfg4zZxw':.1,'t-cKtOItdhc':0,'cUyrFQJTONg':-45.1,'JGwWNGJdvx8':6.1,'RgKAFK5djSk':.3,'oyEuk8j8imI':9.4,'8xg3vE8Ie_E':.7,'kTJczUoc26U':0,'09R8_2nJtjg':.2,'RBumgq5yVrA':-.3,'60ItHLz5WEA':.5,'2Vv-BfVoq4g':.6};
 function stopEar(){if(G&&G.ear){G.ear.stop();G.ear=null}}
 function autoSync(){
   var g=G;
@@ -1165,7 +1172,7 @@ function createMedia(sg,box,ready,fail){
   return M;
 }
 /* ================== KHỞI ĐỘNG ================== */
-MINE=lsGet('lt_mine',[]).map(mineSong);
+MINE=lsGet('lt_mine',[]).filter(function(m){return m.lrc||!SONGS.some(function(x){return x.id===m.id})}).map(mineSong); // bài đã đưa lên thì không hiện hai lần
 $('songQ').oninput=renderList;$('tabs').onclick=function(e){var b=e.target.closest('[data-t]');if(b)setTab(b.dataset.t)};
 $('bAdd').onclick=function(){setTab('xem');$('ytq').focus()};$('freeSave').onclick=function(){if(!freeSong)return;saveMine(freeSong);$('freeSave').hidden=true;$('freeNote').textContent='Đã lưu "'+freeSong.t+'" lên đầu danh sách ở mục Gõ theo nhạc.'};
 setTab(lsGet('lt_tab','nhac'));renderMenu();loadAll();
