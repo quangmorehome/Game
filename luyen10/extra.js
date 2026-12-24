@@ -32,9 +32,13 @@
   }
   function fingerOf(k) { if (k === ' ') return 5; if (k === 'back' || k === 'enter' || k === 'shr') return 9; if (k === 'shl' || k === 'tab' || k === 'caps') return 0; for (var i = 0; i < 10; i++) if (FK[i].indexOf(k) >= 0) return i; return -1; }
   function center(k, f) { var p = POS[k]; if (k === ' ') return [f === 4 ? p.x + 62 : p.x + p.w - 62, p.y + 22]; return [p.x + p.w / 2, p.y + 22]; }
+  var SH = '~!@#$%^&*()_+{}|:"<>?', SB = "`1234567890-=[]\\;',./"; // ký tự cần Shift và phím gốc tương ứng
+  function baseOf(c) { var i = SH.indexOf(c); if (i >= 0) return SB[i]; return c.toLowerCase(); }
+  function needShift(c) { return SH.indexOf(c) >= 0 || c !== c.toLowerCase(); }
+  function typedChar(e) { var k = keyOf(e); if (!k || k.length !== 1) return k; if (/[a-z]/.test(k)) return e.shiftKey !== !!(e.getModifierState && e.getModifierState('CapsLock')) ? k.toUpperCase() : k; if (e.shiftKey) { var i = SB.indexOf(k); if (i >= 0) return SH[i]; } return k; }
   var CODE = { Space: ' ', Semicolon: ';', Quote: "'", Comma: ',', Period: '.', Slash: '/', Backspace: 'back', Enter: 'enter', Tab: 'tab', ShiftLeft: 'shl', ShiftRight: 'shr', CapsLock: 'caps', Minus: '-', Equal: '=', BracketLeft: '[', BracketRight: ']', Backslash: '\\', Backquote: '`' };
   function keyOf(e) { var c = e.code || ''; if (/^Key[A-Z]$/.test(c)) return c[3].toLowerCase(); if (/^Digit\d$/.test(c)) return c[5]; if (CODE[c]) return CODE[c]; var k = (e.key || '').toLowerCase(); return POS[k] ? k : null; }
-  function esc(s) { return s === '<' ? '&lt;' : s === '&' ? '&amp;' : s; }
+  function esc(s) { return s === '<' ? '&lt;' : s === '>' ? '&gt;' : s === '&' ? '&amp;' : s; }
 
   function make(box, onTap) {
     var h = '<svg class="kbsvg" viewBox="-4 -4 608 304" role="img" aria-label="Bàn phím ảo">';
@@ -59,11 +63,15 @@
     function rest() { move(0, 0, 0); move(1, 0, 0); dots.forEach(function (d) { d.classList.remove('on'); }); hands[0].classList.remove('on'); hands[1].classList.remove('on'); }
     function target(k) {
       if (cur && keys[cur]) keys[cur].classList.remove('next');
+      if (keys.shl) keys.shl.classList.remove('next'); if (keys.shr) keys.shr.classList.remove('next');
+      var sh = !!k && k.length === 1 && needShift(k); if (k && k.length === 1) k = baseOf(k);
       cur = k; rest(); if (!k || !keys[k]) return -1;
-      keys[k].classList.add('next'); var f = fingerOf(k); if (f >= 0) { reach(f, k); dots[f].classList.add('on'); hands[f < 5 ? 0 : 1].classList.add('on'); } return f;
+      keys[k].classList.add('next'); var f = fingerOf(k); if (f >= 0) { reach(f, k); dots[f].classList.add('on'); hands[f < 5 ? 0 : 1].classList.add('on'); }
+      if (sh && f >= 0) { var sk = f < 5 ? 'shr' : 'shl', sf = fingerOf(sk); keys[sk].classList.add('next'); reach(sf, sk); dots[sf].classList.add('on'); hands[sf < 5 ? 0 : 1].classList.add('on'); } // Shift bằng ngón út tay kia
+      return f;
     }
     function flash(k, ok) {
-      var g = keys[k]; if (!g) return; var c = ok ? 'good' : 'bad', f = fingerOf(k);
+      if (k.length === 1) k = baseOf(k); var g = keys[k]; if (!g) return; var c = ok ? 'good' : 'bad', f = fingerOf(k);
       g.classList.remove('good', 'bad'); void g.getBoundingClientRect(); g.classList.add(c);
       if (f >= 0) { dots[f].classList.add(c); }
       clearTimeout(g._t); g._t = setTimeout(function () { g.classList.remove(c); if (f >= 0) dots[f].classList.remove(c); }, 260);
@@ -132,13 +140,71 @@
     { t: 'Telex: dấu thanh', d: 'f huyền, s sắc, r hỏi, x ngã, j nặng.', vi: 1, g: function () { return words(['maf', 'mas', 'mar', 'max', 'maj', 'nhaf', 'cas', 'hoir', 'ngax', 'hocj', 'vuif', 'banj'], 14); } },
     { t: 'Câu tiếng Việt', d: 'Ghép tất cả lại. Giữ nhịp đều, chậm mà đúng.', vi: 1, g: function () { return words(['tooi yeeu vieetj nam', 'hoom nay trowif ddepj', 'mej naaus cowm ngon', 'chungs ta cungf hocj', 'muwa rowi treen mais nhaf'], 3); } }
   ];
+  /* ---- bài bổ sung: thêm vào cuối để không lệch số sao đã đạt ---- */
+  function raw(vi) { // câu tiếng Việt -> chuỗi phím Telex (dấu thanh ở cuối từ)
+    var TONE = { '\u0300': 'f', '\u0301': 's', '\u0309': 'r', '\u0303': 'x', '\u0323': 'j' };
+    return vi.split(' ').map(function (w) {
+      var t = '', end = /[^\p{L}\p{M}]*$/u.exec(w)[0], c = w.slice(0, w.length - end.length).normalize('NFD').replace(/[\u0300\u0301\u0309\u0303\u0323]/g, function (m) { t = TONE[m]; return ''; });
+      return c.replace(/([aeoAEO])\u0302/g, '$1$1').replace(/([aA])\u0306/g, '$1w').replace(/([ouOU])\u031b/g, '$1w').replace(/đ/g, 'dd').replace(/Đ/g, 'Dd') + t + end;
+    }).join(' ');
+  }
+  function add(t, d, g, vi) { LES.push({ t: t, d: d, g: g, vi: vi }); }
+  function W(list, n) { var a = list.split(' '); return function () { return words(a, n); }; }
+  function S(list, n) { return function () { return words(list, n); }; }
+  function D(chars, n, len) { return function () { return drill(chars, n, len || 4); }; }
+  function V(list, n) { return function () { return raw(words(list, n)); }; }
+  var GROUPS = { 0: 'Cấp 1 · Làm quen bàn phím', 9: 'Cấp 2 · Tiếng Việt Telex' };
+  function group(name) { GROUPS[LES.length] = name; }
+
+  group('Cấp 3 · Luyện từng ngón');
+  add('Hai ngón trỏ', 'R F V T G B và Y H N U J M.', D('rfvtgbyhnujm', 14));
+  add('Hai ngón giữa', 'E D C (trái), I K và dấu phẩy (phải).', D('edcik,', 12));
+  add('Hai ngón áp út', 'W S X (trái), O L và dấu chấm (phải).', D('wsxol.', 12));
+  add('Hai ngón út', 'Q A Z (trái), P ; / (phải). Ngón yếu nhất, gõ chậm.', D('qazp;/', 12));
+  add('Luân phiên hai tay', 'Mỗi tay bấm một phím, giữ nhịp đều.', W('the and pan dig man key pale lamb down form girl half work town rich visit panel', 16));
+  add('Chữ kép và cùng một ngón', 'Nhấc ngón dứt khoát giữa hai lần bấm.', W('see too all off tree book room ball jump hunt deed loop mummy kick sunny', 16));
+
+  group('Cấp 4 · Tăng tốc từ thông dụng');
+  add('Từ tiếng Anh ngắn', 'Gõ liền cả từ, đừng dừng ở từng chữ.', W('the of and to in is you that it he was for on are as with his they at be this have from or one had', 22));
+  add('Từ tiếng Anh dài', 'Nhìn trước từ kế tiếp.', W('people because different between important question another together example through thought children picture mountain keyboard practice', 14));
+  add('Từ không dấu', 'Từ quen thuộc, gõ nhanh và đều.', W('con xe nha cay hoa sao ban anh em vui choi xinh ngoan trong xanh nhanh thanh cao thang ngay', 22));
+
+  group('Cấp 5 · Chữ hoa (phím Shift)');
+  add('Shift tay phải', 'Chữ hoa bên trái: giữ Shift bằng út phải.', W('An Ba Em Ga Sa Ta Va Da Ca Ra Ti To Bo De Xa', 16));
+  add('Shift tay trái', 'Chữ hoa bên phải: giữ Shift bằng út trái.', W('Lan Mai Hoa Nam Phong Kim Linh Oanh Uyen Yen Minh Hung Ly My', 16));
+  add('Tên người và địa danh', 'Đổi Shift hai bên theo chữ cái.', W('Ha Noi Da Nang Hue Can Tho Sai Gon Viet Nam Tokyo Paris London Seoul Bangkok', 18));
+  add('CHỮ HOA LIÊN TỤC', 'Giữ Shift (hoặc bật Caps Lock) cho cả từ.', W('OK USA ASEAN NASA WIFI TV ATM PIN SOS VIP HTML', 12));
+
+  group('Cấp 6 · Số');
+  add('Số 1 đến 5 (tay trái)', 'Vươn lên hàng số rồi trở về A S D F.', D('12345', 12));
+  add('Số 6 đến 0 (tay phải)', 'Vươn lên hàng số rồi trở về J K L ;.', D('67890', 12));
+  add('Đủ mười số', 'Không nhìn phím.', D('1234567890', 14, 5));
+  add('Ngày, giờ, tiền', 'Số đi cùng / : . và ,', S(['24/12/2026', '01/01/2027', '07:30', '19:45', '35.000', '1.250.000', '0,5', '99,9', '2-4-6', '3.14'], 10));
+
+  group('Cấp 7 · Dấu câu và ký tự');
+  add('Phẩy, chấm, nháy', ", . ' ; : không cần nhìn.", S(['a,', 'b.', 'c;', 'd:', "it's", "don't", 'yes,', 'no.', 'go;', 'ok:', "I'm", 'e.g.'], 16));
+  add('Hỏi, than, ngoặc kép', '? ! " đều cần Shift.', S(['why?', 'wow!', '"yes"', '"no"', 'who?', 'go!', 'ha?', '"a b"', 'ok!', 'sao?'], 14));
+  add('Các loại ngoặc', '( ) [ ] { } < >', S(['(a)', '[1]', '{x}', '<b>', '(ok)', '[id]', '{n}', '</a>', '(2+3)', 'a[i]', 'f(x)', '{}', '[]', '()'], 14));
+  add('Ký tự trên hàng số', '! @ # $ % ^ & * ( )', D('!@#$%^&*()', 12, 3));
+  add('Toán và gạch nối', '+ - = * / _', S(['2+3=5', '9-4=5', '6*7=42', '8/2=4', 'a_b', 'x+=1', 'y-=2', '50%', 'e-mail', 'n!=0', 'a<=b', 'c>=d'], 12));
+  add('Ký hiệu hiếm', '` ~ \\ | ^ &', S(['~/a', 'a|b', 'c\\d', '`x`', '^2', 'a&&b', 'x||y', '~5', '\\n', '|0|'], 14));
+
+  group('Cấp 8 · Nâng cao');
+  add('Email, địa chỉ web', 'Mẫu địa chỉ giả để luyện.', S(['an.nguyen@example.com', 'https://example.com', 'www.example.org/a?b=1', 'hoa_99@example.net', '/home/user/file.txt', 'example.com/#top'], 5));
+  add('Mã lệnh', 'Dành cho người muốn gõ ký tự thật nhanh.', S(['if (a > 0) { b++; }', 'let x = [1, 2, 3];', 'print("Hello!");', 'for (i = 0; i < n; i++)', 'y = x * (z + 1) % 5;', '<p class="big">Hi</p>'], 4));
+  add('Mật khẩu mẫu', 'Trộn chữ hoa, số, ký tự. Đây chỉ là chuỗi để tập, đừng dùng làm mật khẩu thật.', D('aBcDeFgHjKmNpQrStUvWxYz23456789!@#$%&*?', 10, 6));
+  add('Câu tiếng Anh có dấu câu', 'Chữ hoa đầu câu, chấm cuối câu.', S(['The sun rises, and the city wakes up.', 'Where are you going today?', "It's never too late to learn!", 'She said, "Practice makes progress."', 'We need 3 cups of tea by 7:30.'], 3));
+  add('Câu tiếng Việt ngắn', 'Gõ Telex, chú ý dấu ở cuối từ.', V(['trời hôm nay trong xanh', 'mẹ đang nấu cơm trong bếp', 'bé thích đọc truyện tranh', 'cả nhà cùng đi dạo phố', 'con mèo nằm ngủ trên ghế'], 3), 1);
+  add('Câu tiếng Việt có dấu câu', 'Chữ hoa, phẩy, chấm, hỏi.', V(['Hôm nay, chúng ta học gì?', 'Trời mưa, đường hơi trơn.', 'Bạn ăn cơm chưa?', 'Cố lên, sắp xong rồi!', 'Chủ nhật này, cả nhà về quê.'], 3), 1);
+  add('Đoạn văn tiếng Việt', 'Bài dài: giữ tốc độ đều đến hết.', V(['Buổi sáng, sương còn đọng trên lá, lũ chim đã hót ríu rít ngoài vườn.', 'Mỗi ngày tập gõ mười lăm phút, sau một tháng tay sẽ tự nhớ phím.', 'Dòng sông chảy chậm qua làng, hai bên bờ là những cánh đồng lúa chín vàng.'], 2), 1);
+  add('Thử thách tổng hợp', 'Chữ, số, ký tự và tiếng Việt trong một bài.', V(['Đơn hàng #25 giá 150.000đ, giao lúc 8:30.', 'Lớp 5A có 32 bạn (17 nữ, 15 nam).', 'Giảm 20% từ 24/12 đến 31/12!', 'Gửi thư về hoa@example.com nhé?'], 3), 1);
   var telex = null, P = null, kbL = null;
   function stars() { return get('lt_les', {}); }
   function showList() {
     var st = stars();
     $('lesList').hidden = false; $('lesPlay').hidden = true; P = null;
     $('lesList').innerHTML = '<p class="sub">Học lần lượt từ bài 1. Đạt chính xác từ 85% là qua bài. Nên dùng bàn phím thật (máy tính, hoặc iPad có bàn phím rời). Trên điện thoại có thể bấm vào phím vẽ để làm quen vị trí.</p><div class="lgrid">' +
-      LES.map(function (l, i) { var s = st[i] || 0; return '<button class="song" data-l="' + i + '"><b>' + (i + 1) + '. ' + l.t + '</b><span class="rt"><b>' + '★★★'.slice(0, s) + '☆☆☆'.slice(s) + '</b></span><span class="meta">' + l.d + '</span></button>'; }).join('') + '</div>';
+      LES.map(function (l, i) { var s = st[i] || 0; return (GROUPS[i] ? '<h3 class="lg">' + GROUPS[i] + '</h3>' : '') + '<button class="song" data-l="' + i + '"><b>' + (i + 1) + '. ' + l.t + '</b><span class="rt"><b>' + '★★★'.slice(0, s) + '☆☆☆'.slice(s) + '</b></span><span class="meta">' + l.d + '</span></button>'; }).join('') + '</div>';
   }
   function startLes(i) {
     var l = LES[i], txt = l.g();
@@ -149,14 +215,14 @@
   }
   function drawLes() {
     var t = P.txt, from = t.lastIndexOf(' ', Math.max(0, P.pos - 14)) + 1, to = Math.min(t.length, from + 34), h = '', i, c;
-    for (i = from; i < to; i++) { c = t[i] === ' ' ? '␣' : t[i]; h += '<span class="' + (i < P.pos ? 'ok' : i === P.pos ? 'cur' + (P.miss ? ' bad' : '') : '') + '">' + c + '</span>'; }
+    for (i = from; i < to; i++) { c = t[i] === ' ' ? '␣' : esc(t[i]); h += '<span class="' + (i < P.pos ? 'ok' : i === P.pos ? 'cur' + (P.miss ? ' bad' : '') : '') + '">' + c + '</span>'; }
     $('lesText').innerHTML = h;
     if (LES[P.i].vi && telex) {
       var a = t.lastIndexOf(' ', P.pos - 1) + 1, ws = t.slice(a).split(' ').slice(0, 4);
-      $('lesVi').textContent = ws.map(function (w) { return telex(w.split('')); }).join(' ');
+      $('lesVi').textContent = ws.map(function (w) { var r = telex(w.toLowerCase().split('')); return w && w[0] !== w[0].toLowerCase() ? r.charAt(0).toUpperCase() + r.slice(1) : r; }).join(' ');
     } else $('lesVi').textContent = '';
     var f = kbL.target(t[P.pos]);
-    $('lesFinger').textContent = f >= 0 ? 'Bấm bằng: ' + FNAME[f] : '';
+    $('lesFinger').textContent = f >= 0 ? 'Bấm bằng: ' + FNAME[f] + (needShift(t[P.pos]) ? ' + giữ Shift (út ' + (f < 5 ? 'phải' : 'trái') + ')' : '') : '';
     $('lesProg').style.width = P.pos / t.length * 100 + '%';
     $('lesAcc').textContent = (P.keys ? Math.round(100 * (P.keys - P.err) / P.keys) : 100) + '%';
   }
@@ -179,12 +245,12 @@
     $('lAgain').onclick = function () { startLes(i); };
     if ($('lNext')) $('lNext').onclick = function () { startLes(i + 1); };
   }
-  function openLessons() { $('les').hidden = false; $('menu').hidden = true; document.body.classList.add('play'); if (!kbL) kbL = make($('lesKb'), press); showList(); }
+  function openLessons() { $('les').hidden = false; $('menu').hidden = true; document.body.classList.add('play'); if (!kbL) kbL = make($('lesKb'), function (k) { var c = P && P.txt[P.pos]; press(c && k.length === 1 && baseOf(c) === k ? c : k); }); showList(); }
   function closeLessons() { if (P) { showList(); return; } $('les').hidden = true; $('menu').hidden = false; document.body.classList.remove('play'); }
   document.addEventListener('keydown', function (e) {
     if ($('les').hidden || !P || e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.key === 'Escape') { showList(); return; }
-    var k = keyOf(e); if (k && k.length === 1) { e.preventDefault(); press(k); }
+    var k = typedChar(e); if (k && k.length === 1) { e.preventDefault(); press(k); }
   }, true);
 
   /* ============ BỐ CỤC THEO BÀN PHÍM ĐIỆN THOẠI ============ */

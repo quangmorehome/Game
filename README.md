@@ -595,3 +595,4 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 - v226: Cờ vua, Cờ tướng, Sudoku, Ô ăn quan, Cờ gánh: bàn to vừa chiều cao màn hình rộng.
 - v227: Luyện 10 ngón đánh dấu tình trạng ghép lời, lọc và chép bài chưa đưa lên.
 - v228: đưa lên 11 bài đã ghép lời (thêm 3 bài vào danh sách chung).
+- v229: Luyện 10 ngón thêm 31 bài (từng ngón, từ thông dụng, chữ hoa, số, ký tự, nâng cao), hỗ trợ phím Shift.
