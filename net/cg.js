@@ -297,7 +297,7 @@
       'body.zg .zme{grid-area:me;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;position:relative;z-index:2}',
       'body.zg .zmh{display:flex;align-items:center;gap:8px;border:2px solid transparent;border-radius:30px;padding:2px 14px 2px 4px;background:rgba(0,0,0,.32)}body.zg .zmh .zav{width:38px;height:38px;font-size:21px}',
       'body.zg .zme.turn .zmh{border-color:var(--gold);box-shadow:0 0 14px rgba(242,184,75,.65)}body.zg .zmh b{font-size:.9rem}',
-      'body.zg .hand{display:flex;justify-content:center;align-items:flex-end;padding-top:18px;max-width:100%}body.zg .hand .cd{margin-left:calc(var(--cw)*-.42)}body.zg .hand .hg{display:flex}body.zg .hand .hg+.hg{margin-left:calc(var(--cw)*.22)}',
+      'body.zg .hand{display:flex;flex-direction:column;justify-content:center;align-items:center;padding-top:18px;max-width:100%}body.zg .hand .cd{margin-left:calc(var(--cw)*-.42)}body.zg .hand .hr{display:flex;align-items:flex-end}body.zg .hand .hr+.hr{margin-top:calc(var(--cw)*-.25);position:relative}body.zg .hand .hg{display:flex}body.zg .hand .hg+.hg{margin-left:calc(var(--cw)*-.2)}',
       'body.zg .hand .hg .cd:first-child{margin-left:0}body.zg .hand .hg+.hg .cd:first-child{margin-left:0}body.zg .hand .cd.sel{transform:translateY(-16px)}',
       'body.zg .xb{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}body.zg .xb .btn{min-height:34px;padding:4px 11px;font-size:.82rem;border-radius:12px}',
       'body.zg .xb .btn[aria-pressed=true]{background:var(--accent);color:#fff}',
@@ -437,9 +437,14 @@
       else h += '<div class="info">' + (S.phase === 'over' ? '' : (act === me ? 'Bạn dẫn lượt — đánh bất kỳ bộ nào' : esc(S.names[act]) + ' dẫn lượt')) + '</div>';
       h += '<div class="lg">' + S.msg.slice(-2).map(function (t) { return '<div>' + esc(t) + '</div>'; }).join('') + '</div></div>';
       var mine = S.hands[me] || [], W = Math.max(280, ($('table').clientWidth || 360) - 28), groups = orderGroups(mine, cfg.sort, effR()), gaps = groups.length > 1 ? (groups.length - 1) * .22 : 0;
-      var cw = Math.max(30, Math.min(84, Math.floor(W / (Math.max(1, mine.length) * .58 + .42 + gaps)))), ix = 0;
+      var cw = Math.max(30, Math.min(104, Math.floor(W / (Math.max(1, mine.length) * .58 + .42 + gaps)))), ix = 0, rows = [groups];
+      if (cw < 48 && mine.length > 7) { /* màn hẹp: chia 2 hàng để lá bài to */
+        var top = [], bot = [], cnt = 0; groups.forEach(function (gp) { if (groups.length === 1) { var h2 = Math.ceil(gp.length / 2); top.push(gp.slice(0, h2)); bot.push(gp.slice(h2)); } else if (cnt < mine.length / 2) { top.push(gp); cnt += gp.length; } else bot.push(gp); });
+        rows = [top, bot].filter(function (r) { return r.length; });
+        cw = Math.min(70, Math.floor(Math.min.apply(null, rows.map(function (r) { var m = r.reduce(function (s, gp) { return s + gp.length; }, 0); return W / (m * .58 + .42 + (r.length - 1) * .22); }))));
+      }
       h += '<div class="zme' + (act === me && S.phase !== 'over' ? ' turn' : '') + '"><div class="zmh" style="--pc:' + PCOL[me % 5] + '"><div class="zav">' + AV[me % 5] + '</div><div><b>' + esc(S.names[me]) + '</b> <span class="zc"><i class="cn"></i>' + fmt(S.coin[me] || 0) + '</span>' + (S.sam === me ? ' <span class="ztg"><em>SÂM</em></span>' : '') + (S.passed[me] && S.phase === 'play' ? ' <span class="ztg"><span>bỏ lượt</span></span>' : '') + '</div></div>' +
-        '<div class="hand' + (newGame_ ? ' deal' : '') + '" style="--cw:' + cw + 'px">' + groups.map(function (gp) { return '<div class="hg">' + gp.map(function (c) { return card(c, sel.indexOf(c) >= 0 ? 'sel' : '', ix++); }).join('') + '</div>'; }).join('') + '</div>' +
+        '<div class="hand' + (newGame_ ? ' deal' : '') + '" style="--cw:' + cw + 'px">' + rows.map(function (r) { return '<div class="hr">' + r.map(function (gp) { return '<div class="hg">' + gp.map(function (c) { return card(c, sel.indexOf(c) >= 0 ? 'sel' : '', ix++); }).join('') + '</div>'; }).join('') + '</div>'; }).join('') + '</div>' +
         '<div class="nt">' + esc(note || hint) + '</div><div class="bt">';
       if (S.phase === 'bao') h += act === me ? '<button class="btn primary" data-a="bao">Báo sâm</button><button class="btn" data-a="nobao">Không báo</button>' : '';
       else if (S.phase === 'play') h += '<button class="btn primary" data-a="play"' + (act === me ? '' : ' disabled') + '>Đánh' + (sel.length ? ' (' + sel.length + ')' : '') + '</button><button class="btn" data-a="pass"' + (act === me && S.last ? '' : ' disabled') + '>Bỏ lượt</button><button class="btn" data-a="hint"' + (act === me ? '' : ' disabled') + '>Gợi ý</button><button class="btn" data-a="clr"' + (sel.length ? '' : ' disabled') + '>Bỏ chọn</button>';

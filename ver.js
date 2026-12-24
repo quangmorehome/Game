@@ -1,6 +1,6 @@
 /* Số phiên bản hiển thị cuối trang. Mỗi lần đẩy bản mới, đổi cùng số với `V` trong sw.js. */
 (function () {
-  var VER = 'v231';
+  var VER = 'v232';
   window.GAME_VER = VER;
 
   /* Lớp giao diện dùng chung: vùng chạm, tiêu điểm bàn phím, bớt chuyển động */
@@ -12,6 +12,15 @@
       'button.uxTap{min-height:38px;box-sizing:border-box}.uxStick{position:sticky!important;bottom:-8px;z-index:5;box-shadow:0 -12px 14px -4px rgba(0,0,0,.45)}' +
       '@media (max-height:480px){.ov .card{padding:10px 14px!important}.ov .card h2{font-size:1.15rem!important;margin-bottom:2px!important}.ov .card .sub{font-size:.78rem!important;margin-bottom:4px!important;line-height:1.3}.ov .card .stat{padding:4px 10px!important;margin:2px 0!important}.ov .card .go2{margin-top:8px!important;padding:9px 12px!important}.ov .card .btn{padding-top:8px;padding-bottom:8px}.ov .card .row2{margin-top:6px!important}}' +
       '@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}';
+    /* game bài: số và chất to theo bề rộng lá (trình duyệt cũ không hiểu cqw thì giữ cỡ cũ) */
+    var g = location.pathname.replace(/index\.html$/, '').replace(/\/$/, '').split('/').pop();
+    if (/^(tienlen|sam|tala|binh|lieng|baicao|xidach|poker)$/.test(g)) {
+      var face = '.cd:not(.back):not(.bk):not(.slot):not(.empty)', pc = '.pc:not(.back)';
+      st.textContent += g === 'xidach' ? pc + '{container-type:inline-size}' + pc + '>span{font-size:50cqw!important;line-height:1.05}' + pc + '>small{font-size:52cqw!important;line-height:1.05}'
+        : g === 'poker' ? face + '{container-type:inline-size}' + face + '>span{font-size:54cqw!important}' + face + '>i{font-size:56cqw!important}'
+          : face + '{container-type:inline-size}' + face + '>b{font-size:50cqw!important;letter-spacing:-.06em;line-height:1}' + face + '>i{font-size:52cqw!important;line-height:1}';
+    }
+    if (g === 'tala' || g === 'binh') st.textContent += '.cd .rk{font-size:calc(var(--cw)*.44)!important;letter-spacing:-.08em!important}.cd .su{width:calc(var(--cw)*.32)!important;height:calc(var(--cw)*.32)!important;top:calc(var(--cw)*.48)!important}.cd .bg{width:56%!important;height:40%!important}.cd.mini .rk{font-size:calc(var(--mw)*.54)!important}.cd.mini .su{width:calc(var(--mw)*.42)!important;height:calc(var(--mw)*.42)!important;top:calc(var(--mw)*.58)!important}';
     (document.head || document.documentElement).appendChild(st);
     function pass() {
       var i, e, r, a = document.querySelectorAll('a[href="../"],a[href="../index.html"],a[href="./"]');
@@ -30,7 +39,10 @@
     var d = document.createElement('div');
     d.id = 'gameVer'; d.textContent = 'Phiên bản ' + VER;
     d.style.cssText = 'text-align:center;font:12px/1.4 system-ui,sans-serif;opacity:.55;padding:14px 0 18px;user-select:text';
-    document.body.appendChild(d);
+    /* body xếp ngang (flex hàng) thì đưa vào khung chính, nếu không dòng này chiếm một cột và đẩy bàn chơi lệch */
+    var bs = getComputedStyle(document.body), host = document.body;
+    if (/flex/.test(bs.display) && /^row/.test(bs.flexDirection)) { host = document.querySelector('body>.wrap') || document.body; if (host === document.body) d.style.cssText += ';position:absolute;left:0;right:0;bottom:0;padding:2px 0'; }
+    host.appendChild(d);
     try {
       if (window.caches) caches.keys().then(function (ks) {
         var v = ks.filter(function (k) { return /^games-v\d+$/.test(k); }).map(function (k) { return +k.slice(7); }).sort(function (a, b) { return b - a; })[0];

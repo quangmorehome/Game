@@ -133,7 +133,9 @@ function stepTo(k){
   actors.forEach(function(a){if(G.kinds[a]==='bot')later(function(){botNight(a,s)},rnd(1500,3500))});
   checkStepDone(k);
 }
-function later(f,ms){TM.push(setTimeout(function(){if(G)f()},ms))}
+/* nhịp chơi: chỉ rút ngắn lượt của máy và các đoạn chờ, không rút thời gian suy nghĩ của người */
+function spd(ms){var v={1:.35,2:.65,3:1}[O.spd||1]||.35;if(G&&G.al&&!G.kinds.some(function(k,i){return k==='hu'&&G.al[i]}))v*=.6;return Math.max(250,Math.round(ms*v))}
+function later(f,ms){TM.push(setTimeout(function(){if(G)f()},spd(ms)))}
 function checkStepDone(k){
   var s=STEPS[k],actors=aliveRole(s);
   if(!actors.length)return;
@@ -256,7 +258,7 @@ function end(side){
 /* ---------- điều phối ---------- */
 function clearT(){TM.forEach(clearTimeout);TM=[]}
 var CUR=null;
-function commit(ms,fn){clearT();G.tdl=Date.now()+ms;G.dur=ms;if(fn)TM.push(setTimeout(function(){if(G)fn()},ms));push();render()}
+function commit(ms,fn){if(ms<=14000)ms=spd(ms);clearT();G.tdl=Date.now()+ms;G.dur=ms;if(fn)TM.push(setTimeout(function(){if(G)fn()},ms));push();render()}
 function commitKeep(){push();render()}
 function act(s,a){
   if(!G)return;
@@ -377,9 +379,11 @@ function menu(){
   function sel(id,opts,cur){return '<select id="'+id+'">'+opts.map(function(o){return '<option value="'+o[0]+'"'+(String(o[0])===String(cur)?' selected':'')+'>'+o[1]+'</option>'}).join('')+'</select>'}
   c.innerHTML='<h2>🐺 Ma sói</h2><div class="muted small" style="text-align:center">Game tự làm quản trò. Vai: Sói, Dân, Tiên tri, Bảo vệ (từ 6 người), Thợ săn (từ 7), Phù thủy (từ 9). Ban đêm sói cắn, tiên tri soi, bảo vệ che, phù thủy cứu hoặc đầu độc. Ban ngày cả làng bỏ phiếu treo cổ (hòa phiếu thì bỏ phiếu lại giữa những người hòa; hòa lần nữa thì không ai chết). Bảo vệ và phù thủy cùng cứu một người thì người đó vẫn chết (luật gốc). Sói hết thì dân thắng; sói đông bằng dân thì sói thắng.</div>'+
    '<label>Tổng số người (cả máy)'+sel('oN',[6,7,8,9,10,11,12].map(function(n){return [n,n+' người']}),O.n)+'</label>'+
+   '<label>Tốc độ chơi'+sel('oS',[[1,'Nhanh'],[2,'Vừa'],[3,'Thong thả']],O.spd||1)+'</label>'+
    '<button class="btn primary" id="mSolo" type="button">🤖 Chơi với máy</button><button class="btn" id="mOn" type="button">🌐 Chơi online với bạn bè (tối đa 12 người)</button><button class="btn" id="mX" type="button">Đóng</button>';
   $('ov').hidden=false;
-  function rd(){O.n=+$('oN').value;ls('masoi.opt',O)}
+  function rd(){O.n=+$('oN').value;O.spd=+$('oS').value;ls('masoi.opt',O)}
+  $('oS').onchange=rd;
   $('mSolo').onclick=function(){rd();$('ov').hidden=true;startSolo()};
   $('mOn').onclick=function(){rd();$('ov').hidden=true;Room.show()};
   $('mX').onclick=function(){rd();$('ov').hidden=true};
