@@ -63,14 +63,21 @@ window.LTNGHE = {
   },
   // o: {lines, time(), playing(), play(), status(chữ), done(lệch), fail(lý do)}; phải gọi ngay trong cú bấm chuột
   listen: function (o) {
-    var dead = false, stream = null, ac = null, pending = {}, nextId = 0, heard = 0, M = makeMatcher(o.lines);
+    var dead = false, stream = null, ac = null, pending = {}, nextId = 0, heard = 0, M = o.all ? null : makeMatcher(o.lines), all = [], closing = false, flush = null, watch = 0;
     function stop() {
       if (dead) return; dead = true;
+      clearInterval(watch);
       if (stream) stream.getTracks().forEach(function (t) { t.stop(); });
       if (ac) ac.close();
       if (W) W.onmessage = null;
     }
     function fail(why) { if (dead) return; stop(); o.fail(why); }
+    function drain() { if (!Object.keys(pending).length) { stop(); o.done(all); } else o.status('Đang xử lý phần còn lại… (' + Object.keys(pending).length + ' đoạn)'); }
+    function finish() { // nghe hết bài (hoặc bấm Xong): xử lý nốt rồi trả kết quả
+      if (dead || closing) return; if (flush) flush(); closing = true; clearInterval(watch);
+      if (stream) stream.getTracks().forEach(function (t) { t.onended = null; t.stop(); });
+      drain();
+    }
     function onMsg(e) {
       var m = e.data;
       if (dead) return;
@@ -81,6 +88,7 @@ window.LTNGHE = {
         var from = pending[m.id]; if (from === undefined) return; delete pending[m.id];
         var H = [];
         m.chunks.forEach(function (c) { var t = c.timestamp && c.timestamp[0]; if (t == null) return; words(c.text).forEach(function (w) { H.push({ w: w, t: from + t }); }); });
+        if (o.all) { all = all.concat(H); o.heard(all); if (closing) drain(); return; }
         M.add(H);
         var b = M.best();
         if (b && b.sure) { stop(); o.done(Math.round(b.off * 10) / 10); }
@@ -102,24 +110,26 @@ window.LTNGHE = {
       mute.gain.value = 0; src.connect(node); node.connect(mute); mute.connect(ac.destination);
       var buf = [], n = 0, from = null;
       node.onaudioprocess = function (ev) {
-        if (dead) return;
-        if (!o.playing()) { buf = []; n = 0; from = null; return; }
+        if (dead || closing) return;
+        if (!o.playing()) { if (o.all && n >= 32000) send(); buf = []; n = 0; from = null; return; }
         var t = o.time(), d = ev.inputBuffer.getChannelData(0);
         if (from === null) from = t - d.length / 16000;
         buf.push(new Float32Array(d)); n += d.length;
         if (n >= 160000) {
-          if (Math.abs((t - from) - n / 16000) < 1.5 && Object.keys(pending).length < 3) {
-            var pcm = new Float32Array(n), p = 0; buf.forEach(function (b) { pcm.set(b, p); p += b.length; });
-            var id = ++nextId; pending[id] = from; heard++;
-            W.postMessage({ type: 'audio', id: id, size: 'base', lang: o.lang, pcm: pcm }, [pcm.buffer]);
-          }
+          if (Math.abs((t - from) - n / 16000) < 1.5 && (o.all || Object.keys(pending).length < 3)) send();
           buf = []; n = 0; from = null;
         }
       };
+      function send() {
+        var pcm = new Float32Array(n), p = 0; buf.forEach(function (b) { pcm.set(b, p); p += b.length; });
+        var id = ++nextId; pending[id] = from; heard++;
+        W.postMessage({ type: 'audio', id: id, size: 'base', lang: o.lang, pcm: pcm }, [pcm.buffer]);
+      }
+      if (o.all) { flush = function () { if (n >= 32000) send(); buf = []; n = 0; from = null; }; watch = setInterval(function () { if (o.ended()) finish(); }, 1000); }
       s.getTracks().forEach(function (tr) { tr.onended = function () { fail('Đã ngừng chia sẻ âm thanh'); }; });
       o.play();
     }).catch(function () { fail('Bạn chưa cho phép nghe tab'); });
-    return { stop: stop };
+    return { stop: stop, finish: finish };
   }
 };
 })();

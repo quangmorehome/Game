@@ -196,6 +196,9 @@ table{width:100%;border-collapse:collapse;font-size:.92rem}td,th{padding:5px 6px
  #game.trip>.hud,#game.trip>.bar{display:none}
  #game.trip>*{max-width:none;min-width:0}
 }
+#loiBox{max-width:760px;margin:0 auto}
+#loiBox input,#loiBox textarea{width:100%;box-sizing:border-box;margin:4px 0}
+#loiBox textarea{background:rgba(255,255,255,.07);color:inherit;border:1px solid var(--line);border-radius:12px;padding:10px;font:inherit;resize:vertical}
 /* bảng xếp hạng */
 .card.bxh{width:min(1100px,100%);background:#131314;padding:20px 18px}
 .bhd{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
@@ -353,10 +356,17 @@ table{width:100%;border-collapse:collapse;font-size:.92rem}td,th{padding:5px 6px
     <p class="sub">Nghe, xem gì tùy bạn. Thấy bài hay và game tìm được lời thì bấm <b>Lưu vào danh sách</b>.</p>
     <div class="free"><input id="ytq" type="text" autocomplete="off" placeholder="Gõ tên bài để tìm, hoặc dán link YouTube" aria-label="Tên bài hoặc link YouTube"><button class="btn go" id="ytOpen">▶ Mở</button><button class="btn" id="ytFind">🔎 Tìm trên YouTube ↗</button></div>
     <div id="freeNote" class="sub" style="color:var(--muted);margin:4px 0"></div>
-    <div id="freeBox" hidden><div id="freeVid"></div><div class="row" style="justify-content:center"><button class="btn go" id="freeType" hidden>⌨️ Gõ theo bài này</button><button class="btn" id="freeSave" hidden>➕ Lưu vào danh sách</button><button class="btn" id="freeClose">✕ Đóng video</button></div></div>
+    <div id="freeBox" hidden><div id="freeVid"></div>
+      <div id="loiBox" hidden>
+        <p class="sub" style="margin:8px 0 4px">✍️ Không có lời, hoặc lời sai? Dán lời bạn tìm được vào đây (mỗi câu một dòng).</p>
+        <input class="tx" id="loiName" type="text" autocomplete="off" placeholder="Tên bài hát" aria-label="Tên bài hát">
+        <textarea id="loiTx" rows="7" placeholder="Dán lời bài hát…" aria-label="Lời bài hát"></textarea>
+        <div class="row" style="justify-content:center"><button class="btn go" id="loiGo">✔ Dùng lời này</button><button class="btn" id="loiDone" hidden>■ Nghe xong, chia giờ ngay</button></div>
+        <div id="loiNote" class="sub" role="status" style="margin:4px 0"></div>
+      </div><div class="row" style="justify-content:center"><button class="btn go" id="freeType" hidden>⌨️ Gõ theo bài này</button><button class="btn" id="freeSave" hidden>➕ Lưu vào danh sách</button><button class="btn" id="freeClose">✕ Đóng video</button></div></div>
   </section>
   <div class="row" style="margin-top:6px"><span class="sub" style="margin:0">Tên người chơi:</span><input class="tx" id="name" maxlength="16" placeholder="Tên của bạn" style="flex:1;min-width:140px"></div>
-  <p class="sub" style="font-size:.78rem">Nhạc phát bằng trình phát YouTube. Lời do cộng đồng đóng góp tại LRCLIB, được tải khi chơi và không lưu trong game. Cần có mạng.</p>
+  <p class="sub" style="font-size:.78rem">Nhạc phát bằng trình phát YouTube. Lời do cộng đồng đóng góp tại LRCLIB, được tải khi chơi và không lưu trong game. Lời bạn tự dán chỉ lưu trên máy của bạn. Cần có mạng.</p>
 </div>
 
 <div id="game" hidden>
@@ -426,6 +436,7 @@ table{width:100%;border-collapse:collapse;font-size:.92rem}td,th{padding:5px 6px
 <script src="land.js"></script>
 <script src="prov.js"></script>
 <script src="map.js"></script>
+<script src="loi.js"></script>
 <script src="nghe.js"></script>
 <script src="extra.js"></script>
 <script>
@@ -597,10 +608,11 @@ function renderList(){
       (s.mine?'<button class="del" data-del="'+esc(s.id)+'" aria-label="Xóa bài này">✕</button>':'')+'</div>'}).join('')||'<p class="sub">Không có bài nào khớp.</p>';
 }
 /* bài người chơi lưu: chỉ lưu tên bài và mã video, lời tải lại từ LRCLIB */
-function mineSong(m){return {id:m.id,t:m.t,by:m.by,g:'Của bạn',mine:true,en:!!m.en,vids:[m.vid],q:m.t,qa:m.by,cands:null,L:null,lvl:'',wpm:0}}
+function mineSong(m){var s={id:m.id,t:m.t,by:m.by,g:'Của bạn',mine:true,en:!!m.en,vids:[m.vid],q:m.t,qa:m.by,cands:null,L:null,lvl:'',wpm:0};
+  if(m.lrc){s.lrc=m.lrc;s.cands=[{d:m.dur,x:m.lrc}];useLyrics(s,s.cands[0]);s.state='ok';MEM[s.id]=Promise.resolve()}return s}
 function saveMine(s){
   var a=lsGet('lt_mine',[]).filter(function(m){return m.id!==s.id});
-  a.unshift({id:s.id,t:s.t,by:s.by,en:!!s.en,vid:s.vids[0]});lsSet('lt_mine',a.slice(0,100));
+  a.unshift({id:s.id,t:s.t,by:s.by,en:!!s.en,vid:s.vids[0],lrc:s.lrc,dur:s.lrc?s.dur:undefined});lsSet('lt_mine',a.slice(0,100));
   var n=mineSong(a[0]);if(s.L){n.cands=s.cands;n.L=s.L;n.end=s.end;n.dur=s.dur;n.wpm=s.wpm;n.lvl=s.lvl;n.state='ok';MEM[n.id]=Promise.resolve()}
   MINE=[n].concat(MINE.filter(function(x){return x.id!==s.id}));renderList();
 }
@@ -634,18 +646,19 @@ $('bOffs').onclick=function(){
 };
 var freeP=null,freeN=0,freeSong=null;
 function vidOf(t){var m=String(t).match(/(?:youtu\.be\/|[?&]v=|\/shorts\/|\/embed\/|\/live\/)([\w-]{11})/);return m?m[1]:null}
-function closeFree(){freeN++;if(freeP){try{freeP.destroy()}catch(e){}freeP=null}$('freeVid').innerHTML='';$('freeBox').hidden=true;$('freeType').hidden=true;$('freeSave').hidden=true;$('freeNote').textContent=''}
+function closeFree(){stopLoi();$('loiBox').hidden=true;freeN++;if(freeP){try{freeP.destroy()}catch(e){}freeP=null}$('freeVid').innerHTML='';$('freeBox').hidden=true;$('freeType').hidden=true;$('freeSave').hidden=true;$('freeNote').textContent=''}
 function searchYt(){var q=$('ytq').value.trim();window.open('https://www.youtube.com/'+(q&&!vidOf(q)?'results?search_query='+encodeURIComponent(q):''),'_blank','noopener');
   $('freeNote').textContent='Trên YouTube: chọn video, bấm Chia sẻ → Sao chép đường liên kết, rồi quay lại dán vào ô này và bấm Mở.'}
 function openFree(){
   var id=vidOf($('ytq').value);if(!id){if($('ytq').value.trim())searchYt();else $('freeNote').textContent='Hãy gõ tên bài hoặc dán link YouTube.';return}
-  closeFree();var mine=freeN;$('freeBox').hidden=false;$('freeNote').textContent='Đang mở video…';
+  closeFree();var mine=freeN;freeSong=null;$('loiTx').value='';$('loiName').value='';$('loiNote').textContent='';$('freeBox').hidden=false;$('freeNote').textContent='Đang mở video…';
   ytLoad(function(){
     if(mine!==freeN)return;
     var el=document.createElement('div');$('freeVid').appendChild(el);
     freeP=new YT.Player(el,{videoId:id,playerVars:{rel:0,playsinline:1},events:{
       onReady:function(){if(mine!==freeN)return;try{freeP.playVideo()}catch(e){}$('freeNote').textContent='Đang tìm lời để gõ theo…';
-        findLyrics(id,(freeP.getVideoData()||{}).title||'',freeP.getDuration(),mine)},
+        var tt=(freeP.getVideoData()||{}).title||'';$('loiName').value=tt.replace(/\([^)]*\)|\[[^\]]*\]/g,' ').split('|')[0].replace(/official|music video|\bmv\b/gi,' ').replace(/\s+/g,' ').trim().slice(0,60);$('loiBox').hidden=false;freeVidId=id;
+        findLyrics(id,tt,freeP.getDuration(),mine)},
       onError:function(){if(mine===freeN)$('freeNote').textContent='Video này không cho phát trên trang web khác. Hãy chọn video khác.'}}});
   });
 }
@@ -669,6 +682,52 @@ function findLyrics(id,title,dur,mine){
   }
   next();
 }
+/* ===== lời tự dán ===== */
+var freeVidId='',loiEar=null;
+function stopLoi(){if(loiEar){loiEar.stop();loiEar=null}$('loiDone').hidden=true;$('loiGo').disabled=false}
+function loiSong(lrc,dur,name){
+  var id='u-'+freeVidId,m=lsGet('lt_sync',{});delete m[id];
+  var s={id:id,t:name,by:'Lời tự thêm',g:'Của bạn',en:viRatio(lrc.replace(/\[[^\]]*\]/g,''))<=.01,vids:[freeVidId],q:name,qa:'',lrc:lrc,cands:[{d:dur,x:lrc}],state:'ok'};
+  useLyrics(s,s.cands[0]);m[id]={v:freeVidId,o:0};lsSet('lt_sync',m);
+  saveMine(s);freeSong=byId(id);$('freeType').hidden=false;$('freeSave').hidden=true;
+}
+$('loiGo').onclick=function(){
+  var raw=$('loiTx').value,name=$('loiName').value.trim()||'Bài của tôi',dur=freeP&&freeP.getDuration?freeP.getDuration():0,note=function(t){$('loiNote').textContent=t};
+  if(!dur)return note('Chờ video tải xong rồi bấm lại.');
+  if(LTLOI.timed(raw)){
+    if(parseLrc(raw).length<4)return note('Lời quá ngắn.');
+    loiSong(raw,dur,name);var m=lsGet('lt_sync',{});delete m['u-'+freeVidId];lsSet('lt_sync',m);
+    return note('✅ Lời đã có mốc thời gian, đã lưu vào danh sách. Bấm "Gõ theo bài này". Nếu lệch, dùng nút canh lời trong game.');
+  }
+  var L=LTLOI.lines(raw);
+  if(L.length<4)return note('Cần ít nhất 4 câu, mỗi câu một dòng.');
+  if(!LTNGHE.supported()){
+    loiSong(LTLOI.estimate(L,dur),dur,name);
+    var mm=lsGet('lt_sync',{});delete mm['u-'+freeVidId];lsSet('lt_sync',mm); // giờ ước lượng: để nút canh tay hiện trong game
+    return note('✅ Đã lưu '+L.length+' câu. Máy này không nghe được tiếng tab nên giờ chỉ là ƯỚC LƯỢNG: nên chơi kiểu tự do. Muốn khớp đúng, hãy làm trên máy tính (Chrome/Edge).');
+  }
+  var p=freeP,mine=freeN,last=null,en=viRatio(raw)<=.01;
+  $('freeType').hidden=true;$('freeSave').hidden=true;$('loiGo').disabled=true;
+  function finishWith(H){
+    if(mine!==freeN)return;loiEar=null;$('loiDone').hidden=true;$('loiGo').disabled=false;
+    var r=LTLOI.align(L,H,dur);try{p.pauseVideo()}catch(e){}
+    if(!r.lrc)return note('Chỉ nhận ra '+r.found+'/'+L.length+' câu, chưa đủ để chia giờ. Kiểm tra lời có đúng bài không, rồi bấm lại và để nghe hết bài.');
+    loiSong(r.lrc,dur,name);$('loiTx').value=r.lrc.trim();
+    note('✅ Đã canh '+r.found+'/'+L.length+' câu theo tiếng nhạc và lưu vào danh sách. Ô trên giờ là lời có mốc thời gian: chép sang máy khác dán vào là dùng được.');
+  }
+  note('Chọn đúng TAB này và bật chia sẻ âm thanh…');
+  loiEar=LTNGHE.listen({all:true,lines:[],lang:en?'english':'vietnamese',
+    time:function(){return p.getCurrentTime()},
+    playing:function(){return mine===freeN&&p.getPlayerState()===1&&Math.abs(p.getDuration()-dur)<=2},
+    ended:function(){return mine===freeN&&p.getPlayerState()===0},
+    play:function(){p.seekTo(0,true);p.playVideo();$('loiDone').hidden=false},
+    heard:function(H){last=H},
+    status:function(t){if(mine!==freeN)return;note(t+(last?' · đã nghe được '+last.length+' chữ':'')+' · Để video chạy hết bài, đừng tua và đừng tắt tiếng.')},
+    done:finishWith,
+    fail:function(why){if(mine!==freeN)return;loiEar=null;$('loiDone').hidden=true;$('loiGo').disabled=false;note(why+'. Bấm "Dùng lời này" để thử lại.')}
+  });
+};
+$('loiDone').onclick=function(){if(loiEar)loiEar.finish()};
 $('ytOpen').onclick=openFree;$('ytFind').onclick=searchYt;$('freeClose').onclick=closeFree;
 $('ytq').onkeydown=function(e){if(e.key==='Enter'&&!e.isComposing)openFree()};
 $('freeType').onclick=function(){var s=freeSong;if(!s)return;var had=byId(s.id);if(had)s.mine=had.mine;if(!had)MINE.push(s);closeFree();openMode(s)};
