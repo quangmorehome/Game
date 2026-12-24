@@ -601,3 +601,4 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 - v232: sửa bàn bài bị lệch, tiến lên không tràn ngang (2 hàng trên điện thoại), số và chất bài to hơn, Ma sói chọn tốc độ, Phòng thủ tháp sửa chọn độ khó và thêm chuyên nghiệp tháp, đóng băng, gọi sớm, vô tận, sao, 2 bản đồ.
 - v233: thêm game Hên Xui (chọn ngẫu nhiên: đua vịt/ngựa/rùa, thả bi, lật mặt, cá sấu, bom hẹn giờ, vòng quay, lì xì, xúc xắc, oẳn tù tì, tung xu, chạm ngón tay, chia đội).
 - v234: cờ tướng thêm phân tích 4 nước (mũi tên đánh số), thanh người chơi, bậc kỳ và sao, đồng hồ mỗi bên.
+- v235: Hên Xui: nút Chọn trò khác, lưu tên để tích chọn, chế độ không cần tên, mặt to hơn, chạm đánh dấu không giới hạn người.
