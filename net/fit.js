@@ -7,9 +7,29 @@
     g2048: { main: ['#bd'] }, mines: { main: ['#scr'] }, othello: { main: ['#bd'] },
     baucua: { main: ['#dice', '#msg', '#board', '#chips'] }, baicao: { main: ['#dl', '#gr', '#me'] },
     lieng: { main: ['#tbl', '#me'] }, xidach: { main: ['#tbl'] },
-    dobua: {}, duahinh: {}, tinhnhanh: {}, domino: {}, ganh: {}, oanquan: {}, sudoku: {}
+    dobua: {}, duahinh: {}, tinhnhanh: {}, domino: {}
   }[game];
+  // bàn cờ có cột bên: r = rộng/cao của cột bàn, extra = phần chữ nằm cùng cột
+  var BOARD = { chess: { r: 1 }, xiangqi: { r: .91 }, sudoku: { r: 1 }, ganh: { r: 1, extra: 46 }, oanquan: { r: 1.45 } }[game];
+  if (BOARD) { board(BOARD); return; }
   if (!CFG) return;
+  function board(B) { // bàn to đúng bằng chiều cao còn lại, không đổi tỉ lệ trang nên kéo quân vẫn chính xác
+    var st = document.createElement('style'), last = '';
+    function set() {
+      var g = document.querySelector('.wrap .grid'), css = '';
+      if (g && g.offsetParent && innerWidth >= 900 && innerWidth > innerHeight && innerHeight >= 480) {
+        var k = g.children[0], top = k.getBoundingClientRect().top + scrollY, avail = innerHeight - top - 24;
+        var w = Math.round(Math.min((avail - (B.extra || 0)) * B.r, innerWidth - 390));
+        if (w >= 360) css = '.wrap{max-width:' + (w + 478) + 'px!important;margin-left:auto!important;margin-right:auto!important}' +
+          '.wrap .grid{grid-template-columns:' + w + 'px minmax(290px,460px)!important;justify-content:center}' +
+          '.wrap .grid svg.board{max-height:none!important}.wrap .grid .bv{width:100%!important}' +
+          '.wrap .grid>:nth-child(2){max-height:' + avail + 'px;overflow:auto}';
+      }
+      if (css !== last) { last = css; st.textContent = css; }
+    }
+    function init() { document.head.appendChild(st); set(); setTimeout(set, 600); addEventListener('resize', set); document.addEventListener('click', function () { setTimeout(set, 100); }); }
+    if (document.readyState === 'complete') init(); else addEventListener('load', init);
+  }
   var W, cols = null, z = 1, timer = 0;
   function wide() { return innerWidth >= 760 && innerWidth > innerHeight && innerHeight >= 480; }
   function split() {
