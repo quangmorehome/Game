@@ -10,7 +10,7 @@
     dobua: {}, duahinh: {}, tinhnhanh: {}, domino: {}
   }[game];
   // bàn cờ có cột bên: r = rộng/cao của cột bàn, extra = phần chữ nằm cùng cột
-  var BOARD = { chess: { r: 1 }, go: { r: 1, extra: 58 }, xiangqi: { r: .91 }, sudoku: { r: 1 }, ganh: { r: 1, extra: 46 }, oanquan: { r: 1.45 } }[game];
+  var BOARD = { chess: { r: 1 }, go: { r: 1, extra: 58 }, xiangqi: { r: .91, extra: 112 }, sudoku: { r: 1 }, ganh: { r: 1, extra: 46 }, oanquan: { r: 1.45 } }[game];
   if (BOARD) { board(BOARD); return; }
   if (!CFG) return;
   function board(B) { // bàn to đúng bằng chiều cao còn lại, không đổi tỉ lệ trang nên kéo quân vẫn chính xác
