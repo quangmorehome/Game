@@ -77,6 +77,7 @@ svg.board text { pointer-events: none; }
 #anaBox ol { margin: 4px 0 0; padding-left: 20px; }
 .planbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0 0; }
 #side > .planbar { margin: 0; }
+#bPlan { border: 2px solid #8b2cf5; }
 #bPlan.on { background: #8b2cf5; color: #fff; }
 #anaBox .cands { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
 #anaBox .cands button { border: 2px solid var(--line); background: var(--panel2); border-radius: 12px; padding: 5px 10px; font-weight: 600; min-height: 40px; }
@@ -138,7 +139,7 @@ select { background: var(--panel2); border: 0; border-radius: 10px; padding: 8px
       <div class="banner" id="banner" hidden></div>
       <div class="pbar" id="barBot"></div>
       <div class="planbar" id="planBar">
-        <button class="btn" id="bPlan" type="button" aria-pressed="false">✏️ Vạch nước</button>
+        <button class="btn" id="bPlan" type="button" aria-pressed="false">✏️ Tự vạch nước</button>
         <button class="btn" id="bPlanUndo" type="button" hidden>↶ Lùi 1</button>
         <button class="btn" id="bPlanClear" type="button" hidden>🗑 Xoá hết</button>
         <span class="small muted" id="planTxt"></span>
@@ -662,22 +663,22 @@ select { background: var(--panel2); border: 0; border-radius: 10px; padding: 8px
     function sqAt(x, y) { var el = document.elementFromPoint(x, y), t = el && el.closest ? el.closest('#' + svg.id + ' [data-sq]') : null; return t ? +t.getAttribute('data-sq') : -1; }
     function end(e, ok) {
       document.removeEventListener('pointermove', mv); document.removeEventListener('pointerup', up); document.removeEventListener('pointercancel', cc);
-      if (!dr) return; var d = dr; dr = null; if (d.g) d.g.remove(); var og = svg.querySelector('[data-pc="' + d.sq + '"]'); if (og) og.style.visibility = '';
+      if (!dr) return; var d = dr; dr = null; if (d.g) d.g.remove(); var og = d.og; if (og) og.style.visibility = '';
       if (d.on) { self.skip = { q: d.sq, t: Date.now() }; var to = ok ? sqAt(e.clientX, e.clientY) : -1; if (to >= 0 && to !== d.sq && (self.lastT || []).indexOf(to) >= 0) { self.skip = { q: to, t: Date.now() }; self.onSq(to); } }
     }
     function mv(e) {
       if (!dr || e.pointerId !== dr.id) return;
       if (!dr.on) {
-        if (Math.hypot(e.clientX - dr.x, e.clientY - dr.y) < 7) return; var og = svg.querySelector('[data-pc="' + dr.sq + '"]'); if (!og) return; dr.on = true;
+        if (Math.hypot(e.clientX - dr.x, e.clientY - dr.y) < 7) return; var og = (self.virt && svg.querySelector('[data-gh="' + dr.sq + '"]')) || svg.querySelector('[data-pc="' + dr.sq + '"]'); if (!og) return; dr.on = true; dr.og = og;
         var r = svg.getBoundingClientRect(), vb = svg.viewBox.baseVal, k = r.width / vb.width, px2 = 76 * k, xy = self.xy(dr.sq), g = document.createElement('div'); g.className = 'pghost'; g.style.width = g.style.height = px2 + 'px';
-        g.innerHTML = '<svg viewBox="' + (xy[0] - 38) + ' ' + (xy[1] - 38) + ' 76 76" width="' + px2 + '" height="' + px2 + '" style="overflow:visible">' + og.outerHTML.replace('data-pc', 'data-x') + '</svg>'; document.body.appendChild(g); dr.g = g; og.style.visibility = 'hidden';
+        g.innerHTML = '<svg viewBox="' + (xy[0] - 38) + ' ' + (xy[1] - 38) + ' 76 76" width="' + px2 + '" height="' + px2 + '" style="overflow:visible">' + og.outerHTML.replace('data-pc', 'data-x').replace('opacity=".62"', '') + '</svg>'; document.body.appendChild(g); dr.g = g; og.style.visibility = 'hidden';
       }
       e.preventDefault(); dr.g.style.left = e.clientX + 'px'; dr.g.style.top = (e.clientY - 14) + 'px';
     }
     function up(e) { if (dr && e.pointerId === dr.id) end(e, true); } function cc(e) { if (dr && e.pointerId === dr.id) end(e, false); }
     svg.addEventListener('pointerdown', function (e) {
       if ((e.button != null && e.button > 0) || !self.onSq || !self.pos) return; var t = e.target.closest ? e.target.closest('[data-sq]') : null; if (!t) return;
-      var q = +t.getAttribute('data-sq'), v = self.pos.b[q]; if (!v || (v > 0) !== (self.pos.side > 0)) return;
+      var q = +t.getAttribute('data-sq'), v = self.virt ? self.virt[q] : self.pos.b[q]; if (!v || (!self.virt && (v > 0) !== (self.pos.side > 0))) return;
       if (self.lastSel !== q) { self.onSq(q); self.skip = { q: q, t: Date.now() }; } if (self.lastSel !== q) return;
       dr = { sq: q, id: e.pointerId, x: e.clientX, y: e.clientY, on: false, g: null };
       document.addEventListener('pointermove', mv, { passive: false }); document.addEventListener('pointerup', up); document.addEventListener('pointercancel', cc);
@@ -705,7 +706,7 @@ select { background: var(--panel2); border: 0; border-radius: 10px; padding: 8px
     if (o.hint) { var a = this.xy(o.hint[0]), b2 = this.xy(o.hint[1]); s3 += '<line x1="' + a[0] + '" y1="' + a[1] + '" x2="' + b2[0] + '" y2="' + b2[1] + '" stroke="#14b8a6" stroke-width="6" stroke-linecap="round" opacity=".85" marker-end="url(#ah)"/>'; s3 += '<circle cx="' + a[0] + '" cy="' + a[1] + '" r="33" fill="none" stroke="#14b8a6" stroke-width="3"/>'; }
     if (o.ghosts) o.ghosts.forEach(function (g) {
       var a = self.xy(g[0]), v = g[1], t = v > 0 ? v : -v, sp = t >= 10 ? 'q' + (v > 0 ? 'r' : 'b') : (han ? 'h' : 'v') + t + (v > 0 ? 'r' : 'b');
-      s3 += '<image href="art/' + sp + '.webp" x="' + (a[0] - 32) + '" y="' + (a[1] - 29.8) + '" width="64" height="64" opacity=".62" pointer-events="none"/>';
+      s3 += '<image data-gh="' + g[0] + '" href="art/' + sp + '.webp" x="' + (a[0] - 32) + '" y="' + (a[1] - 29.8) + '" width="64" height="64" opacity=".62" pointer-events="none"/>';
     });
     var used = {}, bdg = (o.line || []).map(function (ln) { var n = used[ln[1]] || 0; used[ln[1]] = n + 1; return 16 - 21 * n; });
     if (o.line) o.line.forEach(function (ln, k) {
@@ -859,25 +860,23 @@ select { background: var(--panel2); border: 0; border-radius: 10px; padding: 8px
     return r;
   }
   /* ============ vạch nước: tự tính trước tối đa 12 nước cho cả hai bên ============ */
-  var PLAN_MAX = 12;
-  function virtual() {
+    function virtual() {
     var b = Array.prototype.slice.call(G.pos.b), moved = {}, sides = [];
     plan.list.forEach(function (m) { var f = m & 127, t = m >> 7; sides.push(b[f] > 0 ? 1 : -1); delete moved[t]; if (Math.abs(b[f]) >= 10) moved[t] = 1; if (moved[f]) delete moved[f]; b[t] = b[f]; b[f] = 0; });
     return { b: b, moved: moved, sides: sides };
   }
   function planMe() { return mode === 'play' ? +$('mySide').value : mode === 'online' ? onSide : G.pos.side; }
   function drawPlan(last, chk) {
-    var v = virtual(), me = planMe(), ghosts = [], sq;
+    var v = virtual(), me = planMe(), ghosts = [], sq; view.virt = plan.on ? v.b : null;
     for (sq = 0; sq < 90; sq++) if (v.b[sq] && v.b[sq] !== G.pos.b[sq]) ghosts.push([sq, v.b[sq]]);
-    view.render(G.pos, { sel: psel, targets: ptargets, last: last, check: chk, ghosts: ghosts, line: plan.list.map(function (m, k) { return [m & 127, m >> 7, v.sides[k], me]; }) });
+    view.render(G.pos, { sel: plan.on ? psel : sel, targets: plan.on ? ptargets : targets, last: last, check: chk, ghosts: ghosts, line: plan.list.map(function (m, k) { return [m & 127, m >> 7, v.sides[k], me]; }) });
   }
   function planSquare(sq) {
     var v = virtual(), x = v.b[sq];
     if (psel >= 0 && ptargets.indexOf(sq) >= 0) { plan.list.push(psel | (sq << 7)); psel = -1; ptargets = []; beep(520, 0.08); }
     else if (x && psel !== sq) {
       psel = -1; ptargets = [];
-      if (plan.list.length >= PLAN_MAX) $('planTxt').dataset.msg = 'Đã đủ ' + PLAN_MAX + ' nước.';
-      else if (v.moved[sq]) $('planTxt').dataset.msg = 'Quân úp đi xong mới biết là gì, chưa tính tiếp được.';
+      if (v.moved[sq]) $('planTxt').dataset.msg = 'Quân úp đi xong mới biết là gì, chưa tính tiếp được.';
       else {
         var p = G.pos.clone(), i; p.b.set(v.b); p.side = x > 0 ? 1 : -1; p.hid.set(XQ.HT);
         for (i = 0; i < 90; i++) if (v.b[i] === 1) p.kp[1] = i; else if (v.b[i] === -1) p.kp[2] = i;
@@ -889,9 +888,9 @@ select { background: var(--panel2); border: 0; border-radius: 10px; padding: 8px
   function planUi() {
     var n = plan.list.length, t = $('planTxt'), msg = t.dataset.msg; delete t.dataset.msg;
     $('planBar').hidden = mode === 'learn';
-    $('bPlan').classList.toggle('on', plan.on); $('bPlan').setAttribute('aria-pressed', plan.on); $('bPlan').textContent = plan.on ? '✔ Xong' : '✏️ Vạch nước';
+    $('bPlan').classList.toggle('on', plan.on); $('bPlan').setAttribute('aria-pressed', plan.on); $('bPlan').textContent = plan.on ? '✔ Xong' : '✏️ Tự vạch nước';
     $('bPlanUndo').hidden = $('bPlanClear').hidden = !n;
-    t.textContent = msg || (plan.on ? (n ? n + '/' + PLAN_MAX + ' nước. Chạm quân mờ để tính tiếp.' : 'Chạm quân rồi chạm ô đến, cho cả hai bên. Quân thật chưa đi.') : '');
+    t.textContent = msg || (plan.on ? (n ? 'Đã vạch ' + n + ' nước. Chạm hoặc kéo quân mờ để tính tiếp.' : 'Chạm hoặc kéo quân, cho cả hai bên, không giới hạn số nước. Quân thật chưa đi.') : '');
   }
   function lsStat() {
     if (mode !== 'play' || !G.result) return;
@@ -939,7 +938,7 @@ select { background: var(--panel2); border: 0; border-radius: 10px; padding: 8px
     var chk = -1; if (!G.result || G.result.type === 'mate') { if (XQ.inCheck(pos, pos.side)) chk = pos.kp[pos.side > 0 ? 1 : 2]; }
     if (mode === 'two' && $('autoFlip').checked) view.flip = pos.side < 0;
     if (plan.g !== G) { plan = { g: G, list: [], on: false }; psel = -1; ptargets = []; }
-    if (plan.on || plan.list.length) drawPlan(last, chk); else view.render(pos, { sel: sel, targets: targets, last: last, check: chk, hint: hint, line: line });
+    view.virt = null; if (plan.on || plan.list.length) drawPlan(last, chk); else view.render(pos, { sel: sel, targets: targets, last: last, check: chk, hint: hint, line: line });
     planUi();
     if (ana && (ana.g !== G || ana.n !== G.moves.length || G.result)) { ana = null; line = null; }
     if (!ana) $('anaBox').hidden = true;
