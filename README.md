@@ -603,3 +603,4 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 - v234: cờ tướng thêm phân tích 4 nước (mũi tên đánh số), thanh người chơi, bậc kỳ và sao, đồng hồ mỗi bên.
 - v235: Hên Xui: nút Chọn trò khác, lưu tên để tích chọn, chế độ không cần tên, mặt to hơn, chạm đánh dấu không giới hạn người.
 - v236: cờ úp: sĩ, tượng đã lật được ra cung và qua sông, chiếu được tướng.
+- v237: cờ úp giấu quân úp bị ăn (đấu máy, online); trường chiếu bị xử thua, máy tự tránh.
