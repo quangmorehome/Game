@@ -1,6 +1,6 @@
 /* Số phiên bản hiển thị cuối trang. Mỗi lần đẩy bản mới, đổi cùng số với `V` trong sw.js. */
 (function () {
-  var VER = 'v239';
+  var VER = 'v240';
   window.GAME_VER = VER;
 
   /* Lớp giao diện dùng chung: vùng chạm, tiêu điểm bàn phím, bớt chuyển động */

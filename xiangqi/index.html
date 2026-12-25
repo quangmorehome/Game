@@ -75,6 +75,9 @@ svg.board text { pointer-events: none; }
   .pbar .av { width: 28px; height: 28px; font-size: 16px; } .pbar .who { display: flex; gap: 10px; align-items: baseline; } .pbar .clk { font-size: 1rem; padding: 0 8px; }
 }
 #anaBox ol { margin: 4px 0 0; padding-left: 20px; }
+.planbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0 0; }
+#side > .planbar { margin: 0; }
+#bPlan.on { background: #8b2cf5; color: #fff; }
 #anaBox .cands { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
 #anaBox .cands button { border: 2px solid var(--line); background: var(--panel2); border-radius: 12px; padding: 5px 10px; font-weight: 600; min-height: 40px; }
 #anaBox .cands button.on { border-color: #8b2cf5; background: color-mix(in srgb, #8b2cf5 22%, var(--panel2)); }
@@ -134,6 +137,12 @@ select { background: var(--panel2); border: 0; border-radius: 10px; padding: 8px
       <svg class="board" id="board" viewBox="0 0 604 664" role="img" aria-label="Bàn cờ tướng"></svg>
       <div class="banner" id="banner" hidden></div>
       <div class="pbar" id="barBot"></div>
+      <div class="planbar" id="planBar">
+        <button class="btn" id="bPlan" type="button" aria-pressed="false">✏️ Vạch nước</button>
+        <button class="btn" id="bPlanUndo" type="button" hidden>↶ Lùi 1</button>
+        <button class="btn" id="bPlanClear" type="button" hidden>🗑 Xoá hết</button>
+        <span class="small muted" id="planTxt"></span>
+      </div>
     </div>
 
     <div class="stack" id="side">
@@ -694,13 +703,18 @@ select { background: var(--panel2); border: 0; border-radius: 10px; padding: 8px
       else s3 += '<circle cx="' + xy[0] + '" cy="' + xy[1] + '" r="9" fill="#19e07a" stroke="#064d2a" stroke-width="1.5" opacity=".95"/>';
     });
     if (o.hint) { var a = this.xy(o.hint[0]), b2 = this.xy(o.hint[1]); s3 += '<line x1="' + a[0] + '" y1="' + a[1] + '" x2="' + b2[0] + '" y2="' + b2[1] + '" stroke="#14b8a6" stroke-width="6" stroke-linecap="round" opacity=".85" marker-end="url(#ah)"/>'; s3 += '<circle cx="' + a[0] + '" cy="' + a[1] + '" r="33" fill="none" stroke="#14b8a6" stroke-width="3"/>'; }
+    if (o.ghosts) o.ghosts.forEach(function (g) {
+      var a = self.xy(g[0]), v = g[1], t = v > 0 ? v : -v, sp = t >= 10 ? 'q' + (v > 0 ? 'r' : 'b') : (han ? 'h' : 'v') + t + (v > 0 ? 'r' : 'b');
+      s3 += '<image href="art/' + sp + '.webp" x="' + (a[0] - 32) + '" y="' + (a[1] - 29.8) + '" width="64" height="64" opacity=".62" pointer-events="none"/>';
+    });
+    var used = {}, bdg = (o.line || []).map(function (ln) { var n = used[ln[1]] || 0; used[ln[1]] = n + 1; return 16 - 21 * n; });
     if (o.line) o.line.forEach(function (ln, k) {
       var a = self.xy(ln[0]), b = self.xy(ln[1]), dx = b[0] - a[0], dy = b[1] - a[1], d = Math.sqrt(dx * dx + dy * dy) || 1, ux = dx / d, uy = dy / d, ang = Math.atan2(dy, dx) * 180 / Math.PI;
       var col = ln[2] > 0 === ln[3] > 0 ? '#8b2cf5' : '#0891d1', ex = b[0] - ux * 6, ey = b[1] - uy * 6, path = 'M' + a[0] + ',' + a[1] + 'L' + (ex - ux * 14) + ',' + (ey - uy * 14), n = Math.max(2, Math.round((d - 20) / 17)), c;
-      s3 += '<g pointer-events="none" opacity="' + [1, .9, .75, .65][k] + '"><path d="' + path + '" stroke="' + col + '" stroke-width="13" stroke-linecap="round" opacity=".18" fill="none"/><path d="' + path + '" stroke="' + col + '" stroke-width="6" stroke-linecap="round" opacity=".72" fill="none"/>';
+      s3 += '<g pointer-events="none" opacity="' + ([1, .92, .84, .78][k] || .72) + '"><path d="' + path + '" stroke="' + col + '" stroke-width="13" stroke-linecap="round" opacity=".18" fill="none"/><path d="' + path + '" stroke="' + col + '" stroke-width="6" stroke-linecap="round" opacity=".72" fill="none"/>';
       for (c = 0; c < n; c++) s3 += '<path d="M-2.5,-3L1.5,0L-2.5,3" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".95"><animateMotion dur="' + (n * .28) + 's" begin="-' + (c * .28) + 's" repeatCount="indefinite" rotate="auto" path="' + path + '"/></path>';
       s3 += '<path d="M0,0L-17,-9L-13,0L-17,9Z" transform="translate(' + ex + ',' + ey + ') rotate(' + ang + ')" fill="' + col + '"/><circle cx="' + a[0] + '" cy="' + a[1] + '" r="5" fill="#fff" stroke="' + col + '" stroke-width="3"/>' +
-        '<circle cx="' + (b[0] + 16) + '" cy="' + (b[1] + 16) + '" r="10" fill="#fff" opacity=".95"/><text x="' + (b[0] + 16) + '" y="' + (b[1] + 20.5) + '" text-anchor="middle" font-size="13" font-weight="800" fill="' + col + '">' + (k + 1) + '</text></g>';
+        '<circle cx="' + (b[0] + 16) + '" cy="' + (b[1] + bdg[k]) + '" r="10" fill="#fff" opacity=".95"/><text x="' + (b[0] + 16) + '" y="' + (b[1] + bdg[k] + 4.5) + '" text-anchor="middle" font-size="13" font-weight="800" fill="' + col + '">' + (k + 1) + '</text></g>';
     });
     for (sq = 0; sq < 90; sq++) { xy = this.xy(sq); s3 += '<circle class="sq" data-sq="' + sq + '" cx="' + xy[0] + '" cy="' + xy[1] + '" r="29" fill="transparent"/>'; }
     // dựng khung các lớp một lần: nền tĩnh | nhãn+tô sáng | quân | mục tiêu+vùng bấm
@@ -765,6 +779,7 @@ select { background: var(--panel2); border: 0; border-radius: 10px; padding: 8px
   var onSide = 0, onNames = ['', ''];
   var G = null;                   // trạng thái ván
   var sel = -1, targets = [], hint = null, thinking = false, line = null, ana = null;
+  var plan = { g: null, list: [], on: false }, psel = -1, ptargets = [];
   var levelSel = $('level');
   XQ.LEVELS.forEach(function (L) { var o = document.createElement('option'); o.value = L.id; o.textContent = L.name; levelSel.appendChild(o); });
   levelSel.value = lsGet('xq.level', 2); $('mySide').value = lsGet('xq.side', 1);
@@ -807,6 +822,7 @@ select { background: var(--panel2); border: 0; border-radius: 10px; padding: 8px
     return g;
   }
   function applyMove(m) {
+    if (plan.g === G && plan.list.length) { if (plan.list[0] === m) plan.list.shift(); else plan.list = []; psel = -1; ptargets = []; }
     var pos = G.pos, cap = step(G, m), f = XQ.toFEN(pos);
     beep(cap ? 330 : 520, 0.12);
     var st = XQ.status(pos);
@@ -841,6 +857,41 @@ select { background: var(--panel2); border: 0; border-radius: 10px; padding: 8px
     var r = XQ.remaining(g.pos);
     if (v && g.caps) g.caps.forEach(function (c, i) { if (c && g.capHid && g.capHid[i] && (c > 0 ? 1 : -1) === v) r[v > 0 ? 0 : 1][Math.abs(c)]++; });
     return r;
+  }
+  /* ============ vạch nước: tự tính trước tối đa 12 nước cho cả hai bên ============ */
+  var PLAN_MAX = 12;
+  function virtual() {
+    var b = Array.prototype.slice.call(G.pos.b), moved = {}, sides = [];
+    plan.list.forEach(function (m) { var f = m & 127, t = m >> 7; sides.push(b[f] > 0 ? 1 : -1); delete moved[t]; if (Math.abs(b[f]) >= 10) moved[t] = 1; if (moved[f]) delete moved[f]; b[t] = b[f]; b[f] = 0; });
+    return { b: b, moved: moved, sides: sides };
+  }
+  function planMe() { return mode === 'play' ? +$('mySide').value : mode === 'online' ? onSide : G.pos.side; }
+  function drawPlan(last, chk) {
+    var v = virtual(), me = planMe(), ghosts = [], sq;
+    for (sq = 0; sq < 90; sq++) if (v.b[sq] && v.b[sq] !== G.pos.b[sq]) ghosts.push([sq, v.b[sq]]);
+    view.render(G.pos, { sel: psel, targets: ptargets, last: last, check: chk, ghosts: ghosts, line: plan.list.map(function (m, k) { return [m & 127, m >> 7, v.sides[k], me]; }) });
+  }
+  function planSquare(sq) {
+    var v = virtual(), x = v.b[sq];
+    if (psel >= 0 && ptargets.indexOf(sq) >= 0) { plan.list.push(psel | (sq << 7)); psel = -1; ptargets = []; beep(520, 0.08); }
+    else if (x && psel !== sq) {
+      psel = -1; ptargets = [];
+      if (plan.list.length >= PLAN_MAX) $('planTxt').dataset.msg = 'Đã đủ ' + PLAN_MAX + ' nước.';
+      else if (v.moved[sq]) $('planTxt').dataset.msg = 'Quân úp đi xong mới biết là gì, chưa tính tiếp được.';
+      else {
+        var p = G.pos.clone(), i; p.b.set(v.b); p.side = x > 0 ? 1 : -1; p.hid.set(XQ.HT);
+        for (i = 0; i < 90; i++) if (v.b[i] === 1) p.kp[1] = i; else if (v.b[i] === -1) p.kp[2] = i;
+        psel = sq; ptargets = XQ.legalFrom(p, sq).map(function (m) { return m >> 7; });
+      }
+    } else { psel = -1; ptargets = []; }
+    refresh();
+  }
+  function planUi() {
+    var n = plan.list.length, t = $('planTxt'), msg = t.dataset.msg; delete t.dataset.msg;
+    $('planBar').hidden = mode === 'learn';
+    $('bPlan').classList.toggle('on', plan.on); $('bPlan').setAttribute('aria-pressed', plan.on); $('bPlan').textContent = plan.on ? '✔ Xong' : '✏️ Vạch nước';
+    $('bPlanUndo').hidden = $('bPlanClear').hidden = !n;
+    t.textContent = msg || (plan.on ? (n ? n + '/' + PLAN_MAX + ' nước. Chạm quân mờ để tính tiếp.' : 'Chạm quân rồi chạm ô đến, cho cả hai bên. Quân thật chưa đi.') : '');
   }
   function lsStat() {
     if (mode !== 'play' || !G.result) return;
@@ -887,11 +938,13 @@ select { background: var(--panel2); border: 0; border-radius: 10px; padding: 8px
     var pos = G.pos, last = G.moves.length ? [G.moves[G.moves.length - 1] & 127, G.moves[G.moves.length - 1] >> 7] : null;
     var chk = -1; if (!G.result || G.result.type === 'mate') { if (XQ.inCheck(pos, pos.side)) chk = pos.kp[pos.side > 0 ? 1 : 2]; }
     if (mode === 'two' && $('autoFlip').checked) view.flip = pos.side < 0;
-    view.render(pos, { sel: sel, targets: targets, last: last, check: chk, hint: hint, line: line });
+    if (plan.g !== G) { plan = { g: G, list: [], on: false }; psel = -1; ptargets = []; }
+    if (plan.on || plan.list.length) drawPlan(last, chk); else view.render(pos, { sel: sel, targets: targets, last: last, check: chk, hint: hint, line: line });
+    planUi();
     if (ana && (ana.g !== G || ana.n !== G.moves.length || G.result)) { ana = null; line = null; }
     if (!ana) $('anaBox').hidden = true;
     $('bAna').hidden = mode === 'online' || G.dark; $('optAna').hidden = mode === 'online' || G.dark;
-    if (mode !== 'learn' && mode !== 'online' && $('autoAna').checked && !G.dark && !G.result && !ana && G.pos.side !== aiSide()) setTimeout(analyze, 60);
+    if (mode !== 'learn' && mode !== 'online' && $('autoAna').checked && !G.dark && !G.result && !ana && !plan.on && !plan.list.length && G.pos.side !== aiSide()) setTimeout(analyze, 60);
     setStatus(); renderMoves(); renderCaps(); renderStat(); renderBars();
     $('bUndo').disabled = !G.moves.length || thinking && false;
     save();
@@ -915,6 +968,7 @@ select { background: var(--panel2); border: 0; border-radius: 10px; padding: 8px
   }
   function onSquare(sq) {
     if (mode === 'learn') return learnSquare(sq);
+    if (G && plan.on) return planSquare(sq);
     if (!G || G.result || thinking) return;
     var pos = G.pos, side = pos.side;
     if (mode === 'play' && side === aiSide()) return;
@@ -1002,11 +1056,12 @@ select { background: var(--panel2); border: 0; border-radius: 10px; padding: 8px
     line = c.line; view.render(G.pos, { sel: sel, targets: targets, last: a.last, check: a.chk, line: line });
   }
   function analyze() {
+    if (plan.on) return; plan.list = [];
     if (!G || G.result || thinking || G.dark || mode === 'online' || mode === 'learn' || ana) return;
     var a = ana = { g: G, n: G.moves.length, fen: XQ.toFEN(G.pos), sel: 0, cands: [], more: true, last: null, chk: -1 };
     if (G.moves.length) { var lm = G.moves[G.moves.length - 1]; a.last = [lm & 127, lm >> 7]; }
     if (XQ.inCheck(G.pos, G.pos.side)) a.chk = G.pos.kp[G.pos.side > 0 ? 1 : 2];
-    G.assist = true; hint = null; line = null; $('hintTxt').textContent = ''; $('anaBox').hidden = false; $('anaBox').textContent = 'Đang tính các đường đi…';
+    G.assist = true; hint = null; line = null; $('hintTxt').textContent = ''; $('anaBox').hidden = false; refresh(); $('anaBox').textContent = 'Đang tính các đường đi…';
     var total = XQ.legalMoves(G.pos).length, ban = banned(G);
     (function find() {
       var p = XQ.fromFEN(a.fen);
@@ -1029,6 +1084,14 @@ select { background: var(--panel2); border: 0; border-radius: 10px; padding: 8px
     ana.sel = +t.dataset.k; showAna(); extend(ana, ana.cands[ana.sel]);
   });
 
+  $('bPlan').onclick = function () {
+    if (!G) return; plan.on = !plan.on; psel = -1; ptargets = [];
+    if (plan.on) { sel = -1; targets = []; hint = null; ana = null; line = null; cancelAna(); }
+    refresh();
+  };
+  function cancelAna() { $('anaBox').hidden = true; }
+  $('bPlanUndo').onclick = function () { plan.list.pop(); psel = -1; ptargets = []; refresh(); };
+  $('bPlanClear').onclick = function () { plan.list = []; psel = -1; ptargets = []; refresh(); };
   $('bNew').onclick = function () { if (mode === 'online') { if (Room.host()) Room.restart(); } else newGame(); };
   $('bFlip').onclick = function () { view.flip = !view.flip; refresh(); };
   $('bUndo').onclick = function () {
@@ -1267,6 +1330,7 @@ select { background: var(--panel2); border: 0; border-radius: 10px; padding: 8px
   });
   var hh = (location.hash || '').replace('#', ''); if (['play', 'two', 'learn'].indexOf(hh) >= 0) start = hh;
   if (innerWidth >= 900 && innerWidth > innerHeight && innerHeight < 860) { var vb = $('varBar'); vb.style.margin = '0'; document.querySelector('.top').insertBefore(vb, document.querySelector('.top nav')); }
+  if (innerWidth >= 900 && innerWidth > innerHeight) $('side').insertBefore($('planBar'), $('side').firstChild);
   setMode(start);
   window.__xq = { XQ: XQ, get G() { return G; }, setMode: setMode, view: view, onSquare: onSquare, get puz() { return puz; }, LESSONS: LESSONS, OPENINGS: OPENINGS };
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) { window.addEventListener('load', function () { navigator.serviceWorker.register('../sw.js').catch(function () { }); }); }

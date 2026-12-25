@@ -606,3 +606,4 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 - v237: cờ úp giấu quân úp bị ăn (đấu máy, online); trường chiếu bị xử thua, máy tự tránh.
 - v238: màn hình máy tính: các game vừa một màn hình, không phải cuộn dọc.
 - v239: cờ tướng: đường đi dự đoán màu tím có mũi chạy, chọn giữa 3 phương án, tự hiện khi đến lượt.
+- v240: cờ tướng: Vạch nước — người chơi tự vạch tới 12 nước dự tính của hai bên.
