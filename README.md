@@ -608,3 +608,4 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 - v239: cờ tướng: đường đi dự đoán màu tím có mũi chạy, chọn giữa 3 phương án, tự hiện khi đến lượt.
 - v240: cờ tướng: Vạch nước — người chơi tự vạch tới 12 nước dự tính của hai bên.
 - v241: vạch nước không giới hạn, kéo thả được quân mờ; sửa lỗi chọn quân thật sau khi vạch.
+- v242: tự vạch nước dự tính cho cờ vua, cờ vây, cờ caro (net/plan.js).

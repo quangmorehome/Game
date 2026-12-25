@@ -153,6 +153,7 @@ select { background: var(--panel2); border: 0; border-radius: 10px; padding: 8px
 <script src="../net/room.js"></script>
 <script src="../net/sfx.js"></script>
 <script src="engine.js"></script>
+<script src="../net/plan.js"></script>
 <script>
 (function () {
   'use strict';
@@ -310,6 +311,27 @@ select { background: var(--panel2); border: 0; border-radius: 10px; padding: 8px
     $('banner').hidden = true; $('hintTxt').textContent = ''; autoConfirm(); ui(); save(); maybeAI();
   }
   function rebuild(o, moves) { var g = GO.newGame(o.n, o.rules, o.hc); for (var i = 0; i < moves.length; i++) if (GO.play(g, moves[i])) return null; return g; }
+
+  var gameSeq = new WeakMap(), seq = 0;
+  function cloneGame(b, turn) { var c = GO.newGame(G.n, G.rules, G.hc), i; G.moves.forEach(function (p) { GO.play(c, p); }); return c; }
+  var virt = new WeakMap();
+  PLAN({
+    kind: 'stone', svg: svg, side: document.querySelector('.grid > .stack'), below: $('acts'),
+    hidden: function () { return !!lesson || scoring || !!over; },
+    id: function () { if (!G) return null; var key = G; if (!gameSeq.has(key)) gameSeq.set(key, ++seq); return gameSeq.get(key); },
+    moves: function () { return G.moves; }, key: function (p) { return p; },
+    me: function () { return mode === 'play' ? +$('mySide').value : mode === 'online' ? onColor : G.turn; },
+    turn: function () { return G.turn; },
+    state: function () { var b = Array.prototype.slice.call(G.b); virt.set(b, null); return b; },
+    size: function () { return geo.c; },
+    center: function (p) { return { x: geo.m + (p % geo.n) * geo.c, y: geo.m + (p / geo.n | 0) * geo.c }; },
+    at: function (x, y) { var i = Math.round((x - geo.m) / geo.c), j = Math.round((y - geo.m) / geo.c); return i < 0 || j < 0 || i >= geo.n || j >= geo.n ? -1 : j * geo.n + i; },
+    apply: function (b, p, c) {
+      var from = virt.get(b), g = cloneGame(); if (from) from.forEach(function (m) { g.turn = m[1]; GO.play(g, m[0]); });
+      g.turn = c; if (GO.play(g, p)) return null;
+      var n = Array.prototype.slice.call(g.b); virt.set(n, (from || []).concat([[p, c]])); return n;
+    }
+  });
 
   /* ---- chạm / chuột ---- */
   function at(ev) {

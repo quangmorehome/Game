@@ -422,6 +422,7 @@ select { background: var(--panel2); border: 0; border-radius: 10px; padding: 8px
 <script src="../net/net.js"></script>
 <script src="../net/lobby.js"></script>
 <script src="../net/room.js"></script>
+<script src="../net/plan.js"></script>
 <script>
 (function () {
   'use strict';
@@ -561,6 +562,31 @@ select { background: var(--panel2); border: 0; border-radius: 10px; padding: 8px
     V.hint = null; $('hintTxt').textContent = ''; step(G, m); refresh();
     if (G.result) { showResult(); stat(); } else maybeAI();
   }
+  var gameSeq = new WeakMap(), seq = 0;
+  PLAN({
+    kind: 'move', svg: $('board'), side: document.querySelector('.grid > .stack'), below: $('board').parentNode.lastElementChild,
+    hidden: function () { return mode === 'learn'; },
+    id: function () { if (!G) return null; if (!gameSeq.has(G)) gameSeq.set(G, ++seq); return gameSeq.get(G); },
+    moves: function () { return G.moves; }, key: function (f, t) { var p = G.pos.b[f]; return X.moveStr(f | (t << 6) | ((Math.abs(p) === 1 && (t < 8 || t > 55) ? 5 : 0) << 12)); },
+    flip: function () { return V.flip; }, me: function () { return mode === 'play' ? +$('mySide').value : mode === 'online' ? onSide : G.pos.side; },
+    state: function () { return Array.prototype.slice.call(G.pos.b); },
+    size: function () { return S; },
+    center: function (q) { var p = xy(q); return { x: p[0] + S / 2, y: p[1] + S / 2 }; },
+    at: function (x, y) { var c = Math.floor((x - M) / S), r = Math.floor((y - M) / S); if (c < 0 || c > 7 || r < 0 || r > 7) return -1; if (V.flip) { r = 7 - r; c = 7 - c; } return r * 8 + c; },
+    targets: function (b, q) {
+      var p = G.pos.clone(), i; p.b.set(b); p.side = b[q] > 0 ? 1 : -1; if (p.side !== G.pos.side || b.join() !== Array.prototype.join.call(G.pos.b)) p.ep = -1;
+      for (i = 0; i < 64; i++) if (Math.abs(b[i]) === 6) p.kp[b[i] > 0 ? 1 : 2] = i;
+      return X.legalFrom(p, q).map(function (m) { return X.mt(m); });
+    },
+    apply: function (b, f, t) {
+      var n = b.slice(), v = n[f], a = Math.abs(v);
+      if (a === 1 && (f & 7) !== (t & 7) && !n[t]) n[(f & 56) | (t & 7)] = 0;
+      if (a === 6 && Math.abs((t & 7) - (f & 7)) === 2) { var row = f & 56, short_ = (t & 7) === 6; n[row + (short_ ? 5 : 3)] = n[row + (short_ ? 7 : 0)]; n[row + (short_ ? 7 : 0)] = 0; }
+      n[t] = a === 1 && (t < 8 || t > 55) ? v * 5 : v; n[f] = 0; return n;
+    },
+    ghost: function (v, q) { var a = xy(q), PW = S * 1.1, PH = PW * 1.5; return '<image href="' + psrc(v) + '" x="' + (a[0] + S * .5 - PW / 2) + '" y="' + (a[1] + S * .9 - PH * .943) + '" width="' + PW + '" height="' + PH + '"/>'; }
+  });
+
   function stat() {
     if (mode !== 'play' || !G.result) return;
     var s = lsGet('ch.stats', {}), k = 'L' + levelSel.value, me = +$('mySide').value; s[k] = s[k] || { w: 0, l: 0, d: 0 };

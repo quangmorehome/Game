@@ -392,6 +392,7 @@ body { padding-block: max(8px, env(safe-area-inset-top, 0px)) max(8px, env(safe-
 <script src="../net/net.js"></script>
 <script src="../net/lobby.js"></script>
 <script src="../net/room.js"></script>
+<script src="../net/plan.js"></script>
 <script>
 (function () {
   'use strict';
@@ -463,6 +464,7 @@ body { padding-block: max(8px, env(safe-area-inset-top, 0px)) max(8px, env(safe-
     for (r = VW.r0; r <= VW.r1; r++) for (c = VW.c0; c <= VW.c1; c++) { i = r * N + c; if (b[i]) s += drawStone(b[i], px(c), py(r)); }
     if (o.marks) o.marks.forEach(function (m) { s += '<circle cx="' + cx_(m) + '" cy="' + cy_(m) + '" r="17" fill="rgba(34,197,94,.22)" stroke="#16a34a" stroke-width="3" stroke-dasharray="5 4"/>'; });
     if (o.hint !== undefined && o.hint >= 0) s += '<circle cx="' + cx_(o.hint) + '" cy="' + cy_(o.hint) + '" r="19" fill="rgba(20,184,166,.25)" stroke="#14b8a6" stroke-width="4"/>';
+    if (o.plan) o.plan.forEach(function (m, k) { var x = cx_(m.t), y = cy_(m.t); s += drawStone(m.c, x, y, .45) + '<circle cx="' + x + '" cy="' + y + '" r="18" fill="none" stroke="' + m.col + '" stroke-width="2.5" stroke-dasharray="5 4"/><circle cx="' + (x + 12) + '" cy="' + (y + 12) + '" r="9" fill="#fff" stroke="' + m.col + '" stroke-width="2"/><text x="' + (x + 12) + '" y="' + (y + 16) + '" text-anchor="middle" font-size="11" font-weight="800" fill="' + m.col + '">' + (k + 1) + '</text>'; });
     statG.innerHTML = s; ghostG.innerHTML = '';
     if (cam.vw) applyCam(false); else updateTag();
   }
@@ -617,7 +619,21 @@ body { padding-block: max(8px, env(safe-area-inset-top, 0px)) max(8px, env(safe-
   function cancelThink() { jobId++; pending = {}; }
 
   /* ---- ván cờ ---- */
-  var mode = 'play', G = null, thinking = false, hintCell = -1, onSide = 0, onNames = ['', ''];
+  var mode = 'play', G = null, thinking = false, hintCell = -1, onSide = 0, onNames = ['', ''], planner = null;
+  var gameSeq = new WeakMap(), seq = 0, tipBelow = document.getElementById('bv');
+  setTimeout(function () {
+    planner = PLAN({
+      kind: 'stone', signed: true, side: document.getElementById('side'), below: tipBelow,
+      hidden: function () { return mode === 'learn' || !G || !!G.result; },
+      id: function () { if (!G) return null; if (!gameSeq.has(G)) gameSeq.set(G, ++seq); return gameSeq.get(G); },
+      moves: function () { return G.moves; }, key: function (i) { return i; },
+      me: function () { return mode === 'play' ? +$('mySide').value : mode === 'online' ? onSide : G.p; },
+      turn: function () { return G.p; },
+      state: function () { return Array.prototype.slice.call(G.b); },
+      apply: function (b, i, c) { if (b[i]) return null; var n = b.slice(); n[i] = c; return n; },
+      redraw: function () { if (mode !== 'learn' && G) refresh(); }
+    });
+  }, 0);
   var levelSel = $('level'); C.LEVELS.forEach(function (L) { var o = document.createElement('option'); o.value = L.id; o.textContent = L.name; levelSel.appendChild(o); });
   levelSel.value = lsGet('cr.level', 2); $('mySide').value = lsGet('cr.side', 1); $('rule').value = lsGet('cr.rule', 'vn');
   function rule() { return $('rule').value; }
@@ -661,7 +677,7 @@ body { padding-block: max(8px, env(safe-area-inset-top, 0px)) max(8px, env(safe-
     st.innerHTML = '<span class="dot" style="background:' + (G.p === 1 ? '#d6403a' : '#2b6cdf') + '"></span>' + who + (thinking ? ' đang nghĩ…' : ' đi');
   }
   function refresh() {
-    render(G.b, { last: G.moves.length ? G.moves[G.moves.length - 1] : -1, win: G.win, hint: hintCell });
+    render(G.b, { last: G.moves.length ? G.moves[G.moves.length - 1] : -1, win: G.win, hint: hintCell, plan: planner && mode !== 'learn' && !G.result ? planner.list().map(function (m) { return { t: m.t, c: m.c, col: planner.color(m.c) }; }) : null });
     setStatus(); $('bUndo').disabled = !G.moves.length;
     $('info').textContent = 'Bàn ' + (inf ? 'vô hạn (kéo bằng tay để di chuyển, không có viền)' : N + '×' + N) + '. Đã đi ' + G.moves.length + ' nước. ' + (rule() === 'vn' ? 'Luật Việt: 5 quân liền, nhưng nếu hai đầu đều bị quân đối thủ chặn thì không tính thắng.' : 'Luật tự do: 5 quân liền trở lên là thắng.');
     var s = lsGet('cr.stats', {}), x = s['L' + levelSel.value] || { w: 0, l: 0, d: 0 };
@@ -670,6 +686,7 @@ body { padding-block: max(8px, env(safe-area-inset-top, 0px)) max(8px, env(safe-
   }
   function onCell(i) {
     if (mode === 'learn') return learnCell(i);
+    if (planner && planner.on()) return planner.place(i);
     if (!G || G.result || thinking || G.b[i]) return;
     if (mode === 'play' && G.p === aiSide()) return;
     if (mode === 'online') { if (G.p !== onSide) return; place(i); Room.send({ t: 'mv', i: i }); return; }
