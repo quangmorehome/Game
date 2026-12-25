@@ -605,3 +605,4 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 - v236: cờ úp: sĩ, tượng đã lật được ra cung và qua sông, chiếu được tướng.
 - v237: cờ úp giấu quân úp bị ăn (đấu máy, online); trường chiếu bị xử thua, máy tự tránh.
 - v238: màn hình máy tính: các game vừa một màn hình, không phải cuộn dọc.
+- v239: cờ tướng: đường đi dự đoán màu tím có mũi chạy, chọn giữa 3 phương án, tự hiện khi đến lượt.

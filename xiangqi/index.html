@@ -75,6 +75,9 @@ svg.board text { pointer-events: none; }
   .pbar .av { width: 28px; height: 28px; font-size: 16px; } .pbar .who { display: flex; gap: 10px; align-items: baseline; } .pbar .clk { font-size: 1rem; padding: 0 8px; }
 }
 #anaBox ol { margin: 4px 0 0; padding-left: 20px; }
+#anaBox .cands { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+#anaBox .cands button { border: 2px solid var(--line); background: var(--panel2); border-radius: 12px; padding: 5px 10px; font-weight: 600; min-height: 40px; }
+#anaBox .cands button.on { border-color: #8b2cf5; background: color-mix(in srgb, #8b2cf5 22%, var(--panel2)); }
 .banner { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); background: rgba(10,12,22,.92); color: #fff; border: 2px solid var(--accent2); border-radius: 18px; padding: 16px 22px; text-align: center; box-shadow: 0 16px 40px rgba(0,0,0,.6); z-index: 5; max-width: 86%; }
 .banner b { display: block; font-family: var(--font-display); font-size: 1.5rem; }
 .status { font-weight: 700; font-size: 1.05rem; min-height: 1.6em; }
@@ -155,6 +158,7 @@ select { background: var(--panel2); border: 0; border-radius: 10px; padding: 8px
             <button class="btn" id="bFlip">Xoay bàn</button>
           </div>
           <div class="small muted" id="hintTxt"></div>
+          <label class="small row" id="optAna" style="gap:6px"><input type="checkbox" id="autoAna"> Luôn hiện đường đi dự đoán khi đến lượt bạn</label>
           <div class="small" id="anaBox" hidden></div>
           <label class="f" id="optClock">Đồng hồ mỗi bên
             <select id="clockSel"><option value="0">Không tính giờ</option><option value="5">5 phút</option><option value="10">10 phút</option><option value="20">20 phút</option></select>
@@ -691,9 +695,12 @@ select { background: var(--panel2); border: 0; border-radius: 10px; padding: 8px
     });
     if (o.hint) { var a = this.xy(o.hint[0]), b2 = this.xy(o.hint[1]); s3 += '<line x1="' + a[0] + '" y1="' + a[1] + '" x2="' + b2[0] + '" y2="' + b2[1] + '" stroke="#14b8a6" stroke-width="6" stroke-linecap="round" opacity=".85" marker-end="url(#ah)"/>'; s3 += '<circle cx="' + a[0] + '" cy="' + a[1] + '" r="33" fill="none" stroke="#14b8a6" stroke-width="3"/>'; }
     if (o.line) o.line.forEach(function (ln, k) {
-      var a = self.xy(ln[0]), b = self.xy(ln[1]), dx = b[0] - a[0], dy = b[1] - a[1], d = Math.sqrt(dx * dx + dy * dy) || 1, ux = dx / d, uy = dy / d, ex = b[0] - ux * 14, ey = b[1] - uy * 14, col = ln[2] > 0 ? '#8b2cf5' : '#0369c9';
-      s3 += '<g opacity="' + (1 - k * 0.12) + '" pointer-events="none"><line x1="' + a[0] + '" y1="' + a[1] + '" x2="' + (ex - ux * 10) + '" y2="' + (ey - uy * 10) + '" stroke="' + col + '" stroke-width="9" stroke-linecap="round" opacity=".8"/><path d="M' + ex + ',' + ey + 'L' + (ex - ux * 20 - uy * 12) + ',' + (ey - uy * 20 + ux * 12) + 'L' + (ex - ux * 20 + uy * 12) + ',' + (ey - uy * 20 - ux * 12) + 'Z" fill="' + col + '"/>' +
-        '<circle cx="' + (b[0] + 17) + '" cy="' + (b[1] + 17) + '" r="11" fill="#fff" stroke="' + col + '" stroke-width="2"/><text x="' + (b[0] + 17) + '" y="' + (b[1] + 22) + '" text-anchor="middle" font-size="14" font-weight="800" fill="' + col + '">' + (k + 1) + '</text></g>';
+      var a = self.xy(ln[0]), b = self.xy(ln[1]), dx = b[0] - a[0], dy = b[1] - a[1], d = Math.sqrt(dx * dx + dy * dy) || 1, ux = dx / d, uy = dy / d, ang = Math.atan2(dy, dx) * 180 / Math.PI;
+      var col = ln[2] > 0 === ln[3] > 0 ? '#8b2cf5' : '#0891d1', ex = b[0] - ux * 6, ey = b[1] - uy * 6, path = 'M' + a[0] + ',' + a[1] + 'L' + (ex - ux * 14) + ',' + (ey - uy * 14), n = Math.max(2, Math.round((d - 20) / 17)), c;
+      s3 += '<g pointer-events="none" opacity="' + [1, .9, .75, .65][k] + '"><path d="' + path + '" stroke="' + col + '" stroke-width="13" stroke-linecap="round" opacity=".18" fill="none"/><path d="' + path + '" stroke="' + col + '" stroke-width="6" stroke-linecap="round" opacity=".72" fill="none"/>';
+      for (c = 0; c < n; c++) s3 += '<path d="M-2.5,-3L1.5,0L-2.5,3" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".95"><animateMotion dur="' + (n * .28) + 's" begin="-' + (c * .28) + 's" repeatCount="indefinite" rotate="auto" path="' + path + '"/></path>';
+      s3 += '<path d="M0,0L-17,-9L-13,0L-17,9Z" transform="translate(' + ex + ',' + ey + ') rotate(' + ang + ')" fill="' + col + '"/><circle cx="' + a[0] + '" cy="' + a[1] + '" r="5" fill="#fff" stroke="' + col + '" stroke-width="3"/>' +
+        '<circle cx="' + (b[0] + 16) + '" cy="' + (b[1] + 16) + '" r="10" fill="#fff" opacity=".95"/><text x="' + (b[0] + 16) + '" y="' + (b[1] + 20.5) + '" text-anchor="middle" font-size="13" font-weight="800" fill="' + col + '">' + (k + 1) + '</text></g>';
     });
     for (sq = 0; sq < 90; sq++) { xy = this.xy(sq); s3 += '<circle class="sq" data-sq="' + sq + '" cx="' + xy[0] + '" cy="' + xy[1] + '" r="29" fill="transparent"/>'; }
     // dựng khung các lớp một lần: nền tĩnh | nhãn+tô sáng | quân | mục tiêu+vùng bấm
@@ -757,7 +764,7 @@ select { background: var(--panel2); border: 0; border-radius: 10px; padding: 8px
   var mode = 'play';              // play | two | learn | online
   var onSide = 0, onNames = ['', ''];
   var G = null;                   // trạng thái ván
-  var sel = -1, targets = [], hint = null, thinking = false, line = null;
+  var sel = -1, targets = [], hint = null, thinking = false, line = null, ana = null;
   var levelSel = $('level');
   XQ.LEVELS.forEach(function (L) { var o = document.createElement('option'); o.value = L.id; o.textContent = L.name; levelSel.appendChild(o); });
   levelSel.value = lsGet('xq.level', 2); $('mySide').value = lsGet('xq.side', 1);
@@ -881,8 +888,10 @@ select { background: var(--panel2); border: 0; border-radius: 10px; padding: 8px
     var chk = -1; if (!G.result || G.result.type === 'mate') { if (XQ.inCheck(pos, pos.side)) chk = pos.kp[pos.side > 0 ? 1 : 2]; }
     if (mode === 'two' && $('autoFlip').checked) view.flip = pos.side < 0;
     view.render(pos, { sel: sel, targets: targets, last: last, check: chk, hint: hint, line: line });
-    if (!line) $('anaBox').hidden = true;
-    $('bAna').hidden = mode === 'online' || G.dark;
+    if (ana && (ana.g !== G || ana.n !== G.moves.length || G.result)) { ana = null; line = null; }
+    if (!ana) $('anaBox').hidden = true;
+    $('bAna').hidden = mode === 'online' || G.dark; $('optAna').hidden = mode === 'online' || G.dark;
+    if (mode !== 'learn' && mode !== 'online' && $('autoAna').checked && !G.dark && !G.result && !ana && G.pos.side !== aiSide()) setTimeout(analyze, 60);
     setStatus(); renderMoves(); renderCaps(); renderStat(); renderBars();
     $('bUndo').disabled = !G.moves.length || thinking && false;
     save();
@@ -965,26 +974,60 @@ select { background: var(--panel2); border: 0; border-radius: 10px; padding: 8px
 
   /* ============ phân tích: chuỗi 4 nước kế tiếp ============ */
   function side_(v) { return v > 0 ? 'Đỏ' : 'Đen'; }
-  $('bAna').onclick = function () {
-    if (!G || G.result || thinking || G.dark) return;
-    var g = G, n0 = G.moves.length, p = XQ.fromFEN(XQ.toFEN(G.pos)), out = [], rows = [], verdict = '';
-    G.assist = true; hint = null; $('hintTxt').textContent = ''; $('anaBox').hidden = false;
+  function valText(sc) { return Math.abs(sc) > XQ.MATE - 100 ? (sc > 0 ? 'thắng' : 'bị chiếu bí') : (sc >= 0 ? '+' : '−') + (Math.abs(sc) / 100).toFixed(1); }
+  /* chuỗi tối đa 4 nước bắt đầu bằng cand.m, tính khi người chơi chọn phương án đó */
+  function extend(a, cand) {
+    if (cand.done || cand.busy) return;
+    cand.busy = true;
+    var p = XQ.fromFEN(a.fen), me = p.side;
+    function push(m) {
+      var s0 = p.side, to = p.b[m >> 7], note = XQ.notation(p, m); XQ.make(p, m);
+      var why = (to ? ' · ăn ' + VIE[Math.abs(to)][to > 0 ? 0 : 1] : '') + (XQ.inCheck(p, p.side) ? ' · chiếu tướng' : '');
+      cand.line.push([m & 127, m >> 7, s0, me]); cand.rows.push('<li><b style="color:' + (s0 === me ? '#a855f7' : '#22a7e0') + '">' + side_(s0) + '</b>: ' + note + why + '</li>');
+    }
+    push(cand.m);
     (function next() {
-      $('anaBox').textContent = 'Đang phân tích… ' + (out.length + 1) + '/4';
-      think({ pos: p }, { depth: 4, ms: 1500, noise: 0 }, function (r) {
-        if (g !== G || G.moves.length !== n0) return;
-        if (r.move >= 0) {
-          var m = r.move, s0 = p.side, to = p.b[m >> 7], note = XQ.notation(p, m);
-          if (!out.length) { var sc = r.score * s0; verdict = Math.abs(sc) > XQ.MATE - 100 ? side_(sc) + ' sắp chiếu bí' : Math.abs(sc) < 60 ? 'Thế cờ cân bằng' : side_(sc) + (Math.abs(sc) < 250 ? ' hơi ưu' : ' ưu thế rõ'); }
-          XQ.make(p, m);
-          var why = (to ? ' · ăn ' + VIE[Math.abs(to)][to > 0 ? 0 : 1] : '') + (XQ.inCheck(p, p.side) ? ' · chiếu tướng' : '');
-          out.push([m & 127, m >> 7, s0]); rows.push('<li><b style="color:' + (s0 > 0 ? '#a855f7' : '#3b9ae8') + '">' + side_(s0) + '</b>: ' + note + why + '</li>');
-          if (out.length < 4 && !XQ.status(p).over) return next();
-        }
-        line = out; $('anaBox').innerHTML = '<b>' + verdict + '.</b> Nước hay nhất theo máy:<ol>' + rows.join('') + '</ol>'; refresh();
+      if (ana !== a) return;
+      if (cand.line.length >= 4 || XQ.status(p).over) { cand.done = true; showAna(); return; }
+      showAna();
+      think({ pos: p }, { depth: 4, ms: 900, noise: 0 }, function (r) { if (ana !== a) return; if (r.move < 0) { cand.done = true; showAna(); return; } push(r.move); next(); });
+    })();
+  }
+  function showAna() {
+    var a = ana; if (!a) return;
+    var c = a.cands[a.sel], best = a.cands[0].sc, box = $('anaBox'), me = G.pos.side;
+    var verdict = Math.abs(best) > XQ.MATE - 100 ? side_(best > 0 ? me : -me) + ' sắp chiếu bí' : Math.abs(best) < 60 ? 'Thế cờ cân bằng' : side_(best > 0 ? me : -me) + (Math.abs(best) < 250 ? ' hơi ưu' : ' ưu thế rõ');
+    box.hidden = false;
+    box.innerHTML = '<b>' + verdict + '.</b> Chọn phương án để xem đối thủ có thể đáp ra sao:<div class="cands">' + a.cands.map(function (x, k) { return '<button type="button" data-k="' + k + '" class="' + (k === a.sel ? 'on' : '') + '">' + (k ? 'Cách ' + (k + 1) : 'Tốt nhất') + ': ' + x.note + ' <span class="muted">' + valText(x.sc) + '</span></button>'; }).join('') + (a.more ? '<span class="muted">đang tìm thêm…</span>' : '') + '</div><ol>' + c.rows.join('') + (c.done ? '' : '<li class="muted">đang tính…</li>') + '</ol><button type="button" class="btn sm" data-go="1">Đi nước này</button>';
+    line = c.line; view.render(G.pos, { sel: sel, targets: targets, last: a.last, check: a.chk, line: line });
+  }
+  function analyze() {
+    if (!G || G.result || thinking || G.dark || mode === 'online' || mode === 'learn' || ana) return;
+    var a = ana = { g: G, n: G.moves.length, fen: XQ.toFEN(G.pos), sel: 0, cands: [], more: true, last: null, chk: -1 };
+    if (G.moves.length) { var lm = G.moves[G.moves.length - 1]; a.last = [lm & 127, lm >> 7]; }
+    if (XQ.inCheck(G.pos, G.pos.side)) a.chk = G.pos.kp[G.pos.side > 0 ? 1 : 2];
+    G.assist = true; hint = null; line = null; $('hintTxt').textContent = ''; $('anaBox').hidden = false; $('anaBox').textContent = 'Đang tính các đường đi…';
+    var total = XQ.legalMoves(G.pos).length, ban = banned(G);
+    (function find() {
+      var p = XQ.fromFEN(a.fen);
+      think({ pos: p }, { depth: 4, ms: 1200, noise: 0, ban: ban.slice() }, function (r) {
+        if (ana !== a || a.g !== G || a.n !== G.moves.length) return;
+        if (r.move < 0 || ban.indexOf(r.move) >= 0) { a.more = false; showAna(); return; }
+        ban.push(r.move); a.cands.push({ m: r.move, sc: r.score, note: XQ.notation(p, r.move), line: [], rows: [] });
+        if (a.cands.length < 3 && ban.length < total) find(); else a.more = false;
+        if (a.cands.length === 1 || !a.more) extend(a, a.cands[a.sel]);
+        showAna();
       });
     })();
-  };
+  }
+  $('bAna').onclick = function () { if (ana) { ana = null; line = null; cancelThink(); refresh(); if ($('autoAna').checked) { $('autoAna').checked = false; lsSet('xq.autoana', false); } } else analyze(); };
+  $('autoAna').checked = lsGet('xq.autoana', false);
+  $('autoAna').onchange = function () { lsSet('xq.autoana', this.checked); if (this.checked) analyze(); else { ana = null; line = null; cancelThink(); if (G) refresh(); } };
+  $('anaBox').addEventListener('click', function (e) {
+    var t = e.target.closest('button'); if (!t || !ana || !ana.cands.length) return;
+    if (t.dataset.go) { var m = ana.cands[ana.sel].m; sel = m & 127; targets = [m >> 7]; onSquare(m >> 7); return; }
+    ana.sel = +t.dataset.k; showAna(); extend(ana, ana.cands[ana.sel]);
+  });
 
   $('bNew').onclick = function () { if (mode === 'online') { if (Room.host()) Room.restart(); } else newGame(); };
   $('bFlip').onclick = function () { view.flip = !view.flip; refresh(); };
@@ -1001,7 +1044,7 @@ select { background: var(--panel2); border: 0; border-radius: 10px; padding: 8px
   };
   $('bHint').onclick = function () {
     if (!G || G.result || thinking) return;
-    $('hintTxt').textContent = 'Đang tìm gợi ý…'; var g = G, pos0 = G.pos; G.assist = true; line = null;
+    $('hintTxt').textContent = 'Đang tìm gợi ý…'; var g = G, pos0 = G.pos; G.assist = true; line = null; ana = null;
     think(G, { depth: 4, hdepth: 3, samples: 6, ms: 3000, noise: 0 }, function (r) {
       if (g !== G || r.move < 0) return;
       hint = [r.move & 127, r.move >> 7]; $('hintTxt').textContent = 'Gợi ý: ' + XQ.notation(pos0, r.move) + '.'; refresh();
@@ -1196,7 +1239,7 @@ select { background: var(--panel2); border: 0; border-radius: 10px; padding: 8px
     $('p-game').hidden = m === 'learn'; $('p-learn').hidden = m !== 'learn'; $('varBar').hidden = m === 'learn';
     $('optAI').hidden = m !== 'play'; $('barTop').hidden = $('barBot').hidden = m === 'learn'; $('anaBox').hidden = true; line = null; $('bAna').hidden = m === 'online'; $('optAuto').hidden = m !== 'two';
     $('bHint').hidden = m === 'online'; $('bUndo').hidden = m === 'online'; $('bNew').hidden = m === 'online' && !Room.host(); if (m === 'online') $('varBar').hidden = true;
-    cancelThink(); thinking = false; sel = -1; targets = []; hint = null; $('banner').hidden = true;
+    cancelThink(); thinking = false; sel = -1; targets = []; hint = null; ana = null; line = null; $('banner').hidden = true;
     if (m === 'learn') { openLesson(lessonIdx); }
     else if (m === 'online') { }
     else {
