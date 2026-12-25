@@ -602,3 +602,4 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 - v233: thêm game Hên Xui (chọn ngẫu nhiên: đua vịt/ngựa/rùa, thả bi, lật mặt, cá sấu, bom hẹn giờ, vòng quay, lì xì, xúc xắc, oẳn tù tì, tung xu, chạm ngón tay, chia đội).
 - v234: cờ tướng thêm phân tích 4 nước (mũi tên đánh số), thanh người chơi, bậc kỳ và sao, đồng hồ mỗi bên.
 - v235: Hên Xui: nút Chọn trò khác, lưu tên để tích chọn, chế độ không cần tên, mặt to hơn, chạm đánh dấu không giới hạn người.
+- v236: cờ úp: sĩ, tượng đã lật được ra cung và qua sông, chiếu được tướng.

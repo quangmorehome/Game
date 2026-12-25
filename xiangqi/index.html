@@ -198,8 +198,8 @@ select { background: var(--panel2); border: 0; border-radius: 10px; padding: 8px
   var HLEG = [[-1, 0], [-1, 0], [1, 0], [1, 0], [0, -1], [0, 1], [0, -1], [0, 1]];
   var MATE = 100000;
 
-  function Pos() { this.b = new Int8Array(90); this.side = 1; this.kp = [0, 0, 0]; this.stack = []; this.hash = 0; this.hist = []; this.hid = new Int8Array(90); }
-  Pos.prototype.clone = function () { var p = new Pos(); p.b.set(this.b); p.side = this.side; p.kp = this.kp.slice(); p.stack = this.stack.slice(); p.hist = this.hist.slice(); p.hid.set(this.hid); return p; };
+  function Pos() { this.b = new Int8Array(90); this.side = 1; this.kp = [0, 0, 0]; this.stack = []; this.hash = 0; this.hist = []; this.hid = new Int8Array(90); this.dk = 0; }
+  Pos.prototype.clone = function () { var p = new Pos(); p.b.set(this.b); p.side = this.side; p.kp = this.kp.slice(); p.stack = this.stack.slice(); p.hist = this.hist.slice(); p.hid.set(this.hid); p.dk = this.dk; return p; };
 
   function fromFEN(fen) {
     var p = new Pos(), parts = fen.trim().split(/\s+/), rows = parts[0].split('/'), r, c, i, ch;
@@ -239,7 +239,7 @@ select { background: var(--panel2); border: 0; border-radius: 10px; padding: 8px
   function hiddenFromInit(init) {
     var p = fromFEN(START_FEN), sq;
     for (sq = 0; sq < 90; sq++) if (init[sq]) { var sd = p.b[sq] > 0 ? 1 : -1; p.b[sq] = sd * (10 + HT[sq]); p.hid[sq] = init[sq]; }
-    return { pos: p, init: Array.prototype.slice.call(init) };
+    p.dk = 1; return { pos: p, init: Array.prototype.slice.call(init) };
   }
   function newHidden() {
     var p = fromFEN(START_FEN), init = [], sq, i; for (sq = 0; sq < 90; sq++) init.push(0);
@@ -277,19 +277,20 @@ select { background: var(--panel2); border: 0; border-radius: 10px; padding: 8px
     function add(f, t2) { out.push(f | (t2 << 7)); }
     for (sq = 0; sq < 90; sq++) {
       v = b[sq]; if (!v || (v > 0) !== (side > 0)) continue;
+      var free = p.dk && v < 10 && v > -10; /* cờ úp: sĩ, tượng đã lật được ra cung, qua sông */
       t = v > 0 ? v : -v; if (t >= 10) t -= 10; r = (sq / 9) | 0; c = sq - r * 9;
       switch (t) {
         case K:
           for (i = 0; i < 4; i++) { nr = r + DIRS[i][0]; nc = c + DIRS[i][1]; if (!inPalace(side, nr, nc)) continue; to = nr * 9 + nc; tv = b[to]; if (tv * side > 0) continue; if (capsOnly && !tv) continue; add(sq, to); }
           break;
         case A:
-          for (i = 0; i < 4; i++) { nr = r + (i < 2 ? -1 : 1); nc = c + (i % 2 ? 1 : -1); if (!inPalace(side, nr, nc)) continue; to = nr * 9 + nc; tv = b[to]; if (tv * side > 0) continue; if (capsOnly && !tv) continue; add(sq, to); }
+          for (i = 0; i < 4; i++) { nr = r + (i < 2 ? -1 : 1); nc = c + (i % 2 ? 1 : -1); if (free ? (nr < 0 || nr > 9 || nc < 0 || nc > 8) : !inPalace(side, nr, nc)) continue; to = nr * 9 + nc; tv = b[to]; if (tv * side > 0) continue; if (capsOnly && !tv) continue; add(sq, to); }
           break;
         case E:
           for (i = 0; i < 4; i++) {
             var dr = i < 2 ? -1 : 1, dc = i % 2 ? 1 : -1; nr = r + 2 * dr; nc = c + 2 * dc;
             if (nr < 0 || nr > 9 || nc < 0 || nc > 8) continue;
-            if (side > 0 ? nr < 5 : nr > 4) continue;
+            if (!free && (side > 0 ? nr < 5 : nr > 4)) continue;
             if (b[(r + dr) * 9 + c + dc]) continue;
             to = nr * 9 + nc; tv = b[to]; if (tv * side > 0) continue; if (capsOnly && !tv) continue; add(sq, to);
           }
@@ -358,6 +359,10 @@ select { background: var(--panel2); border: 0; border-radius: 10px; padding: 8px
       if (g(hr * 9 + hc) !== ev * H) continue;
       if (b[(hr + d[0]) * 9 + hc + d[1]] === 0) return true;
     }
+    if (p.dk) for (i = -1; i <= 1; i += 2) for (j = -1; j <= 1; j += 2) { /* cờ úp: sĩ, tượng đã lật chiếu được tướng */
+      nr = r + i; nc = c + j; if (nr >= 0 && nr <= 9 && nc >= 0 && nc <= 8 && b[nr * 9 + nc] === ev * A) return true;
+      var er = r + 2 * i, ec = c + 2 * j; if (er >= 0 && er <= 9 && ec >= 0 && ec <= 8 && b[er * 9 + ec] === ev * E && b[(r + i) * 9 + c + j] === 0) return true;
+    }
     var pv = ev * P;
     var fr = side > 0 ? r - 1 : r + 1; // tốt địch phía trước tướng ta
     var br2 = side > 0 ? r - 1 : r + 1;
@@ -410,7 +415,7 @@ select { background: var(--panel2); border: 0; border-radius: 10px; padding: 8px
         case H: val += cd * 7 + (rr >= 3 && rr <= 7 ? 12 : 0); break;
         case R: val += (rr >= 2 ? 10 : 0) + (c === 4 ? 6 : 0); break;
         case C: val += cd * 8 + (rr <= 3 ? 8 : 0); break;
-        case A: case E: val += (c === 4 ? 6 : 0); break;
+        case A: case E: val += (c === 4 ? 6 : 0) + (p.dk ? 60 + (rr >= 3 ? 20 : 0) : 0); break;
       }
       s += sd * val;
     }
@@ -713,7 +718,7 @@ select { background: var(--panel2); border: 0; border-radius: 10px; padding: 8px
   var worker = null, jobId = 0, pending = {};
   function startWorker() {
     try {
-      var src = $('xqsrc').textContent + '\nself.onmessage=function(e){var d=e.data,p,r;if(d.dark){p=new XQ.Pos();p.b.set(d.b);p.side=d.side;p.kp=d.kp;r=XQ.searchHidden(p,d.rem,{depth:d.depth,ms:d.ms,noise:d.noise,samples:d.samples});}else{p=XQ.fromFEN(d.fen);r=XQ.search(p,{depth:d.depth,ms:d.ms,noise:d.noise});}self.postMessage({id:d.id,move:r?r.move:-1,score:r?r.score:0,depth:r?r.depth:0});};';
+      var src = $('xqsrc').textContent + '\nself.onmessage=function(e){var d=e.data,p,r;if(d.dark){p=new XQ.Pos();p.dk=1;p.b.set(d.b);p.side=d.side;p.kp=d.kp;r=XQ.searchHidden(p,d.rem,{depth:d.depth,ms:d.ms,noise:d.noise,samples:d.samples});}else{p=XQ.fromFEN(d.fen);r=XQ.search(p,{depth:d.depth,ms:d.ms,noise:d.noise});}self.postMessage({id:d.id,move:r?r.move:-1,score:r?r.score:0,depth:r?r.depth:0});};';
       var url = URL.createObjectURL(new Blob([src], { type: 'text/javascript' }));
       worker = new Worker(url);
       worker.onmessage = function (e) { var cb = pending[e.data.id]; if (cb) { delete pending[e.data.id]; cb(e.data); } };
@@ -729,7 +734,7 @@ select { background: var(--panel2); border: 0; border-radius: 10px; padding: 8px
     else {
       setTimeout(function () {
         var r;
-        if (g.dark) { var q = new XQ.Pos(); q.b.set(job.b); q.side = job.side; q.kp = job.kp; r = XQ.searchHidden(q, job.rem, { depth: job.depth, ms: job.ms, noise: job.noise, samples: job.samples }); }
+        if (g.dark) { var q = new XQ.Pos(); q.dk = 1; q.b.set(job.b); q.side = job.side; q.kp = job.kp; r = XQ.searchHidden(q, job.rem, { depth: job.depth, ms: job.ms, noise: job.noise, samples: job.samples }); }
         else r = XQ.search(XQ.fromFEN(job.fen), opts);
         cb({ id: id, move: r ? r.move : -1, score: r ? r.score : 0, depth: r ? r.depth : 0 });
       }, 30);
@@ -980,7 +985,7 @@ select { background: var(--panel2); border: 0; border-radius: 10px; padding: 8px
       var parts = [], t, tot = 0; for (t = 2; t <= 7; t++) if (rem[k][t]) { tot += rem[k][t]; parts.push(rem[k][t] + ' ' + (k === 0 && t === 7 ? 'Binh' : nm[t])); }
       out.push('<b style="color:' + (k ? 'inherit' : '#c4262e') + '">' + (k ? 'Đen' : 'Đỏ') + '</b> còn ' + tot + ' quân úp' + (tot ? ': ' + parts.join(', ') : ''));
     });
-    el.innerHTML = 'Cờ úp: quân úp đi theo vị trí đang đứng, đi xong thì lật. Tướng luôn ngửa.<br>' + out.join('<br>'); el.hidden = false;
+    el.innerHTML = 'Cờ úp: quân úp đi theo vị trí đang đứng, đi xong thì lật. Sĩ, Tượng đã lật được ra khỏi cung và qua sông. Tướng luôn ngửa, chỉ ở trong cung.<br>' + out.join('<br>'); el.hidden = false;
   }
   $('autoFlip').onchange = function () { if (G) refresh(); };
   $('optSound').checked = sound; $('optSound').onchange = function () { sound = this.checked; lsSet('xq.sound', sound); beep(600, .1); };
