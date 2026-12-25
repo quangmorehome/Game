@@ -10,7 +10,7 @@
     dobua: {}, duahinh: {}, tinhnhanh: {}, domino: {}
   }[game];
   // bàn cờ có cột bên: r = rộng/cao của cột bàn, extra = phần chữ nằm cùng cột
-  var BOARD = { chess: { r: 1 }, go: { r: 1, extra: 58 }, xiangqi: { r: .91, extra: 112 }, sudoku: { r: 1 }, ganh: { r: 1, extra: 46 }, oanquan: { r: 1.45 } }[game];
+  var BOARD = { chess: { r: 1 }, go: { r: 1, extra: 58 }, xiangqi: { r: .91, extra: innerHeight < 860 ? 84 : 112 }, sudoku: { r: 1 }, ganh: { r: 1, extra: 46 }, oanquan: { r: 1.45 } }[game];
   if (BOARD) { board(BOARD); return; }
   if (!CFG) return;
   function board(B) { // bàn to đúng bằng chiều cao còn lại, không đổi tỉ lệ trang nên kéo quân vẫn chính xác
@@ -18,12 +18,12 @@
     function set() {
       var g = document.querySelector('.wrap .grid'), css = '';
       if (g && g.offsetParent && innerWidth >= 900 && innerWidth > innerHeight && innerHeight >= 480) {
-        var k = g.children[0], top = k.getBoundingClientRect().top + scrollY, avail = innerHeight - top - 24;
+        var k = g.children[0], top = k.getBoundingClientRect().top + scrollY, avail = innerHeight - top - 12;
         var w = Math.round(Math.min((avail - (B.extra || 0)) * B.r, innerWidth - 390));
-        if (w >= 360) css = '.wrap{max-width:' + (w + 478) + 'px!important;margin-left:auto!important;margin-right:auto!important}' +
+        if (w >= 300) css = '.wrap{max-width:' + (w + 478) + 'px!important;margin-left:auto!important;margin-right:auto!important}' +
           '.wrap .grid{grid-template-columns:' + w + 'px minmax(290px,460px)!important;justify-content:center}' +
           '.wrap .grid svg.board{max-height:none!important}.wrap .grid .bv{width:100%!important}' +
-          '.wrap .grid>:nth-child(2){max-height:' + avail + 'px;overflow:auto}';
+          '.wrap .grid>:nth-child(2){max-height:' + avail + 'px;overflow:auto}body{padding-bottom:0!important;min-height:0!important}';
       }
       if (css !== last) { last = css; st.textContent = css; }
     }
@@ -61,7 +61,7 @@
     split();
     var s = size(); if (!(s.h > 40)) return;
     var n = Math.min(1.7, (innerHeight - 58) / (s.h + Math.min(s.top, 20)), (innerWidth - 32) / s.w);
-    n = Math.max(1, Math.floor(n * 20) / 20);
+    n = Math.max(0.8, Math.floor(n * 20) / 20);
     if (Math.abs(n - z) > 0.04) { z = n; W.style.zoom = n === 1 ? '' : n; }
   }
   function later() { if (!timer) timer = setTimeout(function () { timer = 0; fit(); }, 300); } // không dời hẹn: có game đổi giao diện liên tục

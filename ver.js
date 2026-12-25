@@ -1,6 +1,6 @@
 /* Số phiên bản hiển thị cuối trang. Mỗi lần đẩy bản mới, đổi cùng số với `V` trong sw.js. */
 (function () {
-  var VER = 'v237';
+  var VER = 'v238';
   window.GAME_VER = VER;
 
   /* Lớp giao diện dùng chung: vùng chạm, tiêu điểm bàn phím, bớt chuyển động */
@@ -42,6 +42,7 @@
     /* body xếp ngang (flex hàng) thì đưa vào khung chính, nếu không dòng này chiếm một cột và đẩy bàn chơi lệch */
     var bs = getComputedStyle(document.body), host = document.body;
     if (/flex/.test(bs.display) && /^row/.test(bs.flexDirection)) { host = document.querySelector('body>.wrap') || document.body; if (host === document.body) d.style.cssText += ';position:absolute;left:0;right:0;bottom:0;padding:2px 0'; }
+    if (innerWidth >= 760 && innerWidth > innerHeight && /\/[^\/]+\/(index\.html)?$/.test(location.pathname) && document.querySelector('.wrap')) { host = document.body; d.style.cssText = 'position:fixed;left:6px;bottom:2px;font:11px/1.3 system-ui,sans-serif;opacity:.45;pointer-events:none;z-index:1'; }
     host.appendChild(d);
     try {
       if (window.caches) caches.keys().then(function (ks) {

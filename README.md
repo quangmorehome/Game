@@ -604,3 +604,4 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 - v235: Hên Xui: nút Chọn trò khác, lưu tên để tích chọn, chế độ không cần tên, mặt to hơn, chạm đánh dấu không giới hạn người.
 - v236: cờ úp: sĩ, tượng đã lật được ra cung và qua sông, chiếu được tướng.
 - v237: cờ úp giấu quân úp bị ăn (đấu máy, online); trường chiếu bị xử thua, máy tự tránh.
+- v238: màn hình máy tính: các game vừa một màn hình, không phải cuộn dọc.
