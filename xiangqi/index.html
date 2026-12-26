@@ -174,6 +174,10 @@ select { background: var(--panel2); border: 0; border-radius: 10px; padding: 8px
             <select id="clockSel"><option value="0">Không tính giờ</option><option value="5">5 phút</option><option value="10">10 phút</option><option value="20">20 phút</option></select>
           </label>
           <div class="small muted" id="darkInfo" hidden></div>
+          <div id="bookBox" hidden>
+            <div class="row" style="justify-content:space-between;gap:8px"><b id="bkName"></b><label class="small row" id="bkArrLbl" style="gap:6px"><input type="checkbox" id="bkArrows"> Mũi tên</label></div>
+            <div id="bkList"></div>
+          </div>
           <div class="row small">
             <span class="muted">Kiểu quân:</span>
             <div class="seg" id="segPiece"><button data-v="han" aria-pressed="true">Chữ Hán</button><button data-v="vi" aria-pressed="false">Chữ Việt</button></div>
@@ -614,6 +618,7 @@ select { background: var(--panel2); border: 0; border-radius: 10px; padding: 8px
 })(typeof self !== 'undefined' ? self : this);
 
 </script>
+<script src="book.js"></script>
 <script src="../net/net.js"></script>
 <script src="../net/lobby.js"></script>
 <script src="../net/room.js"></script>
@@ -933,12 +938,44 @@ select { background: var(--panel2); border: 0; border-radius: 10px; padding: 8px
     var who = mode === 'online' ? (side === onSide ? 'Bạn (' + nm + ')' : (onNames[side > 0 ? 0 : 1] || 'Đối thủ') + ' (' + nm + ')') : mode === 'play' ? (side === aiSide() ? 'Máy (' + nm + ')' : 'Bạn (' + nm + ')') : 'Lượt ' + nm;
     st.innerHTML = '<span class="dot" style="background:' + (side > 0 ? '#c4262e' : '#222;border:1px solid #888') + '"></span>' + who + (thinking ? ' đang nghĩ…' : ' đi') + (chk ? ' · CHIẾU TƯỚNG!' : '');
   }
+  /* --- sách khai cuộc trong ván --- */
+  var bkNow = null;
+  function bookUpdate() {
+    var box = $('bookBox'); bkNow = null;
+    if (!window.XQBOOK || mode === 'learn' || G.dark) { box.hidden = true; return; }
+    var B = XQBOOK.look(G.moves), online = mode === 'online';
+    if (!B.name && !B.inBook) { box.hidden = true; return; }
+    box.hidden = false;
+    $('bkName').textContent = '📖 ' + (B.name || 'Khai cuộc') + (B.inBook || !G.moves.length ? '' : ' · đã rời sách');
+    var show = !online && !G.result && !(mode === 'play' && G.pos.side === aiSide()) && B.next.length > 0;
+    $('bkArrLbl').hidden = online || !B.next.length;
+    var h = '';
+    if (show) {
+      bkNow = B.next.slice(0, 3);
+      B.next.slice(0, 5).forEach(function (n, k) {
+        h += '<button class="btn sm" type="button" data-bk="' + n.uci + '" style="display:flex;width:100%;justify-content:space-between;gap:8px;margin-top:6px;text-align:left"><span>' + (k + 1) + '. <b>' + XQ.notation(G.pos, XQ.parseMove(n.uci)) + '</b></span><span class="muted small">' + n.name + '</span></button>';
+      });
+      h += '<div class="small muted" style="margin-top:6px">Các nước hay gặp trong sách, chưa chắc là nước mạnh nhất.</div>';
+    }
+    $('bkList').innerHTML = h;
+    Array.prototype.forEach.call($('bkList').querySelectorAll('[data-bk]'), function (b) { b.onclick = function () { bookPlay(XQ.parseMove(b.dataset.bk)); }; });
+  }
+  function bookPlay(m) {
+    if (!G || G.result || thinking || plan.on || (mode === 'play' && G.pos.side === aiSide()) || mode === 'online') return;
+    if (XQ.legalFrom(G.pos, m & 127).indexOf(m) >= 0) applyMove(m);
+  }
+  function bookArrows() {
+    if (!bkNow || !$('bkArrows').checked || line || hint || plan.on || plan.list.length) return line;
+    var sd = G.pos.side; return bkNow.map(function (n) { var m = XQ.parseMove(n.uci); return [m & 127, m >> 7, sd, sd]; });
+  }
+  $('bkArrows').checked = lsGet('xq.bkarrows', 1) !== 0;
+  $('bkArrows').onchange = function () { lsSet('xq.bkarrows', this.checked ? 1 : 0); refresh(); };
   function refresh() {
     var pos = G.pos, last = G.moves.length ? [G.moves[G.moves.length - 1] & 127, G.moves[G.moves.length - 1] >> 7] : null;
     var chk = -1; if (!G.result || G.result.type === 'mate') { if (XQ.inCheck(pos, pos.side)) chk = pos.kp[pos.side > 0 ? 1 : 2]; }
     if (mode === 'two' && $('autoFlip').checked) view.flip = pos.side < 0;
     if (plan.g !== G) { plan = { g: G, list: [], on: false }; psel = -1; ptargets = []; }
-    view.virt = null; if (plan.on || plan.list.length) drawPlan(last, chk); else view.render(pos, { sel: sel, targets: targets, last: last, check: chk, hint: hint, line: line });
+    bookUpdate(); view.virt = null; if (plan.on || plan.list.length) drawPlan(last, chk); else view.render(pos, { sel: sel, targets: targets, last: last, check: chk, hint: hint, line: bookArrows() });
     planUi();
     if (ana && (ana.g !== G || ana.n !== G.moves.length || G.result)) { ana = null; line = null; }
     if (!ana) $('anaBox').hidden = true;
@@ -1153,13 +1190,8 @@ select { background: var(--panel2); border: 0; border-radius: 10px; padding: 8px
     { t: 'Mẹo cơ bản', text: ['<ul><li><b>Ra Xe, Mã sớm</b>, đừng để Xe nằm yên ở góc cả ván.</li><li><b>Giữ Sĩ và Tượng</b> bảo vệ Tướng, đừng tiện tay đổi hết.</li><li>Trước mỗi nước, hỏi: <b>quân nào của mình đang bị ăn không?</b> và <b>nước đi này để lộ gì?</b></li><li><b>Pháo</b> mạnh lúc nhiều quân, <b>Xe và Mã</b> mạnh lúc cuối ván.</li><li>Nước đi vừa tấn công hai quân cùng lúc gọi là <b>bắt đôi</b>, rất lợi hại.</li><li>Cuối ván, <b>Tốt qua sông</b> cộng Xe thường tạo sát cục.</li><li>Học cách <b>đổi quân khi hơn quân</b> để đơn giản hóa thế cờ.</li></ul><p>Chơi với mức <b>Tập sự</b> và <b>Dễ</b> để làm quen, rồi lên mức cao hơn khi thắng liên tục.</p>'], boards: [] },
     { t: 'Giải thế cờ', puzzles: true }
   ];
-  var OPENINGS = [
-    { n: 'Pháo đầu đối Bình phong mã', mv: 'h2e2 h9g7 b0c2 b9c7', d: 'Đỏ đưa Pháo vào giữa để uy hiếp Tốt giữa của Đen. Đen đáp bằng hai Mã bảo vệ nhau (bình phong mã).' },
-    { n: 'Tiên nhân chỉ lộ', mv: 'c3c4 b7e7 b0c2 b9c7', d: 'Đỏ đẩy Tốt 7 để mở đường cho Tượng và Mã, nước đi chắc chắn, hợp người mới. Đen đáp bằng Pháo vào giữa.' },
-    { n: 'Phi tượng cục', mv: 'c0e2 h9g7 h0g2 b9c7', d: 'Đỏ ra Tượng ở giữa trước để bảo vệ Tốt giữa và Tướng, thiên về phòng thủ vững.' },
-    { n: 'Khởi mã cục', mv: 'h0g2 b9c7 b0c2 h9g7', d: 'Đỏ ra Mã trước, giữ linh hoạt, chưa quyết định hướng triển khai Pháo hay Xe.' },
-    { n: 'Quá cung pháo', mv: 'h2d2 h9g7 h0g2 b9c7', d: 'Đỏ đưa Pháo sang cột 6 (trong cung), vừa canh Tướng vừa chuẩn bị ra Xe.' }
-  ];
+  var OPENINGS = XQBOOK.lines.filter(function (l) { return l[2]; }).map(function (l) { return { n: l[0], mv: l[1], d: l[2] }; });
+  var drill = null;
   var lessonIdx = 0, boardIdx = 0, lessonPos = null, openIdx = 0, openStep = 0, puzIdx = 0, puz = null;
   var chipsBox = $('lessonChips');
   LESSONS.forEach(function (L, i) {
@@ -1167,7 +1199,7 @@ select { background: var(--panel2); border: 0; border-radius: 10px; padding: 8px
     b.onclick = function () { openLesson(i); }; chipsBox.appendChild(b);
   });
   function openLesson(i) {
-    lessonIdx = i; boardIdx = 0; openIdx = 0; openStep = 0; sel = -1; targets = []; hint = null;
+    lessonIdx = i; boardIdx = 0; openIdx = 0; openStep = 0; drill = null; sel = -1; targets = []; hint = null;
     Array.prototype.forEach.call(chipsBox.children, function (b, k) { b.setAttribute('aria-pressed', k === i ? 'true' : 'false'); });
     var L = LESSONS[i];
     if (L.puzzles) { puzIdx = lsGet('xq.puz', 0) || 0; if (puzIdx >= PUZ.length) puzIdx = 0; loadPuzzle(); }
@@ -1198,7 +1230,7 @@ select { background: var(--panel2); border: 0; border-radius: 10px; padding: 8px
   function learnSquare(sq) {
     var L = LESSONS[lessonIdx];
     if (L.puzzles) return puzzleSquare(sq);
-    if (L.openings) return;
+    if (L.openings) return drillSquare(sq);
     if (!lessonPos) return;
     if (sel >= 0 && targets.indexOf(sq) >= 0) { XQ.make(lessonPos, sel | (sq << 7)); beep(520, .1); sel = -1; targets = []; view.render(lessonPos, {}); return; }
     var v = lessonPos.b[sq];
@@ -1208,7 +1240,7 @@ select { background: var(--panel2); border: 0; border-radius: 10px; padding: 8px
   }
 
   /* --- khai cuộc --- */
-  function loadOpening() { openStep = 0; lessonPos = XQ.fromFEN(XQ.START_FEN); view.flip = false; sel = -1; targets = []; renderOpeningBox(); }
+  function loadOpening() { drill = null; openStep = 0; lessonPos = XQ.fromFEN(XQ.START_FEN); view.flip = false; sel = -1; targets = []; renderOpeningBox(); }
   function renderOpeningBox() {
     var L = LESSONS[lessonIdx], O = OPENINGS[openIdx], box = $('lessonBox'), h = '<h2>' + L.t + '</h2>' + L.text.join('');
     h += '<div class="chips">'; OPENINGS.forEach(function (o, k) { h += '<button class="chip" data-oi="' + k + '" aria-pressed="' + (k === openIdx) + '">' + o.n + '</button>'; }); h += '</div>';
@@ -1217,8 +1249,10 @@ select { background: var(--panel2); border: 0; border-radius: 10px; padding: 8px
     h += '<div class="note">' + O.d + '</div><div class="moves"><table>';
     for (i = 0; i < notes.length; i += 2) h += '<tr><td class="n">' + (i / 2 + 1) + '.</td><td' + (openStep === i + 1 ? ' class="cur"' : '') + '>' + notes[i] + '</td><td' + (openStep === i + 2 ? ' class="cur"' : '') + '>' + (notes[i + 1] || '') + '</td></tr>';
     h += '</table></div><div class="row"><button class="btn sm" id="oPrev">← Lùi</button><button class="btn sm primary" id="oNext">Tiếp →</button><button class="btn sm" id="oPlay">Chơi tiếp từ thế này</button></div>';
+    h += '<div class="row"><span class="small muted">✋ Tự tập đường này:</span><button class="btn sm" id="dRed">Cầm Đỏ</button><button class="btn sm" id="dBlack">Cầm Đen</button></div>';
     box.innerHTML = h;
     Array.prototype.forEach.call(box.querySelectorAll('[data-oi]'), function (b) { b.onclick = function () { openIdx = +b.dataset.oi; loadOpening(); }; });
+    $('dRed').onclick = function () { drillStart(1); }; $('dBlack').onclick = function () { drillStart(-1); };
     $('oPrev').onclick = function () { if (openStep > 0) { openStep--; openSet(); } };
     $('oNext').onclick = function () { if (openStep < mv.length) { openStep++; openSet(); } };
     $('oPlay').onclick = function () { playFrom(O.mv.split(' ').slice(0, openStep)); };
@@ -1233,6 +1267,47 @@ select { background: var(--panel2); border: 0; border-radius: 10px; padding: 8px
   function renderOpeningBoxRefresh() { // chỉ cập nhật dấu nước hiện tại
     var tds = $('lessonBox').querySelectorAll('.moves td:not(.n)');
     Array.prototype.forEach.call(tds, function (td, k) { td.className = (k + 1 === openStep) ? 'cur' : ''; });
+  }
+  /* --- tự tập: người học đi một bên, máy đi bên kia theo đúng đường đã chọn --- */
+  function drillStart(side) {
+    var O = OPENINGS[openIdx];
+    if (side < 0 && O.mv.split(' ').length < 2) side = 1;
+    drill = { O: O, mv: O.mv.split(' '), side: side, i: 0, wrong: 0, msg: '', last: null };
+    lessonPos = XQ.fromFEN(XQ.START_FEN); view.flip = side < 0; sel = -1; targets = []; drillRender(); drillAuto();
+  }
+  function drillAuto() {
+    var d = drill; if (!d || d.i >= d.mv.length || lessonPos.side === d.side) return;
+    d.busy = true;
+    setTimeout(function () {
+      if (drill !== d || mode !== 'learn') return;
+      var m = XQ.parseMove(d.mv[d.i]); XQ.make(lessonPos, m); d.i++; d.last = [m & 127, m >> 7]; d.busy = false; beep(520, .1); drillRender();
+    }, 550);
+  }
+  function drillRender() {
+    var d = drill, box = $('lessonBox'), done = d.i >= d.mv.length, arr = lsGet('xq.drillarrow', 0) === 1;
+    var h = '<h2>Tự tập: ' + d.O.n + '</h2><p>Bạn cầm <b>' + (d.side > 0 ? 'Đỏ' : 'Đen') + '</b>. Nước ' + Math.min(d.i + 1, d.mv.length) + '/' + d.mv.length + ' · đi sai: ' + d.wrong + '.</p>';
+    h += '<div class="note">' + (done ? '<b class="good">Thuộc đường rồi! Sai ' + d.wrong + ' lần.</b>' : d.msg || 'Đi đúng nước trong đường khai cuộc này.') + '</div>';
+    h += '<label class="small row" style="gap:6px"><input type="checkbox" id="dArrow"' + (arr ? ' checked' : '') + '> Hiện mũi tên nước cần đi</label>';
+    h += '<div class="row"><button class="btn sm" id="dAgain">Tập lại</button><button class="btn sm" id="dSwap">Đổi bên</button><button class="btn sm primary" id="dBack">← Về bài học</button></div>';
+    box.innerHTML = h;
+    $('dArrow').onchange = function () { lsSet('xq.drillarrow', this.checked ? 1 : 0); drillRender(); };
+    $('dAgain').onclick = function () { drillStart(d.side); };
+    $('dSwap').onclick = function () { drillStart(-d.side); };
+    $('dBack').onclick = loadOpening;
+    var ln = null; if (arr && !done && lessonPos.side === d.side) { var m = XQ.parseMove(d.mv[d.i]); ln = [[m & 127, m >> 7, d.side, d.side]]; }
+    view.render(lessonPos, { sel: sel, targets: targets, last: d.last, line: ln });
+  }
+  function drillSquare(sq) {
+    var d = drill; if (!d || d.busy || d.i >= d.mv.length || lessonPos.side !== d.side) return;
+    var v = lessonPos.b[sq];
+    if (sel >= 0 && targets.indexOf(sq) >= 0) {
+      var m = sel | (sq << 7), want = XQ.parseMove(d.mv[d.i]); sel = -1; targets = [];
+      if (m !== want) { d.wrong++; d.msg = '<b class="bad">Chưa đúng đường này.</b> Thử lại, hoặc bật mũi tên để xem.'; beep(200, .2); drillRender(); return; }
+      XQ.make(lessonPos, m); d.i++; d.last = [m & 127, m >> 7]; d.msg = '<b class="good">Đúng.</b>'; beep(520, .1); drillRender(); drillAuto(); return;
+    }
+    if (v && (v > 0) === (d.side > 0)) { sel = sq; targets = XQ.legalFrom(lessonPos, sq).map(function (m) { return m >> 7; }); beep(700, .05); }
+    else { sel = -1; targets = []; }
+    drillRender();
   }
   function playFrom(list) { // chuyển sang chế độ 2 người với thế cờ đã chọn
     setMode('two'); var p = XQ.fromFEN(XQ.START_FEN);

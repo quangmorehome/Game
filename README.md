@@ -611,3 +611,4 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 - v242: tự vạch nước dự tính cho cờ vua, cờ vây, cờ caro (net/plan.js).
 - v243: Cờ vua hiện tên khai cuộc, mũi tên hướng đi tiếp, tự tập khai cuộc (dữ liệu tên: lichess-org/chess-openings, CC0)
 - v244: Bản đồ khai cuộc 3D (chess/atlas/): xoay bàn, đường đi phát sáng, dạo chơi, bưu thiếp, chơi tiếp
+- v245: Cờ tướng: sách khai cuộc (38 đường soạn tay), tên khai cuộc và mũi tên nước hay gặp ngay trên bàn, tự tập 16 đường trong Học cờ.
