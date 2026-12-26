@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0b0d14">
+<title>Bản đồ khai cuộc</title>
+<script src="../../net/ui.js"></script>
+<link rel="icon" href="../../icons/icon-192.png">
+<style>
+:root{--bg:#0b0d14;--panel:#161a26;--panel2:#1d2233;--ink:#eceef4;--muted:#9aa2b6;--gold:#f6d77a;--route:#a855f7}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,'Segoe UI',sans-serif}
+button{font:inherit;color:inherit;cursor:pointer;border:0}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+#app{display:grid;grid-template-columns:minmax(0,1fr) 370px;height:100vh;height:100dvh}
+#stage{position:relative;overflow:hidden;background:radial-gradient(90% 75% at 50% 45%,#232a48,#0b0d14 75%)}
+#c{width:100%;height:100%;display:block;touch-action:none}
+#labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.lab{position:absolute;pointer-events:auto;transform:translate(-50%,-100%);white-space:nowrap;background:rgba(236,238,244,.95);color:#171a2a;border-radius:8px;padding:4px 8px;font-size:12.5px;box-shadow:0 3px 12px rgba(0,0,0,.45)}
+.lab b{margin-right:5px}.lab.top{background:var(--route);color:#fff}
+.head{position:absolute;left:14px;top:12px;display:flex;flex-direction:column;gap:6px;align-items:flex-start;pointer-events:none}
+.head a{pointer-events:auto;text-decoration:none;color:var(--muted);background:var(--panel);border-radius:999px;padding:6px 12px;font-weight:600;font-size:.88rem}
+h1{margin:0;font-size:clamp(1.25rem,3vw,1.8rem);color:var(--gold)}
+.float{position:absolute;border-radius:999px;background:var(--panel);padding:0 14px;min-height:42px;font-weight:600;box-shadow:0 4px 14px rgba(0,0,0,.4)}
+#compass{right:12px;top:12px;width:52px;height:52px;padding:0}
+#compass svg{display:block;margin:auto}
+#post{left:12px;bottom:28px}
+#card{display:flex;flex-direction:column;background:var(--panel);min-height:0}
+.scroll{overflow-y:auto;padding:16px;flex:1}
+.kick{color:var(--muted);font-size:.85rem}
+h2{margin:2px 0 4px;font-size:1.35rem;line-height:1.2}
+h3{margin:16px 0 6px;font-size:.9rem;color:var(--muted)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.stats div{background:var(--panel2);border-radius:12px;padding:8px 12px}.stats strong{display:block;font-size:1.4rem}
+.sug{background:var(--panel2);border:2px solid var(--route);border-radius:14px;padding:10px 12px;display:flex;gap:10px;align-items:center;justify-content:space-between}
+.sug b{font-size:1.3rem;color:#c084fc}
+.btn{background:var(--panel2);border-radius:12px;min-height:42px;padding:0 12px;font-weight:600}
+.btn.pri{background:linear-gradient(180deg,#f6d77a,#c8922b);color:#2a1a05}
+.btn:disabled{opacity:.45;cursor:default}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{background:var(--panel2);border-radius:999px;min-height:36px;padding:0 12px;font-size:.88rem}
+.roads button{display:grid;grid-template-columns:3.6em 1fr auto;gap:2px 8px;width:100%;text-align:left;background:none;border-bottom:1px solid #2a3042;padding:7px 2px;align-items:center}
+.roads i{grid-column:2/4;height:4px;border-radius:2px;background:var(--route)}
+.roads small{color:var(--muted)}
+.route button{display:block;width:100%;text-align:left;background:none;padding:5px 2px;min-height:34px}
+.route b{display:inline-block;min-width:4.6em;color:var(--gold)}
+.route span{color:var(--muted);font-size:.88rem}
+.ctl{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:10px 12px}
+.ctl .btn{padding:0 4px;font-size:.9rem}
+.more{padding:0 12px calc(10px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:6px}
+#pc{position:fixed;inset:0;background:rgba(5,6,10,.85);display:grid;place-items:center;padding:14px;z-index:20;overflow:auto}
+#pc .box{width:min(420px,100%);background:var(--panel);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:8px}
+#pc img{width:100%;border-radius:10px;display:block}
+@media(max-width:760px){#app{display:block;height:auto}#stage{height:min(62dvh,540px)}.scroll{overflow:visible}.lab{font-size:11px;padding:3px 6px;pointer-events:none}.head h1{display:none}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="stage">
+    <canvas id="c" aria-label="Bàn cờ tướng 3D. Chạm quân rồi chạm ô đến, kéo để xoay."></canvas>
+    <div id="labels"></div>
+    <div class="head"><a href="../">← Cờ tướng</a><h1>Bản đồ khai cuộc cờ tướng</h1></div>
+    <button id="compass" class="float" type="button" aria-label="Quay về góc nhìn bên Đỏ" title="Về góc nhìn bên Đỏ"><svg id="needle" width="34" height="34" viewBox="-17 -17 34 34"><path d="M0-15 6 0H-6Z" fill="#f8f4e6"/><path d="M0 15 6 0H-6Z" fill="#565d7d"/><circle r="2.5" fill="#f6d77a"/></svg></button>
+    <button id="post" class="float" type="button">📮 Bưu thiếp</button>
+  </div>
+  <aside id="card">
+    <div class="scroll">
+      <div class="kick">Bạn đang ở</div>
+      <h2 id="name">Đang dựng bàn…</h2>
+      <div class="kick" id="line"></div>
+      <div class="stats"><div><span class="kick">Số nước đã đi</span><strong id="nMoves">0</strong></div><div><span class="kick">Đường trong sách phía trước</span><strong id="nAhead">0</strong></div></div>
+      <div class="sug" id="sug"><div><div class="kick">Đường nhiều biến nhất</div><b id="sugMove"></b> <span id="sugName"></span></div><button class="btn pri" id="take" type="button">Đi đường này</button></div>
+      <h3>Khai cuộc nổi tiếng, chạm là tới</h3><div class="chips" id="famous"></div>
+      <h3>Các đường đi từ đây</h3><div class="roads" id="roads"></div>
+      <h3>Lộ trình của bạn (chạm để quay lại)</h3><div class="route" id="route"></div>
+    </div>
+    <div class="ctl"><button class="btn" id="undo" type="button">Đi lại</button><button class="btn" id="wander" type="button">Dạo chơi</button><button class="btn" id="flip" type="button">Lật bàn</button><button class="btn" id="reset" type="button">Từ đầu</button></div>
+    <div class="more"><button class="btn pri" id="playOn" type="button">⚔️ Chơi tiếp thế này (2 người)</button><span class="kick">Sách soạn tay 38 đường, tên và thứ tự nước có thể sai. "Nhiều biến" không có nghĩa là nước mạnh nhất.</span></div>
+  </aside>
+</div>
+<div id="pc" hidden role="dialog" aria-modal="true" aria-label="Bưu thiếp"><div class="box"><img id="pcImg" alt="Bưu thiếp khai cuộc"><span class="kick" id="pcMsg">Nhấn giữ ảnh (hoặc bấm chuột phải) để lưu.</span><button class="btn pri" id="pcSave" type="button">Lưu / chia sẻ ảnh</button><button class="btn" id="pcCap" type="button">Chép chú thích</button><button class="btn" id="pcClose" type="button">Đóng</button></div></div>
+<script src="../../vendor/three.min.js"></script>
+<script src="../book.js"></script>
+<script src="atlas.js"></script>
+<script src="../../ver.js"></script>
+</body>
+</html>
