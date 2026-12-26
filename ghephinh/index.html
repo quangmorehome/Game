@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#23211f">
+<title>Ghép Hình</title>
+<script src="../net/ui.js"></script>
+<link rel="icon" href="../icons/icon-192.png">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+body.playing #gameVer{display:none!important}
+html,body{height:100%;background:#23211f;color:#f6f3ea;font:16px/1.45 system-ui,-apple-system,'Segoe UI',sans-serif}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+button,label.btn{font:inherit;color:inherit;border:0;cursor:pointer;background:#3a3733;border-radius:12px;min-height:44px;padding:0 16px;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-weight:600;text-decoration:none}
+button.pri{background:linear-gradient(180deg,#f6d77a,#d29a2e);color:#2a1a05}
+button:disabled{opacity:.45}
+a.back{color:#cfc9bb;text-decoration:none;background:#3a3733;border-radius:999px;padding:8px 14px;font-weight:600;white-space:nowrap}
+#menu{max-width:900px;margin:0 auto;padding:14px 14px calc(30px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px;align-items:center;text-align:center}
+#menu .top{align-self:stretch;display:flex;justify-content:flex-start}
+h1{font-size:clamp(1.8rem,6vw,2.6rem);color:#f6d77a;line-height:1.15}
+.muted{color:#b9b3a5;font-size:.92rem}
+#pics{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(150px,44vw),1fr));gap:10px;width:100%}
+#pics button{display:block;padding:4px;min-height:0;border:3px solid transparent}
+#pics button[aria-pressed=true]{border-color:#f6d77a}
+#pics canvas,#pics .ph{width:100%;aspect-ratio:3/2;border-radius:8px;display:block}
+#pics .ph{display:grid;place-items:center;background:#2c2a27;font-size:2.2rem}
+#pics span{display:block;font-size:.85rem;padding:3px 0}
+.seg{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;background:#2e2b28;padding:4px;border-radius:14px}
+.seg button{background:none;min-height:40px}
+.seg button[aria-pressed=true]{background:#575249}
+.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center}
+#play{position:fixed;inset:0;touch-action:none}
+#cv{width:100%;height:100%;display:block;touch-action:none}
+#hud{position:absolute;left:0;right:0;top:0;padding:8px 10px;display:flex;gap:10px;align-items:center;pointer-events:none}
+#hud>*{pointer-events:auto}
+#score{flex:1;display:grid;grid-template-columns:4.2em 1fr 3.6em;gap:3px 8px;align-items:center;font-size:.85rem;max-width:560px;margin:0 auto;pointer-events:none}
+.bar{height:8px;border-radius:5px;background:#ffffff2b;overflow:hidden}.bar i{display:block;height:100%;width:0;background:#f6f3ea;transition:width .3s}
+#mBar{background:#e27b58}
+#time{font-weight:700;font-size:1.3rem;font-variant-numeric:tabular-nums;min-width:3em;text-align:right}
+#dock{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));display:flex;gap:4px;background:#1b1a18e8;padding:4px;border-radius:16px}
+#dock button{background:none;padding:0 12px;font-size:.93rem;white-space:nowrap}
+#dock button[aria-pressed=true]{background:#575249}
+#peek{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);max-width:92vw;max-height:74vh;border-radius:10px;box-shadow:0 20px 60px #000c}
+.cover{position:absolute;inset:0;background:#171614e6;display:flex;align-items:center;justify-content:center;padding:16px;text-align:center;overflow:auto}
+.cover>div{display:flex;flex-direction:column;gap:12px;align-items:center;max-width:420px;width:100%;margin:auto}
+.cover canvas{width:100%;height:auto;border-radius:10px}
+#note{position:absolute;left:50%;bottom:calc(68px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#e27b58;color:#1c100a;border-radius:12px;padding:7px 14px;font-weight:600;width:max-content;max-width:92vw;text-align:center;pointer-events:none}
+@media(max-width:560px){#dock{width:calc(100vw - 12px);justify-content:space-between}#dock button{padding:0 6px;font-size:.85rem}#hud a.back span{display:none}}
+</style>
+</head>
+<body>
+<main id="menu">
+  <div class="top"><a class="back" href="../">← Hoành Tâm Điện</a></div>
+  <div><h1>Ghép Hình</h1><p class="muted">Chọn tranh, chọn số mảnh rồi đua với máy xem ai ghép xong trước.</p></div>
+  <div id="pics" role="group" aria-label="Chọn tranh"></div>
+  <input id="file" type="file" accept="image/*" hidden>
+  <div class="seg" id="sKind" role="group" aria-label="Kiểu mảnh"></div>
+  <div class="seg" id="sSize" role="group" aria-label="Số mảnh"></div>
+  <div class="row"><span class="muted">Xoay mảnh:</span><div class="seg" id="sRot"></div></div>
+  <div class="row"><span class="muted">Đua với:</span><div class="seg" id="sBot"></div></div>
+  <div class="row"><button class="pri" id="go" type="button">Bắt đầu</button><button id="resume" type="button" hidden>Chơi tiếp ván dở</button></div>
+  <p class="muted" id="best"></p>
+</main>
+<section id="play" hidden>
+  <canvas id="cv" aria-label="Bàn ghép hình"></canvas>
+  <div id="hud">
+    <a class="back" href="#" id="bBack">← <span>Chọn tranh</span></a>
+    <div id="score"><span>Bạn</span><div class="bar"><i id="yBar"></i></div><span id="yN"></span><span id="mName">Máy</span><div class="bar"><i id="mBar"></i></div><span id="mN"></span></div>
+    <b id="time">0:00</b>
+  </div>
+  <div id="note" hidden></div>
+  <img id="peek" hidden alt="Tranh hoàn chỉnh">
+  <div id="dock"><button id="bPeek" type="button" aria-pressed="false">👁 Xem tranh</button><button id="bHint" type="button">💡 Gợi ý</button><button id="bFit" type="button">⤢ Toàn bàn</button><button id="bPause" type="button">⏸ Nghỉ</button><button id="bSound" type="button">🔊</button></div>
+  <div class="cover" id="pause" hidden><div><h2>Tạm nghỉ</h2><p class="muted">Đồng hồ của cả hai đang dừng.</p><button class="pri" id="bGo" type="button">Chơi tiếp</button><button id="bRestart" type="button">Ghép lại từ đầu</button></div></div>
+  <div class="cover" id="end" hidden><div><h2 id="eTitle"></h2><canvas id="eImg" width="600" height="400"></canvas><p id="eText"></p><button class="pri" id="eWatch" type="button">Xem máy ghép bức này</button><button id="eAgain" type="button">Ghép lại</button><button id="eMenu" type="button">Chọn tranh khác</button></div></div>
+</section>
+<script src="art.js"></script>
+<script src="game.js"></script>
+<script src="../ver.js"></script>
+</body>
+</html>
