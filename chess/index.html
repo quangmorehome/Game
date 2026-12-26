@@ -58,6 +58,13 @@ svg.board { overflow: visible; display: block; width: 100%; height: auto; max-he
 .pghost { position: fixed; z-index: 500; pointer-events: none; transform: translate(-50%, -50%) scale(1.06); filter: drop-shadow(0 14px 10px rgba(0,0,0,.45)); }
 .banner { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); background: rgba(10,12,22,.94); color: #fff; border: 2px solid var(--accent2); border-radius: 18px; padding: 16px 22px; text-align: center; box-shadow: 0 16px 40px rgba(0,0,0,.6); z-index: 5; max-width: 90%; }
 .banner b { display: block; font-family: var(--font-display); font-size: 1.5rem; }
+.bk-name { font-weight: 700; font-family: var(--font-display); font-size: 1.05rem; }
+.bk-list { display: flex; flex-direction: column; gap: 5px; }
+.bk-list button { display: grid; grid-template-columns: 4em 1fr; gap: 8px; text-align: left; border: 0; background: var(--panel2); border-radius: 10px; padding: 8px 10px; min-height: 40px; align-items: center; font-size: .9rem; }
+.bk-list button b { color: #c084fc; }
+.bk-list button:disabled { cursor: default; }
+label.ck { display: flex; gap: 8px; align-items: center; font-size: .9rem; min-height: 34px; }
+label.ck input { width: 18px; height: 18px; accent-color: #8b2cf5; }
 .promo { display: flex; gap: 10px; justify-content: center; margin-top: 8px; }
 .promo button { border: 0; border-radius: 12px; background: #e7dcc2; width: 62px; height: 62px; display: grid; place-items: center; }
 .promo button:hover { background: #fff; }
@@ -132,6 +139,14 @@ select { background: var(--panel2); border: 0; border-radius: 10px; padding: 8px
             <button class="btn" id="bFlip">Lật bàn</button>
           </div>
           <div class="small muted" id="hintTxt"></div>
+        </div>
+        <div class="box stack" id="bookBox">
+          <div><div class="small muted">Khai cuộc</div><div class="bk-name" id="bkName"></div></div>
+          <div class="stack" id="bkMore">
+            <label class="ck"><input type="checkbox" id="bkArrows"> Hiện mũi tên gợi ý trên bàn</label>
+            <div class="bk-list" id="bkList"></div>
+            <div class="small muted" id="bkNote"></div>
+          </div>
         </div>
         <div class="box stack">
           <div class="cap"><span class="ic" id="capTop"></span><b id="matTop"></b></div>
@@ -419,6 +434,8 @@ select { background: var(--panel2); border: 0; border-radius: 10px; padding: 8px
 })(typeof self !== 'undefined' ? self : this);
 
 </script>
+<script src="openings.js"></script>
+<script src="book.js"></script>
 <script src="../net/net.js"></script>
 <script src="../net/lobby.js"></script>
 <script src="../net/room.js"></script>
@@ -455,8 +472,8 @@ select { background: var(--panel2); border: 0; border-radius: 10px; padding: 8px
     V.moves.forEach(function (m) { var t = X.mt(m); a = xy(t); if (p.b[t] || X.mg(m) === 1) s += '<circle cx="' + (a[0] + S / 2) + '" cy="' + (a[1] + S / 2) + '" r="' + (S * .44) + '" fill="none" stroke="rgba(70,230,140,.85)" stroke-width="6"/>'; else s += '<circle cx="' + (a[0] + S / 2) + '" cy="' + (a[1] + S / 2) + '" r="' + (S * .17) + '" fill="rgba(70,230,140,.8)"/>'; });
     V.marks.forEach(function (q) { a = xy(q); s += '<circle cx="' + (a[0] + S / 2) + '" cy="' + (a[1] + S / 2) + '" r="' + (S * .4) + '" fill="rgba(34,197,94,.22)" stroke="#16a34a" stroke-width="4" stroke-dasharray="7 5"/>'; });
     for (sq = 0; sq < 64; sq++) { a = xy(sq); s += '<rect class="sq" data-i="' + sq + '" x="' + a[0] + '" y="' + a[1] + '" width="' + S + '" height="' + S + '" fill="transparent"/>'; }
-    var bd = $('board'), L1 = $('L1'), L2, L3;
-    if (!L1) { bd.innerHTML = '<g id="L1"></g><g id="L2"></g><g id="L3"></g>'; L1 = $('L1'); }
+    var bd = $('board'), L1 = $('L1'), L2, L3, L4;
+    if (!L1) { bd.innerHTML = '<g id="L1"></g><g id="L2"></g><g id="L3"></g><g id="L4" style="pointer-events:none"></g>'; L1 = $('L1'); }
     L2 = $('L2'); L3 = $('L3');
     L1.innerHTML = s1; L3.innerHTML = s;
     /* lớp quân cờ: giữ nguyên phần tử ảnh, chỉ thêm/xoá/dời — không dựng lại nên không nháy */
@@ -470,6 +487,40 @@ select { background: var(--panel2); border: 0; border-radius: 10px; padding: 8px
       var key = +g.dataset.k, ref = null; Array.prototype.some.call(L2.children, function (c) { if (+c.dataset.k > key) { ref = c; return true; } return false; });
       L2.insertBefore(g, ref);
     });
+    L4 = $('L4'); var ar = planner && planner.on() || planner && planner.list().length ? '' : bookArrows();
+    if (L4.dataset.s !== ar) { L4.innerHTML = ar; L4.dataset.s = ar; }
+  }
+  var planner = null;
+  /* mũi tên khai cuộc: V.book = ['e2e4', ...], nước đầu đậm nhất */
+  function bookArrows() {
+    var h = '';
+    (V.book || []).slice(0, 3).map(function (u, k) { return [u, k]; }).reverse().forEach(function (it) {
+      var u = it[0], k = it[1], a = xy(X.sqFrom(u.slice(0, 2))), b = xy(X.sqFrom(u.slice(2, 4))), x1 = a[0] + S / 2, y1 = a[1] + S / 2, x2 = b[0] + S / 2, y2 = b[1] + S / 2,
+        dx = x2 - x1, dy = y2 - y1, d = Math.sqrt(dx * dx + dy * dy) || 1, ux = dx / d, uy = dy / d, w = S * (k ? .07 : .11), hd = S * .28, ex = x2 - ux * S * .12, ey = y2 - uy * S * .12,
+        path = 'M' + x1 + ',' + y1 + 'L' + (ex - ux * hd * .8) + ',' + (ey - uy * hd * .8);
+      h += '<g opacity="' + (k ? .6 : .9) + '"><path d="' + path + '" stroke="#a855f7" stroke-width="' + w + '" stroke-linecap="round" fill="none"/><path d="' + path + '" stroke="#fff" stroke-width="' + w * .4 + '" stroke-linecap="round" stroke-dasharray="2 ' + S * .24 + '" fill="none"><animate attributeName="stroke-dashoffset" from="' + S * .24 + '" to="-2" dur=".8s" repeatCount="indefinite"/></path>' +
+        '<path d="M0,0L' + (-hd) + ',' + (-hd * .55) + 'L' + (-hd * .7) + ',0L' + (-hd) + ',' + (hd * .55) + 'Z" fill="#a855f7" transform="translate(' + ex + ',' + ey + ') rotate(' + Math.atan2(dy, dx) * 180 / Math.PI + ')"/></g>';
+    });
+    return h;
+  }
+  /* khung khai cuộc trong ván */
+  var bkArrows = $('bkArrows'); bkArrows.checked = lsGet('ch.bkarrows', true);
+  bkArrows.onchange = function () { lsSet('ch.bkarrows', bkArrows.checked); if (G) refresh(); };
+  function bookUi() {
+    V.book = [];
+    var b = self.BOOK && self.BOOK.look(G.moves); $('bookBox').hidden = !b; if (!b) return;
+    $('bkName').textContent = b.name ? b.name + ' · ' + b.eco : G.moves.length ? 'Nước đi ngoài sách' : 'Chưa vào khai cuộc nào';
+    var online = mode === 'online'; $('bkMore').hidden = online || !!G.result; if (online || G.result) return;
+    var mine = !(mode === 'play' && G.pos.side === aiSide()), list = $('bkList'); list.innerHTML = '';
+    b.next.slice(0, 5).forEach(function (n) {
+      var m = X.parseMove(G.pos, n.uci); if (m < 0) return;
+      var btn = document.createElement('button'), c = document.createElement('b'), t = document.createElement('span');
+      btn.type = 'button'; btn.disabled = !mine; c.textContent = X.san(G.pos, m); t.textContent = n.name; btn.appendChild(c); btn.appendChild(t);
+      btn.onclick = function () { if (!thinking && !G.result && !planner.on()) { V.sel = -1; V.moves = []; V.onMove(m); } };
+      list.appendChild(btn);
+    });
+    $('bkNote').textContent = b.next.length ? 'Đây là các hướng có nhiều biến được đặt tên nhất, chưa chắc là nước mạnh nhất. Muốn tìm nước mạnh hãy bấm Gợi ý.' : 'Đã hết phần có trong sách, từ đây tự tính.';
+    if (bkArrows.checked && mine && !thinking) V.book = b.next.slice(0, 3).map(function (n) { return n.uci; });
   }
   /* nhấc–kéo–thả quân: bấm giữ quân, kéo đến ô đích rồi thả; vẫn dùng được kiểu bấm hai lần */
   var dr = null, noClick = 0;
@@ -563,7 +614,7 @@ select { background: var(--panel2); border: 0; border-radius: 10px; padding: 8px
     if (G.result) { showResult(); stat(); } else maybeAI();
   }
   var gameSeq = new WeakMap(), seq = 0;
-  PLAN({
+  planner = PLAN({
     kind: 'move', svg: $('board'), side: document.querySelector('.grid > .stack'), below: $('board').parentNode.lastElementChild,
     hidden: function () { return mode === 'learn'; },
     id: function () { if (!G) return null; if (!gameSeq.has(G)) gameSeq.set(G, ++seq); return gameSeq.get(G); },
@@ -619,7 +670,7 @@ select { background: var(--panel2); border: 0; border-radius: 10px; padding: 8px
     return { lostW: cnt[1].sort(function (a, b) { return b - a; }), lostB: cnt[-1].sort(function (a, b) { return b - a; }), diff: sc };
   }
   function refresh() {
-    setView(); draw(); setStatus(); $('bUndo').disabled = !G.moves.length;
+    setView(); bookUi(); draw(); setStatus(); $('bUndo').disabled = !G.moves.length;
     var h = '', i; for (i = 0; i < G.sans.length; i += 2) h += '<span class="n">' + (i / 2 + 1) + '.</span><span class="' + (i === G.sans.length - 1 ? 'cur' : '') + '">' + G.sans[i] + '</span><span class="' + (i + 1 === G.sans.length - 1 ? 'cur' : '') + '">' + (G.sans[i + 1] || '') + '</span>';
     $('moves').innerHTML = h || '<span class="muted" style="grid-column:1/-1">Chưa có nước đi. Chữ cái trong ký hiệu: K Vua, Q Hậu, R Xe, B Tượng, N Mã.</span>'; $('moves').scrollTop = 1e6;
     var m = material(), topSide = V.flip ? 1 : -1; // hàng trên là quân bên nào bị bắt ... hiển thị: quân bên kia đã bắt được
@@ -679,12 +730,12 @@ select { background: var(--panel2); border: 0; border-radius: 10px; padding: 8px
   LESSONS.forEach(function (L, i) { var b = document.createElement('button'); b.className = 'chip'; b.type = 'button'; b.textContent = L.t; b.setAttribute('aria-pressed', i === 0 ? 'true' : 'false'); b.onclick = function () { lessonIdx = i; boardIdx = 0; loadLesson(); }; chipsBox.appendChild(b); });
   function sqs(a) { return (a || []).map(X.sqFrom); }
   function sandbox(fen) {
-    V.pos = X.fromFEN(fen); V.sel = -1; V.moves = []; V.last = null; V.hint = null; V.locked = false; V.canSelect = null;
+    V.book = []; V.pos = X.fromFEN(fen); V.sel = -1; V.moves = []; V.last = null; V.hint = null; V.locked = false; V.canSelect = null;
     V.onMove = function (m) { V.last = [X.mf(m), X.mt(m)]; X.make(V.pos, m); V.marks = []; var st = X.status(V.pos); draw(); var n = $('learnNote'); if (n && st.over) n.innerHTML = st.mate ? '<b class="good">Chiếu bí!</b> ' + (st.loser > 0 ? 'Đen' : 'Trắng') + ' thắng. Bấm Đặt lại để thử lại.' : '<b>Hòa</b> (' + (st.stalemate ? 'pat' : 'không đủ quân/luật 50 nước') + '). Bấm Đặt lại.'; };
   }
   function loadLesson() {
     Array.prototype.forEach.call(chipsBox.children, function (b, k) { b.setAttribute('aria-pressed', k === lessonIdx ? 'true' : 'false'); });
-    $('banner').hidden = true; var L = LESSONS[lessonIdx]; showMarks = false; V.marks = [];
+    $('banner').hidden = true; var L = LESSONS[lessonIdx]; showMarks = false; V.marks = []; V.book = []; drill = null;
     if (L.openings) return loadOpening(); if (L.puzzles) { if (puzIdx >= PUZ.length) puzIdx = 0; return loadPuzzle(); }
     var B = L.boards[boardIdx];
     if (B) { lfen = B.fen; lmarks = sqs(B.mk); V.flip = false; sandbox(B.fen); } else { V.pos = X.fromFEN(X.START_FEN); V.sel = -1; V.moves = []; V.last = null; V.hint = null; V.locked = true; lfen = null; lmarks = []; }
@@ -703,16 +754,44 @@ select { background: var(--panel2); border: 0; border-radius: 10px; padding: 8px
   }
 
   /* ---- khai cuộc ---- */
-  function loadOpening() { ostep = 0; V.flip = false; openRender(); }
+  var drill = null;
+  function loadOpening() { ostep = 0; drill = null; V.flip = false; openRender(); }
+  /* tự tập: người chơi tự đi từng nước của khai cuộc, máy đi bên kia */
+  function drillStart(side) { drill = { side: side, i: 0, wrong: 0, msg: '' }; V.flip = side < 0; drillRender(); drillAuto(); }
+  function drillAuto() {
+    var d = drill, mv = OPENINGS[oi].mv.split(' ');
+    if (!d || d.i >= mv.length || (d.i % 2 === 0 ? 1 : -1) === d.side) return;
+    setTimeout(function () { if (drill !== d || mode !== 'learn') return; d.i++; drillRender(); drillAuto(); }, 650);
+  }
+  function drillRender() {
+    var O = OPENINGS[oi], mv = O.mv.split(' '), pos = X.fromFEN(X.START_FEN), sans = [], i, m, last = null, d = drill;
+    for (i = 0; i < d.i; i++) { m = X.parseMove(pos, mv[i]); sans.push(X.san(pos, m)); last = [X.mf(m), X.mt(m)]; X.make(pos, m); }
+    var done = d.i >= mv.length, mine = !done && pos.side === d.side, show = lsGet('ch.drillarrow', true), line = '';
+    for (i = 0; i < sans.length; i++) line += (i % 2 === 0 ? (i / 2 + 1) + '. ' : '') + sans[i] + ' ';
+    var msg = done ? '<b class="good">Xong! Bạn đã đi hết khai cuộc' + (d.wrong ? ', sai ' + d.wrong + ' lần.' : ', không sai lần nào.') + '</b>' : d.msg || (mine ? 'Đến lượt bạn.' : 'Đối phương đang đi…');
+    $('lessonBox').innerHTML = '<h2>Tự tập: ' + O.n + '</h2><p class="small muted">Bạn cầm quân ' + (d.side > 0 ? 'Trắng' : 'Đen') + '.</p><div class="note">' + (line || 'Thế khởi đầu.') + '</div><div>' + msg + '</div><label class="ck"><input type="checkbox" id="dArrow"' + (show ? ' checked' : '') + '> Hiện mũi tên chỉ đường (tắt đi để tự nhớ)</label><div class="row"><button class="btn sm primary" id="dAgain">Tập lại</button><button class="btn sm" id="dSide">Đổi bên</button><button class="btn sm" id="dBack">← Xem khai cuộc</button></div>';
+    V.pos = pos; V.last = last; V.sel = -1; V.moves = []; V.hint = null; V.marks = []; V.locked = !mine; V.canSelect = null;
+    V.book = mine && show ? [mv[d.i]] : [];
+    V.onMove = function (m) {
+      var u = X.moveStr(m);
+      if (u === mv[d.i]) { d.i++; d.msg = ''; drillRender(); drillAuto(); }
+      else { d.wrong++; d.msg = '<b class="bad">Chưa đúng nước của khai cuộc này.</b> Thử lại.'; drillRender(); }
+    };
+    draw();
+    $('dArrow').onchange = function () { lsSet('ch.drillarrow', this.checked); drillRender(); };
+    $('dAgain').onclick = function () { drillStart(d.side); }; $('dSide').onclick = function () { drillStart(-d.side); };
+    $('dBack').onclick = function () { drill = null; V.book = []; V.flip = false; ostep = 0; openRender(); };
+  }
   function openRender() {
     var O = OPENINGS[oi], mv = O.mv.split(' '), pos = X.fromFEN(X.START_FEN), sans = [], i, m, last = null;
     for (i = 0; i < ostep; i++) { m = X.parseMove(pos, mv[i]); sans.push(X.san(pos, m)); last = [X.mf(m), X.mt(m)]; X.make(pos, m); }
     var h = '<h2>Khai cuộc</h2><p class="small muted">Chọn một khai cuộc, bấm ▶ để xem từng nước.</p><div class="chips" id="oList">';
     OPENINGS.forEach(function (o, k) { h += '<button class="chip" data-o="' + k + '" aria-pressed="' + (k === oi) + '">' + o.n + '</button>'; });
     var line = ''; for (i = 0; i < sans.length; i++) line += (i % 2 === 0 ? (i / 2 + 1) + '. ' : '') + sans[i] + ' ';
-    h += '</div><h3>' + O.n + '</h3><p>' + O.d + '</p><div class="note" style="min-height:2.6em">' + (line || 'Thế khởi đầu.') + '</div><div class="row"><button class="btn sm" id="oS">⏮</button><button class="btn sm" id="oP">◀ Lùi</button><button class="btn sm primary" id="oN">Tiến ▶</button><button class="btn sm" id="oE">⏭</button></div><div class="small muted">Nước ' + ostep + '/' + mv.length + '. Sau khi xem, bạn có thể tập đi tiếp trên bàn ở chế độ 2 người.</div>';
+    h += '</div><h3>' + O.n + '</h3><p>' + O.d + '</p><div class="note" style="min-height:2.6em">' + (line || 'Thế khởi đầu.') + '</div><div class="row"><button class="btn sm" id="oS">⏮</button><button class="btn sm" id="oP">◀ Lùi</button><button class="btn sm primary" id="oN">Tiến ▶</button><button class="btn sm" id="oE">⏭</button></div><div class="row"><button class="btn sm primary" id="oT1">✋ Tự tập (cầm Trắng)</button><button class="btn sm" id="oT2">✋ Tự tập (cầm Đen)</button></div><div class="small muted">Nước ' + ostep + '/' + mv.length + '. Sau khi xem, bạn có thể tập đi tiếp trên bàn ở chế độ 2 người.</div>';
     $('lessonBox').innerHTML = h; V.pos = pos; V.last = last; V.sel = -1; V.moves = []; V.hint = null; V.marks = []; V.locked = true; draw();
     Array.prototype.forEach.call($('oList').children, function (b) { b.onclick = function () { oi = +b.dataset.o; ostep = 0; openRender(); }; });
+    $('oT1').onclick = function () { drillStart(1); }; $('oT2').onclick = function () { drillStart(-1); };
     $('oS').onclick = function () { ostep = 0; openRender(); }; $('oP').onclick = function () { ostep = Math.max(0, ostep - 1); openRender(); }; $('oN').onclick = function () { ostep = Math.min(mv.length, ostep + 1); openRender(); }; $('oE').onclick = function () { ostep = mv.length; openRender(); };
   }
 

@@ -609,3 +609,4 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 - v240: cờ tướng: Vạch nước — người chơi tự vạch tới 12 nước dự tính của hai bên.
 - v241: vạch nước không giới hạn, kéo thả được quân mờ; sửa lỗi chọn quân thật sau khi vạch.
 - v242: tự vạch nước dự tính cho cờ vua, cờ vây, cờ caro (net/plan.js).
+- v243: Cờ vua hiện tên khai cuộc, mũi tên hướng đi tiếp, tự tập khai cuộc (dữ liệu tên: lichess-org/chess-openings, CC0)
