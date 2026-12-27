@@ -614,3 +614,4 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 - v245: Cờ tướng: sách khai cuộc (38 đường soạn tay), tên khai cuộc và mũi tên nước hay gặp ngay trên bàn, tự tập 16 đường trong Học cờ.
 - v246: Bản đồ khai cuộc cờ tướng 3D (xiangqi/atlas/), dùng hình quân của game.
 - v247: thêm game Ghép Hình (ghephinh/): răng cưa hoặc gạch vuông 12–150 mảnh, 6 tranh vẽ bằng mã hoặc ảnh của bạn, đua với máy.
+- v248: thêm game Đua Thú 3D (duathu/): đua kart 6 bạn thú, 4 đường 3D, vật phẩm, giải đấu, đua tính giờ với bóng.
