@@ -266,27 +266,54 @@
     { id: 'gau', name: 'Trúc Béo', icon: '🐼', kart: 0x35c46a, fur: 0xf4f4f4, face: 0xffffff, nose: 0x222222, ear: 'round', earC: 0x222222, patch: true, spd: 1.04, acc: .92, turn: .95 },
     { id: 'cao', name: 'Cáo Lửa', icon: '🦊', kart: 0x8a4aff, fur: 0xf2641e, face: 0xfff6ea, nose: 0x2a1a1a, ear: 'tri', tail: true, spd: 1.0, acc: 1.02, turn: 1.0 }
   ];
+  /* hộp bo tròn, pháp tuyến mượt để viền nét không bị hở */
+  function rbox(w, h, d, r) {
+    var geo = new T3.BoxGeometry(w, h, d, 8, 8, 8), p = geo.attributes.position, n = geo.attributes.normal, v = new V(), q = new V();
+    var ix = w / 2 - r, iy = h / 2 - r, iz = d / 2 - r, cl = function (x, m) { return Math.max(-m, Math.min(m, x)); };
+    for (var i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); q.set(cl(v.x, ix), cl(v.y, iy), cl(v.z, iz)); v.sub(q).normalize(); n.setXYZ(i, v.x, v.y, v.z); v.multiplyScalar(r).add(q); p.setXYZ(i, v.x, v.y, v.z); }
+    return geo;
+  }
+  var gradT = null;
+  function grad() { if (!gradT) { gradT = new T3.DataTexture(new Uint8Array([110, 170, 235, 255]), 4, 1, T3.RedFormat); gradT.minFilter = gradT.magFilter = T3.NearestFilter; gradT.needsUpdate = true; } return gradT; }
+  function lineMat(w) {
+    var m = new T3.MeshBasicMaterial({ color: 0x1a1030, side: T3.BackSide });
+    m.onBeforeCompile = function (sh) { sh.vertexShader = sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed += normalize(normal) * ' + w.toFixed(3) + ';'); };
+    m.customProgramCacheKey = function () { return 'line' + w; };
+    return m;
+  }
+  function inked(geo, w) { var g3 = new T3.Group(); g3.add(new T3.Mesh(geo, new T3.MeshToonMaterial({ vertexColors: true, gradientMap: grad() }))); g3.add(new T3.Mesh(geo, lineMat(w))); return g3; }
   function kartMesh(c) {
-    var p = [], k = c.kart, dark = 0x22222e, wheels = [];
-    p.push([box(1.7, .42, 2.7), k, [0, .55, 0]], [box(1.3, .3, .9), k, [0, .72, 1.05], [.18, 0, 0]], [box(2.0, .22, .35), 0xeeeeee, [0, .45, 1.5]], [box(1.5, .7, .25), dark, [0, 1.0, -.75], [-.2, 0, 0]], [box(2.1, .12, .5), k, [0, 1.35, -1.4]], [box(.12, .6, .12), dark, [-.7, 1.0, -1.35]], [box(.12, .6, .12), dark, [.7, 1.0, -1.35]], [cyl(.14, .14, .5), 0x999999, [-.45, .6, -1.5], [1.57, 0, 0]], [cyl(.14, .14, .5), 0x999999, [.45, .6, -1.5], [1.57, 0, 0]], [new T3.TorusGeometry(.25, .06, 6, 14), dark, [0, 1.12, .45], [-.5, 0, 0]]);
-    /* thân và đầu */
-    p.push([ball(.46), c.fur, [0, 1.15, -.25], [0, 0, 0], [1, 1.1, .9]], [ball(.3), c.face, [0, 1.1, .1], [0, 0, 0], [1, 1.2, .6]]);
-    p.push([ball(.62, 16, 12), c.fur, [0, 1.95, -.2]], [ball(.46, 14, 10), c.face, [0, 1.84, .08], [0, 0, 0], [1, .82, .82]]);
+    var p = [], k = c.kart, dark = 0x2a2a3a, wheels = [], white = 0xffffff;
+    var cap = function (r, l) { return new T3.CapsuleGeometry(r, l, 6, 14); }, B = function (r) { return new T3.SphereGeometry(r, 24, 18); };
+    /* thân xe */
+    p.push([rbox(1.7, .5, 2.5, .24), k, [0, .62, -.05]], [rbox(1.15, .42, 1.0, .2), k, [0, .8, 1.02], [.2, 0, 0]], [rbox(.34, .1, .95, .05), white, [0, 1.02, 1.05], [.2, 0, 0]], [cap(.17, 1.75), white, [0, .48, 1.55], [0, 0, 1.5708]], [cap(.17, 1.4), dark, [0, .5, -1.42], [0, 0, 1.5708]]);
     [-1, 1].forEach(function (s) {
-      if (c.patch) p.push([ball(.19), dark, [s * .22, 2.04, .33], [0, 0, s * .5], [1, 1.3, .5]]);
-      p.push([ball(.11), 0xffffff, [s * .21, 2.05, .39]], [ball(.075), 0x14141c, [s * .21, 2.05, .48]], [ball(.025, 6, 5), 0xffffff, [s * .23, 2.09, .55]], [ball(.16), c.fur, [s * .55, 1.25, .12], [0, 0, 0], [1, 1, 1.7]]);
-      if (c.ear === 'tri') p.push([cone(.24, .55, 4), c.fur, [s * .38, 2.55, -.22], [0, 0, -s * .3]], [cone(.13, .3, 4), 0xffc0b0, [s * .37, 2.51, -.12], [0, 0, -s * .3]]);
-      if (c.ear === 'long') p.push([ball(.17), c.fur, [s * .28, 2.85, -.3], [0, 0, -s * .18], [1, 3, .6]], [ball(.09), 0xffb0c8, [s * .28, 2.86, -.21], [0, 0, -s * .18], [1, 4, .4]]);
-      if (c.ear === 'round') p.push([ball(.23), c.earC || c.fur, [s * .46, 2.45, -.24], [0, 0, 0], [1, 1, .55]]);
+      p.push([rbox(.42, .38, 1.35, .18), k, [s * .88, .6, -.05]], [B(.13), 0xfff2a0, [s * .42, .8, 1.52]], [rbox(.55, .2, .7, .09), k, [s * 1.05, 1.0, -.98]], [cap(.08, .5), dark, [s * .65, 1.1, -1.32], [-.25, 0, 0]], [cyl(.15, .12, .55, 14), 0xc8ccd8, [s * .42, .72, -1.66], [1.5708, 0, 0]], [B(.11), dark, [s * .42, .72, -1.92]]);
     });
-    p.push([ball(.1), c.nose, [0, 1.87, .46], [0, 0, 0], c.id === 'canhcut' ? [1.8, .9, 2] : [1, .8, 1]]);
-    if (c.tail) p.push([ball(.3), c.fur, [0, 1.35, -1.05], [-.6, 0, 0], [1, 1, 2]], [ball(.2), 0xffffff, [0, 1.6, -1.55]]);
-    var g3 = new T3.Group(), body = new T3.Mesh(merge(p), VC()); g3.add(body);
-    var wg = merge([[cyl(.45, .45, .42, 14), 0x1a1a22, [0, 0, 0], [0, 0, 1.57]], [cyl(.22, .22, .46, 8), 0xdddddd, [0, 0, 0], [0, 0, 1.57]], [box(.48, .08, .34), 0x777788, [0, 0, 0]]]);
-    [[-1.02, .45, .95], [1.02, .45, .95], [-1.05, .45, -.95], [1.05, .45, -.95]].forEach(function (a) { var w = new T3.Mesh(wg, VC()); w.position.set(a[0], a[1], a[2]); g3.add(w); wheels.push(w); });
-    var flame = new T3.Group(); [-.45, .45].forEach(function (x) { var f = new T3.Mesh(cone(.22, 1.3, 8), new T3.MeshBasicMaterial({ color: 0xffa020, transparent: true, opacity: .9 })); f.rotation.x = -Math.PI / 2; f.position.set(x, .6, -2.3); flame.add(f); }); flame.visible = false; g3.add(flame);
-    var bub = new T3.Mesh(ball(2.1, 16, 12), new T3.MeshBasicMaterial({ color: 0x7ad8ff, transparent: true, opacity: .28, depthWrite: false })); bub.position.y = 1.2; bub.visible = false; g3.add(bub);
-    return { root: g3, wheels: wheels, flame: flame, shield: bub };
+    p.push([rbox(1.9, .14, .5, .07), k, [0, 1.42, -1.42], [-.12, 0, 0]], [rbox(1.1, .85, .32, .15), dark, [0, 1.15, -.78], [-.18, 0, 0]], [new T3.TorusGeometry(.27, .065, 10, 24), dark, [0, 1.28, .52], [-.5, 0, 0]], [cyl(.05, .05, .5, 8), dark, [0, 1.08, .6], [-.9, 0, 0]]);
+    /* tay đua: đầu to kiểu hoạt hình */
+    p.push([cap(.36, .3), c.fur, [0, 1.3, -.3]], [B(.28), c.face, [0, 1.27, -.02], [0, 0, 0], [1, 1.25, .55]]);
+    p.push([B(.72), c.fur, [0, 2.2, -.22], [0, 0, 0], [1.08, .98, 1]], [B(.5), c.face, [0, 2.03, .12], [0, 0, 0], [1.15, .78, .85]]);
+    p.push([new T3.TorusGeometry(.34, .11, 10, 24), k, [0, 1.62, -.2], [1.5708, 0, 0]], [rbox(.22, .5, .1, .05), k, [.3, 1.4, .12], [-.2, 0, -.25]]);
+    [-1, 1].forEach(function (s) {
+      if (c.patch) p.push([B(.24), dark, [s * .28, 2.3, .38], [0, 0, s * .55], [1, 1.35, .45]]);
+      p.push([B(.17), white, [s * .27, 2.3, .45], [0, 0, 0], [1, 1.2, .62]], [B(.112), 0x1c1430, [s * .265, 2.285, .545], [0, 0, 0], [1, 1.2, .6]], [B(.04), white, [s * .3, 2.35, .625]], [B(.018), white, [s * .23, 2.24, .625]]);
+      p.push([B(.12), 0xff8a9a, [s * .5, 2.02, .42], [0, s * .6, 0], [1.1, .65, .3]]);
+      p.push([cap(.13, .42), c.fur, [s * .42, 1.34, .18], [1.25, -s * .35, 0]], [B(.15), c.face, [s * .28, 1.29, .5]]);
+      if (c.ear === 'tri') p.push([cone(.3, .62, 16), c.fur, [s * .46, 2.9, -.24], [0, 0, -s * .36]], [cone(.17, .38, 16), 0xffb8b0, [s * .455, 2.87, -.1], [0, 0, -s * .36]]);
+      if (c.ear === 'long') p.push([cap(.17, .72), c.fur, [s * .32, 3.18, -.32], [-.12, 0, -s * .2]], [cap(.085, .6), 0xffaac4, [s * .32, 3.19, -.18], [-.12, 0, -s * .2]]);
+      if (c.ear === 'round') p.push([B(.27), c.earC || c.fur, [s * .55, 2.8, -.26], [0, 0, 0], [1, 1, .55]], [B(.14), c.patch ? dark : 0xffb8b0, [s * .545, 2.79, -.13], [0, 0, 0], [1, 1, .35]]);
+    });
+    if (c.id === 'canhcut') p.push([cone(.2, .42, 18), c.nose, [0, 2.07, .72], [1.5708, 0, 0], [1.25, 1, .7]], [B(.14), c.fur, [0, 2.92, -.15], [-.3, 0, .3], [.5, 1.3, .5]]);
+    else p.push([B(.09), c.nose, [0, 2.1, .56], [0, 0, 0], [1.25, .85, 1]], [new T3.TorusGeometry(.085, .022, 8, 14, Math.PI), 0x3a1a2a, [-.085, 1.99, .555], [0, 0, Math.PI]], [new T3.TorusGeometry(.085, .022, 8, 14, Math.PI), 0x3a1a2a, [.085, 1.99, .555], [0, 0, Math.PI]]);
+    if (c.tail) p.push([cap(.26, .55), c.fur, [0, 1.6, -1.02], [-.75, 0, 0]], [B(.27), white, [0, 1.98, -1.42]]);
+    var g3 = new T3.Group(); g3.add(inked(merge(p), .045));
+    var wg = merge([[new T3.TorusGeometry(.32, .19, 14, 28), 0x2a2838, [0, 0, 0], [0, 1.5708, 0]], [cyl(.22, .22, .3, 20), 0xf4f4ff, [0, 0, 0], [0, 0, 1.5708]], [cyl(.1, .1, .36, 12), k, [0, 0, 0], [0, 0, 1.5708]], [box(.33, .07, .38), 0x8888a0, [0, 0, 0]]]);
+    [[-1.12, .5, .95], [1.12, .5, .95], [-1.18, .5, -.92], [1.18, .5, -.92]].forEach(function (a, i) { var w = inked(wg, .04); w.position.set(a[0], a[1], a[2]); if (i > 1) w.scale.set(1.15, 1.08, 1.08); g3.add(w); wheels.push(w); });
+    var flame = new T3.Group(); [-.42, .42].forEach(function (x) { [[.24, 1.4, 0xff7a10], [.13, .9, 0xfff0a0]].forEach(function (q) { var f = new T3.Mesh(cone(q[0], q[1], 12), new T3.MeshBasicMaterial({ color: q[2], transparent: true, opacity: .92, depthWrite: false })); f.rotation.x = -Math.PI / 2; f.position.set(x, .72, -1.9 - q[1] / 2); flame.add(f); }); }); flame.visible = false; g3.add(flame);
+    var bub = new T3.Mesh(ball(2.3, 24, 18), new T3.MeshBasicMaterial({ color: 0x7ad8ff, transparent: true, opacity: .25, depthWrite: false })); bub.position.y = 1.5; bub.visible = false; g3.add(bub);
+    var sh = new T3.Mesh(new T3.CircleGeometry(1.6, 24), new T3.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: .28, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -6 })); sh.rotation.x = -Math.PI / 2; sh.scale.set(1, 1.2, 1); sh.position.y = .09; g3.add(sh);
+    return { root: g3, wheels: wheels, flame: flame, shield: bub, shadow: sh };
   }
 
   g.WORLD = { TRACKS: TRACKS, CHARS: CHARS, HW: HW, Track: Track, build: build, kartMesh: kartMesh, textTex: textTex, merge: merge, VC: VC };

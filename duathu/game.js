@@ -31,8 +31,18 @@
     list.forEach(function (it) { var b = document.createElement('button'); b.className = 'opt' + (opt[key] === it.v ? ' on' : ''); b.innerHTML = it.h; b.onclick = function () { opt[key] = it.v; store.set(key, it.v); menu(); }; el.appendChild(b); });
   }
   function fmt(t) { if (!t) return '–'; var m = Math.floor(t / 60), s = t - m * 60; return m + ':' + (s < 10 ? '0' : '') + s.toFixed(2); }
+  var faces = [];
+  function portraits() { /* chụp hình 3D từng tay đua cho menu */
+    try {
+      var cv = document.createElement('canvas'), r = new T3.WebGLRenderer({ canvas: cv, alpha: true, antialias: true, preserveDrawingBuffer: true }); r.setSize(240, 240, false);
+      var sc = new T3.Scene(), cam = new T3.PerspectiveCamera(32, 1, .1, 60); sc.add(new T3.HemisphereLight(0xffffff, 0x8878b0, 2)); var sun = new T3.DirectionalLight(0xffffff, 1.6); sun.position.set(2, 4, 5); sc.add(sun);
+      cam.position.set(3.6, 3.5, 7.4); cam.lookAt(0, 1.65, 0);
+      W.CHARS.forEach(function (c, i) { var m = W.kartMesh(c); m.shadow.visible = false; sc.add(m.root); r.render(sc, cam); faces[i] = cv.toDataURL(); sc.remove(m.root); dispose(m.root); });
+      r.dispose(); r.forceContextLoss();
+    } catch (e) { }
+  }
   function menu() {
-    seg('mChar', W.CHARS.map(function (c, i) { return { v: i, h: '<span class="e">' + c.icon + '</span><b>' + c.name + '</b><small>' + (c.spd > 1 ? 'Chạy nhanh' : c.acc > 1.05 ? 'Vọt nhanh' : c.turn > 1.01 ? 'Cua khéo' : 'Cân bằng') + '</small>' }; }), 'ch');
+    seg('mChar', W.CHARS.map(function (c, i) { return { v: i, h: (faces[i] ? '<img src="' + faces[i] + '" alt="">' : '<span class="e">' + c.icon + '</span>') + '<b>' + c.name + '</b><small>' + (c.spd > 1 ? 'Chạy nhanh' : c.acc > 1.05 ? 'Vọt nhanh' : c.turn > 1.01 ? 'Cua khéo' : 'Cân bằng') + '</small>' }; }), 'ch');
     seg('mMode', [{ v: 'don', h: '<b>Đua đơn</b><small>6 xe, 3 vòng</small>' }, { v: 'cup', h: '<b>🏆 Giải đấu</b><small>4 chặng tính điểm</small>' }, { v: 'gio', h: '<b>⏱ Tính giờ</b><small>Đua với bóng mình</small>' }], 'mode');
     seg('mTrack', W.TRACKS.map(function (t, i) { var best = store.get('best.' + t.id, 0); return { v: i, h: '<span class="e">' + t.icon + '</span><b>' + t.name + '</b><small>' + t.sub + (best ? '<br>Kỷ lục ' + fmt(best) : '') + '</small>' }; }), 'tr');
     $('mTrack').style.opacity = opt.mode === 'cup' ? .45 : 1;
@@ -332,7 +342,7 @@
       place(k.m.root, k.s, k.lat, k.h, k.th + k.drift * .34, k.spin > 0 ? k.spin * 11 : 0, k.trick ? -Math.min(1, k.trick / .5) * Math.PI * 2 : 0);
       k.m.wheels.forEach(function (w, i) { w.rotation.x += k.v * dt / .45; if (i < 2) w.rotation.y = k.steer * .3; });
       k.m.flame.visible = k.boost > 0; if (k.boost > 0) k.m.flame.scale.set(1, 1, .8 + Math.random() * .5);
-      k.m.shield.visible = k.shield > 0; k.m.root.visible = !(k.inv > 0 && k.spin <= 0 && Math.floor(now * 14) % 2);
+      k.m.shield.visible = k.shield > 0; k.m.shadow.position.y = .09 - k.h; k.m.shadow.visible = !k.falling && !k.trick && k.h < 6; k.m.root.visible = !(k.inv > 0 && k.spin <= 0 && Math.floor(now * 14) % 2);
       if (k.drift && !k.air && k.charge > .75 && Math.random() < .5) burst(tr.at(k.s - 1.2, k.lat - k.drift, .2), k.charge > 1.7 ? 0xff60e0 : 0x50d0ff, 3);
     });
     if (R.ghost) { var i = Math.max(0, R.clock) * 10, n = Math.floor(i), A = R.ghost.d[n], B = R.ghost.d[n + 1]; R.ghost.m.root.visible = !!B; if (B) { var u = i - n, ds = tr.wrap(B[0] - A[0] + tr.len / 2) - tr.len / 2; place(R.ghost.m.root, A[0] + ds * u, A[1] + (B[1] - A[1]) * u, A[2] + (B[2] - A[2]) * u, A[3]); } }
@@ -447,7 +457,7 @@
       camera.position.copy(p); camera.up.copy(a.u); camera.lookAt(q); demo.anim.forEach(function (f) { f(ms / 1000); }); renderer.render(demo.scene, camera);
     }
   }
-  menu();
+  portraits(); menu();
   try { initGL(); showDemo(); requestAnimationFrame(loop); }
   catch (e) { $('start').disabled = true; $('start').textContent = 'Máy này không mở được đồ hoạ 3D (WebGL)'; }
   /* cho kiểm thử */
