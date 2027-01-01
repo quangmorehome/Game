@@ -1,7 +1,7 @@
 (function () {
   'use strict';
   var RX = window.RX, S = window.SMG, P = S.P, NM = S.NAMES;
-  var CN = ['Trắng', 'Đỏ', 'Lam', 'Vàng', 'Tím', 'Lục', 'Xám', 'Cam', 'Hồng', 'Xanh chanh', 'Be', 'Ngọc'];
+  var CN = ['Trắng', 'Đỏ', 'Xanh dương', 'Vàng', 'Tím', 'Xanh lá', 'Xám', 'Cam', 'Hồng', 'Xanh chanh', 'Be', 'Ngọc'];
   // Megaminx: F2 và F2' là hai nước khác nhau (±144°)
   RX.invertTok = function (t) { var m = /^(.*?)(2'|2|')?$/.exec(t); return m[2] === "'" ? m[1] : m[2] === '2' ? m[1] + "2'" : m[2] === "2'" ? m[1] + '2' : m[1] + "'"; };
   RX.invertAlg = function (a) { return RX.parseAlg(a).reverse().map(RX.invertTok).join(' '); };

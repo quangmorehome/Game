@@ -620,3 +620,4 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 - v251: Rubik 3×3 mũi tên xoay nhỏ hơn, chạy theo chiều xoay
 - v252: Luyện 10 ngón: giảm nhấp nháy video YouTube
 - v253: Luyện 10 ngón: ảnh bìa danh sách bài hát không còn chớp tắt
+- v254: Rubik Thầy dạy: khối trong suốt thấy cả phía sau, lời giảng ngắn, xanh lá/xanh dương

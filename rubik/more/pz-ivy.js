@@ -33,7 +33,7 @@
   }
   function mk(name, alg, note) { return { name: name, alg: RX.parseAlg(alg), setup: true, focus: 'diff', note: note + ' ' + effect(alg) }; }
   window.PZ = {
-    id: 'ivy', name: 'Ivy', S: S, P: P, mv: K.mv, locked: locked, perColour: 3, colors: RX.CUBE_COLORS, colnames: ['Vàng', 'Trắng', 'Lục', 'Lam', 'Cam', 'Đỏ'],
+    id: 'ivy', name: 'Ivy', S: S, P: P, mv: K.mv, locked: locked, perColour: 3, colors: RX.CUBE_COLORS, colnames: ['Vàng', 'Trắng', 'Xanh lá', 'Xanh dương', 'Cam', 'Đỏ'],
     view: { rx: 0.5, ry: -0.75, dist: 6.6 }, pad: ['U', 'R', 'L', 'B'], padSuffix: ['', "'"], keys: 'URLB', hasSteps: true, algsTitle: 'Công thức Ivy',
     solveHelp: 'Tô 18 ô có màu (mỗi màu 3 ô: một tâm và hai cánh góc), chọn màu rồi <b>kéo ngón tay lướt qua các ô</b> trên 3D. Ô xám đậm là đế trục, không có màu. Máy tính lời giải ngắn nhất (thường dưới 8 nước).',
     trainHelp: 'Xáo trộn rồi tự giải bằng các nút <b>U R L B</b> (phím U R L B, giữ Shift để xoay ngược). Mỗi nước xoay một nửa khối 120° quanh một góc trục. Xong khi mỗi mặt chỉ còn một màu.',
@@ -55,7 +55,7 @@
         '<tr><td><b>R</b></td><td>Quanh góc trục dưới-phải-trước.</td><td>' + d('R', 'R') + d("R'", "R'") + '</td></tr>' +
         '<tr><td><b>L</b></td><td>Quanh góc trục trên-trái-trước.</td><td>' + d('L', 'L') + d("L'", "L'") + '</td></tr>' +
         '<tr><td><b>B</b></td><td>Quanh góc trục trên-phải-sau.</td><td>' + d('B', 'B') + d("B'", "B'") + '</td></tr></tbody></table></div></div>' +
-        '<div class="box stack"><h2>Cách giải</h2><ol><li>Làm trọn một mặt: ghép tâm và hai cánh góc cùng màu.</li><li>Làm mặt đối diện (cặp màu đối: vàng và trắng, đỏ và cam, lục và lam).</li><li>Xếp bốn tâm còn lại bằng các công thức ở tab Công thức.</li></ol><p>Tab <b>Giải</b> tính lời giải ngắn nhất cho khối bạn nhập.</p></div>';
+        '<div class="box stack"><h2>Cách giải</h2><ol><li>Làm trọn một mặt: ghép tâm và hai cánh góc cùng màu.</li><li>Làm mặt đối diện (cặp màu đối: vàng và trắng, đỏ và cam, xanh lá và xanh dương).</li><li>Xếp bốn tâm còn lại bằng các công thức ở tab Công thức.</li></ol><p>Tab <b>Giải</b> tính lời giải ngắn nhất cho khối bạn nhập.</p></div>';
     }
   };
 })();

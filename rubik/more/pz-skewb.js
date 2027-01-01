@@ -10,10 +10,10 @@
   function mk(name, alg, note) { return { name: name, alg: RX.parseAlg(alg), setup: true, focus: 'diff', note: note }; }
   function conj(a, m) { return m + ' ' + a + ' ' + RX.invertTok(m); }
   window.PZ = {
-    id: 'skewb', name: 'Skewb', S: S, P: P, mv: S.mv, colors: RX.CUBE_COLORS, colnames: ['Vàng', 'Trắng', 'Lục', 'Lam', 'Cam', 'Đỏ'],
+    id: 'skewb', name: 'Skewb', S: S, P: P, mv: S.mv, colors: RX.CUBE_COLORS, colnames: ['Vàng', 'Trắng', 'Xanh lá', 'Xanh dương', 'Cam', 'Đỏ'],
     view: { rx: 0.5, ry: -0.75, dist: 6.6 }, pad: ['U', 'R', 'L', 'B'], padSuffix: ['', "'"], keys: 'URLB',
     hasSteps: true, algsTitle: 'Công thức Skewb',
-    solveHelp: 'Tô màu 30 ô theo khối thật (chọn màu rồi <b>kéo ngón tay lướt qua các ô</b> trên 3D hoặc trên hình trải để tô nhanh), hoặc xáo trộn ngẫu nhiên. Cầm khối sao cho góc <b>dưới-trái-sau</b> (DBL) hướng về phía sau-dưới-trái và <b>không xoay góc này</b>: màu ba ô của nó phải là trắng, lam, đỏ (mốc đứng yên).',
+    solveHelp: 'Tô màu 30 ô theo khối thật (chọn màu rồi <b>kéo ngón tay lướt qua các ô</b> trên 3D hoặc trên hình trải để tô nhanh), hoặc xáo trộn ngẫu nhiên. Cầm khối sao cho góc <b>dưới-trái-sau</b> (DBL) hướng về phía sau-dưới-trái và <b>không xoay góc này</b>: màu ba ô của nó phải là trắng, xanh dương, đỏ (mốc đứng yên).',
     trainHelp: 'Xáo trộn rồi tự giải bằng các nút <b>U R L B</b> (phím U R L B, giữ Shift để xoay ngược). Mỗi nút xoay nửa khối quanh một góc, 120°.',
     cases: function (H) {
       var base = [["U R U' B' L R L' R'", 'Hoán vị vòng ba tâm'], ["U R U L' U' B' U' L", 'Đổi chỗ bốn tâm (hai cặp)'], ["U R U' B R' B' R B'", 'Xoay bốn góc']];
@@ -36,7 +36,7 @@
       var d = H.demoBtn;
       return '<div class="box stack"><h2>Skewb</h2>' +
         '<p>Skewb là khối lập phương với <b>bốn trục chéo</b> đi qua các góc. Mỗi nước xoay một nửa khối 120° quanh một góc. Có <b>8 góc</b> và <b>6 tâm</b> (hình thoi); các tâm cũng bị di chuyển nên không có màu cố định. Có 3.149.280 trạng thái và luôn giải được trong tối đa <b>11 nước</b>.</p>' +
-        '<p>Mốc đứng yên: góc <b>dưới-trái-sau (DBL)</b> (màu trắng, lam, đỏ). Bốn nước dưới đây không bao giờ xoay góc này, nên màu các mặt xác định được từ nó.</p></div>' +
+        '<p>Mốc đứng yên: góc <b>dưới-trái-sau (DBL)</b> (màu trắng, xanh dương, đỏ). Bốn nước dưới đây không bao giờ xoay góc này, nên màu các mặt xác định được từ nó.</p></div>' +
         '<div class="box stack"><h2>Ký hiệu</h2><div class="tw"><table><thead><tr><th>Ký hiệu</th><th>Ý nghĩa</th><th>Xem</th></tr></thead><tbody>' +
         '<tr><td><b>U</b></td><td>Quanh góc trên-phải-trước (URF), 120° theo chiều kim đồng hồ khi nhìn vào góc.</td><td>' + d('U', 'U') + d("U'", "U'") + '</td></tr>' +
         '<tr><td><b>R</b></td><td>Quanh góc dưới-phải-trước (DRF).</td><td>' + d('R', 'R') + d("R'", "R'") + '</td></tr>' +

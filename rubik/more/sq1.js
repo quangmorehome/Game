@@ -5,7 +5,7 @@
   function lsGet(k, d) { try { var v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }
   function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } }
   var CAPT = '#f6d11a', CAPB = '#f3f3ee', FACE = ['#1faa59', '#d62b3b', '#1d5fd0', '#ff7a1a']; // trước, trái, sau, phải (theo chiều kim đồng hồ nhìn từ trên)
-  var NAMEF = ['lục', 'đỏ', 'lam', 'cam'];
+  var NAMEF = ['xanh lá', 'đỏ', 'xanh dương', 'cam'];
   function faceOf(j) { return Math.floor(((j + 11) % 12) / 3); }
   /* ---------- trạng thái ---------- */
   function solved() {

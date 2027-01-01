@@ -30,7 +30,7 @@
   var pad = ['U', 'D', 'L', 'R', 'F', 'B', 'Uw', 'Rw', 'Fw'];
   window.PZ = {
     id: id, name: nm, S: S, P: P, mv: mv, noSolve: !NX, optLabel: 'Giải liền một mạch',
-    colors: RX.CUBE_COLORS, colnames: ['Vàng', 'Trắng', 'Lục', 'Lam', 'Cam', 'Đỏ'],
+    colors: RX.CUBE_COLORS, colnames: ['Vàng', 'Trắng', 'Xanh lá', 'Xanh dương', 'Cam', 'Đỏ'],
     view: { rx: 0.5, ry: -0.75, dist: big ? 8.4 : 7.8 }, pad: pad, padSuffix: ['', "'", '2'], keys: 'UDLRFB',
     algsTitle: 'Ký hiệu ' + nm,
     solveHelp: NX ? 'Tô màu ' + P.n + ' ô theo khối thật (mỗi màu đúng ' + N * N + ' ô) hoặc bấm Xáo trộn, rồi bấm Giải. Máy giải theo 3 bước: dựng 6 tâm, ghép cạnh, giải như khối 3×3 (kèm parity nếu có). Mất vài giây đến vài chục giây trên điện thoại.' : '',

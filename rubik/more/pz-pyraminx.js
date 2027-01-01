@@ -14,10 +14,10 @@
   function mk(name, alg, note) { return { name: name, alg: RX.parseAlg(alg), setup: true, focus: 'diff', note: note }; }
   window.PZ = {
     id: 'pyraminx', name: 'Pyraminx', S: S, P: P, mv: S.mv,
-    colors: ['#f2c500', '#d92b3a', '#1f5fe0', '#1faa55'], colnames: ['Vàng', 'Đỏ', 'Lam', 'Lục'],
+    colors: ['#f2c500', '#d92b3a', '#1f5fe0', '#1faa55'], colnames: ['Vàng', 'Đỏ', 'Xanh dương', 'Xanh lá'],
     view: { rx: 0.3, ry: -0.95, dist: 6.4 }, pad: ['U', 'L', 'R', 'B', 'u', 'l', 'r', 'b'], padSuffix: ['', "'"], keys: 'ULRB',
     hasSteps: true, algsTitle: 'Công thức Pyraminx',
-    solveHelp: 'Tô màu 36 ô theo khối thật (chọn màu rồi <b>kéo ngón tay lướt qua các ô</b> trên 3D hoặc trên hình trải để tô nhanh), hoặc xáo trộn ngẫu nhiên. Cầm khối với đỉnh <b>U</b> hướng lên, mặt lục quay về phía bạn; bốn màu là vàng (đáy), đỏ, lam, lục.',
+    solveHelp: 'Tô màu 36 ô theo khối thật (chọn màu rồi <b>kéo ngón tay lướt qua các ô</b> trên 3D hoặc trên hình trải để tô nhanh), hoặc xáo trộn ngẫu nhiên. Cầm khối với đỉnh <b>U</b> hướng lên, mặt xanh lá quay về phía bạn; bốn màu là vàng (đáy), đỏ, xanh dương, xanh lá.',
     trainHelp: 'Xáo trộn rồi tự giải bằng các nút (chữ hoa: xoay hai lớp, chữ thường: chỉ xoay đỉnh). Phím <b>U L R B</b>, giữ Shift để xoay ngược.',
     cases: function (H) {
       var G = [];
@@ -43,7 +43,7 @@
       var d = H.demoBtn;
       return '<div class="box stack"><h2>Pyraminx (tứ diện)</h2>' +
         '<p>Pyraminx là khối <b>bốn mặt tam giác</b>, mỗi mặt 9 ô (tổng 36 ô). Có <b>4 đỉnh</b> (chóp nhỏ), <b>4 tâm trục</b> (nằm dưới đỉnh), và <b>6 cạnh</b>. Có 933.120 trạng thái; bỏ qua đỉnh còn 11.520 trạng thái nên luôn giải được trong tối đa <b>11 nước</b>, và tối đa <b>15 nước</b> kể cả đỉnh.</p>' +
-        '<p>Các tâm trục không đổi chỗ, chúng quyết định màu của mỗi mặt: <b>vàng</b> (đáy), <b>đỏ</b>, <b>lam</b>, <b>lục</b>. Chỉ có cạnh là thật sự bị xáo trộn.</p></div>' +
+        '<p>Các tâm trục không đổi chỗ, chúng quyết định màu của mỗi mặt: <b>vàng</b> (đáy), <b>đỏ</b>, <b>xanh dương</b>, <b>xanh lá</b>. Chỉ có cạnh là thật sự bị xáo trộn.</p></div>' +
         '<div class="box stack"><h2>Ký hiệu</h2><div class="tw"><table><thead><tr><th>Ký hiệu</th><th>Ý nghĩa</th><th>Xem</th></tr></thead><tbody>' +
         '<tr><td><b>U, L, R, B</b></td><td>Bốn đỉnh: Trên, Trái, Phải, Sau. Chữ hoa: xoay <b>hai lớp</b> quanh đỉnh đó 120° theo chiều kim đồng hồ khi nhìn thẳng vào đỉnh.</td><td>' + d('U', 'U') + d('L', 'L') + d('R', 'R') + d('B', 'B') + '</td></tr>' +
         '<tr><td><b>u, l, r, b</b></td><td>Chữ thường: chỉ xoay riêng chóp ở đỉnh đó.</td><td>' + d('u', 'u') + d('l', 'l') + d('r', 'r') + d('b', 'b') + '</td></tr>' +

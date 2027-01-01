@@ -87,7 +87,7 @@
     var h = 1, V = { U: [[-h, h, h], [h, h, h], [h, h, -h], [-h, h, -h]], D: [[-h, -h, -h], [h, -h, -h], [h, -h, h], [-h, -h, h]], F: [[-h, -h, h], [h, -h, h], [h, h, h], [-h, h, h]], B: [[h, -h, -h], [-h, -h, -h], [-h, h, -h], [h, h, -h]], R: [[h, -h, h], [h, -h, -h], [h, h, -h], [h, h, h]], L: [[-h, -h, -h], [-h, -h, h], [-h, h, h], [-h, h, -h]] };
     return ['U', 'D', 'F', 'B', 'R', 'L'].map(function (k, i) { return { name: k, verts: V[k], color: i }; });
   }
-  // U vàng, D trắng, F lục, B lam, R cam, L đỏ (giống trang 3x3)
+  // U vàng, D trắng, F xanh lá, B xanh dương, R cam, L đỏ (giống trang 3x3)
   var CUBE_COLORS = ['#f6d11a', '#f3f3ee', '#1faa59', '#1d5fd0', '#ff7a1a', '#d62b3b'];
   var FACE_N = { U: [0, 1, 0], D: [0, -1, 0], F: [0, 0, 1], B: [0, 0, -1], R: [1, 0, 0], L: [-1, 0, 0] };
   function nxnSpec(N, offsets) { // offsets: tuỳ chọn {x:[],y:[],z:[]} để làm Mirror/Axis

@@ -1,6 +1,6 @@
 /* Dựng bài giảng (lời nói + các bước + nước đi) từ lời giải dò bởi solve.js. Lời nói viết ngắn, dễ hiểu. */
 const T = require('./solve.js'); const { S, P, RX } = T;
-const CN = ['vàng', 'trắng', 'lục', 'lam', 'cam', 'đỏ'];
+const CN = ['vàng', 'trắng', 'xanh lá', 'xanh dương', 'cam', 'đỏ'];
 const SLOTCOL = [[2, 4], [4, 3], [3, 5], [5, 2]];
 const BACKSLOT = [false, true, true, false];
 function posMap(lab) { const pos = []; for (let i = 0; i < P.n; i++) pos[lab[i]] = i; return pos; }
@@ -64,7 +64,7 @@ function buildLesson(res, theme, title, num) {
   if (pairSegs.some(s => s.moves.length === 0)) facts.push('có cặp ghép sẵn');
   facts.push(olls ? 'OLL: ' + olls.c.n : 'OLL skip'); facts.push(plls ? 'PLL: ' + (plls.a ? plls.c.n : 'chỉ xoay lớp trên') : 'PLL skip');
   add({ id: 'intro', title: 'Mở đầu', moves: [], mask: null, say:
-    (num ? 'Chào bạn, đây là bài ' + num + '. ' : 'Chào bạn, ta giải khối của bạn. ') + 'Bạn cầm khối trắng ở dưới, lục hướng về phía mình. ' +
+    (num ? 'Chào bạn, đây là bài ' + num + '. ' : 'Chào bạn, ta giải khối của bạn. ') + 'Bạn cầm khối trắng ở dưới, xanh lá hướng về phía mình. ' +
     'Ta giải bốn phần. Một, làm dấu cộng trắng ở đáy, gọi là ' + CROSS + '. Hai, ghép bốn cặp góc-cạnh vào hai tầng dưới, gọi là ' + F2L + '. Ba, làm cả mặt trên thành vàng, gọi là ' + OLL + '. Bốn, xếp các mảnh vàng về đúng chỗ, gọi là ' + PLL + '. ' +
     'Điểm nhấn bài này: ' + th[1] });
   if (!num || num <= 1) add({ id: 'notation', title: 'Ký hiệu công thức', moves: [], mask: null, say:
@@ -94,7 +94,7 @@ function buildLesson(res, theme, title, num) {
     l = T.applySeq(l, ch.moves); });
   total += seg0.moves.length; lab = l;
   add({ id: 'cross-recap', title: 'Kiểm tra ' + (isX ? 'xcross' : 'cross') + ' từ dưới', moves: [], mask: maskFor(lab, xs), cam: 'below', say:
-    'Nhìn từ dưới lên. Bốn cạnh trắng đã đủ, mỗi cạnh có màu bên cạnh khớp tâm: lục, cam, lam, đỏ.' + (isX ? ' Cặp góc-cạnh đầu tiên đã nằm sẵn trong ' + slotTxt(seg0.pair) + '.' : ' Bạn đã sẵn sàng sang ' + F2L + '.') });
+    'Nhìn từ dưới lên. Bốn cạnh trắng đã đủ, mỗi cạnh có màu bên cạnh khớp tâm: xanh lá, cam, xanh dương, đỏ.' + (isX ? ' Cặp góc-cạnh đầu tiên đã nằm sẵn trong ' + slotTxt(seg0.pair) + '.' : ' Bạn đã sẵn sàng sang ' + F2L + '.') });
   if (pairSegs.length) add({ id: 'f2l-think', title: 'Tư duy F2L', moves: [], mask: null, say:
     'Bốn nguyên tắc ' + F2L + '. Một, làm cặp dễ nhất trước, cặp ít nước và không phá cặp đã xong. Hai, luôn xoay lớp trên để đưa cặp ra phía trước thay vì xoay cả khối. Ba, nếu góc hoặc cạnh đang kẹt trong khe, gỡ nó lên tầng trên trước rồi ghép. Bốn, trong lúc tay làm cặp này, mắt tìm cặp kế tiếp, nên bạn không dừng.' });
   pairSegs.forEach((sg, idx) => {

@@ -4,7 +4,7 @@
   function sexy(n) { var a = []; for (var i = 0; i < n; i++) a = a.concat(['R', 'U', "R'", "U'"]); return a; }
   window.PZ = {
     id: '2x2', name: '2×2', S: S, P: P, mv: function (t) { return RX.nxnMove(P, t); },
-    colors: RX.CUBE_COLORS, colnames: ['Vàng', 'Trắng', 'Lục', 'Lam', 'Cam', 'Đỏ'],
+    colors: RX.CUBE_COLORS, colnames: ['Vàng', 'Trắng', 'Xanh lá', 'Xanh dương', 'Cam', 'Đỏ'],
     view: { rx: 0.5, ry: -0.75, dist: 6.6 }, pad: ['U', 'D', 'L', 'R', 'F', 'B'], padSuffix: ['', "'", '2'], keys: 'UDLRFB',
     hasSteps: true, solveHelp: 'Tô màu 24 ô theo khối thật (chọn màu rồi <b>kéo ngón tay lướt qua các ô</b> trên 3D hoặc trên hình trải để tô nhanh), hoặc xáo trộn ngẫu nhiên. Mốc đứng yên là góc <b>dưới-trái-sau</b>; xoay khối trong tay cho giống hình.', trainHelp: 'Xáo trộn rồi tự giải bằng các nút, phím <b>U D L R F B</b> (giữ Shift để xoay ngược). Khối ở bên trái.', algsTitle: 'Công thức 2×2',
     cases: function (H) {
@@ -41,7 +41,7 @@
       '<div class="box stack"><h2>Rubik 2×2 (Pocket Cube)</h2>' +
       '<p>2×2 chỉ có <b>8 mảnh góc</b>, 24 ô màu và không có cạnh hay tâm. Có 3.674.160 trạng thái, và luôn giải được trong tối đa <b>11 nước</b> (tính nửa vòng là một nước).</p>' +
       '<p>Vì không có tâm cố định nên màu của mỗi mặt do chính các góc quyết định. Mẹo: coi <b>góc dưới-trái-sau</b> là mốc đứng yên rồi chỉ xoay ba mặt <b>R, U, F</b>. Khi đó khối không bị trôi và công thức nào cũng dùng được.</p>' +
-      '<p class="note">Quy ước màu trên trang này: trên vàng, đáy trắng, trước lục, sau lam, phải cam, trái đỏ (giống phần 3×3).</p></div>' +
+      '<p class="note">Quy ước màu trên trang này: trên vàng, đáy trắng, trước xanh lá, sau xanh dương, phải cam, trái đỏ (giống phần 3×3).</p></div>' +
       '<div class="box stack"><h2>Ký hiệu nước xoay</h2><div class="tw"><table><thead><tr><th>Ký hiệu</th><th>Ý nghĩa</th><th>Xem</th></tr></thead><tbody>' +
       '<tr><td><b>R, L, U, D, F, B</b></td><td>Xoay mặt Phải, Trái, Trên, Dưới, Trước, Sau 90° theo chiều kim đồng hồ khi nhìn thẳng vào mặt đó.</td><td>' + demoBtn('R', 'R') + demoBtn('U', 'U') + demoBtn('F', 'F') + demoBtn('L', 'L') + demoBtn('D', 'D') + demoBtn('B', 'B') + '</td></tr>' +
       '<tr><td><b>R\'</b></td><td>Dấu phẩy trên: xoay ngược chiều kim đồng hồ.</td><td>' + demoBtn("R'", "R'") + demoBtn("U'", "U'") + '</td></tr>' +

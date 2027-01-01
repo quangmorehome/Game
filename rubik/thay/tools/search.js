@@ -13,7 +13,7 @@ function applyAll(lab, toks) { toks.forEach(t => { lab = apply(lab, t); }); retu
 const pieceOf = P.st.map(s => s.piece);
 function stickersOfPieces(pcs) { const o = []; pcs.forEach(p => P.pieces[p].forEach(i => o.push(i))); return o; }
 // tên màu của mảnh (theo màu đã giải)
-const CN = ['vàng', 'trắng', 'lục', 'lam', 'cam', 'đỏ']; // U D F B R L
+const CN = ['vàng', 'trắng', 'xanh lá', 'xanh dương', 'cam', 'đỏ']; // U D F B R L
 function colourSet(p) { return P.pieces[p].map(i => P.solved[i]).sort(); }
 function findPiece(cols) { const k = cols.slice().sort().join(); for (let p = 0; p < P.pieces.length; p++) if (P.pieces[p].length === cols.length && colourSet(p).join() === k) return p; return -1; }
 function keyOf(lab, tracked, posOf) { // vị trí hiện tại của từng ô được theo dõi

@@ -48,6 +48,8 @@ html.emb[data-theme] body{background:transparent!important}
 @media(min-width:700px){.layout{display:block}.pin{position:static;padding-top:8px}.pin .card{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-rows:auto auto auto 1fr;grid-template-areas:"view say" "ctl say" "facing say" "formula say";column-gap:12px;height:calc(100vh - 16px);height:calc(100dvh - 16px);max-height:720px;grid-template-rows:minmax(0,1fr) auto auto auto}
 #view{grid-area:view;height:100%!important;min-height:0;position:static;width:100%}.ctl{grid-area:ctl}#facing{grid-area:facing}#formula{grid-area:formula}#say{grid-area:say;height:auto!important;max-height:none!important;min-height:0;overflow:auto;border-top:0;margin-top:0;padding-top:0}
 .layout>div:last-child{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px;margin-top:10px;align-items:start}.layout>div:last-child>.card{margin-top:0}}
+#say{border-top:0!important;margin-top:2px;padding-top:0;height:auto}#facing{font-size:.75rem}
+@media(min-width:700px){.pin .card{grid-template-areas:"view formula" "view say" "ctl say" "facing say"!important;grid-template-rows:auto minmax(0,1fr) auto auto!important}}
 </style></head><body><script>(function(){var q=location.search;if(/embed=1/.test(q))document.documentElement.classList.add("emb");else if(window.top===window.self)location.replace("../#thay")})();</script><div class="page">
 <h1>Thầy dạy Rubik 3×3</h1>
 <div class="sub">Nghe giảng và xem mô hình: cross, xcross, F2L nhìn trước, khe sau, OLL, PLL, không xoay cả khối. <a href="../index.html">← Về trang 3×3</a></div>
@@ -56,7 +58,7 @@ html.emb[data-theme] body{background:transparent!important}
 <div class="lessons" id="lessons"></div>
 <div id="ldesc" style="margin-top:8px"></div></details>
 <details class="card"><summary><b>Dạy giải khối của bạn</b></summary>
-<div class="sub" style="margin-top:6px">Dán một công thức xáo trộn (ký hiệu U D L R F B, có ' và 2) hoặc bấm Ngẫu nhiên. Cầm khối trắng ở dưới, lục ở trước. Máy dò lời giải rồi giảng, mất vài giây, trên điện thoại có thể tới nửa phút.</div>
+<div class="sub" style="margin-top:6px">Dán một công thức xáo trộn (ký hiệu U D L R F B, có ' và 2) hoặc bấm Ngẫu nhiên. Cầm khối trắng ở dưới, xanh lá ở trước. Máy dò lời giải rồi giảng, mất vài giây, trên điện thoại có thể tới nửa phút.</div>
 <div class="row"><input id="cscr" type="text" placeholder="Ví dụ: R U2 R' F2 D B2 ..." aria-label="Xáo trộn" style="flex:1;min-width:200px">
 <button class="btn" id="bRand">Ngẫu nhiên</button><button class="btn pri" id="bTeach">Dạy giải</button></div><div class="sub" id="cmsg"></div></details>
 <div class="layout">
@@ -81,23 +83,46 @@ var $=function(i){return document.getElementById(i)},RX=window.RX,L=window.LESSO
 var P=RX.build(RX.nxnSpec(3));
 function mv(t){return RX.nxnMove(P,t)}
 function run(s,toks){toks.forEach(function(t){s=RX.apply(s,mv(t))});return s}
-var view=new window.RView($('view'),P,{rx:0.5,ry:-0.6,dist:7.2,cubeH:1/3});view.dim.set('#6d7486');
+var view=new window.RView($('view'),P,{rx:0.5,ry:-0.6,dist:7.2,cubeH:1/3,ghost:true});view.dim.set('#6d7486');
 var cur=0,si=0,running=false,token=0,focus=true,muted=false,voices=[],enVoices=[];
 function lsGet(k,d){try{var v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}}
 function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;')}
 var starts=[];
 function prep(){var l=L[cur],s=run(P.solved,RX.parseAlg(l.scramble));starts=[];l.steps.forEach(function(st){starts.push(s);s=run(s,st.moves)})}
+// lời giảng rút gọn: công thức đã hiện riêng nên không đọc lại
+function say2(x){return x.replace(/xcross/gi,'ích cờ rốt').replace(/cross/gi,'cờ rốt').replace(/F2L/g,'ép hai lờ').replace(/OLL/g,'ô lờ lờ').replace(/PLL/g,'pê lờ lờ').replace(/\bperm\b/g,'pơm').replace(/-/g,' ')}
+function brief(st,l){var t=st.say,id=st.id,m,out=null,sp=null,ss=t.split(/(?<=\.)\s+/);
+ if(id==='intro')out='Cầm khối: trắng ở dưới, xanh lá phía trước. Bốn phần: cross, F2L, OLL, PLL.';
+ else if(id==='notation'){out="U trên, D dưới, L trái, R phải, F trước, B sau. Dấu ' là xoay ngược, số 2 là nửa vòng.";sp='u trên, đê dưới, lờ trái, rờ phải, ép trước, bê sau. Dấu phẩy là xoay ngược, số hai là nửa vòng.'}
+ else if(id==='method')out='Ưu tiên cross và F2L, vì chiếm hơn nửa thời gian.';
+ else if(id==='inspect')out='Tìm bốn cạnh trắng đang sáng.';
+ else if(/^obs/.test(id))out=/đã đúng chỗ/.test(t)?'Đã đúng chỗ.':(ss[0]||t);
+ else if(id==='cross-think')out='Gộp nước: một nước làm hai việc, không phá cạnh đã xong.';
+ else if(id==='cross-plan')out='Làm từng đoạn, nhìn mảnh đang sáng.';
+ else if(/^cross-\d/.test(id))out=ss[0];
+ else if(id==='cross-recap')out='Kiểm tra: bốn cạnh trắng đã khớp màu tâm.';
+ else if(id==='f2l-think')out='Làm cặp dễ trước. Xoay lớp trên, đừng xoay cả khối. Mảnh kẹt trong khe thì đưa lên rồi ghép.';
+ else if(/^f2l-\d+a?$/.test(id)){m=t.match(/Cặp \d+:[^.]*\./);out=m?m[0]:ss[0];
+   if(/đã ghép sẵn/.test(t))out+=' Đã xong sẵn.';else if(/đưa nó lên|gỡ/.test(t))out+=' Đưa mảnh kẹt lên rồi ghép.';else out+=' Ghép ở tầng trên rồi cho vào khe.'}
+ else if(/^f2l-\d+b$/.test(id))out='Ghép cặp và cho vào khe.';
+ else if(id==='oll-a'){m=t.match(/Dạng này là ([^.]*)\./);var e=t.match(/đếm cạnh vàng trên mặt: (\d)/),g=t.match(/đếm góc vàng: (\d)/);out=m?'Dạng '+m[1]+(e&&g?': '+e[1]+' cạnh vàng, '+g[1]+' góc vàng.':'.'):ss[0]}
+ else if(id==='oll-b')out='Làm một mạch, mắt nhìn trước dạng PLL.';
+ else if(id==='pll-a'){m=t.match(/Dạng này là ([^.]*)\./);var k=t.match(/Góc: [^.]*\./),c=t.match(/Cạnh: [^.(]*(\([^)]*\))?[^.]*\./);out=(m?'Dạng '+m[1]+'. ':'')+(k?k[0]+' ':'')+(c?c[0]:'')}
+ else if(id==='pll-b')out=/ở cuối/.test(t)?'Xoay lớp trên ở cuối cho khớp.':'Làm công thức để xong khối.';
+ else if(id==='outro'){m=t.match(/Tổng (\d+) nước/);out='Xong'+(m?', tổng '+m[1]+' nước':'')+'. Tập chậm, nhìn trước cặp kế tiếp.'}
+ if(!out)out=t.replace(/(^|\s)Làm [UDLRFBMESudlrfbxyz2' ]+\./g,' ').trim();
+ return {say:out,speak:sp||say2(out)}}
 function maskOf(st){if(!st.mask)return null;var m=[];for(var i=0;i<st.mask.length;i++)m.push(st.mask[i]==='1');return m}
 function setFormula(moves,idx){var f=$('formula');var bd=$('bDo');if(bd)bd.disabled=!moves.length;if(!moves.length){f.innerHTML='<span>Bước này chỉ quan sát và nghe, không xoay.</span>';return}
  f.innerHTML=moves.map(function(t,i){return '<i class="'+(i<idx?'done':i===idx?'cur':'')+'">'+esc(t)+'</i>'}).join(' ')}
 
 // ---- máy quay: tự xoay cả khối để mảnh đang nói tới quay về phía bạn
-var autoCam=true,camBusy=false,camRaf=0,FACES=[['mặt trước (tâm lục)',0],['mặt phải (tâm cam)',1],['mặt sau (tâm lam)',2],['mặt trái (tâm đỏ)',3]];
+var autoCam=true,camBusy=false,camRaf=0,FACES=[['mặt trước (tâm xanh lá)',0],['mặt phải (tâm cam)',1],['mặt sau (tâm xanh dương)',2],['mặt trái (tâm đỏ)',3]];
 function camTo(rx,ry,ms,cb,v){camTgt={rx:rx,ry:ry,v:v};cancelAnimationFrame(camRaf);var r0=view.rx,y0=view.ry,PI=Math.PI,dy=(((ry-y0+PI)%(2*PI))+2*PI)%(2*PI)-PI,t0=0;camBusy=true;
  (function f(t){if(!t0)t0=t;var p=Math.min(1,(t-t0)/ms),e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;view.rx=r0+(rx-r0)*e;view.ry=y0+dy*e;view.applyView();if(p<1)camRaf=requestAnimationFrame(f);else{camBusy=false;if(cb)cb()}})(performance.now())}
 var camTgt=null,lastB='1,1,1';
-function facingText(){var v=camTgt&&camTgt.v?camTgt.v:[1,1,1];var side='từ '+(v[1]>0?'trên':'dưới')+', phía '+(v[2]>0?'trước':'sau')+' bên '+(v[0]>0?'phải':'trái');return {b:v.join(','),side:side,t:'Đang nhìn '+side+' (thấy ba mặt). Công thức vẫn theo cách cầm chuẩn: trắng dưới, lục trước.'}}
+function facingText(){var v=camTgt&&camTgt.v?camTgt.v:[1,1,1];var side='từ '+(v[1]>0?'trên':'dưới')+', phía '+(v[2]>0?'trước':'sau')+' bên '+(v[0]>0?'phải':'trái');return {b:v.join(','),side:side,t:'Nhìn '+side+'. Cầm chuẩn: trắng dưới, xanh lá trước.'}}
 function aimCam(i){var st=L[cur].steps[i];if(!autoCam){camBusy=false;updFacing();return}
  var dom=/^(oll|pll)/.test(st.id)?0:1,cands=[],sx,sy,sz;
  for(sx=-1;sx<=1;sx+=2)for(sy=-1;sy<=1;sy+=2)for(sz=-1;sz<=1;sz+=2)cands.push([sx,sy,sz]);
@@ -116,7 +141,7 @@ function aimCam(i){var st=L[cur].steps[i];if(!autoCam){camBusy=false;updFacing()
 function updFacing(){$('facing').textContent=facingText().t}
 function waitCam(cb){if(!camBusy)return cb();setTimeout(function(){waitCam(cb)},50)}
 function showStep(i){si=i;var st=L[cur].steps[i];view.flush();view.setState(starts[i]);var m=maskOf(st);view.setMask(focus?m:null);view.setGlow(m);aimCam(i);
- $('say').scrollTop=0;$('say').innerHTML='<b>'+esc(st.title)+' ('+(i+1)+'/'+L[cur].steps.length+')</b>'+esc(st.say);setFormula(st.moves,-1);
+ $('say').scrollTop=0;$('say').innerHTML='<b>'+esc(st.title)+' ('+(i+1)+'/'+L[cur].steps.length+')</b>'+esc(brief(st,L[cur]).say);setFormula(st.moves,-1);
  var lis=$('steps').children,box=$('steps');for(var k=0;k<lis.length;k++)lis[k].className=k===i?'on':'';
  var el=lis[i];if(el){var t=el.offsetTop-box.offsetTop,b=box;if(t<b.scrollTop||t+el.offsetHeight>b.scrollTop+b.clientHeight)b.scrollTop=Math.max(0,t-30)}}
 function loadLesson(n){halt();cur=n;prep();var l=L[n];$('scr').textContent=l.scramble;
@@ -162,8 +187,8 @@ function finish(){setRun(false);runLabel('Chạy lại từ đầu');si=0}
 function stepFlow(tk){if(tk!==token)return;var steps=L[cur].steps;if(si>=steps.length)return finish();
  var st=steps[si],mode=$('mode').value;
  function next(){if(tk!==token)return;if(si<steps.length-1){showStep(si+1);setTimeout(function(){stepFlow(tk)},350)}else finish()}
- if(mode==='while'&&st.moves.length){var n=2,d=function(){if(--n===0)next()};speak(st.speak||st.say,tk,d);waitCam(function(){playMoves(st.moves,tk,d)})}
- else speak((turned()?'Tôi xoay mô hình để nhìn '+facingText().side+'. ':'')+(st.speak||st.say),tk,function(){if(tk!==token)return;if(st.moves.length)waitCam(function(){playMoves(st.moves,tk,next)});else next()})}
+ if(mode==='while'&&st.moves.length){var n=2,d=function(){if(--n===0)next()};speak(brief(st,L[cur]).speak,tk,d);waitCam(function(){playMoves(st.moves,tk,d)})}
+ else speak((brief(st,L[cur]).speak),tk,function(){if(tk!==token)return;if(st.moves.length)waitCam(function(){playMoves(st.moves,tk,next)});else next()})}
 function turned(){var b=facingText().b,r=autoCam&&b!==lastB;lastB=b;return r}
 $('bRun').onclick=function(){if(running)return;var steps=L[cur].steps;if($('bRun').title==='Chạy lại từ đầu'||si>=steps.length)si=0;var tk=++token;setRun(true);$('bRun').disabled=true;showStep(si);stepFlow(tk)};
 // chỉ chạy công thức của bước (hoặc tới một nước), không đọc

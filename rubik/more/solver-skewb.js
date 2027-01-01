@@ -35,7 +35,7 @@
     for (q = 0; q < 6; q++) if (cnt[q] !== 5) return 'Mỗi màu phải có đúng 5 ô (màu ' + (q + 1) + ' có ' + cnt[q] + ').';
     for (var pi = 0; pi < P.pieces.length; pi++) { var pc = P.pieces[pi]; if (pc.length === 3) { var c = pc.map(function (x) { return st[x]; }); if (c[0] === c[1] || c[1] === c[2] || c[0] === c[2]) return 'Một góc có hai ô cùng màu.'; if (Math.floor(c[0] / 2) === Math.floor(c[1] / 2) || Math.floor(c[1] / 2) === Math.floor(c[2] / 2) || Math.floor(c[0] / 2) === Math.floor(c[2] / 2)) return 'Một góc có hai màu đối diện nhau, không hợp lệ.'; } }
     var bad = false; P.st.forEach(function (x, i) { if (x.c[0] < 0 && x.c[1] < 0 && x.c[2] < 0 && P.pieces[x.piece].length === 3 && st[i] !== P.solved[i]) bad = true; });
-    if (bad) return 'Góc dưới-trái-sau (DBL) là mốc đứng yên, phải có màu trắng, lam, đỏ đúng như khối đã giải. Hãy xoay khối trong tay cho đúng mốc.';
+    if (bad) return 'Góc dưới-trái-sau (DBL) là mốc đứng yên, phải có màu trắng, xanh dương, đỏ đúng như khối đã giải. Hãy xoay khối trong tay cho đúng mốc.';
     return null;
   }
   function solveSteps(st) { var o = solveOptimal(st); if (!o) return null; return { solved: true, steps: [{ title: 'Lời giải ngắn nhất (' + o.length + ' nước)', toks: o }] }; }

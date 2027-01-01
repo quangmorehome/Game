@@ -33,9 +33,9 @@
   function mk(name, alg, note, focus) { return { name: name, alg: RX.parseAlg(alg), setup: true, focus: focus || 'diff', note: note }; }
   var S = { P: P, validate: validate, solveOptimal: solveOptimal, solveSteps: solveSteps, target: function () { return P.solved; }, scramble: scramble };
   window.PZ = {
-    id: id, name: VAR.name, S: S, P: P, mv: mv, colors: RX.CUBE_COLORS, colnames: ['Vàng', 'Trắng', 'Lục', 'Lam', 'Cam', 'Đỏ'],
+    id: id, name: VAR.name, S: S, P: P, mv: mv, colors: RX.CUBE_COLORS, colnames: ['Vàng', 'Trắng', 'Xanh lá', 'Xanh dương', 'Cam', 'Đỏ'],
     view: { rx: 0.5, ry: -0.75, dist: 8.2 }, pad: ['U', 'D', 'L', 'R', 'F', 'B'], padSuffix: ["'", '2'], keys: 'UDLRFB', hasSteps: true, optLabel: 'Lời giải (thường 20 nước, chưa chắc ngắn nhất)', mirror: VAR.mirror, algsTitle: 'Công thức ' + VAR.name + ' (như 3×3)',
-    solveHelp: 'Tô màu 54 ô theo khối thật (chọn màu rồi <b>kéo ngón tay lướt qua các ô</b> trên 3D hoặc trên hình trải để tô nhanh), hoặc xáo trộn ngẫu nhiên. Mốc: tâm trắng ở dưới, lục ở trước, vàng ở trên. Lời giải tính bằng thuật toán hai pha nên thường chỉ khoảng 20 nước.',
+    solveHelp: 'Tô màu 54 ô theo khối thật (chọn màu rồi <b>kéo ngón tay lướt qua các ô</b> trên 3D hoặc trên hình trải để tô nhanh), hoặc xáo trộn ngẫu nhiên. Mốc: tâm trắng ở dưới, xanh lá ở trước, vàng ở trên. Lời giải tính bằng thuật toán hai pha nên thường chỉ khoảng 20 nước.',
     trainHelp: 'Xáo trộn rồi tự giải bằng các nút hoặc phím <b>U D L R F B</b> (giữ Shift để xoay ngược).',
     cases: function (H) {
       return [

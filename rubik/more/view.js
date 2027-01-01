@@ -18,7 +18,7 @@
     this.colors = P.spec.colors.map(function (c) { return new T.Color(c); });
     this.silver = new T.Color('#c9ced8'); this.dim = new T.Color('#2b2f3a'); this.blank = new T.Color('#9aa2b6');
     this.groups = []; this.cm = [];
-    var inset = P.spec.inset || 0.9; this.bm = []; this.glow = null; this.t0g = 0;
+    var inset = P.spec.inset || 0.9; this.edges = []; this.bodies = []; this.core = []; this.bm = []; this.glow = null; this.t0g = 0;
     P.st.forEach(function (s, i) {
       var grp = new T.Group(), c = s.c, n = s.n;
       function poly(scale, off, mat, flip) {
@@ -30,12 +30,19 @@
         mat.side = T.DoubleSide; return new T.Mesh(geo, mat);
       }
       var cm = new T.MeshBasicMaterial({ color: 0xffffff });
-      var body = new T.MeshBasicMaterial({ color: 0x15171d }); self.bm.push(body); grp.add(poly(1.0, 0.0, body)); var m = poly(inset, 0.012, cm); m.userData.i = i; grp.add(m);
+      var body = new T.MeshBasicMaterial({ color: 0x15171d }); self.bm.push(body); var bmesh = poly(1.0, 0.0, body); grp.add(bmesh);
+      if (opt.ghost) {
+        var lp = [], lg = new T.BufferGeometry();
+        s.verts.forEach(function (v) { for (var a = 0; a < 3; a++) lp.push(c[a] + (v[a] - c[a]) * inset + n[a] * 0.014); });
+        lg.setAttribute('position', new T.Float32BufferAttribute(lp, 3));
+        var lm = new T.LineBasicMaterial({ color: 0x8f9ab8, transparent: true }), line = new T.LineLoop(lg, lm);
+        line.visible = false; grp.add(line); self.edges.push(line); self.bodies.push(bmesh);
+      } var m = poly(inset, 0.012, cm); m.userData.i = i; grp.add(m);
       self.root.add(grp); self.groups.push(grp); self.cm.push(cm); grp.userData.mesh = m;
     });
     // lõi tối chặn nhìn xuyên (mỗi mặt nhỏ lại một chút)
     var tones = [0x262a33, 0x1f232b, 0x2d313b, 0x1b1e26, 0x242830, 0x30353f, 0x20242c, 0x292d36], coreMats = tones.map(function (c) { return new T.MeshBasicMaterial({ color: c, side: T.DoubleSide }); }), fi = 0;
-    P.spec.faces.forEach(function (f) { var c = [0, 0, 0]; var pts = f.verts.map(function (v) { return [v[0] * 0.55, v[1] * 0.55, v[2] * 0.55]; }); var geo = new T.BufferGeometry(), pos = [], idx = []; pts.forEach(function (p) { pos.push(p[0], p[1], p[2]); }); for (var k = 1; k < pts.length - 1; k++) idx.push(0, k, k + 1); geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); geo.setIndex(idx); self.root.add(new T.Mesh(geo, coreMats[(fi++) % coreMats.length])); });
+    P.spec.faces.forEach(function (f) { var c = [0, 0, 0]; var pts = f.verts.map(function (v) { return [v[0] * 0.55, v[1] * 0.55, v[2] * 0.55]; }); var geo = new T.BufferGeometry(), pos = [], idx = []; pts.forEach(function (p) { pos.push(p[0], p[1], p[2]); }); for (var k = 1; k < pts.length - 1; k++) idx.push(0, k, k + 1); geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); geo.setIndex(idx); var core = new T.Mesh(geo, coreMats[(fi++) % coreMats.length]); self.core.push(core); self.root.add(core); });
     this.rx = opt.rx !== undefined ? opt.rx : -0.55; this.ry = opt.ry !== undefined ? opt.ry : 0.7; this.dist = opt.dist || 6.4;
     this.applyView(); this.paint(); this.resize();
     // kéo để xoay khối
@@ -67,6 +74,7 @@
   V.setMirror = function (b) { this.mirror = !!b; this.paint(); };
   // viền sáng + phình to nhẹ + nhấp nháy cho các ô được chỉ ra (mask theo danh tính ô, giống setMask); null = tắt
   V.setGlow = function (mask) { this.glow = mask; if (!mask) this.glowReset(); this.dirty = true; };
+  V.glowEdge = function (i, on, ph) { if (!this.mask || !this.edges.length) return; if (on) { this.edges[i].material.color.setRGB(1, 0.78 + 0.2 * ph, 0.2 + 0.5 * ph); this.edges[i].material.opacity = 1; } };
   V.glowReset = function () { for (var i = 0; i < this.P.n; i++) { var gr = this.groups[i]; gr.scale.set(1, 1, 1); gr.position.set(0, 0, 0); this.bm[i].color.setHex(0x15171d); } };
   // phình theo TỪNG MẢNH (góc/cạnh): mọi ô cùng một mảnh biến đổi quanh tâm mảnh nên vẫn liền khối, không hở viền đen
   V.glowTick = function (t) {
@@ -77,7 +85,7 @@
       for (i = 0; i < cb2.ids.length; i++) if (this.glow[this.ident[cb2.ids[i]]]) on = true;
       for (i = 0; i < cb2.ids.length; i++) {
         var id = cb2.ids[i], gr = this.groups[id];
-        if (on) { var k = 1.06 + 0.04 * ph, lift = 0.05 + 0.04 * ph; gr.scale.set(k, k, k); gr.position.set(cb2.c[0] * (1 - k) + cb2.d[0] * lift, cb2.c[1] * (1 - k) + cb2.d[1] * lift, cb2.c[2] * (1 - k) + cb2.d[2] * lift); this.bm[id].color.setRGB(1, 0.78 + 0.2 * ph, 0.2 + 0.5 * ph); }
+        if (on) { var k = 1.06 + 0.04 * ph, lift = 0.05 + 0.04 * ph; gr.scale.set(k, k, k); gr.position.set(cb2.c[0] * (1 - k) + cb2.d[0] * lift, cb2.c[1] * (1 - k) + cb2.d[1] * lift, cb2.c[2] * (1 - k) + cb2.d[2] * lift); this.bm[id].color.setRGB(1, 0.78 + 0.2 * ph, 0.2 + 0.5 * ph); this.glowEdge(id, true, ph); }
         else { gr.scale.set(1, 1, 1); gr.position.set(0, 0, 0); this.bm[id].color.setHex(0x15171d); }
       }
     }
@@ -87,8 +95,21 @@
   V.paint = function () {
     for (var i = 0; i < this.P.n; i++) {
       var col = this.state[i], c = col === 255 ? this.blank : this.mirror ? this.silver : this.colors[col];
-      this.cm[i].color.copy(this.mask && !this.mask[this.ident[i]] ? this.dim : c);
+      var off = !!this.mask && !this.mask[this.ident[i]];
+      this.cm[i].color.copy(off ? this.dim : c);
+      if (this.edges.length) {
+        var see = !!this.mask, m = this.cm[i];
+        if (!this.nPc) { var np = this.nPc = {}; this.P.st.forEach(function (x) { np[x.piece] = (np[x.piece] || 0) + 1; }); }
+        var center = this.nPc[this.P.st[i].piece] === 1; /* tâm mờ vẫn giữ màu để định hướng */
+        if (see && off && center) this.cm[i].color.copy(c);
+        m.transparent = see && off; m.opacity = see && off ? (center ? 0.4 : 0.07) : 1; m.depthWrite = !(see && off); m.needsUpdate = true;
+        this.bodies[i].visible = !see;
+        this.edges[i].visible = see;
+        this.edges[i].material.color.setHex(off ? 0x8f9ab8 : 0x05070c);
+        this.edges[i].material.opacity = off ? 0.55 : 1;
+      }
     }
+    for (var q = 0; q < this.core.length; q++) this.core[q].visible = !(this.edges.length && this.mask);
     this.dirty = true;
   };
   // chạy một nước (có hoạt ảnh); mv = {perm,moved,axis,ang}
