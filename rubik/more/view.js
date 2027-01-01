@@ -3,7 +3,7 @@
   'use strict';
   var T = g.THREE;
   function View(el, P, opt) {
-    opt = opt || {};
+    opt = opt || {}; this.opt = opt; this.hintMv = null;
     var self = this; this.P = P; this.el = el; this.state = new Uint8Array(P.solved); this.mask = null; this.ident = new Uint8Array(P.n); for (var ii = 0; ii < P.n; ii++) this.ident[ii] = ii; this.anim = null; this.queue = []; this.speed = 1; this.cubeH = opt.cubeH || 1 / 3;
     this.scene = new T.Scene();
     this.cam = new T.PerspectiveCamera(32, 1, 0.1, 100);
@@ -63,7 +63,7 @@
     var q = new T.Quaternion().setFromEuler(new T.Euler(this.rx, this.ry, 0, 'XYZ')); this.root.quaternion.copy(q);
     this.cam.position.set(0, 0, this.dist); this.cam.lookAt(0, 0, 0); this.dirty = true;
   };
-  V.resize = function () { var w = this.el.clientWidth || 300, h = this.el.clientHeight || 300; this.ren.setSize(w, h, false); this.cam.aspect = w / h; this.cam.fov = w < h ? 2 * Math.atan(Math.tan(16 * Math.PI / 180) * h / w) * 180 / Math.PI : 32; this.cam.updateProjectionMatrix(); this.dirty = true; };
+  V.resize = function () { var w = this.el.clientWidth || 300, h = this.el.clientHeight || 300; this.ren.setSize(w, h, false); this.cam.aspect = w / h; this.cam.fov = w < h ? 2 * Math.atan(Math.tan(16 * Math.PI / 180) * h / w) * 180 / Math.PI : 32; this.cam.updateProjectionMatrix(); this.dirty = true; this.ren.render(this.scene, this.cam); };
   V.pick = function (cx, cy) {
     var r = this.ren.domElement.getBoundingClientRect(), v = new T.Vector2((cx - r.left) / r.width * 2 - 1, -((cy - r.top) / r.height) * 2 + 1), rc = new T.Raycaster();
     this.root.updateMatrixWorld(true); rc.setFromCamera(v, this.cam);
@@ -78,14 +78,14 @@
   V.glowReset = function () { for (var i = 0; i < this.P.n; i++) { var gr = this.groups[i]; gr.scale.set(1, 1, 1); gr.position.set(0, 0, 0); this.bm[i].color.setHex(0x15171d); } };
   // phình theo TỪNG MẢNH (góc/cạnh): mọi ô cùng một mảnh biến đổi quanh tâm mảnh nên vẫn liền khối, không hở viền đen
   V.glowTick = function (t) {
-    var ph = 0.5 + 0.5 * Math.sin(t / 280), P = this.P, h = this.cubeH || 1 / 3, i, p;
+    var still = this.edges.length > 0, ph = still ? 0.6 : 0.5 + 0.5 * Math.sin(t / 280), P = this.P, h = this.cubeH || 1 / 3, i, p;
     if (!this.cub) { this.cub = {}; for (i = 0; i < P.n; i++) { p = P.st[i].piece; (this.cub[p] = this.cub[p] || { ids: [], c: [0, 0, 0] }).ids.push(i); } for (p in this.cub) { var cb = this.cub[p], s0 = P.st[cb.ids[0]]; cb.c = [s0.c[0] - s0.n[0] * h, s0.c[1] - s0.n[1] * h, s0.c[2] - s0.n[2] * h]; var l = Math.sqrt(cb.c[0] * cb.c[0] + cb.c[1] * cb.c[1] + cb.c[2] * cb.c[2]) || 1; cb.d = [cb.c[0] / l, cb.c[1] / l, cb.c[2] / l]; } }
     for (p in this.cub) {
       var cb2 = this.cub[p], on = false;
       for (i = 0; i < cb2.ids.length; i++) if (this.glow[this.ident[cb2.ids[i]]]) on = true;
       for (i = 0; i < cb2.ids.length; i++) {
         var id = cb2.ids[i], gr = this.groups[id];
-        if (on) { var k = 1.06 + 0.04 * ph, lift = 0.05 + 0.04 * ph; gr.scale.set(k, k, k); gr.position.set(cb2.c[0] * (1 - k) + cb2.d[0] * lift, cb2.c[1] * (1 - k) + cb2.d[1] * lift, cb2.c[2] * (1 - k) + cb2.d[2] * lift); this.bm[id].color.setRGB(1, 0.78 + 0.2 * ph, 0.2 + 0.5 * ph); this.glowEdge(id, true, ph); }
+        if (on) { var k = still ? 1 : 1.06 + 0.04 * ph, lift = still ? 0 : 0.05 + 0.04 * ph; gr.scale.set(k, k, k); gr.position.set(cb2.c[0] * (1 - k) + cb2.d[0] * lift, cb2.c[1] * (1 - k) + cb2.d[1] * lift, cb2.c[2] * (1 - k) + cb2.d[2] * lift); this.bm[id].color.setRGB(1, 0.78 + 0.2 * ph, 0.2 + 0.5 * ph); this.glowEdge(id, true, ph); }
         else { gr.scale.set(1, 1, 1); gr.position.set(0, 0, 0); this.bm[id].color.setHex(0x15171d); }
       }
     }
@@ -102,7 +102,7 @@
         if (!this.nPc) { var np = this.nPc = {}; this.P.st.forEach(function (x) { np[x.piece] = (np[x.piece] || 0) + 1; }); }
         var center = this.nPc[this.P.st[i].piece] === 1; /* tâm mờ vẫn giữ màu để định hướng */
         if (see && off && center) this.cm[i].color.copy(c);
-        m.transparent = see && off; m.opacity = see && off ? (center ? 0.4 : 0.07) : 1; m.depthWrite = !(see && off); m.needsUpdate = true;
+        var tr = see && off; if (m.transparent !== tr) m.needsUpdate = true; m.transparent = tr; m.opacity = see && off ? (center ? 0.4 : 0.07) : 1; m.depthWrite = !(see && off);
         this.bodies[i].visible = !see;
         this.edges[i].visible = see;
         this.edges[i].material.color.setHex(off ? 0x8f9ab8 : 0x05070c);
@@ -131,8 +131,39 @@
   };
   V.tick = function (t) {
     var a = this.anim; if (this.glow) this.glowTick(t);
+    if (this.opt.arrows) this.arrowTick(t);
     if (a) { var p = Math.min(1, (t - a.t0) / a.dur), e = p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2; a.grp.quaternion.setFromAxisAngle(a.axis, a.m.ang * e); this.dirty = true; if (p >= 1) { this.endAnim(); this.next(); } }
     if (this.dirty) { this.dirty = false; this.ren.render(this.scene, this.cam); }
+  };
+  /* mũi tên nhỏ trôi theo chiều xoay, quanh lớp đang xoay (hoặc sắp xoay) */
+  V.hint = function (mvv) { this.hintMv = mvv || null; this.dirty = true; };
+  V.arrowTick = function (t) {
+    var m = this.anim ? this.anim.m : this.hintMv, i;
+    if (!this.arw) {
+      this.arw = new T.Group(); this.root.add(this.arw);
+      var H = 0; this.P.st.forEach(function (s) { for (var a = 0; a < 3; a++) H = Math.max(H, Math.abs(s.c[a])); }); this.H = H;
+      var u = 0.11 * H, w = 0.045 * H; /* chữ V dày, đầu hướng +x */
+      var sh = [[u, 0], [-u * 0.6, u], [-u * 0.6 - w, u - w * 0.4], [u - w * 2, 0], [-u * 0.6 - w, -u + w * 0.4], [-u * 0.6, -u]], pos = [], idx = [0, 1, 2, 0, 2, 3, 0, 3, 4, 0, 4, 5];
+      sh.forEach(function (q) { pos.push(q[0], q[1], 0); });
+      var geo = new T.BufferGeometry(); geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); geo.setIndex(idx);
+      var mat = new T.MeshBasicMaterial({ color: 0x35e0ff, side: T.DoubleSide, depthTest: false, transparent: true });
+      for (i = 0; i < 12; i++) { var a = new T.Mesh(geo, mat); a.renderOrder = 10; this.arw.add(a); }
+    }
+    if (!m) { if (this.arw.visible) { this.arw.visible = false; this.dirty = true; } return; }
+    var H2 = this.H, ax = new T.Vector3(m.axis[0], m.axis[1], m.axis[2]).normalize(), P = this.P, sum = 0, cnt = 0;
+    m.moved.forEach(function (k) { var s = P.st[k]; if (Math.abs(s.n[0] * ax.x + s.n[1] * ax.y + s.n[2] * ax.z) < 0.5) { sum += s.c[0] * ax.x + s.c[1] * ax.y + s.c[2] * ax.z; cnt++; } });
+    var L = cnt ? sum / cnt : 0; if (m.moved.length >= P.n - 1) L = 0;
+    var e1 = Math.abs(ax.x) > 0.5 ? new T.Vector3(0, 1, 0) : new T.Vector3(1, 0, 0), e2 = new T.Vector3().crossVectors(ax, e1).normalize();
+    var dirs = [e1, e2, e1.clone().negate(), e2.clone().negate()], sg = m.ang > 0 ? 1 : -1, ph = (t / 500) % 1;
+    var toCam = new T.Vector3(0, 0, 1).applyQuaternion(this.root.quaternion.clone().invert());
+    for (i = 0; i < 12; i++) {
+      var ar = this.arw.children[i], nr = dirs[(i / 3) | 0], f = ((i % 3) + ph) / 3;
+      var tg = new T.Vector3().crossVectors(ax, nr).multiplyScalar(sg);
+      ar.visible = nr.dot(toCam) > 0.15;
+      ar.position.copy(ax).multiplyScalar(L).addScaledVector(nr, H2 * 1.07).addScaledVector(tg, (f - 0.5) * H2 * 1.1);
+      ar.setRotationFromMatrix(new T.Matrix4().makeBasis(tg, new T.Vector3().crossVectors(nr, tg), nr));
+    }
+    this.arw.visible = true; this.dirty = true;
   };
   V.busy = function () { return !!this.anim || this.queue.length > 0; };
   V.destroy = function () { cancelAnimationFrame(this.raf); this.ren.dispose(); if (this.ren.domElement.parentNode) this.ren.domElement.parentNode.removeChild(this.ren.domElement); };

@@ -50,6 +50,7 @@ html.emb[data-theme] body{background:transparent!important}
 .layout>div:last-child{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px;margin-top:10px;align-items:start}.layout>div:last-child>.card{margin-top:0}}
 #say{border-top:0!important;margin-top:2px;padding-top:0;height:auto}#facing{font-size:.75rem}
 @media(min-width:700px){.pin .card{grid-template-areas:"view formula" "view say" "ctl say" "facing say"!important;grid-template-rows:auto minmax(0,1fr) auto auto!important}}
+.tipl{margin:6px 0 10px;padding-left:20px;font-size:.92rem}.tipl li{margin:2px 0}.ctl .btn.ib{min-height:46px}
 </style></head><body><script>(function(){var q=location.search;if(/embed=1/.test(q))document.documentElement.classList.add("emb");else if(window.top===window.self)location.replace("../#thay")})();</script><div class="page">
 <h1>Thầy dạy Rubik 3×3</h1>
 <div class="sub">Nghe giảng và xem mô hình: cross, xcross, F2L nhìn trước, khe sau, OLL, PLL, không xoay cả khối. <a href="../index.html">← Về trang 3×3</a></div>
@@ -57,6 +58,11 @@ html.emb[data-theme] body{background:transparent!important}
 <div class="sub" style="margin-top:4px">Mỗi bài là một khối <b>xáo trộn khác nhau</b>, đều được giảng từ đầu đến cuối (cross → F2L → OLL → PLL). Khác nhau ở chỗ: xáo trộn riêng, và mỗi bài nhấn một kỹ năng (ghi dưới tên bài). Bạn chọn bài nào cũng được, không cần theo thứ tự.</div>
 <div class="lessons" id="lessons"></div>
 <div id="ldesc" style="margin-top:8px"></div></details>
+<details class="card" id="tips"><summary><b>Cách nghĩ: xcross và khe sau</b></summary>
+<b style="display:block;margin-top:8px">Xcross (cross kèm một cặp)</b>
+<ol class="tipl"><li>Lúc quan sát, tìm cặp dễ trước: góc và cạnh đã dính đúng, hoặc một mảnh đã gần khe của nó.</li><li>Rồi mới xếp cross: chọn thứ tự bốn cạnh sao cho không phá mảnh của cặp đó.</li><li>Nếu một nước cross sắp đẩy mảnh đi chỗ xấu, xoay D hoặc U trước để né.</li><li>Ưu tiên làm xcross ở khe sau: hai khe trước để trống, dễ nhìn và dễ làm.</li><li>Không thấy cặp nào dễ thì cứ làm cross gọn, đừng cố.</li></ol>
+<b style="display:block">Khe sau, không xoay cả khối</b>
+<ol class="tipl"><li>Khe sau phải: dùng R' để nâng khe lên. Mẫu: R' U R hoặc R' U' R.</li><li>Khe sau trái: dùng L để nâng khe lên. Mẫu: L U' L' hoặc L U L'.</li><li>Chọn U hay U' sao cho góc và cạnh nằm đúng thế trước khi hạ khe xuống.</li><li>Làm khe sau trước, khi khe trước còn trống. Nếu buộc phải xoay, xoay một lần cho hai cặp.</li></ol></details>
 <details class="card"><summary><b>Dạy giải khối của bạn</b></summary>
 <div class="sub" style="margin-top:6px">Dán một công thức xáo trộn (ký hiệu U D L R F B, có ' và 2) hoặc bấm Ngẫu nhiên. Cầm khối trắng ở dưới, xanh lá ở trước. Máy dò lời giải rồi giảng, mất vài giây, trên điện thoại có thể tới nửa phút.</div>
 <div class="row"><input id="cscr" type="text" placeholder="Ví dụ: R U2 R' F2 D B2 ..." aria-label="Xáo trộn" style="flex:1;min-width:200px">
@@ -64,8 +70,7 @@ html.emb[data-theme] body{background:transparent!important}
 <div class="layout">
 <div class="pin"><div class="card">
 <div id="view"></div>
-<div class="ctl"><button class="btn ib" id="bPrev" aria-label="Bước trước" title="Bước trước"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h2v14H4zM17 5v14L7 12z"/></svg></button><button class="btn pri ib" id="bRun" aria-label="Nghe giảng và chạy" title="Nghe giảng và chạy"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg></button><button class="btn ib" id="bStop" aria-label="Tạm dừng" title="Tạm dừng"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button><button class="btn ib" id="bNext" aria-label="Bước sau" title="Bước sau"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14l10-7z"/><path d="M18 5h2v14h-2z"/></svg></button><button class="btn ib" id="bDo" aria-label="Chạy công thức bước này, không đọc" title="Chạy công thức bước này, không đọc"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5a7 7 0 1 1-6.7 9h2.2A5 5 0 1 0 12 7H10v3L5 6l5-4v3z"/></svg><small>công thức</small></button></div>
-<div id="facing" class="sub" style="margin-top:4px"></div><div id="formula" aria-live="polite"></div>
+<div class="ctl"><button class="btn ib" id="bPrev" aria-label="Bài giảng: bước trước" title="Bài giảng: bước trước"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h2v14H4zM20 5v14L8 12z"/></svg></button><button class="btn ib" id="bMB" aria-label="Lùi một nước" title="Lùi một nước"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 5 8.5 12l7 7" fill="none" stroke="currentColor" stroke-width="3"/></svg></button><button class="btn pri ib" id="bRun" aria-label="Chạy" title="Chạy"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg></button><button class="btn ib" id="bMF" aria-label="Tiến một nước" title="Tiến một nước"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3"/></svg></button><button class="btn ib" id="bNext" aria-label="Bài giảng: bước sau" title="Bài giảng: bước sau"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v14l12-7zM18 5h2v14h-2z"/></svg></button><button class="btn ib" id="bDo" aria-label="Xem lại công thức bước này" title="Xem lại công thức bước này"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5a7 7 0 1 1-6.7 9h2.2A5 5 0 1 0 12 7H10v3L5 6l5-4v3z"/></svg></button></div><div id="facing" class="sub" style="margin-top:4px"></div><div id="formula" aria-live="polite"></div>
 <div id="say" aria-live="polite"></div></div></div>
 <div>
 <div class="card" style="margin-top:0"><div class="row" style="margin-top:0"><b>Tốc độ đọc</b><span class="chips" id="rateChips"></span><input type="hidden" id="rate" value="1"></div>
@@ -83,7 +88,7 @@ var $=function(i){return document.getElementById(i)},RX=window.RX,L=window.LESSO
 var P=RX.build(RX.nxnSpec(3));
 function mv(t){return RX.nxnMove(P,t)}
 function run(s,toks){toks.forEach(function(t){s=RX.apply(s,mv(t))});return s}
-var view=new window.RView($('view'),P,{rx:0.5,ry:-0.6,dist:7.2,cubeH:1/3,ghost:true});view.dim.set('#6d7486');
+var view=new window.RView($('view'),P,{rx:0.5,ry:-0.6,dist:7.2,cubeH:1/3,ghost:true,arrows:true});view.dim.set('#6d7486');
 var cur=0,si=0,running=false,token=0,focus=true,muted=false,voices=[],enVoices=[];
 function lsGet(k,d){try{var v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}}
 function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
@@ -114,7 +119,10 @@ function brief(st,l){var t=st.say,id=st.id,m,out=null,sp=null,ss=t.split(/(?<=\.
  if(!out)out=t.replace(/(^|\s)Làm [UDLRFBMESudlrfbxyz2' ]+\./g,' ').trim();
  return {say:out,speak:sp||say2(out)}}
 function maskOf(st){if(!st.mask)return null;var m=[];for(var i=0;i<st.mask.length;i++)m.push(st.mask[i]==='1');return m}
-function setFormula(moves,idx){var f=$('formula');var bd=$('bDo');if(bd)bd.disabled=!moves.length;if(!moves.length){f.innerHTML='<span>Bước này chỉ quan sát và nghe, không xoay.</span>';return}
+var mi=0;
+function setFormula(moves,idx){var f=$('formula');mi=idx<0?0:Math.min(idx,moves.length);
+ ['bDo','bMB','bMF'].forEach(function(i){$(i).disabled=!moves.length||(i==='bMB'&&mi<=0)||(i==='bMF'&&mi>=moves.length)});
+ view.hint(mi<moves.length?mv(moves[mi]):null);if(!moves.length){f.innerHTML='<span>Bước này chỉ quan sát và nghe, không xoay.</span>';return}
  f.innerHTML=moves.map(function(t,i){return '<i class="'+(i<idx?'done':i===idx?'cur':'')+'">'+esc(t)+'</i>'}).join(' ')}
 
 // ---- máy quay: tự xoay cả khối để mảnh đang nói tới quay về phía bạn
@@ -179,9 +187,10 @@ function speak(text,tk,done){
  if(window.speechSynthesis)speechSynthesis.cancel();next()}
 $('bTest').onclick=function(){halt();var tk=++token;speak('Chào bạn, tôi là thầy dạy Rubik. Công thức đọc như sau: [[en:R U R\' U\'|R, U, R prime, U prime]]. Bạn nghe có rõ không? Nếu nhanh quá, hãy kéo thanh tốc độ đọc về bên trái.',tk,function(){})};
 // ---- chạy
-function playMoves(moves,tk,done){var i=0;setFormula(moves,0);(function nx(){if(tk!==token)return;if(i>=moves.length){setFormula(moves,moves.length);return done()}var t=moves[i];setFormula(moves,i);i++;view.speed=+$('spd').value;view.play(mv(t));var w=setInterval(function(){if(tk!==token){clearInterval(w);return}if(!view.busy()){clearInterval(w);setTimeout(nx,90/(+$('spd').value))}},30)})()}
+function playMoves(moves,tk,done){var i=0;setFormula(moves,0);(function nx(){if(tk!==token)return;if(i>=moves.length){setFormula(moves,moves.length);return done()}var t=moves[i];setFormula(moves,i);i++;view.speed=+$('spd').value*0.7;view.play(mv(t));var w=setInterval(function(){if(tk!==token){clearInterval(w);return}if(!view.busy()){clearInterval(w);setTimeout(nx,90/(+$('spd').value))}},30)})()}
 function runLabel(t){$('bRun').setAttribute('aria-label',t);$('bRun').title=t}
-function setRun(r){running=r;runLabel(r?'Đang chạy':(si>0&&si<L[cur].steps.length?'Tiếp tục':'Nghe giảng và chạy'));$('bRun').disabled=r}
+function runIcon(p){$('bRun').innerHTML='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">'+(p?'<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>':'<path d="M7 4v16l13-8z"/>')+'</svg>'}
+function setRun(r){running=r;runLabel(r?'Tạm dừng':(si>0&&si<L[cur].steps.length?'Tiếp tục':'Nghe giảng và chạy'));runIcon(r)}
 function halt(){token++;if(window.speechSynthesis)speechSynthesis.cancel();setRun(false)}
 function finish(){setRun(false);runLabel('Chạy lại từ đầu');si=0}
 function stepFlow(tk){if(tk!==token)return;var steps=L[cur].steps;if(si>=steps.length)return finish();
@@ -190,14 +199,18 @@ function stepFlow(tk){if(tk!==token)return;var steps=L[cur].steps;if(si>=steps.l
  if(mode==='while'&&st.moves.length){var n=2,d=function(){if(--n===0)next()};speak(brief(st,L[cur]).speak,tk,d);waitCam(function(){playMoves(st.moves,tk,d)})}
  else speak((brief(st,L[cur]).speak),tk,function(){if(tk!==token)return;if(st.moves.length)waitCam(function(){playMoves(st.moves,tk,next)});else next()})}
 function turned(){var b=facingText().b,r=autoCam&&b!==lastB;lastB=b;return r}
-$('bRun').onclick=function(){if(running)return;var steps=L[cur].steps;if($('bRun').title==='Chạy lại từ đầu'||si>=steps.length)si=0;var tk=++token;setRun(true);$('bRun').disabled=true;showStep(si);stepFlow(tk)};
-// chỉ chạy công thức của bước (hoặc tới một nước), không đọc
-function doMoves(upto){halt();var k=si,st=L[cur].steps[k];if(!st.moves.length)return;showStep(k);var tk=token;
- if(upto===undefined)waitCam(function(){if(tk===token)playMoves(st.moves,tk,function(){})});
- else{view.setState(run(starts[k],st.moves.slice(0,upto)));setFormula(st.moves,upto)}}
-$('bDo').onclick=function(){doMoves()};
-$('formula').onclick=function(e){var t=e.target.closest('i');if(!t)return;doMoves([].indexOf.call(this.querySelectorAll('i'),t))};
-$('bStop').onclick=function(){var s=si;halt();showStep(s)};
+$('bRun').onclick=function(){if(running){halt();view.flush();setFormula(L[cur].steps[si].moves,mi);return}var steps=L[cur].steps;if($('bRun').title==='Chạy lại từ đầu'||si>=steps.length)si=0;var tk=++token;setRun(true);showStep(si);stepFlow(tk)};
+// chạy công thức (hoặc từng nước) có hoạt ảnh, không đọc
+function doMoves(){halt();var st=L[cur].steps[si];if(!st.moves.length)return;showStep(si);var tk=token;waitCam(function(){if(tk===token)playMoves(st.moves,tk,function(){})})}
+// đặt mô hình ngay trước nước j rồi xoay từng nước đó; back = xoay ngược một nước
+function stepTo(j,back){halt();var st=L[cur].steps[si];if(!st.moves.length)return;view.flush();
+ var from=back?j+1:j;view.setState(run(starts[si],st.moves.slice(0,from)));view.speed=+$('spd').value*0.7;
+ var t=st.moves[j],m=mv(t);if(back)m=mv(/'$/.test(t)?t.slice(0,-1):/2$/.test(t)?t:t+"'");
+ setFormula(st.moves,j);view.hint(null);var tk=token;view.play(m,function(){if(tk===token)setTimeout(function(){if(tk===token)setFormula(st.moves,back?j:j+1)},0)})}
+$('bDo').onclick=doMoves;
+$('bMF').onclick=function(){var n=L[cur].steps[si].moves.length;if(mi<n)stepTo(mi,false)};
+$('bMB').onclick=function(){if(mi>0)stepTo(mi-1,true)};
+$('formula').onclick=function(e){var t=e.target.closest('i');if(!t)return;stepTo([].indexOf.call(this.querySelectorAll('i'),t),false)};
 $('bNext').onclick=function(){halt();if(si<L[cur].steps.length-1)showStep(si+1);setRun(false)};
 $('bPrev').onclick=function(){halt();if(si>0)showStep(si-1);setRun(false)};
 $('bFocus').onclick=function(){focus=!focus;$('bFocus').setAttribute('aria-pressed',String(focus));var m=maskOf(L[cur].steps[si]);view.setMask(focus?m:null);view.setGlow(m)};

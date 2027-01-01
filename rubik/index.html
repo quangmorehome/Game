@@ -440,7 +440,9 @@ button.kd{font:inherit;font-size:.88rem;font-weight:700;cursor:pointer;min-heigh
 .grp[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}.grp.lnk{color:var(--accent)}
 nav[role=tablist]#tabnav{flex:1 1 100%}
 .face.ghost{background:transparent}
-.face.ghost i{background:rgba(190,200,225,.13);box-shadow:inset 0 0 0 1.5px rgba(200,212,245,.28)}
+.face.ghost i{background:rgba(190,200,225,.06);box-shadow:inset 0 0 0 1.5px rgba(200,212,245,.4)}
+.face.behind{background:transparent}
+.face.inner{visibility:hidden}
 .arr3d{position:absolute;left:50%;top:50%;width:1px;height:1px;overflow:visible;z-index:999;pointer-events:none}
 .arr3d polyline{fill:none;stroke-linecap:round;stroke-linejoin:round}
 .arr3d .bg{stroke:rgba(5,10,30,.7);stroke-width:4}
@@ -722,7 +724,7 @@ nav[role=tablist]#tabnav{flex:1 1 100%}
           <button class="btn ib" id="bBack" aria-label="Lùi một nước" title="Lùi một nước"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h2v14H4zM17 5v14L7 12z"/></svg></button>
           <button class="btn ib" id="bNext" aria-label="Tiến một nước" title="Tiến một nước"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14l10-7z"/><path d="M18 5h2v14h-2z"/></svg></button>
           <button class="btn primary ib" id="bPlay" aria-label="Chạy" title="Chạy"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg></button>
-          <button class="btn ib" id="bStop" aria-label="Tạm dừng" title="Tạm dừng" disabled><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button>
+          
           <span class="beat" id="beat" aria-hidden="true"></span>
         </div>
         <div class="opts">
@@ -2604,7 +2606,8 @@ var DATA = {"trig":[{"n":"Sexy move","a":"R U R' U'","cont":1,"reps":6,"tip":"N�
       var W = mul(cm, f.m);
       var cx = W[12] * k, cy = W[13] * k, cz = W[14];
       var vis = W[10] * (D - cz) - W[8] * cx - W[9] * cy > 0;
-      if (!vis) { f.el.style.display = 'none'; continue; }
+      if (!vis && !f.el.see) { f.el.style.display = 'none'; continue; }
+      if (f.el.see) f.el.classList.toggle('behind', !vis);
       f.el.style.display = '';
       f.el.style.transform = 'matrix3d(' + mul(PK, W).join(',') + ')';
       list.push({ f: f, z: cz });
@@ -2673,7 +2676,7 @@ var DATA = {"trig":[{"n":"Sexy move","a":"R U R' U'","cont":1,"reps":6,"tip":"N�
       for (var j = 0; j < s.length; j++) s[j].el.className = (!m || m(c.home, s[j].ln)) ? s[j].cls : 'c-k';
       /* mảnh không liên quan: làm trong mờ */
       var ghost = !!m && s.length > 0 && s.every(function (q) { return q.el.className === 'c-k'; });
-      (c.fes || []).forEach(function (f) { f.classList.toggle('ghost', ghost); });
+      (c.fes || []).forEach(function (f) { f.classList.toggle('ghost', ghost); var q = f.firstChild; f.see = !!m && !ghost && !!q && q.className !== 'c-k'; f.classList.toggle('inner', !!m && !q); if (!f.see) f.classList.remove('behind'); });
     }
     (this.core && this.core.fes || []).forEach(function (f) { f.classList.toggle('ghost', !!m); });
   };
@@ -3063,6 +3066,8 @@ var DATA = {"trig":[{"n":"Sexy move","a":"R U R' U'","cont":1,"reps":6,"tip":"N�
       d: 'Đủ 41 trường hợp F2L cho khe phải phía trước (đánh số theo giáo trình). Muốn luyện khe khác, xoay khối bằng y rồi làm tương tự. Lọc theo nhóm: cả hai ở tầng trên, cạnh ở khe, góc ở khe, hoặc cả hai kẹt trong khe. Một số công thức có sẵn nước U ở đầu để đưa cặp về đúng chỗ.',
       sum: [
         ['Mục tiêu', 'Đưa 4 cặp góc-cạnh vào 4 khe, xong hai tầng dưới.'],
+        ['Nghĩ xcross', 'Lúc quan sát, tìm cặp dễ trước (đã dính đúng hoặc có mảnh gần khe), rồi chọn thứ tự cạnh cross sao cho không phá cặp đó. Ưu tiên khe sau. Không thấy thì làm cross gọn.'],
+        ['Khe sau', 'Không xoay cả khối: sau phải dùng R\' U R hoặc R\' U\' R, sau trái dùng L U\' L\' hoặc L U L\'. Làm khe sau trước, khi khe trước còn trống.'],
         ['Hai việc', 'Ghép cặp (góc và cạnh thành khối 2x1 ở tầng trên) rồi chèn khe.'],
         ['Số trường hợp', DATA.f2l.length + ' trường hợp: 24 (cả hai ở tầng trên), 6 (cạnh ở khe), 6 (góc ở khe), 5 (cả hai kẹt trong khe).'],
         ['Thời gian mục tiêu', 'Khoảng 8 giây cho cả 4 cặp.'],
@@ -3214,7 +3219,7 @@ var DATA = {"trig":[{"n":"Sexy move","a":"R U R' U'","cont":1,"reps":6,"tip":"N�
         var b = document.createElement('button');
         b.className = 'tok'; b.type = 'button'; b.textContent = t; b.dataset.i = i;
         if (auf && i === st.tokens.length - 1 && /^U/.test(t)) b.classList.add('auf');
-        b.addEventListener('click', (function (ii) { return function () { stopPlay(); jumpTo(ii + 1); }; })(i));
+        b.addEventListener('click', (function (ii) { return function () { stopPlay(); view.cancel(); requestAnimationFrame(function () { requestAnimationFrame(function () { jumpTo(ii); ensureAudio(); stepFwd(); }); }); }; })(i));
         wrap.appendChild(b); st.tokEls.push(b);
       }
       if (n > 1) { var c = document.createElement('span'); c.className = 'par'; c.textContent = ')'; wrap.appendChild(c); box.appendChild(wrap); }
@@ -3233,7 +3238,7 @@ var DATA = {"trig":[{"n":"Sexy move","a":"R U R' U'","cont":1,"reps":6,"tip":"N�
     view.hint(st.playing || st.hide ? null : st.tokens[st.idx]);
     renderSub();
   }
-  function updatePlayBtn() { var pl = st.playing ? 'Đang chạy' : (st.idx > 0 && st.idx < st.tokens.length ? 'Tiếp tục' : 'Chạy'); $('bPlay').setAttribute('aria-label', pl); $('bPlay').title = pl; $('bPlay').classList.toggle('on', st.playing); $('bPlay').disabled = !!st.playing; $('bStop').disabled = !st.playing; }
+  function updatePlayBtn() { var pl = st.playing ? 'Đang chạy' : (st.idx > 0 && st.idx < st.tokens.length ? 'Tiếp tục' : 'Chạy'); if (st.playing) pl = 'Tạm dừng'; $('bPlay').setAttribute('aria-label', pl); $('bPlay').title = pl; $('bPlay').innerHTML = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">' + (st.playing ? '<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>' : '<path d="M7 4v16l13-8z"/>') + '</svg>'; $('bPlay').classList.toggle('on', st.playing); }
 
   /* ---------------- Giải khối thật: quét 6 mặt, đọc màu, xem lại, giải ---------------- */
   var SC_ORDER = ['U', 'F', 'R', 'B', 'L', 'D'], SC_LETTERS = 'URFDLB', SC_CK = { U: 'y', R: 'o', F: 'g', D: 'w', L: 'r', B: 'b' };
@@ -3793,8 +3798,7 @@ var DATA = {"trig":[{"n":"Sexy move","a":"R U R' U'","cont":1,"reps":6,"tip":"N�
   $('bReset').addEventListener('click', function () { stopPlay(); resetCase(); });
   $('bNext').addEventListener('click', function () { stopPlay(); ensureAudio(); stepFwd(); });
   $('bBack').addEventListener('click', function () { stopPlay(); stepBack(); });
-  $('bPlay').addEventListener('click', function () { if (!st.playing) play(); });
-  $('bStop').addEventListener('click', stopPlay);
+  $('bPlay').addEventListener('click', function () { play(); });
   $('speed').addEventListener('input', function (e) {
     st.tps = parseFloat(e.target.value);
     $('speedV').textContent = st.tps + ' nước/s (' + Math.round(st.tps * 60) + '/phút)';

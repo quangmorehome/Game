@@ -621,3 +621,4 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 - v252: Luyện 10 ngón: giảm nhấp nháy video YouTube
 - v253: Luyện 10 ngón: ảnh bìa danh sách bài hát không còn chớp tắt
 - v254: Rubik Thầy dạy: khối trong suốt thấy cả phía sau, lời giảng ngắn, xanh lá/xanh dương
+- v255: Rubik Thầy dạy + Tra cứu: hết nháy, bấm nước có hoạt ảnh, mũi tên, play/pause gộp, tiến lùi từng nước, cách nghĩ xcross/khe sau, nhìn xuyên phía sau
