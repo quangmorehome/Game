@@ -13,7 +13,7 @@
     var l2 = new T.DirectionalLight(0xffffff, 0.2); l2.position.set(-4, -2, -3); this.scene.add(l2);
     this.ren = new T.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: !!opt.preserve });
     this.ren.setPixelRatio(Math.min(2, g.devicePixelRatio || 1));
-    this.ren.domElement.style.cssText = 'width:100%;height:100%;display:block;touch-action:none';
+    this.ren.domElement.style.cssText = 'width:100%;height:100%;display:block;touch-action:pan-y';
     el.appendChild(this.ren.domElement);
     this.colors = P.spec.colors.map(function (c) { return new T.Color(c); });
     this.silver = new T.Color('#c9ced8'); this.dim = new T.Color('#2b2f3a'); this.blank = new T.Color('#9aa2b6');
@@ -40,7 +40,9 @@
     this.applyView(); this.paint(); this.resize();
     // kéo để xoay khối
     var dn = null, moved = 0;
-    var cv = this.ren.domElement;
+    var cv = this.ren.domElement, grab = false;
+    cv.addEventListener('touchstart', function (e) { var t = e.touches[0]; grab = self.pick(t.clientX, t.clientY) >= 0; if (grab) e.preventDefault(); }, { passive: false });
+    cv.addEventListener('touchmove', function (e) { if (grab) e.preventDefault(); }, { passive: false });
     cv.addEventListener('pointerdown', function (e) { try { cv.setPointerCapture(e.pointerId); } catch (_) { } if (self.paintOn && self.onPaint) { self.painting = true; dn = null; var i0 = self.pick(e.clientX, e.clientY); if (i0 >= 0) self.onPaint(i0); return; } dn = { x: e.clientX, y: e.clientY }; moved = 0; });
     cv.addEventListener('pointermove', function (e) { if (self.painting) { var i1 = self.pick(e.clientX, e.clientY); if (i1 >= 0) self.onPaint(i1); return; } if (!dn) return; var dx = e.clientX - dn.x, dy = e.clientY - dn.y; dn = { x: e.clientX, y: e.clientY }; moved += Math.abs(dx) + Math.abs(dy); self.ry += dx * 0.01; self.rx += dy * 0.01; self.rx = Math.max(-1.45, Math.min(1.45, self.rx)); self.applyView(); });
     cv.addEventListener('pointerup', function (e) { if (self.painting) { self.painting = false; return; } var was = dn; dn = null; if (was && moved < 6 && self.onTap) self.onTap(self.pick(e.clientX, e.clientY)); });
@@ -54,7 +56,7 @@
     var q = new T.Quaternion().setFromEuler(new T.Euler(this.rx, this.ry, 0, 'XYZ')); this.root.quaternion.copy(q);
     this.cam.position.set(0, 0, this.dist); this.cam.lookAt(0, 0, 0); this.dirty = true;
   };
-  V.resize = function () { var w = this.el.clientWidth || 300, h = this.el.clientHeight || 300; this.ren.setSize(w, h, false); this.cam.aspect = w / h; this.cam.updateProjectionMatrix(); this.dirty = true; };
+  V.resize = function () { var w = this.el.clientWidth || 300, h = this.el.clientHeight || 300; this.ren.setSize(w, h, false); this.cam.aspect = w / h; this.cam.fov = w < h ? 2 * Math.atan(Math.tan(16 * Math.PI / 180) * h / w) * 180 / Math.PI : 32; this.cam.updateProjectionMatrix(); this.dirty = true; };
   V.pick = function (cx, cy) {
     var r = this.ren.domElement.getBoundingClientRect(), v = new T.Vector2((cx - r.left) / r.width * 2 - 1, -((cy - r.top) / r.height) * 2 + 1), rc = new T.Raycaster();
     this.root.updateMatrixWorld(true); rc.setFromCamera(v, this.cam);

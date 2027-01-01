@@ -616,3 +616,4 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 - v247: thêm game Ghép Hình (ghephinh/): răng cưa hoặc gạch vuông 12–150 mảnh, 6 tranh vẽ bằng mã hoặc ảnh của bạn, đua với máy.
 - v248: thêm game Đua Thú 3D (duathu/): đua kart 6 bạn thú, 4 đường 3D, vật phẩm, giải đấu, đua tính giờ với bóng.
 - v249: Đua Thú 3D đẹp hơn: nhân vật hoạt hình có viền, xe bo tròn, bóng dưới xe, hình 3D tay đua ở menu.
+- v250: Rubik 3×3 dễ nhìn hơn (màu xám, ảnh F2L cả khối, chia nhóm ★, mảnh thừa trong mờ, mũi tên xoay, nút icon, nền sáng/tối, cuộn trang, Thầy dạy)
