@@ -443,8 +443,8 @@ nav[role=tablist]#tabnav{flex:1 1 100%}
 .face.ghost i{background:rgba(190,200,225,.13);box-shadow:inset 0 0 0 1.5px rgba(200,212,245,.28)}
 .arr3d{position:absolute;left:50%;top:50%;width:1px;height:1px;overflow:visible;z-index:999;pointer-events:none}
 .arr3d polyline{fill:none;stroke-linecap:round;stroke-linejoin:round}
-.arr3d .bg{stroke:rgba(5,10,30,.7);stroke-width:7}
-.arr3d .fg{stroke:#35e0ff;stroke-width:3.5}
+.arr3d .bg{stroke:rgba(5,10,30,.7);stroke-width:4}
+.arr3d .fg{stroke:#35e0ff;stroke-width:2}
 .ic{width:22px;height:22px;fill:currentColor;display:block;margin:0 auto}
 .btn.ib{min-width:48px;padding:9px 12px}
 .sech{grid-column:1/-1;font-weight:800;font-size:.9rem;margin-top:6px;padding-bottom:4px;border-bottom:2px solid var(--line)}
@@ -2622,6 +2622,13 @@ var DATA = {"trig":[{"n":"Sexy move","a":"R U R' U'","cont":1,"reps":6,"tip":"N�
       svg.setAttribute('class', 'arr3d'); svg.setAttribute('aria-hidden', 'true'); this.view.parentNode.appendChild(svg);
     }
     var tok = this.animTok || this.hintTok, out = '';
+    var self = this, phase = (performance.now() / 420) % 1;
+    this.arrowArgs = [V, k, D];
+    if (tok && !this.arrowRaf) this.arrowRaf = requestAnimationFrame(function () {
+      self.arrowRaf = 0;
+      if (svg.parentNode.getClientRects().length) self.drawArrows.apply(self, self.arrowArgs);
+      else setTimeout(function () { self.drawArrows.apply(self, self.arrowArgs); }, 500);
+    });
     if (tok) {
       var spec = E.moveSpec(tok), S = this.S, ax = { x: 0, y: 1, z: 2 }[spec.a], o = [0, 1, 2].filter(function (i) { return i !== ax; });
       var dir = spec.n * (spec.a === 'y' ? -1 : 1) > 0 ? 1 : -1;
@@ -2639,11 +2646,13 @@ var DATA = {"trig":[{"n":"Sexy move","a":"R U R' U'","cont":1,"reps":6,"tip":"N�
             var p2 = ap(R, p), t = [p2[0] - p[0], p2[1] - p[1], p2[2] - p[2]], len = Math.sqrt(t[0] * t[0] + t[1] * t[1] + t[2] * t[2]) || 1;
             t = [t[0] / len, t[1] / len, t[2] / len];
             var u = [0, 0, 0]; u[ax] = 1;
-            [-0.36, 0.2].forEach(function (off) {
-              var c = add(p, t, u, off * S);
-              var pts = pr(add(c, t, u, -0.13 * S, 0.24 * S)) + ' ' + pr(add(c, t, u, 0.13 * S)) + ' ' + pr(add(c, t, u, -0.13 * S, -0.24 * S));
-              out += '<polyline class="bg" points="' + pts + '"/><polyline class="fg" points="' + pts + '"/>';
-            });
+            /* 3 mũi nhỏ trượt liên tục theo chiều xoay, mờ dần ở hai đầu */
+            for (var i = 0; i < 3; i++) {
+              var f = (i + phase) / 3, c = add(p, t, u, (f - 0.5) * 0.9 * S);
+              var pts = pr(add(c, t, u, -0.065 * S, 0.12 * S)) + ' ' + pr(add(c, t, u, 0.065 * S)) + ' ' + pr(add(c, t, u, -0.065 * S, -0.12 * S));
+              var al = Math.min(1, Math.sin(Math.PI * f) * 1.6).toFixed(2);
+              out += '<g opacity="' + al + '"><polyline class="bg" points="' + pts + '"/><polyline class="fg" points="' + pts + '"/></g>';
+            }
           });
         });
       });
