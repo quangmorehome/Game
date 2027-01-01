@@ -266,10 +266,13 @@
     var g = $('game'); if (!g) return;
     var touch = window.matchMedia('(pointer:coarse)').matches;
     if (!vv || !touch) { g.style.height = g.style.top = g.style.bottom = ''; g.classList.remove('kbup'); return; }
-    g.style.top = vv.offsetTop + 'px'; g.style.height = vv.height + 'px'; g.style.bottom = 'auto';
-    g.classList.toggle('kbup', vv.height < 560);
+    /* chỉ đổi khi lệch đáng kể, tránh video bị vẽ lại liên tục */
+    var top = Math.round(vv.offsetTop), h = Math.round(vv.height);
+    if (Math.abs(top - (parseFloat(g.style.top) || 0)) > 2 || Math.abs(h - (parseFloat(g.style.height) || 0)) > 2) { g.style.top = top + 'px'; g.style.height = h + 'px'; g.style.bottom = 'auto'; }
+    g.classList.toggle('kbup', h < 560);
   }
-  if (vv) { vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit); }
+  var fitT = 0; function fitSoon() { clearTimeout(fitT); fitT = setTimeout(fit, 120); }
+  if (vv) { vv.addEventListener('resize', fitSoon); vv.addEventListener('scroll', fitSoon); }
 
   var hooks = {};
   window.LTX = {
