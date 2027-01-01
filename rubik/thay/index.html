@@ -51,6 +51,7 @@ html.emb[data-theme] body{background:transparent!important}
 #say{border-top:0!important;margin-top:2px;padding-top:0;height:auto}#facing{font-size:.75rem}
 @media(min-width:700px){.pin .card{grid-template-areas:"view formula" "view say" "ctl say" "facing say"!important;grid-template-rows:auto minmax(0,1fr) auto auto!important}}
 .tipl{margin:6px 0 10px;padding-left:20px;font-size:.92rem}.tipl li{margin:2px 0}.ctl .btn.ib{min-height:46px}
+.altrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}.altrow span{flex-basis:100%;font-size:.85rem;opacity:.8}.altrow .btn{font-family:monospace;padding:6px 10px}
 </style></head><body><script>(function(){var q=location.search;if(/embed=1/.test(q))document.documentElement.classList.add("emb");else if(window.top===window.self)location.replace("../#thay")})();</script><div class="page">
 <h1>Thầy dạy Rubik 3×3</h1>
 <div class="sub">Nghe giảng và xem mô hình: cross, xcross, F2L nhìn trước, khe sau, OLL, PLL, không xoay cả khối. <a href="../index.html">← Về trang 3×3</a></div>
@@ -81,7 +82,7 @@ html.emb[data-theme] body{background:transparent!important}
 <div class="card"><div class="sub">Xáo trộn: <code id="scr"></code></div><ol id="steps" style="margin-top:6px"></ol></div></div>
 </div></div>
 <script src="../../vendor/three.min.js"></script>
-<script src="../more/engine.js"></script><script src="../more/view.js"></script><script src="lessons.js"></script>
+<script src="../more/engine.js"></script><script src="../more/view.js"></script><script src="../f2lsearch.js"></script><script src="lessons.js"></script>
 <script>
 (function(){'use strict';
 var $=function(i){return document.getElementById(i)},RX=window.RX,L=window.LESSONS;
@@ -118,6 +119,24 @@ function brief(st,l){var t=st.say,id=st.id,m,out=null,sp=null,ss=t.split(/(?<=\.
  else if(id==='outro'){m=t.match(/Tổng (\d+) nước/);out='Xong'+(m?', tổng '+m[1]+' nước':'')+'. Tập chậm, nhìn trước cặp kế tiếp.'}
  if(!out)out=t.replace(/(^|\s)Làm [UDLRFBMESudlrfbxyz2' ]+\./g,' ').trim();
  return {say:out,speak:sp||say2(out)}}
+// cách khác cho một cặp F2L: không xoay khối, không phá cross và các cặp đã xong
+var F2L=null;
+function altBox(i){var steps=L[cur].steps,st=steps[i];if(!/^f2l-\d+[ab]$/.test(st.id)||!window.F2LSearch)return;
+ var a=/a$/.test(st.id)?i:i-1,b=a+1;if(!steps[b]||!steps[b].moves.length)return;
+ F2L=F2L||F2LSearch(RX,P);
+ /* vị trí từng ô (không phải màu): phát lại từ công thức xáo và các bước trước */
+ var lab=[],k;for(k=0;k<P.st.length;k++)lab.push(k);lab=run(lab,RX.parseAlg(L[cur].scramble));for(k=0;k<a;k++)lab=run(lab,steps[k].moves);
+ var s0=F2L.stateOf(lab),s1=F2L.stateOf(run(run(lab,steps[a].moves),steps[b].moves));
+ function done(s,k){return [0,1,2,3,4+2*k,5+2*k].every(function(j){return s[j]===F2L.home[j]})}
+ var keep=[0,1,2,3].filter(function(k){return done(s0,k)}),slot=[0,1,2,3].filter(function(k){return done(s1,k)&&keep.indexOf(k)<0})[0];
+ if(slot===undefined)return;
+ var main=steps[a].moves.concat(steps[b].moves).join(' ');
+ var list=F2L.solve(s0,slot,{keep:keep,limit:8}).map(function(x){return x.a}).filter(function(x){return x!==main}).slice(0,2);
+ if(!list.length)return;
+ var d=document.createElement('div');d.className='altrow';d.innerHTML='<span>Cách khác (bấm để xem):</span>';
+ list.forEach(function(alg){var btn=document.createElement('button');btn.className='btn';btn.textContent=alg;btn.onclick=function(){playAlt(a,alg)};d.appendChild(btn)});
+ $('say').appendChild(d)}
+function playAlt(a,alg){halt();view.flush();view.setState(starts[a]);var moves=alg.split(' ');setFormula(moves,0);var tk=token;playMoves(moves,tk,function(){})}
 function maskOf(st){if(!st.mask)return null;var m=[];for(var i=0;i<st.mask.length;i++)m.push(st.mask[i]==='1');return m}
 var mi=0;
 function setFormula(moves,idx){var f=$('formula');mi=idx<0?0:Math.min(idx,moves.length);
@@ -149,7 +168,7 @@ function aimCam(i){var st=L[cur].steps[i];if(!autoCam){camBusy=false;updFacing()
 function updFacing(){$('facing').textContent=facingText().t}
 function waitCam(cb){if(!camBusy)return cb();setTimeout(function(){waitCam(cb)},50)}
 function showStep(i){si=i;var st=L[cur].steps[i];view.flush();view.setState(starts[i]);var m=maskOf(st);view.setMask(focus?m:null);view.setGlow(m);aimCam(i);
- $('say').scrollTop=0;$('say').innerHTML='<b>'+esc(st.title)+' ('+(i+1)+'/'+L[cur].steps.length+')</b>'+esc(brief(st,L[cur]).say);setFormula(st.moves,-1);
+ $('say').scrollTop=0;$('say').innerHTML='<b>'+esc(st.title)+' ('+(i+1)+'/'+L[cur].steps.length+')</b>'+esc(brief(st,L[cur]).say);altBox(i);setFormula(st.moves,-1);
  var lis=$('steps').children,box=$('steps');for(var k=0;k<lis.length;k++)lis[k].className=k===i?'on':'';
  var el=lis[i];if(el){var t=el.offsetTop-box.offsetTop,b=box;if(t<b.scrollTop||t+el.offsetHeight>b.scrollTop+b.clientHeight)b.scrollTop=Math.max(0,t-30)}}
 function loadLesson(n){halt();cur=n;prep();var l=L[n];$('scr').textContent=l.scramble;

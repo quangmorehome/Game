@@ -443,6 +443,7 @@ nav[role=tablist]#tabnav{flex:1 1 100%}
 .face.ghost i{background:rgba(190,200,225,.06);box-shadow:inset 0 0 0 1.5px rgba(200,212,245,.4)}
 .face.behind{background:transparent}
 .face.inner{visibility:hidden}
+.slotbar{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;align-items:center}.slotbar small{flex-basis:100%;color:var(--muted)}
 .arr3d{position:absolute;left:50%;top:50%;width:1px;height:1px;overflow:visible;z-index:999;pointer-events:none}
 .arr3d polyline{fill:none;stroke-linecap:round;stroke-linejoin:round}
 .arr3d .bg{stroke:rgba(5,10,30,.7);stroke-width:4}
@@ -2517,6 +2518,20 @@ var DATA = {"trig":[{"n":"Sexy move","a":"R U R' U'","cont":1,"reps":6,"tip":"N�
 (function () {
   'use strict';
   var E = RubikEngine;
+  /* F2L cho cả 4 khe: [công thức dễ, công thức thay thế], không xoay cả khối (xem f2lsearch.js) */
+  var F2LS = {"FR":[["F' U2 F U F' U' F","R U' R' F' U F U R U R'"],["R U' R' U2 R U R'","U2 F' U' F R U R'"],["R U2 R' U' R U R'","F' U2 F R U R' U' R U2 R'"],["U R U2 R2 F R F'","U R U2 R' U R U' R'"],["U' F' U2 F2 R' F' R","U' F' U2 F U' F' U F"],["U2 R U R' F' U' F","F' U F U2 F' U' F"],["U2 F2 U2 F U F' U F2","F' U' F R U' R' F' U' F"],["U2 R2 U2 R' U' R U' R2","R U R' F' U F R U R'"],["F' U' F","F' U F U F' U F"],["U R U' R'","R' F R F'"],["F U2 F2 U' F2 U' F'","U' R U2 R' U F' U' F"],["F' U F U2 R U R'","U R' F R F' U R U R'"],["F2 U2 R' F2 R U2 F2","U' R U2 R' U' R U2 R'"],["R U R2 F R F2 U' F","U F' U F U' F' U' F"],["U' R U R' U2 R U' R'","U' R U R' U R' F R F'"],["U' R U' R' U F' U' F","U F' U' F U' F' U' F"],["R U R'","R U' R' U' R U' R'"],["F R' F' R","U' F' U F"],["R U' R' U2 F' U' F","U' F R' F' R U' F' U' F"],["R' U2 R2 U R2 U R","U F' U2 F U' R U R'"],["R2 U2 F R2 F' U2 R2","U F' U2 F U F' U2 F"],["R' U' R F R' F' U R","U F' U' F U F' U2 F"],["U' R U R' U R U' R'","U' F' U' F R U R'"],["U' R U' R' U R U R'","F' U' F R U2 R' U2 R U R'"],["F' U F R U2 R'","R U' R' F' U2 F"],["R2 U R2 U R2 U2 R2","U' F R' F' R U' R U R'"],["U' R U R' U F' U' F","U2 R U R' F R' F' R"],["U' R U' R' U2 R U' R'","U' F' U' F U2 F' U' F"],["U F' U' F U' R U R'","U2 F' U' F R' F R F'"],["U R U R' U2 R U R'","U F' U F U F' U2 F"],["U' R U' R2 F R F'","U' R U' R' U R U' R'"],["U2 R U' R' F' U' F","F' U' F U F' U' F"],["R U2 R' F' U2 F","F' U F U' F' U F"],["U F' U F R U R'","U' R U R' U' R U R'"],["F' U2 F U2 R U R'","U2 R' F R F' R U R'"],["U R U' R' F R' F' R","U R U R' U' F' U' F"],["R F U R U' R' F' U' R'","F' U F R U' R' U2 R U R'"],["R2 U2 R' U' R U' R' U2 R'","R U' R' U' R U R' U' R U2 R'"],["R U F R U R' U' F' R'","R U' R' U2 R U R' F' U' F"],["R U2 R U R' U R U2 R2","R U' R' U R U2 R' U R U' R'"],["R2 U2 F R2 F' U2 R' U R'","R U R' U2 R U2 R' U F' U' F"]],"BR":[["R' U2 R U R' U' R","R' U2 R U R' U R U R' U R"],["U2 R' U' R B U B'","B U2 B' R' U R U R' U2 R"],["R' U R B U B' U' R' U R","R' U' R U R' U2 R B U2 B'"],["R' U2 R B U B' U R' U' R","U R' U' R U R' U' R B U B'"],["U' R' U2 R U' R' U R","R' U R U' R' U R U' R' U' R"],["R' U R U2 R' U' R","R' U R U2 R' U R U R' U R"],["R' U R U R' U' R U2 R' U' R","U' R' U R U R' U R2 B' R' B"],["U R' U' R B U2 B' R' U' R","R' U' R U' R' U2 R B U2 B'"],["R' U' R","R' U R U R' U R"],["U B U' B'","B' R B R'"],["R' U R U' R' U R U R' U2 R","U' B U2 B' U R' U' R"],["R' U R U2 B U B'","R' U R U R' U2 R U B U' B'"],["R' U R U' R' U2 R U' B U B'","U' B U' B' R' U' R U2 R' U' R"],["U R' U R U' R' U' R","R' U R U' R' U2 R U R' U2 R"],["U2 B' R B R' U2 R' U' R","R' U R U' R' U R U' B U B'"],["U R' U' R U' R' U' R","R' U R U' R' U' R U R' U2 R"],["B U B'","U' R' U2 R U B U' B'"],["U' R' U R","R B' R' B"],["B U' B' U2 R' U' R","R' U' R U2 R' U R U' R' U R"],["U R' U2 R U' B U B'","R' U' R U R' U R B U B'"],["U R' U2 R U R' U2 R","R' U' R U' R' U R U' R' U R"],["U R' U' R U R' U2 R","R' U R U2 R' U2 R U R' U' R"],["U' R' U' R B U B'","R' U R U R' U R B U B'"],["R' U' R U' R' U R B U B'","R' U R U2 B U' B' R' U2 R"],["B U' B' R' U2 R","R' U R B U2 B'"],["R' U' R U R' U' R U R' U' R","U R' U' R U R' U' R2 B' R' B"],["U' B U B' U R' U' R","U2 R B' R' B U2 R' U' R"],["U' R' U' R U2 R' U' R","U' R' U' R U2 R' U R U R' U R"],["U R' U' R U' B U B'","U2 R' U' R B' R B R'"],["U R' U R U R' U2 R","R' U' R U R' U R U' R' U R"],["U' R' U2 R B U2 B'","U' R' U' R U B' R B R'"],["R' U' R U R' U' R","R' U' R U R' U R U R' U R"],["R' U R U' R' U R","B U2 B' R' U2 R"],["U R' U R B U B'","U' R B' R' B U' R' U R"],["R' U2 R U2 B U B'","U2 R' U R B' R B R'"],["R' U R U R' U R U' R' U' R","U B U B' U' R' U' R"],["R' U R U2 R' U' R B U B'","B U' B' U R' U' R U' R' U' R"],["R' U R U' R' U2 R U' R' U R","R' U R U' R' U2 R2 B' R' B"],["B U' B' R' U R U2 R' U' R","R' U R U R' U R U' B U B'"],["R' U R U R' U' R U R' U2 R","R' U R U R' U' R U' R B' R' B"],["R' U' R U2 R' U2 R U' B U B'","B U' B' U R' U2 R U R' U2 R"]],"BL":[["L U' L' B' U B U L U L'","L U L' U' L U2 L' B' U2 B"],["L U' L' U2 L U L'","L U' L' U2 L U' L' U' L U' L'"],["L U2 L' U' L U L'","L U2 L' U' L U' L' U' L U' L'"],["U L U2 L' U L U' L'","L U' L' U L U' L' U L U L'"],["L U2 L' B' U' B U' L U L'","U L U' L' U L U' L' B' U' B"],["U2 L U L' B' U' B","B' U2 B L U' L' U' L U2 L'"],["U' L U L' B' U2 B L U L'","L U L' U L U2 L' B' U2 B"],["L U' L' U' L U L' U2 L U L'","U L U' L' U' L U' L2 B L B'"],["B' U' B","U L U2 L' U' B' U B"],["U L U' L'","L' B L B'"],["U' L U2 L' U B' U' B","L U L' U' L U' L' B' U' B"],["B' U B U2 L U L'","L U L' U2 L U' L' U L U' L'"],["U' L U2 L' U' L U2 L'","L U L' U L U' L' U L U' L'"],["L U L' U L U' L' B' U' B","L U' L' U2 B' U B L U2 L'"],["U' L U L' U' L U2 L'","L U' L' U2 L U2 L' U' L U L'"],["U' L U' L' U B' U' B","B' U2 B L U2 L' U L U L'"],["L U L'","L U' L' U' L U' L'"],["U' B' U B","B L' B' L"],["L U' L' U2 B' U' B","L U' L' U' L U2 L' U' B' U B"],["L U' L' U L U' L' U' L U2 L'","U B' U2 B U' L U L'"],["L U' L' U L U2 L' U B' U' B","U B' U B L U L' U2 L U L'"],["U2 B L' B' L U2 L U L'","L U L' U' L U L' U' B' U' B"],["U' L U L' U L U' L'","U' B' U' B L U L'"],["U' L U' L' U L U L'","L U' L' U L U2 L' U' L U2 L'"],["B' U B L U2 L'","L U' L' B' U2 B"],["L U L' U' L U L' U' L U L'","U L U' L' U L U' L2 B L B'"],["U' L U L' U B' U' B","U2 L U L' B L' B' L"],["U' L U' L' U' L U2 L'","L U L' U' L U' L' U L U' L'"],["U B' U' B U' L U L'","U2 L' B L B' U2 L U L'"],["U L U L' U2 L U L'","U L U L' U2 L U' L' U' L U' L'"],["U' L U' L' U L U' L'","L U' L' U' L U' L' U' L U2 L'"],["U2 L U' L' B' U' B","L' B L B' U L U' L'"],["L U2 L' B' U2 B","L U L' U' B L' B' L"],["U' L U L' U' L U L'","U B' U B L U L'"],["L U' L' U L U L' U2 L U L'","B' U2 B U2 L U L'"],["U L U L' U' B' U' B","U L U' L' B L' B' L"],["B' U B L U' L' U2 L U L'","L U' L' U' L U' L' U B' U' B"],["L U' L' U' L U L' U' L U2 L'","L U' L' U' L U L' U L' B L B'"],["L U' L' U2 L U L' B' U' B","B' U B U' L U L' U L U L'"],["L U' L' U L U2 L' U L U' L'","L U' L' U L U2 L2 B L B'"],["L U L' U2 L U2 L' U B' U' B","B' U B U' L U2 L' U' L U2 L'"]],"FL":[["L' U2 L U L' U' L","F U2 F' L' U' L U L' U2 L"],["U2 L' U' L F U F'","F U' F' U2 F U F'"],["F U2 F' U' F U F'","L' U L F U F' U' L' U L"],["U F U2 F' U F U' F'","U F U2 F2 L F L'"],["U' L' U2 L U' L' U L","U' L' U2 L2 F' L' F"],["L' U L U2 L' U' L","U2 F U F' L' U' L"],["L' U' L F U' F' L' U' L","U' F' L F L' U' L' U' L"],["F U F' L' U L F U F'","U L F' L' F U F U F'"],["L' U' L","L' U L U L' U L"],["U F U' F'","F' L F L'"],["U' F U2 F' U L' U' L","L' U L U' L' U L U L' U2 L"],["L' U L U2 F U F'","U F' L F L' U F U F'"],["U' F U2 F' U' F U2 F'","U' F U2 F' U F' L F L'"],["U L' U L U' L' U' L","F U F' L' U2 L U2 L' U' L"],["U' F U F' U' F U2 F'","U2 F' L F L' U2 L' U' L"],["U L' U' L U' L' U' L","U' F U' F' U L' U' L"],["F U F'","F U' F' U' F U' F'"],["U' L' U L","L F' L' F"],["F U' F' U2 L' U' L","U' L F' L' F U' L' U' L"],["U L' U2 L U' F U F'","L' U' L U L' U L F U F'"],["U L' U2 L U L' U2 L","U L' U2 L U' L F' L' F"],["U L' U' L U L' U2 L","U L' U' L U' L F' L' F"],["U' L' U' L F U F'","U' F U F' U F U' F'"],["U' F U' F' U F U F'","L' U' L U' L' U L F U F'"],["L' U L F U2 F'","F U' F' L' U2 L"],["U F' L F L' U L' U' L","L' U' L U' F U' F' L' U' L"],["U' F U F' U L' U' L","U2 F U F' L F' L' F"],["U' L' U' L U2 L' U' L","U' F U' F' U' F U2 F'"],["U L' U' L U' F U F'","U2 L' U' L F' L F L'"],["U L' U L U L' U2 L","U F U F' U2 F U F'"],["U' L' U2 L F U2 F'","U' F U' F' U F U' F'"],["L' U' L U L' U' L","U2 F U' F' L' U' L"],["L' U L U' L' U L","F U2 F' L' U2 L"],["U L' U L F U F'","U' F U F' U' F U F'"],["L' U2 L U2 F U F'","U2 L' U L F' L F L'"],["U F U F' U' L' U' L","U L F' L' F L' U' L"],["L' U L U2 L' U' L F U F'","L' U L F U' F' U2 F U F'"],["L' U L U' L' U2 L U' L' U L","L' U L U' L' U2 L2 F' L' F"],["F U' F' L' U L U2 L' U' L","L' U L U L' U L U' F U F'"],["L' U L U L' U' L U L' U2 L","F' L F L2 U2 L U L' U' L"],["L' U' L U2 L' U2 L U' F U F'","F U' F' U L' U2 L U L' U2 L"]]};
+  var F2L_SLOTS = [['FR', 'Trước phải', [1, 1], ''], ['BR', 'Sau phải', [1, -1], 'y '], ['BL', 'Sau trái', [-1, -1], 'y2 '], ['FL', 'Trước trái', [-1, 1], "y' "]];
+  var f2lSlot = 0;
+  DATA.f2l.forEach(function (c) { c.base = c.a; c.baseAlts = (c.alts || []).slice(); });
+  function setF2LSlot(k) {
+    f2lSlot = k; var id = F2L_SLOTS[k][0];
+    DATA.f2l.forEach(function (c, i) {
+      var p = F2LS[id][i];
+      c.a = p[0];
+      c.alts = (p[1] ? [p[1]] : []).concat(k ? [F2L_SLOTS[k][3] + c.base] : c.baseAlts.filter(function (x) { return x !== p[1]; }));
+    });
+  }
+  setF2LSlot(0);
   var $ = function (id) { return document.getElementById(id); };
   var COLORHEX = { k: '#868d9c', y: '#f6d11a', w: '#f3f3ee', g: '#1faa59', b: '#1d5fd0', o: '#ff7a1a', r: '#d62b3b' };
   function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
@@ -2813,14 +2828,14 @@ var DATA = {"trig":[{"n":"Sexy move","a":"R U R' U'","cont":1,"reps":6,"tip":"N�
     if (gid === 'f2lfull') return function (h) { var nz = (h[0] !== 0) + (h[1] !== 0) + (h[2] !== 0); return nz === 1 || h[1] >= 0; };
     if (gid === 'cross') return function (h) { var nz = (h[0] !== 0) + (h[1] !== 0) + (h[2] !== 0); return nz === 1 || (h[1] === 1 && nz === 2); };
     if (gid === 'f2l') {
-      var key = alg, S = pairCache[key];
+      var sl = F2L_SLOTS[f2lSlot][2], key = f2lSlot + '|' + alg, S = pairCache[key];
       if (!S) {
         S = {};
         E.caseCubies(alg).forEach(function (q) {
           var nz = (q.home[0] !== 0) + (q.home[1] !== 0) + (q.home[2] !== 0);
           if (q.home[1] >= 0 && nz >= 2 && !isSolvedPiece(q)) S[q.home.join()] = 1;
         });
-        S['1,1,1'] = 1; S['1,0,1'] = 1; /* luôn hiện đủ cặp góc-cạnh của khe, kể cả khi một mảnh đã đúng chỗ */
+        S[sl[0] + ',1,' + sl[1]] = 1; S[sl[0] + ',0,' + sl[1]] = 1; /* luôn hiện đủ cặp góc-cạnh của khe, kể cả khi một mảnh đã đúng chỗ */
         pairCache[key] = S;
       }
       return function (h) {
@@ -2912,7 +2927,7 @@ var DATA = {"trig":[{"n":"Sexy move","a":"R U R' U'","cont":1,"reps":6,"tip":"N�
     return out + '</svg>';
   }
   function thumb(gid, c) {
-    var cs = E.caseCubies(c.a), m = maskForCase(gid, c, c.a);
+    var a = c.base || c.a, cs = E.caseCubies(a), keepSlot = f2lSlot; if (gid === 'f2l') f2lSlot = 0; var m = maskForCase(gid, c, a); f2lSlot = keepSlot;
     return gid === 'f2l' ? isoSVG(cs, m) : miniSVG(cs, m);
   }
   var OLL_CATS = [['Chữ thập vàng', [21, 22, 23, 24, 25, 26, 27]], ['Chữ T', [33, 45]], ['Chữ P', [31, 32, 43, 44]], ['Tia chớp', [7, 8, 11, 12, 39, 40]], ['Con cá', [9, 10, 35, 37]], ['Hình vuông', [5, 6]], ['Nước mã', [13, 14, 15, 16]], ['Chữ L nhỏ', [47, 48, 49, 50, 53, 54]], ['Hình khó', [29, 30, 41, 42]], ['Chữ C', [34, 46]], ['Chữ W', [36, 38]], ['Chữ I', [51, 52, 55, 56]], ['Góc đã vàng', [28, 57]], ['Chỉ có chấm giữa', [1, 2, 3, 4, 17, 18, 19, 20]]];
@@ -2920,7 +2935,7 @@ var DATA = {"trig":[{"n":"Sexy move","a":"R U R' U'","cont":1,"reps":6,"tip":"N�
   var F2L_CATS = ['Góc, cạnh ở trên: ô trắng ở mặt trước', 'Góc, cạnh ở trên: ô trắng ở mặt phải', 'Góc, cạnh ở trên: ô trắng hướng lên', 'Góc ở trên, cạnh trong khe', 'Góc trong khe, cạnh ở trên', 'Cả góc và cạnh trong khe'];
   function f2lCat(c) {
     var co, ed;
-    E.caseCubies(c.a).forEach(function (q) { if (q.home.join() === '1,1,1') co = q; if (q.home.join() === '1,0,1') ed = q; });
+    E.caseCubies(c.base || c.a).forEach(function (q) { if (q.home.join() === '1,1,1') co = q; if (q.home.join() === '1,0,1') ed = q; });
     var cTop = co.pos[1] === -1, eTop = ed.pos[1] === -1;
     if (!cTop) return eTop ? 4 : 5;
     if (!eTop) return 3;
@@ -2934,7 +2949,7 @@ var DATA = {"trig":[{"n":"Sexy move","a":"R U R' U'","cont":1,"reps":6,"tip":"N�
   function isStar(gid, c) {
     if (gid === 'oll') return [45, 44, 27, 26, 21, 22, 23, 24, 25].indexOf(c.num) >= 0;
     if (gid === 'pll') return ['T', 'Y', 'Ua', 'Ub', 'H', 'Z'].indexOf(c.n) >= 0;
-    if (gid === 'f2l') return c.a.replace(/[()]/g, ' ').trim().split(/\s+/).length <= 4;
+    if (gid === 'f2l') return (c.base || c.a).replace(/[()]/g, ' ').trim().split(/\s+/).length <= 4;
     return false;
   }
   /* chia danh sách thành các loại; loại hay gặp (★) đứng đầu */
@@ -2949,6 +2964,17 @@ var DATA = {"trig":[{"n":"Sexy move","a":"R U R' U'","cont":1,"reps":6,"tip":"N�
     if (rest.length) by.push(['Khác', rest]);
     if (star.length) by.unshift(['★ Hay gặp, học trước', star]);
     return by.filter(function (x) { return x[1].length; });
+  }
+  function slotBar(box) {
+    var d = document.createElement('div'); d.className = 'slotbar';
+    d.innerHTML = '<b>Khe đang làm:</b>' + F2L_SLOTS.map(function (x, i) { return '<button type="button" class="chip" data-s="' + i + '" aria-pressed="' + (i === f2lSlot) + '">' + x[1] + '</button>'; }).join('') +
+      '<small>Công thức chính và cách thay thế đầu tiên không xoay khối, giữ nguyên cross và 3 khe còn lại. ' + (f2lSlot ? 'Cách bắt đầu bằng y là xoay cả khối 1 lần. Hình nhỏ và lời mô tả là nhìn từ khe đó.' : '') + '</small>';
+    d.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-s]'); if (!b) return;
+      setF2LSlot(+b.dataset.s); renderGrid(); renderQuick();
+      if (st.cur && DATA.f2l.indexOf(st.cur) >= 0) selectCase(st.cur, 'f2l', false);
+    });
+    box.appendChild(d);
   }
   function secHead(box, title, n) { if (!title) return; var h = document.createElement('div'); h.className = 'sech'; h.textContent = title + ' (' + n + ')'; box.appendChild(h); }
 
@@ -3063,7 +3089,7 @@ var DATA = {"trig":[{"n":"Sexy move","a":"R U R' U'","cont":1,"reps":6,"tip":"N�
     },
     {
       id: 'f2l', t: 'F2L', list: DATA.f2l,
-      d: 'Đủ 41 trường hợp F2L cho khe phải phía trước (đánh số theo giáo trình). Muốn luyện khe khác, xoay khối bằng y rồi làm tương tự. Lọc theo nhóm: cả hai ở tầng trên, cạnh ở khe, góc ở khe, hoặc cả hai kẹt trong khe. Một số công thức có sẵn nước U ở đầu để đưa cặp về đúng chỗ.',
+      d: 'Đủ 41 trường hợp F2L cho cả 4 khe: chọn khe ở đầu danh sách, không cần xoay khối. Lọc theo nhóm: cả hai ở tầng trên, cạnh ở khe, góc ở khe, hoặc cả hai kẹt trong khe. Một số công thức có sẵn nước U ở đầu để đưa cặp về đúng chỗ.',
       sum: [
         ['Mục tiêu', 'Đưa 4 cặp góc-cạnh vào 4 khe, xong hai tầng dưới.'],
         ['Nghĩ xcross', 'Lúc quan sát, tìm cặp dễ trước (đã dính đúng hoặc có mảnh gần khe), rồi chọn thứ tự cạnh cross sao cho không phá cặp đó. Ưu tiên khe sau. Không thấy thì làm cross gọn.'],
@@ -3733,6 +3759,7 @@ var DATA = {"trig":[{"n":"Sexy move","a":"R U R' U'","cont":1,"reps":6,"tip":"N�
       if (g.tags && st.tag !== 'all' && c.tg !== st.tag) return false;
       return !(q && dispName(c).toLowerCase().indexOf(q) < 0 && c.a.toLowerCase().indexOf(q) < 0);
     });
+    if (g.id === 'f2l') slotBar(box);
     sections(g.id, shown).forEach(function (sec) {
       secHead(box, sec[0], sec[1].length);
       sec[1].forEach(function (c) {
@@ -3758,6 +3785,7 @@ var DATA = {"trig":[{"n":"Sexy move","a":"R U R' U'","cont":1,"reps":6,"tip":"N�
     });
     var g = groupById(qGroup), box = $('qGrid'), q = $('qFilter').value.trim().toLowerCase(); box.innerHTML = '';
     var shown = g.list.filter(function (c) { return !(q && dispName(c).toLowerCase().indexOf(q) < 0 && c.a.toLowerCase().indexOf(q) < 0); });
+    if (g.id === 'f2l') slotBar(box);
     sections(g.id, shown).forEach(function (sec) {
       secHead(box, sec[0], sec[1].length);
       sec[1].forEach(function (c) {
