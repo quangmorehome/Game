@@ -619,3 +619,4 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 - v250: Rubik 3×3 dễ nhìn hơn (màu xám, ảnh F2L cả khối, chia nhóm ★, mảnh thừa trong mờ, mũi tên xoay, nút icon, nền sáng/tối, cuộn trang, Thầy dạy)
 - v251: Rubik 3×3 mũi tên xoay nhỏ hơn, chạy theo chiều xoay
 - v252: Luyện 10 ngón: giảm nhấp nháy video YouTube
+- v253: Luyện 10 ngón: ảnh bìa danh sách bài hát không còn chớp tắt

@@ -633,13 +633,28 @@ function renderList(){
   $('stChips').innerHTML=[''].concat(Object.keys(STT)).filter(function(k){return !k||cnt[k]||stFil===k}).map(function(k){return '<button class="ch'+(k===stFil?' on':'')+'" data-st="'+k+'">'+(k?STT[k][0]+' '+STT[k][1]+' ('+cnt[k]+')':'Mọi tình trạng')+'</button>'}).join('');
   var a=base.filter(function(s){return !stFil||stOf(s)===stFil}).filter(function(s){return (genre==='Tất cả'||(genre==='Của bạn'?s.mine:s.g===genre))&&(!q||fold(s.t+' '+s.by).indexOf(q)>=0)});
   $('nSong').textContent='('+a.length+')';
-  $('list').innerHTML=a.map(function(s){
+  setList(a.map(function(s){
     var b=Math.max(bestOf(s.id,'kar'),bestOf(s.id,'free')),ok=s.state==='ok',vid=(lsGet('lt_vid',{})[s.id])||s.vids[0];
     return '<div class="sc"'+(s.state==='none'?' style="opacity:.55"':'')+'><button class="open song-open" data-id="'+esc(s.id)+'"><span class="th"><img loading="lazy" alt="" src="https://i.ytimg.com/vi/'+esc(vid)+'/mqdefault.jpg"><u>▶</u>'+(ok&&s.dur?'<i>'+mmss(s.dur)+'</i>':'')+'</span>'+
       '<span class="st st-'+stOf(s)+'">'+STT[stOf(s)][0]+' '+STT[stOf(s)][1]+'</span>'+
       '<span class="nm">'+esc(s.t)+'</span><span class="by">'+esc(s.by)+(ok?' · '+s.L.length+' câu':' · '+(sts[s.state]||''))+'</span>'+
       '<span class="ft">'+(ok?'<span class="tag '+s.lvl+'">'+LVN[s.lvl]+'</span>':'<span class="tag">'+esc(s.g)+'</span>')+'<span>'+(b?'🏆 <b>'+b+' WPM</b>':ok?'cần ≈'+s.wpm+' WPM':'')+'</span></span></button>'+
-      (s.mine?'<button class="del" data-del="'+esc(s.id)+'" aria-label="Xóa bài này">✕</button>':'')+'</div>'}).join('')||'<p class="sub">Không có bài nào khớp.</p>';
+      (s.mine?'<button class="del" data-del="'+esc(s.id)+'" aria-label="Xóa bài này">✕</button>':'')+'</div>'}).join('')||'<p class="sub">Không có bài nào khớp.</p>');
+}
+/* chỉ thay thẻ nào đổi nội dung và giữ nguyên ảnh đã tải, để ảnh bìa không chớp tắt mỗi khi tải xong lời một bài */
+function setList(html){
+  var box=$('list'),t=document.createElement('template');t.innerHTML=html;
+  var count=t.content.children.length,old={},key=function(n){var b=n.querySelector&&n.querySelector('[data-id]');return b?b.dataset.id:''};
+  Array.prototype.forEach.call(box.children,function(n){var k=key(n);if(k)old[k]=n});
+  Array.prototype.slice.call(t.content.children).forEach(function(n,i){
+    var o=old[key(n)];
+    if(o){
+      if(o.outerHTML===n.outerHTML)n=o;
+      else{var oi=o.querySelector('img'),ni=n.querySelector('img');if(oi&&ni&&oi.getAttribute('src')===ni.getAttribute('src'))ni.replaceWith(oi)}
+    }
+    if(box.children[i]!==n)box.insertBefore(n,box.children[i]||null);
+  });
+  while(box.children.length>count)box.removeChild(box.lastElementChild);
 }
 /* bài người chơi lưu: chỉ lưu tên bài và mã video, lời tải lại từ LRCLIB */
 function mineSong(m){var s={id:m.id,t:m.t,by:m.by,g:'Của bạn',mine:true,en:!!m.en,vids:[m.vid],q:m.t,qa:m.by,cands:null,L:null,lvl:'',wpm:0};
