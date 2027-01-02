@@ -41,6 +41,8 @@ h3 { font-family: var(--font-display); font-size: 1rem; margin: 0 0 6px; }
 .muted { color: var(--muted); } .small { font-size: .85rem; }
 nav { display: flex; gap: 4px; background: var(--panel); border-radius: 16px; padding: 5px; box-shadow: var(--shadow); }
 nav button { border: 0; background: transparent; padding: 8px 14px; border-radius: 12px; font-weight: 600; color: var(--muted); transition: background .18s, color .18s; }
+@media (max-width: 520px) { nav { flex-wrap: wrap; justify-content: center; } nav button { padding: 8px 10px; } }
+nav a.navlink { padding: 8px 14px; border-radius: 12px; font-weight: 600; color: var(--accent2); text-decoration: none; white-space: nowrap; }
 nav button:hover:not([aria-selected="true"]) { color: var(--ink); background: var(--panel2); }
 nav button[aria-selected="true"] { background: linear-gradient(180deg, #f6d77a, #c8922b); color: #2a1a05; box-shadow: 0 4px 14px color-mix(in srgb, var(--accent) 50%, transparent); }
 .box { background: var(--panel); border-radius: 20px; padding: 16px; box-shadow: var(--shadow); }
@@ -115,6 +117,7 @@ select { background: var(--panel2); border: 0; border-radius: 10px; padding: 8px
       <button role="tab" data-tab="two" aria-selected="false">2 người</button>
       <button role="tab" data-tab="online" aria-selected="false">🌐 Online</button>
       <button role="tab" data-tab="learn" aria-selected="false">Học cờ</button>
+      <a class="navlink" href="do/">🧩 Giải đố</a>
     </nav>
   </div>
 

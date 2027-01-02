@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Giải đố cờ vua</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2b1018">
+<link rel="apple-touch-icon" href="../../icons/icon-180.png">
+<link rel="icon" href="../../icons/icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header>
+    <a class="back" href="../" aria-label="Về Cờ vua">‹</a>
+    <h1>Giải đố cờ vua</h1>
+    <button type="button" id="snd" class="back" aria-label="Âm thanh">🔊</button>
+  </header>
+  <nav aria-label="Kiểu chơi">
+    <button type="button" data-m="train">Luyện</button>
+    <button type="button" data-m="daily">Hôm nay</button>
+    <button type="button" data-m="rush">3 phút</button>
+    <button type="button" data-m="theme">Theo đòn</button>
+  </nav>
+  <main>
+    <section id="rank" aria-label="Trình độ của bạn">
+      <img id="knight" src="../pieces/wn.webp" alt="" width="256" height="384">
+      <div><b id="rate">800</b><span id="delta"></span><div id="rname"></div><div class="bar"><i id="prog"></i></div></div>
+      <div id="extra"></div>
+    </section>
+    <div id="boardbox">
+      <div id="board"><div id="sqs" role="group" aria-label="Bàn cờ. Dùng phím mũi tên để chọn ô, Enter để nhấc và đặt quân."></div><div id="pieces" aria-hidden="true"></div><svg id="light" viewBox="0 0 800 800" aria-hidden="true"></svg></div>
+    </div>
+    <section id="side">
+      <h2 id="task"></h2>
+      <p id="msg" role="status" aria-live="polite"></p>
+      <div id="acts"></div>
+      <div id="panel"></div>
+    </section>
+  </main>
+</div>
+<script src="engine.js"></script>
+<script src="puzzles.js"></script>
+<script src="app.js"></script>
+<script src="../../ver.js"></script>
+</body>
+</html>
