@@ -80,18 +80,17 @@
   if (typeof module !== 'undefined') { module.exports = { make: make, solve: solve, hop: hop, fits: fits }; return; }
 
   var $ = function (i) { return document.getElementById(i); }, cv = $('cv'), cx = cv.getContext('2d');
-  var COL = ['#ff6b6b', '#ffa94d', '#ffd43b', '#69db7c', '#38d9a9', '#4dabf7', '#748ffc', '#b197fc', '#f783ac', '#a9e34b', '#66d9e8'];
   var store = { lv: 1, done: {} }; try { store = Object.assign(store, JSON.parse(localStorage.getItem('xh_hop') || '{}')); } catch (e) { }
   function save() { try { localStorage.setItem('xh_hop', JSON.stringify(store)); } catch (e) { } }
   var d = new Date(), DAY = d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
-  var mode = 'day', L, ys, hist = [], hops = 0, look = false, sel = -1, preview = null, anim = null, won = false, geo;
+  var mode = 'day', L, ys, hist = [], hops = 0, look = false, land = 0, wonAt = 0, sel = -1, preview = null, anim = null, won = false, geo;
   function load() {
     var seed, want;
     if (mode === 'day') { seed = DAY * 7 + 3; want = [6, 2, 3, 3, 4, 4, 5][d.getDay()]; $('name').textContent = 'Hộp ngày ' + d.getDate() + '/' + (d.getMonth() + 1); }
     else { seed = 1000 + store.lv * 97; want = Math.min(1 + Math.floor((store.lv + 2) / 4), 6); $('name').textContent = 'Màn ' + store.lv; }
     L = make(seed, want); ys = L.ys.slice(); hist = []; hops = 0; won = false; sel = -1; preview = null; anim = null;
     $('mD').setAttribute('aria-pressed', mode === 'day'); $('mL').setAttribute('aria-pressed', mode === 'lv');
-    $('par').textContent = L.par; $('msg').textContent = 'Chạm một khối: nó nhảy lên trên cùng. Đưa hết xuống dưới vạch nắp.'; ui();
+    $('par').textContent = L.par; $('msg').textContent = 'Chạm một bạn gỗ để bạn ấy nhảy lên trên cùng. Cho cả nhà xuống dưới nắp.'; ui();
   }
   function ui() { $('n').textContent = hops; $('un').disabled = !hist.length || won; $('nx').hidden = !(won && mode === 'lv'); $('hi').hidden = won; }
   function layout() {
@@ -100,39 +99,35 @@
   }
   function rows() { var m = L.H + 2; [L.ys, ys].concat(preview ? [preview.to] : []).forEach(function (a) { a.forEach(function (y, i) { m = Math.max(m, top(L.pieces[i], y)); }); }); return m + 1; }
   function rr(x, y, w, h, r) { cx.beginPath(); cx.moveTo(x + r, y); cx.arcTo(x + w, y, x + w, y + h, r); cx.arcTo(x + w, y + h, x, y + h, r); cx.arcTo(x, y + h, x, y, r); cx.arcTo(x, y, x + w, y, r); cx.closePath(); }
-  /* vẽ một khối liền: ô kề nhau được nối lại */
-  function piece(i, x0, y0, s, alpha, ghost) {
-    var p = L.pieces[i], has = function (a, b) { return p.cells.some(function (c) { return c[0] === a && c[1] === b; }); }, g = Math.max(2, s * 0.06);
-    cx.globalAlpha = alpha; cx.fillStyle = COL[i % COL.length];
-    p.cells.forEach(function (c) {
-      var x = x0 + c[0] * s, y = y0 - (c[1] + 1) * s;
-      if (ghost) { cx.strokeStyle = COL[i % COL.length]; cx.lineWidth = 3; rr(x + g + 2, y + g + 2, s - 2 * g - 4, s - 2 * g - 4, s * 0.16); cx.stroke(); return; }
-      rr(x + g, y + g, s - 2 * g, s - 2 * g, s * 0.18); cx.fill();
-      if (has(c[0] + 1, c[1])) cx.fillRect(x + s - g - s * 0.2, y + g, g * 2 + s * 0.4, s - 2 * g);
-      if (has(c[0], c[1] + 1)) cx.fillRect(x + g, y - g - s * 0.2, s - 2 * g, g * 2 + s * 0.4);
-      if (has(c[0] + 1, c[1]) && has(c[0], c[1] + 1) && has(c[0] + 1, c[1] + 1)) cx.fillRect(x + s - g * 2, y - g * 2, g * 4, g * 4);
-    });
-    if (!ghost) { cx.fillStyle = 'rgba(255,255,255,.4)'; p.cells.forEach(function (c) { if (!has(c[0], c[1] + 1)) { rr(x0 + c[0] * s + s * 0.18, y0 - (c[1] + 1) * s + s * 0.13, s * 0.64, s * 0.13, s * 0.06); cx.fill(); } }); }
-    cx.globalAlpha = 1;
-  }
+  function box(x, y, w, h, fill, r) { cx.fillStyle = fill; rr(x, y, w, h, r); cx.fill(); }
+  /* các ô của khối, đổi sang toạ độ y đi xuống */
+  function flip(p) { return p.cells.map(function (c) { return [c[0], -c[1]]; }); }
+  var calmQ = matchMedia('(prefers-reduced-motion: reduce)');
   function draw(t) {
     requestAnimationFrame(draw); if (!L || !geo) return;
-    var n = rows(), s = Math.min((geo.w - 16) / W, (geo.h - 12) / n, 72), x0 = (geo.w - s * W) / 2, y0 = (geo.h + s * n) / 2 - 4; geo.s = s; geo.x0 = x0; geo.y0 = y0;
+    var n = rows(), s = Math.min((geo.w - 36) / W, (geo.h - 30) / n, 78), x0 = (geo.w - s * W) / 2, y0 = (geo.h + s * n) / 2 - 8; geo.s = s; geo.x0 = x0; geo.y0 = y0;
+    var calm = calmQ.matches, w = s * W, h = s * L.H, top_ = y0 - h;
+    if (anim && (calm || t - anim.t >= 420)) { anim = null; land = t; }
     cx.clearRect(0, 0, geo.w, geo.h);
-    cx.fillStyle = '#1b2250'; cx.fillRect(x0 - 6, y0 - L.H * s, s * W + 12, L.H * s + 6);
-    cx.strokeStyle = '#c79a5b'; cx.lineWidth = 6; cx.beginPath(); cx.moveTo(x0 - 6, y0 - L.H * s); cx.lineTo(x0 - 6, y0 + 6); cx.lineTo(x0 + W * s + 6, y0 + 6); cx.lineTo(x0 + W * s + 6, y0 - L.H * s); cx.stroke();
-    var k = anim ? Math.min(1, (t - anim.t) / 450) : 1;
-    var calm = matchMedia('(prefers-reduced-motion: reduce)').matches; if (calm) { k = 1; anim = null; }
-    ys.forEach(function (y, i) {
-      var yy = y, dy = 0;
-      if (anim) { yy = anim.from[i] + (y - anim.from[i]) * (k * k * (3 - 2 * k)); if (i === anim.k) dy = Math.sin(Math.PI * k) * (n - Math.max(anim.from[i], y) - 1) * 0.6; }
-      /* vẽ đặc để chỗ nối không lộ vệt */
-      piece(i, x0 + L.pieces[i].x * s, y0 - (yy + dy) * s, s, preview && preview.k !== i ? 0.55 : 1);
+    box(x0 - 14, top_ - 2, w + 28, h + 22, '#8c5626', 18); box(x0 - 14, top_ - 2, w + 28, h + 16, '#c8894a', 18); box(x0 - 3, top_ + 2, w + 6, h + 1, '#2d5a60', 8);
+    var k = anim ? (t - anim.t) / 420 : 1, sleepers = [];
+    ys.map(function (y, i) { return i; }).sort(function (a, b) { return ys[a] - ys[b]; }).forEach(function (i) {
+      var p = L.pieces[i], y = ys[i], yy = y, dy = 0;
+      if (anim) { yy = anim.from[i] + (y - anim.from[i]) * (k * k * (3 - 2 * k)); if (i === anim.k) dy = Math.sin(Math.PI * k) * 1.6; }
+      var out = top(p, y) > L.H, mood = won ? (calm || t - wonAt > 1100 ? 'ngu' : 'vui') : anim && i === anim.k ? 'vui' : out ? 'thuc' : 'ngu';
+      var wob = !calm && !anim && land && t - land < 240 ? Math.sin((t - land) / 240 * Math.PI) * 0.035 : 0;
+      cx.save(); var bx = x0 + p.x * s, by = y0 - (yy + dy + 1) * s; cx.translate(0, by + s); cx.scale(1, 1 - wob); cx.translate(0, -by - s);
+      Go.draw(cx, flip(p), bx, by, s, Go.COL[i % Go.COL.length], { alpha: preview && preview.k !== i ? 0.5 : 1, mood: mood, t: calm ? 1000 : t, seed: i });
+      cx.restore();
+      if (sel === i && !anim && !won) { cx.strokeStyle = '#fff'; cx.lineWidth = 3; p.cells.forEach(function (c) { rr(x0 + (p.x + c[0]) * s + 5, y0 - (y + c[1] + 1) * s + 2, s - 10, s - 10, s * 0.16); cx.stroke(); }); }
     });
-    if (anim && k >= 1) anim = null;
-    if (sel >= 0 && !anim && !won) L.pieces[sel].cells.forEach(function (c) { cx.strokeStyle = '#fff'; cx.lineWidth = 3; rr(x0 + (L.pieces[sel].x + c[0]) * s + 4, y0 - (ys[sel] + c[1] + 1) * s + 4, s - 8, s - 8, s * 0.14); cx.stroke(); });
-    if (preview) preview.to.forEach(function (y, i) { if (y !== ys[i] || i === preview.k) piece(i, x0 + L.pieces[i].x * s, y0 - y * s, s, 1, true); });
-    cx.setLineDash([10, 7]); cx.strokeStyle = won ? '#69db7c' : '#ffd166'; cx.lineWidth = won ? 8 : 3; cx.beginPath(); cx.moveTo(x0 - 10, y0 - L.H * s); cx.lineTo(x0 + W * s + 10, y0 - L.H * s); cx.stroke(); cx.setLineDash([]);
+    if (preview) preview.to.forEach(function (y, i) { if (y !== ys[i] || i === preview.k) { var p = L.pieces[i]; cx.setLineDash([6, 5]); cx.strokeStyle = '#fff'; cx.lineWidth = 2.5; p.cells.forEach(function (c) { rr(x0 + (p.x + c[0]) * s + 4, y0 - (y + c[1] + 1) * s + 4, s - 8, s - 8, s * 0.18); cx.stroke(); }); cx.setLineDash([]); if (i === preview.k) Go.draw(cx, flip(p), x0 + p.x * s, y0 - (y + 1) * s, s, Go.COL[i % Go.COL.length], { ghost: 1 }); } });
+    if (!won) { cx.setLineDash([9, 8]); cx.strokeStyle = '#1f3a40'; cx.lineWidth = 2; cx.beginPath(); cx.moveTo(x0 - 14, top_ - 3); cx.lineTo(x0 + w + 14, top_ - 3); cx.stroke(); cx.setLineDash([]); }
+    else { /* nắp gỗ hạ xuống, nảy một cái rồi mọi người ngủ */
+      var q = calm ? 1 : Math.min(1, Math.max(0, (t - wonAt - 350) / 600)), e = q < 0.75 ? Math.pow(q / 0.75, 2) : 1 - Math.sin((q - 0.75) / 0.25 * Math.PI) * 0.05, ly = -40 + (top_ - 16 + 40) * e;
+      if (q > 0) { cx.globalAlpha = 0.93; box(x0 - 20, ly, w + 40, 24, '#8c5626', 10); box(x0 - 20, ly - 3, w + 40, 20, '#dca465', 10); cx.globalAlpha = 1; box(x0 + w / 2 - 22, ly - 14, 44, 14, '#8c5626', 7); }
+      if (calm || t - wonAt > 1100) { cx.fillStyle = '#1f3a40'; cx.textAlign = 'center'; for (var z = 0; z < 3; z++) { var f = calm ? 0.5 : ((t / 2200 + z / 3) % 1); cx.globalAlpha = Math.sin(f * Math.PI); cx.font = '800 ' + (14 + f * 14) + 'px "Baloo 2",system-ui'; cx.fillText('z', x0 + w * 0.72 + f * 34, top_ - 24 - f * 56); } cx.globalAlpha = 1; }
+    }
   }
   function at(ev) {
     var r = cv.getBoundingClientRect(), gx = Math.floor((ev.clientX - r.left - geo.x0) / geo.s), gy = Math.floor((geo.y0 - (ev.clientY - r.top)) / geo.s), hit = -1;
@@ -141,12 +136,12 @@
   }
   function doHop(k) {
     var to = hop(L.pieces, ys, k); preview = null;
-    if (to.join() === ys.join()) { $('msg').textContent = 'Khối này đã ở trên cùng, nhảy cũng về chỗ cũ.'; return; }
-    hist.push(ys); anim = { from: ys, k: k, t: performance.now() }; ys = to; hops++;
+    if (to.join() === ys.join()) { Go.clack(200, 0.08); $('msg').textContent = 'Khối này đã ở trên cùng, nhảy cũng về chỗ cũ.'; return; }
+    Go.clack(520); hist.push(ys); anim = { from: ys, k: k, t: performance.now() }; ys = to; hops++;
     if (fits(L.pieces, ys, L.H)) {
-      won = true; var key = mode === 'day' ? 'd' + DAY : 'l' + store.lv; store.done[key] = Math.min(hops, store.done[key] || 99); save();
-      $('msg').textContent = hops <= L.par ? '🎉 Đậy nắp! Giải tối ưu: ' + hops + ' lần nhảy.' : '✅ Đậy nắp được sau ' + hops + ' lần. Ít nhất là ' + L.par + ', bấm Làm lại để thử.';
-    } else $('msg').textContent = 'Còn khối nhô trên vạch nắp.';
+      won = true; wonAt = performance.now(); setTimeout(function () { Go.clack(180, 0.3); }, 800); var key = mode === 'day' ? 'd' + DAY : 'l' + store.lv; store.done[key] = Math.min(hops, store.done[key] || 99); save();
+      $('msg').textContent = hops <= L.par ? 'Đóng nắp rồi, cả hộp ngủ ngon. Ít lần nhảy nhất luôn!' : 'Đóng được nắp rồi. Thử Làm lại, ' + L.par + ' lần là đủ.';
+    } else $('msg').textContent = 'Bạn nào còn thức là còn thò ra ngoài hộp.';
     ui();
   }
   cv.addEventListener('click', function (ev) {
