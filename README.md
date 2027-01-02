@@ -627,3 +627,4 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 - v258: Xếp Hình, Nhét Hộp: chơi được bằng bàn phím, nút phản hồi khi bấm, thêm kiểm thử tests/xephinh.test.js; thêm skill từ affaan-m/ECC vào .claude/skills.
 - v259: Xếp Hình và Nhét Hộp thiết kế lại: khối gỗ có khuôn mặt, hộp gỗ đóng nắp, giao diện sáng, phông Baloo 2 lưu sẵn trong kho.
 - v260: Cờ vây thêm 13 câu đố, vòng cảnh báo đám còn 1 khí, giao diện mới.
+- v261: Sudoku làm mới: gạch men, 3 đề mỗi ngày, giải xong lật ra tranh, tường tranh tháng, cầm số, gợi ý 3 nấc, luyện kỹ thuật.
