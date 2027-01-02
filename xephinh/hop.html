@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#10142e">
+<title>Nhét Hộp</title>
+<link rel="icon" href="../icons/icon-192.png">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+html,body{margin:0;background:#10142e;color:#f2f4ff;font:15px/1.4 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+#app{max-width:520px;margin:0 auto;padding:8px 10px;height:100vh;height:100dvh;display:flex;flex-direction:column;gap:6px}
+.bar{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.bar .sp{flex:1}
+.b{background:#222a5c;border:1px solid #ffffff33;border-radius:12px;padding:9px 12px;color:inherit;font:inherit;font-weight:800;text-decoration:none;cursor:pointer;min-height:42px}
+.b[aria-pressed=true]{border-color:#ffd166;color:#ffd166}.b:disabled{opacity:.4}
+.b.main{background:linear-gradient(180deg,#ffd45c,#ff9d1c);color:#2a1700}
+#info{display:flex;justify-content:space-between;font-weight:800}#info b{color:#ffd166}
+#wrap{flex:1;min-height:0;position:relative}#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:manipulation}
+#msg{text-align:center;min-height:2.8em;font-weight:700;color:#b9c2f5}
+.foot{display:flex;gap:6px}.foot .b{flex:1;padding:9px 4px}
+#gameVer{padding:0!important;color:#fff}
+</style>
+</head>
+<body>
+<div id="app">
+<div class="bar"><a class="b" href="./" aria-label="Về Xếp Hình">←</a><b>📦 Nhét Hộp</b><span class="sp"></span><button class="b" id="mD">Hôm nay</button><button class="b" id="mL">Màn chơi</button></div>
+<div id="info"><span id="name"></span><span>Số nhảy: <b id="n">0</b> · Ít nhất: <b id="par">?</b></span></div>
+<div id="wrap"><canvas id="cv" role="application" aria-label="Chạm một khối để nó nhảy lên trên cùng"></canvas></div>
+<div id="msg" role="status"></div>
+<div class="foot"><button class="b" id="un">↩ Lùi</button><button class="b" id="re">⟲ Làm lại</button><button class="b" id="look" aria-pressed="false">👁 Xem trước</button><button class="b" id="hi">💡 Gợi ý</button><button class="b main" id="nx" hidden>Màn tiếp ▶</button></div>
+</div>
+<script src="hop.js"></script>
+<script src="../ver.js"></script>
+</body>
+</html>
