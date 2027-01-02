@@ -56,24 +56,33 @@ h3{margin:12px 0 6px;font-size:.95rem;opacity:.85}
 .ov button{width:100%;padding:13px;margin-top:8px;font-weight:700}
 .ov button.pri{background:linear-gradient(#ff8a2a,#f0384f)}
 table{width:100%;border-collapse:collapse;margin-top:6px}td{padding:5px 4px;border-bottom:1px solid #fff2;text-align:left}td:last-child{text-align:right}tr.me{color:#ffd23e;font-weight:800}
+.hero{display:block;width:min(190px,46vw);margin:8px auto 0;border-radius:22%}
+#camB{position:absolute;right:60px;top:calc(8px + env(safe-area-inset-top));width:44px;height:44px;pointer-events:auto;background:#0007}
+body.fast #hud::before{content:"";position:absolute;inset:0;background:repeating-conic-gradient(from 0deg at 50% 55%,#fff3 0 .6deg,transparent .6deg 7deg);-webkit-mask:radial-gradient(circle at 50% 55%,transparent 34%,#000 75%);mask:radial-gradient(circle at 50% 55%,transparent 34%,#000 75%);animation:sp .12s steps(2) infinite}
+@keyframes sp{to{transform:rotate(3.5deg)}}
+@media(prefers-reduced-motion:reduce){body.fast #hud::before{display:none}}
+.podium{display:flex;justify-content:center;align-items:flex-end;gap:6px;margin-bottom:8px}.podium div{width:31%;background:linear-gradient(#ffd23e,#c88a10);border-radius:10px 10px 0 0;color:#3a1060;font-size:1.4rem;position:relative;padding-top:1px}.podium img{display:block;width:100%;margin-top:-34px}.podium .p1{height:92px;margin-top:34px}.podium .p2{height:72px;background:linear-gradient(#e8ecf6,#9aa4bc)}.podium .p3{height:58px;background:linear-gradient(#e8a06a,#9a5a2a)}.podium b{position:absolute;bottom:2px;left:0;right:0}
+.shop{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.ov .shop button{margin:0;padding:8px 4px;border:3px solid transparent;font-size:.8rem}.ov .shop button.on{border-color:#ffd23e}.ov .shop span{display:block;font-size:1.6rem}
 [hidden]{display:none!important}
 body.playing #gameVer{display:none!important}
 </style></head><body>
 <canvas id="c"></canvas>
 <div id="menu" class="scr"><div class="wrap">
- <div class="top"><a href="../">← Phòng game</a><button id="snd">🔊</button></div>
+ <div class="top"><a href="../">← Phòng game</a><span><button id="garage">🎩 Gara <b id="wallet"></b></button> <button id="snd">🔊</button></span></div>
+ <img class="hero" src="../gameart/duathu.webp" alt="">
  <h1>🏁 Đua Thú 3D</h1><div>Sáu bạn thú, bốn đường đua, một chiếc cúp</div>
  <h3>Chọn tay đua</h3><div class="row" id="mChar"></div>
  <h3>Chế độ</h3><div class="row" id="mMode"></div>
  <h3>Đường đua</h3><div class="row" id="mTrack"></div>
+ <h3>Tốc độ</h3><div class="row" id="mCC"></div>
  <h3>Độ khó · Tùy chọn</h3><div class="row" id="mDiff"></div>
- <div class="row" style="margin-top:8px"><button class="opt" id="oAuto"></button><button class="opt" id="oAssist"></button></div>
+ <div class="row" style="margin-top:8px"><button class="opt" id="oAuto"></button><button class="opt" id="oAssist"></button><button class="opt" id="oTilt"></button></div>
  <button class="go" id="start">VÀO ĐUA ▶</button>
- <p class="help">Bàn phím: ← → (A D) lái · ↑ (W) ga · ↓ (S) phanh · Space drift / nhào lộn khi đang bay · Shift turbo · E dùng vật phẩm · P tạm dừng.<br>Giữ drift khi cua rồi thả ra để được tăng tốc. Ăn xu để nạp thanh turbo.</p>
+ <p class="help">Bàn phím: ← → (A D) lái · ↑ (W) ga · ↓ (S) phanh · Space drift / nhào lộn khi đang bay · Shift turbo · E dùng vật phẩm · P tạm dừng · C đổi góc nhìn.<br>Giữ drift khi cua rồi thả ra để được tăng tốc. Ăn xu để nạp thanh turbo.</p>
 </div></div>
 <div id="hud" hidden>
  <div id="pos"></div><div id="info"></div><canvas id="map" width="224" height="224"></canvas>
- <button id="pause" aria-label="Tạm dừng">⏸</button><div id="turbo"><i></i></div><button id="itemB"></button><div id="spd"></div><div id="msg"></div>
+ <button id="pause" aria-label="Tạm dừng">⏸</button><button id="camB" aria-label="Đổi góc nhìn">📷</button><div id="turbo"><i></i></div><button id="itemB"></button><div id="spd"></div><div id="msg"></div>
 </div>
 <div id="touch" hidden>
  <button class="tb" id="bL">◀</button><button class="tb" id="bR">▶</button>
@@ -83,6 +92,7 @@ body.playing #gameVer{display:none!important}
 <script src="../vendor/three.min.js"></script>
 <script src="../net/sfx.js"></script>
 <script src="world.js"></script>
+<script src="extra.js"></script>
 <script src="game.js"></script>
 <script src="../ver.js"></script>
 </body></html>

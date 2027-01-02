@@ -630,3 +630,4 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 - v261: Sudoku làm mới: gạch men, 3 đề mỗi ngày, giải xong lật ra tranh, tường tranh tháng, cầm số, gợi ý 3 nấc, luyện kỹ thuật.
 - v262: Cờ vua thêm trang Giải đố (chess/do): 1218 câu tự tạo và kiểm tra bằng máy cờ, điểm trình độ, câu mỗi ngày, 3 phút, theo đòn, đường sáng giải thích.
 - v263: Cờ vua và Giải đố có 6 mặt bàn, 3 bộ quân; mục Tiến bộ, lịch câu đố 12 tháng. Sudoku: tường tranh ngay trên trang, nút có chữ, thêm cài đặt, 5 màu men, bài học, 4 kỹ thuật nâng cao, khoe bằng ảnh.
+- v264: bỏ Đua xe 3D, chuyển logo sang Đua Thú 3D. Đua Thú thêm chế độ Loại dần, 3 hạng tốc độ, sao thành tích, gara mũ và màu xe, vật phẩm nam châm, 3 góc nhìn, lái nghiêng máy, bục trao giải.
