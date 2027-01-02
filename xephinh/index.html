@@ -28,6 +28,11 @@ html,body{margin:0;height:100%;overflow:hidden;background:#10142e;color:var(--in
 .modes{display:grid;grid-template-columns:1fr 1fr;gap:8px}.modes .btn:first-child{grid-column:1/-1}.hopl{display:flex;gap:10px;margin-top:10px;text-decoration:none;justify-content:flex-start;font-size:1.3rem}.hopl span{font-size:.95rem}.hopl small{display:block;color:var(--muted);font-weight:600}
 .row2{display:flex;gap:8px;margin-top:8px}.row2 .btn{flex:1}
 .stat{display:flex;justify-content:space-between;padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.08);margin:4px 0;font-weight:700}.stat b{color:var(--gold)}
+h1,h2,.sub,#msg{text-wrap:balance}
+:focus-visible{outline:3px solid #ffd166;outline-offset:2px}
+.btn,.chip,#pad button{transition:transform .12s ease-out}.btn:active,.chip:active,#pad button:active{transform:scale(.96)}
+.chip{min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center}.stat{font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){.btn,.chip,#pad button{transition:none}}
 #gameVer{position:fixed;left:0;right:0;bottom:2px;padding:0!important;z-index:25;pointer-events:none;color:#fff}body.play #gameVer{display:none}
 #pad{position:fixed;z-index:6;display:none;gap:10px;pointer-events:none}body.play #pad{display:flex}
 #pad .g{display:flex;gap:10px;pointer-events:none}#pad button{pointer-events:auto;width:64px;height:64px;border-radius:18px;border:2px solid rgba(255,255,255,.25);background:rgba(20,28,70,.78);color:#fff;font:800 24px system-ui;touch-action:none}#pad button:active{background:rgba(80,100,220,.9)}
@@ -37,9 +42,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:#10142e;color:var(--in
 </style>
 </head>
 <body>
-<canvas id="cv"></canvas>
+<canvas id="cv" role="img" aria-label="Bàn xếp hình"></canvas>
 <div id="pad"><div class="g"><button data-k="l" aria-label="Trái">◀</button><button data-k="d" aria-label="Xuống">▼</button><button data-k="r" aria-label="Phải">▶</button></div><div class="g"><button data-k="h" aria-label="Cất">CẤT</button><button data-k="z" aria-label="Xoay">⟳</button><button data-k="x" aria-label="Thả thẳng">⤓</button></div></div>
-<div id="top" hidden><a class="chip" href="../">←</a><span class="sp"></span><button class="chip" id="mb">☰</button></div>
+<div id="top" hidden><a class="chip" href="../" aria-label="Về phòng game">←</a><span class="sp"></span><button class="chip" id="mb" aria-label="Mở menu">☰</button></div>
 <div class="ov" id="menu"><div class="card">
 <h2>🧱 Xếp Hình</h2>
 <div class="sub">Xếp khối thành hàng đầy để xoá. Dùng các nút trên màn hình, hoặc chạm vào bàn để xoay, kéo ngang để di chuyển, vuốt lên để thả thẳng. Phím: ←→ ↑ ↓ Space, C = cất khối.</div>
@@ -137,14 +142,14 @@ addEventListener('keydown',function(e){if(paused)return;if(over&&e.code==='Space
 function showMenu(){paused=true;document.body.classList.remove('play');$('top').hidden=true;$('menu').hidden=false;
  $('df').innerHTML='';DF.forEach(function(d,i){var b=document.createElement('button');b.className='btn'+(i===cfg.d?' on':'');b.textContent=d.n;b.onclick=function(){cfg.d=i;save();showMenu()};$('df').appendChild(b)});
  $('snd').textContent=cfg.s?'🔊 Có tiếng':'🔇 Tắt tiếng';$('snd').onclick=function(){cfg.s=cfg.s?0:1;save();showMenu()};
- $('md').innerHTML='';MD.forEach(function(m){var b=document.createElement('button');b.className='btn'+(m.k===cfg.m?' on':'');b.dataset.m=m.k;b.textContent=m.n;b.onclick=function(){cfg.m=m.k;save();showMenu()};$('md').appendChild(b);if(m.k===cfg.m)$('mds').textContent=m.d});
+ $('md').innerHTML='';MD.forEach(function(m){var b=document.createElement('button');b.className='btn'+(m.k===cfg.m?' on':'');b.dataset.m=m.k;b.textContent=m.n;b.setAttribute('aria-pressed',m.k===cfg.m);b.onclick=function(){cfg.m=m.k;save();showMenu()};$('md').appendChild(b);if(m.k===cfg.m)$('mds').textContent=m.d});
  var bv=cfg.m==='co'?best[cfg.d]:mb[cfg.m+cfg.d];$('st').innerHTML='<div class="stat">Kỷ lục ('+DF[cfg.d].n+')<b>'+(bv==null?'—':timed(cfg.m)?clock(bv):bv)+'</b></div>';var oldR=$('rs');if(oldR)oldR.remove();var lv_=!!(G&&!over);$('gg').className='btn'+(lv_?'':' go2');if(lv_){$('gg').style.width='100%';$('gg').style.marginTop='8px';$('gg').textContent='Ván mới';var rb=document.createElement('button');rb.id='rs';rb.type='button';rb.className='btn go2';rb.textContent='▶ Tiếp tục';rb.onclick=function(){$('menu').hidden=true;$('top').hidden=false;document.body.classList.add('play');paused=false;last=performance.now()};$('gg').parentNode.insertBefore(rb,$('gg'))}else{$('gg').style.width='';$('gg').style.marginTop=''}}
 $('gg').onclick=function(){ac();if(AC&&AC.state==='suspended')AC.resume();newGame();paused=false;$('menu').hidden=true;$('top').hidden=false;document.body.classList.add('play')};
 $('mb').onclick=showMenu;
 var last=performance.now();
 function loop(n){requestAnimationFrame(loop);var dt=Math.min((n-last)/1000,.05);last=n;step(dt);draw()}
 layout();showMenu();requestAnimationFrame(loop);
-window.__xh={start:function(){$('gg').onclick()},mv:mv,rt:rt,hard:hard,hold:holdIt,step:step,end:endGame,get s(){return {mode:gm,T:T,res:res,G:G,cur:cur,score:score,lines:lines,over:over,level:level}}};
+window.__xh={start:function(){$('gg').onclick()},mv:mv,rt:rt,hard:hard,hold:holdIt,step:step,end:endGame,set:function(o){if(o.lines!=null)lines=o.lines;if(o.T!=null)T=o.T},get s(){return {mode:gm,T:T,res:res,G:G,cur:cur,score:score,lines:lines,over:over,level:level}}};
 })();
 </script>
 <script src="../ver.js"></script>

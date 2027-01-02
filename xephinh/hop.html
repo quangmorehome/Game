@@ -19,6 +19,11 @@ html,body{margin:0;background:#10142e;color:#f2f4ff;font:15px/1.4 Inter,system-u
 #wrap{flex:1;min-height:0;position:relative}#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:manipulation}
 #msg{text-align:center;min-height:2.8em;font-weight:700;color:#b9c2f5}
 .foot{display:flex;gap:6px}.foot .b{flex:1;padding:9px 4px}
+h1,h2,.sub,#msg{text-wrap:balance}
+:focus-visible{outline:3px solid #ffd166;outline-offset:2px}
+.b{transition:transform .12s ease-out,border-color .12s ease-out}.b:active:not(:disabled){transform:scale(.96)}
+.b,#info{font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){.b{transition:none}}
 #gameVer{padding:0!important;color:#fff}
 </style>
 </head>
@@ -26,7 +31,7 @@ html,body{margin:0;background:#10142e;color:#f2f4ff;font:15px/1.4 Inter,system-u
 <div id="app">
 <div class="bar"><a class="b" href="./" aria-label="Về Xếp Hình">←</a><b>📦 Nhét Hộp</b><span class="sp"></span><button class="b" id="mD">Hôm nay</button><button class="b" id="mL">Màn chơi</button></div>
 <div id="info"><span id="name"></span><span>Số nhảy: <b id="n">0</b> · Ít nhất: <b id="par">?</b></span></div>
-<div id="wrap"><canvas id="cv" role="application" aria-label="Chạm một khối để nó nhảy lên trên cùng"></canvas></div>
+<div id="wrap"><canvas id="cv" tabindex="0" role="application" aria-label="Bàn Nhét Hộp. Phím mũi tên chọn khối, Enter để khối nhảy lên trên cùng"></canvas></div>
 <div id="msg" role="status"></div>
 <div class="foot"><button class="b" id="un">↩ Lùi</button><button class="b" id="re">⟲ Làm lại</button><button class="b" id="look" aria-pressed="false">👁 Xem trước</button><button class="b" id="hi">💡 Gợi ý</button><button class="b main" id="nx" hidden>Màn tiếp ▶</button></div>
 </div>

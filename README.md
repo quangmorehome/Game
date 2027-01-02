@@ -624,3 +624,4 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 - v255: Rubik Thầy dạy + Tra cứu: hết nháy, bấm nước có hoạt ảnh, mũi tên, play/pause gộp, tiến lùi từng nước, cách nghĩ xcross/khe sau, nhìn xuyên phía sau
 - v256: Rubik F2L cho cả 4 khe không xoay khối, cách thay thế, Cách khác trong Thầy dạy
 - v257: Xếp Hình thêm Đua 40 hàng, 2 phút, Đào đáy, Khối lạ và trò suy luận Nhét Hộp (hộp ngày, màn chơi, xem trước, gợi ý).
+- v258: Xếp Hình, Nhét Hộp: chơi được bằng bàn phím, nút phản hồi khi bấm, thêm kiểm thử tests/xephinh.test.js; thêm skill từ affaan-m/ECC vào .claude/skills.

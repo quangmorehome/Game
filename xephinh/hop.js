@@ -84,12 +84,12 @@
   var store = { lv: 1, done: {} }; try { store = Object.assign(store, JSON.parse(localStorage.getItem('xh_hop') || '{}')); } catch (e) { }
   function save() { try { localStorage.setItem('xh_hop', JSON.stringify(store)); } catch (e) { } }
   var d = new Date(), DAY = d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
-  var mode = 'day', L, ys, hist = [], hops = 0, look = false, preview = null, anim = null, won = false, geo;
+  var mode = 'day', L, ys, hist = [], hops = 0, look = false, sel = -1, preview = null, anim = null, won = false, geo;
   function load() {
     var seed, want;
     if (mode === 'day') { seed = DAY * 7 + 3; want = [6, 2, 3, 3, 4, 4, 5][d.getDay()]; $('name').textContent = 'Hộp ngày ' + d.getDate() + '/' + (d.getMonth() + 1); }
     else { seed = 1000 + store.lv * 97; want = Math.min(1 + Math.floor((store.lv + 2) / 4), 6); $('name').textContent = 'Màn ' + store.lv; }
-    L = make(seed, want); ys = L.ys.slice(); hist = []; hops = 0; won = false; preview = null; anim = null;
+    L = make(seed, want); ys = L.ys.slice(); hist = []; hops = 0; won = false; sel = -1; preview = null; anim = null;
     $('mD').setAttribute('aria-pressed', mode === 'day'); $('mL').setAttribute('aria-pressed', mode === 'lv');
     $('par').textContent = L.par; $('msg').textContent = 'Chạm một khối: nó nhảy lên trên cùng. Đưa hết xuống dưới vạch nắp.'; ui();
   }
@@ -122,6 +122,7 @@
     cx.fillStyle = '#1b2250'; cx.fillRect(x0 - 6, y0 - L.H * s, s * W + 12, L.H * s + 6);
     cx.strokeStyle = '#c79a5b'; cx.lineWidth = 6; cx.beginPath(); cx.moveTo(x0 - 6, y0 - L.H * s); cx.lineTo(x0 - 6, y0 + 6); cx.lineTo(x0 + W * s + 6, y0 + 6); cx.lineTo(x0 + W * s + 6, y0 - L.H * s); cx.stroke();
     var k = anim ? Math.min(1, (t - anim.t) / 450) : 1;
+    var calm = matchMedia('(prefers-reduced-motion: reduce)').matches; if (calm) { k = 1; anim = null; }
     ys.forEach(function (y, i) {
       var yy = y, dy = 0;
       if (anim) { yy = anim.from[i] + (y - anim.from[i]) * (k * k * (3 - 2 * k)); if (i === anim.k) dy = Math.sin(Math.PI * k) * (n - Math.max(anim.from[i], y) - 1) * 0.6; }
@@ -129,6 +130,7 @@
       piece(i, x0 + L.pieces[i].x * s, y0 - (yy + dy) * s, s, preview && preview.k !== i ? 0.55 : 1);
     });
     if (anim && k >= 1) anim = null;
+    if (sel >= 0 && !anim && !won) L.pieces[sel].cells.forEach(function (c) { cx.strokeStyle = '#fff'; cx.lineWidth = 3; rr(x0 + (L.pieces[sel].x + c[0]) * s + 4, y0 - (ys[sel] + c[1] + 1) * s + 4, s - 8, s - 8, s * 0.14); cx.stroke(); });
     if (preview) preview.to.forEach(function (y, i) { if (y !== ys[i] || i === preview.k) piece(i, x0 + L.pieces[i].x * s, y0 - y * s, s, 1, true); });
     cx.setLineDash([10, 7]); cx.strokeStyle = won ? '#69db7c' : '#ffd166'; cx.lineWidth = won ? 8 : 3; cx.beginPath(); cx.moveTo(x0 - 10, y0 - L.H * s); cx.lineTo(x0 + W * s + 10, y0 - L.H * s); cx.stroke(); cx.setLineDash([]);
   }
@@ -152,6 +154,15 @@
     if (look && (!preview || preview.k !== k)) { preview = { k: k, to: hop(L.pieces, ys, k) }; $('msg').textContent = 'Đường viền là chỗ khối sẽ rơi. Chạm lần nữa để nhảy.'; return; }
     doHop(k);
   });
+  /* bàn phím: ← → chọn khối (theo thứ tự trái sang phải, dưới lên trên), Enter hoặc cách để nhảy */
+  cv.addEventListener('keydown', function (ev) {
+    var d = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 }[ev.key];
+    if (d) {
+      ev.preventDefault(); var order = L.pieces.map(function (p, i) { return i; }).sort(function (a, b) { return L.pieces[a].x - L.pieces[b].x || ys[a] - ys[b]; });
+      var at_ = order.indexOf(sel); sel = order[at_ < 0 ? 0 : (at_ + d + order.length) % order.length];
+      $('msg').textContent = 'Đang chọn khối ' + (order.indexOf(sel) + 1) + '/' + order.length + (top(L.pieces[sel], ys[sel]) > L.H ? ', đang nhô trên nắp.' : '.');
+    } else if ((ev.key === 'Enter' || ev.key === ' ') && sel >= 0 && !won && !anim) { ev.preventDefault(); doHop(sel); }
+  });
   $('un').onclick = function () { if (!hist.length) return; ys = hist.pop(); preview = null; anim = null; ui(); $('msg').textContent = 'Đã lùi một bước. Số lần nhảy vẫn được tính.'; };
   $('re').onclick = function () { ys = L.ys.slice(); hist = []; hops = 0; won = false; preview = null; anim = null; ui(); $('msg').textContent = 'Chơi lại từ đầu.'; };
   $('look').onclick = function () { look = !look; preview = null; this.setAttribute('aria-pressed', look); };
@@ -166,5 +177,5 @@
   addEventListener('resize', layout);
   if (window.ResizeObserver) new ResizeObserver(layout).observe($('wrap'));
   layout(); load(); requestAnimationFrame(draw);
-  window.__hop = { get L() { return L; }, get ys() { return ys; }, get won() { return won; }, tap: doHop, solve: function () { return solve(L.pieces, ys, L.H, L.par + 1, 60000); }, level: function (n) { mode = 'lv'; store.lv = n; load(); } };
+  window.__hop = { get sel() { return sel; }, get L() { return L; }, get ys() { return ys; }, get won() { return won; }, tap: doHop, solve: function () { return solve(L.pieces, ys, L.H, L.par + 1, 60000); }, level: function (n) { mode = 'lv'; store.lv = n; load(); } };
 })();
