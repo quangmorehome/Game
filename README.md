@@ -626,3 +626,4 @@ Bật GitHub Pages (Settings, Pages, nhánh `main`, thư mục `/ (root)`) rồi
 - v257: Xếp Hình thêm Đua 40 hàng, 2 phút, Đào đáy, Khối lạ và trò suy luận Nhét Hộp (hộp ngày, màn chơi, xem trước, gợi ý).
 - v258: Xếp Hình, Nhét Hộp: chơi được bằng bàn phím, nút phản hồi khi bấm, thêm kiểm thử tests/xephinh.test.js; thêm skill từ affaan-m/ECC vào .claude/skills.
 - v259: Xếp Hình và Nhét Hộp thiết kế lại: khối gỗ có khuôn mặt, hộp gỗ đóng nắp, giao diện sáng, phông Baloo 2 lưu sẵn trong kho.
+- v260: Cờ vây thêm 13 câu đố, vòng cảnh báo đám còn 1 khí, giao diện mới.

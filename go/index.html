@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="dark light">
-<meta name="theme-color" content="#0b0d14">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#17332c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Cờ vây">
@@ -12,91 +12,114 @@
 <script src="../net/ui.js"></script>
 <link rel="apple-touch-icon" href="../icons/icon-180.png">
 <link rel="icon" href="../icons/icon-192.png">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
 <style>
+@font-face {
+  font-family: 'Lora';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url(font/lora-latin-ext-700-normal.woff2) format('woff2');
+  unicode-range: U+D, U+20, U+A0, U+100-130, U+132-137, U+139-151, U+154-17F, U+18F, U+192, U+1A0-1A1, U+1AF-1B0, U+1B7, U+1CD-1CE, U+1D3-1D4, U+1E4-1E9, U+1EE-1EF, U+1FE-1FF, U+218-21B, U+21E-21F, U+237, U+259, U+292, U+2BC, U+2C7, U+2C9, U+2DD, U+300-301, U+303-304, U+306-30C, U+31B, U+323, U+326-328, U+1E80-1E85, U+1E9E, U+1EF2-1EF9, U+2020, U+20AE, U+20B4, U+20B8, U+20BA, U+20BD, U+2113;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url(font/lora-vietnamese-700-normal.woff2) format('woff2');
+  unicode-range: U+D, U+20, U+A0, U+102-103, U+110-111, U+128-129, U+168-169, U+1A0-1A1, U+1AF-1B0, U+300-301, U+303-304, U+306, U+308-309, U+31B, U+323, U+1EA0-1EF9;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url(font/lora-latin-700-normal.woff2) format('woff2');
+  unicode-range: U+D, U+20-7E, U+A0-AC, U+AE-FF, U+131, U+152-153, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+300-304, U+308-309, U+323, U+1EA0-1EA1, U+1EA4-1EAD, U+1EB8-1EB9, U+1EBE-1EC7, U+1ECC-1ECD, U+1ED0-1ED9, U+2010, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2032-2033, U+2039-203A, U+2044, U+20AC, U+2122, U+2212, U+2215;
+}
 :root {
-  --bg: #0b0d14; --panel: #161a26; --panel2: #1d2233; --ink: #eceef4; --muted: #9aa2b6; --line: #2a3042;
-  --accent: #d9a93e; --accent2: #f6d77a; --good: #46c27c; --bad: #ef6b5d;
-  --shadow: 0 2px 4px rgba(0,0,0,.5), 0 12px 32px rgba(0,0,0,.45);
-  --font-display: 'Space Grotesk', 'Inter', system-ui, sans-serif;
-  --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  color-scheme: dark;
+  --bg: #17332c; --panel: #f4f1e4; --panel2: #e6e1cd; --ink: #1d2a24; --muted: #5a6a60; --line: #cfc8ad;
+  --accent: #b8431f; --accent2: #b8431f; --good: #1f7a46; --bad: #b3261e; --giay: #f4f1e4;
+  --shadow: 0 10px 28px rgba(3,16,12,.35);
+  --font-display: 'Lora', Georgia, serif;
+  --font-body: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  color-scheme: light;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; }
-body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.5; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 14px 48px; min-height: 100vh; background-image: radial-gradient(900px 420px at 10% -80px, color-mix(in srgb, var(--accent) 24%, transparent), transparent 70%), radial-gradient(800px 380px at 95% -60px, color-mix(in srgb, var(--accent2) 14%, transparent), transparent 70%); background-repeat: no-repeat; }
+body { background: var(--bg) radial-gradient(900px 500px at 50% -120px, #2d5a4a, transparent 70%) no-repeat; color: var(--giay); font-family: var(--font-body); font-size: 15px; line-height: 1.5; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 14px 48px; min-height: 100vh; }
 button, input, select { font: inherit; color: inherit; }
 button { cursor: pointer; }
-:focus-visible { outline: 2px solid var(--accent2); outline-offset: 2px; }
+:focus-visible { outline: 3px solid #ffb38f; outline-offset: 2px; }
 [hidden] { display: none !important; }
 .wrap { max-width: 1120px; margin: 0 auto; }
 .top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 18px; margin-bottom: 14px; }
-.brand { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-.back { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; color: var(--muted); font-weight: 600; font-size: .9rem; padding: 6px 12px; border-radius: 999px; background: var(--panel); box-shadow: var(--shadow); }
-.back:hover { color: var(--ink); }
-h1 { font-family: var(--font-display); font-size: 1.55rem; line-height: 1.1; margin: 0; letter-spacing: -.02em; }
-h1 span { background: linear-gradient(90deg, #ffe9a2, #d9a93e 45%, #fff3c8 70%, #b9821f); -webkit-background-clip: text; background-clip: text; color: transparent; }
-h2 { font-family: var(--font-display); font-size: 1.15rem; margin: 0; }
+.brand { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.back { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; color: var(--giay); font-weight: 600; font-size: .9rem; padding: 6px 14px; border-radius: 12px; border: 1px solid #f4f1e455; }
+h1 { font-family: var(--font-display); font-size: 1.9rem; line-height: 1.1; margin: 0; }
+h2 { font-family: var(--font-display); font-size: 1.25rem; margin: 0; text-wrap: balance; }
 h3 { font-family: var(--font-display); font-size: 1rem; margin: 0 0 6px; }
 .muted { color: var(--muted); } .small { font-size: .85rem; }
-nav { display: flex; gap: 4px; background: var(--panel); border-radius: 16px; padding: 5px; box-shadow: var(--shadow); }
-nav button { border: 0; background: transparent; padding: 8px 14px; border-radius: 12px; font-weight: 600; color: var(--muted); transition: background .18s, color .18s; }
-nav button:hover:not([aria-selected="true"]) { color: var(--ink); background: var(--panel2); }
-nav button[aria-selected="true"] { background: linear-gradient(180deg, #f6d77a, #c8922b); color: #2a1a05; box-shadow: 0 4px 14px color-mix(in srgb, var(--accent) 50%, transparent); }
-.box { background: var(--panel); border-radius: 20px; padding: 16px; box-shadow: var(--shadow); }
-.btn { border: 0; background: var(--panel2); border-radius: 14px; padding: 9px 14px; font-weight: 600; min-height: 40px; box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: transform .12s; }
-.btn:hover { transform: translateY(-1px); } .btn:active { transform: scale(.97); }
-.btn.primary { background: linear-gradient(180deg, #f6d77a, #c8922b); color: #2a1a05; box-shadow: 0 6px 16px color-mix(in srgb, var(--accent) 40%, transparent); }
-.btn.sm { min-height: 34px; padding: 5px 11px; font-size: .88rem; }
+nav { display: flex; flex-wrap: wrap; border-bottom: 1px solid #f4f1e433; width: 100%; }
+nav button { flex: 1; border: 0; border-bottom: 3px solid transparent; background: transparent; min-height: 44px; padding: 6px 4px; font-weight: 600; color: #f4f1e4b0; white-space: nowrap; }
+nav button[aria-selected="true"] { color: #fff; border-bottom-color: #f08a5d; }
+.box { background: var(--panel); color: var(--ink); border-radius: 14px; padding: 16px; box-shadow: var(--shadow); }
+.btn { border: 1px solid var(--line); background: var(--giay); color: var(--ink); border-radius: 10px; padding: 9px 14px; font-weight: 600; min-height: 44px; transition: transform .12s ease-out, background-color .12s; }
+.btn:hover { background: var(--panel2); } .btn:active { transform: scale(.96); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn.sm { min-height: 40px; padding: 5px 11px; font-size: .9rem; }
 .btn:disabled { opacity: .45; cursor: default; transform: none; }
 .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .stack { display: flex; flex-direction: column; gap: 12px; }
-.grid { padding-top: 24px; display: grid; grid-template-columns: minmax(0, 620px) minmax(290px, 1fr); gap: 18px; align-items: start; }
+.grid { padding-top: 6px; display: grid; grid-template-columns: minmax(0, 620px) minmax(290px, 1fr); gap: 22px; align-items: start; }
 .boardwrap { position: relative; }
-svg.board { overflow: visible; display: block; width: 100%; height: auto; max-height: calc(100vh - 150px); border-radius: 14px; box-shadow: 0 20px 50px rgba(0,0,0,.45); touch-action: manipulation; user-select: none; -webkit-user-select: none; background: #d9aa57; cursor: pointer; }
-.banner { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); background: rgba(10,12,22,.94); color: #fff; border: 2px solid var(--accent2); border-radius: 18px; padding: 16px 22px; text-align: center; box-shadow: 0 16px 40px rgba(0,0,0,.6); z-index: 5; max-width: 90%; }
+svg.board { overflow: visible; display: block; width: 100%; height: auto; max-height: calc(100vh - 150px); border-radius: 8px; box-shadow: 0 0 0 7px #a9742f, 0 0 0 9px #6d4718, 0 24px 44px rgba(0,0,0,.5); touch-action: manipulation; user-select: none; -webkit-user-select: none; background: #d9aa57; cursor: pointer; }
+.boardwrap { padding: 9px; }
+.banner { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); background: var(--giay); color: var(--ink); border: 2px solid var(--accent); border-radius: 14px; padding: 16px 22px; text-align: center; box-shadow: 0 16px 40px rgba(0,0,0,.6); z-index: 5; max-width: 90%; }
 .banner b { display: block; font-family: var(--font-display); font-size: 1.5rem; }
-.status { font-weight: 700; font-size: 1.05rem; min-height: 1.6em; }
+.status { font-family: var(--font-display); font-weight: 700; font-size: 1.15rem; min-height: 1.6em; }
 .dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; border: 1px solid #888; }
-.seg { display: inline-flex; background: var(--panel2); border-radius: 12px; overflow: hidden; }
-.seg button { border: 0; background: transparent; padding: 7px 12px; font-weight: 600; font-size: .88rem; color: var(--muted); min-height: 36px; }
-.seg button[aria-pressed="true"] { background: var(--accent); color: #fff; }
-label.f { display: flex; flex-direction: column; gap: 4px; font-size: .82rem; color: var(--muted); font-weight: 600; }
-select { background: var(--panel2); border: 0; border-radius: 10px; padding: 8px 10px; min-height: 38px; }
+label.f { display: flex; flex-direction: column; gap: 4px; font-size: .82rem; color: var(--muted); font-weight: 600; flex: 1 1 130px; }
+select { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; min-height: 42px; width: 100%; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
-.chip { border: 0; background: var(--panel2); border-radius: 999px; padding: 6px 13px; font-weight: 600; font-size: .88rem; box-shadow: 0 1px 3px rgba(0,0,0,.25); }
-.chip[aria-pressed="true"] { background: var(--accent); color: #fff; }
+.chip { border: 1px solid var(--line); background: var(--giay); color: var(--ink); border-radius: 10px; padding: 6px 12px; min-height: 40px; font-weight: 600; font-size: .86rem; }
+.chip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+.so { display: grid; grid-template-columns: repeat(auto-fill, minmax(40px, 1fr)); gap: 6px; }
+.so .chip { padding: 0; border-radius: 50%; aspect-ratio: 1; font-variant-numeric: tabular-nums; }
+.so .chip.xong { background: #1c1e26; color: #fff; border-color: #1c1e26; }
+.so .chip[aria-pressed="true"] { outline: 3px solid var(--accent); outline-offset: 1px; background: var(--giay); color: var(--ink); }
+.ban { display: grid; grid-template-columns: 58px 1fr; gap: 10px; align-items: center; }
+.ban svg { width: 58px; height: 58px; }
+.ban .loi { background: #fff; border: 1px solid var(--line); border-radius: 4px 14px 14px 14px; padding: 10px 12px; font-weight: 600; }
+.ban.vui svg { animation: nhay .45s ease-out 2; } .ban.buon svg { animation: lac .4s ease-in-out 1; }
+@keyframes nhay { 50% { transform: translateY(-9px); } } @keyframes lac { 30% { transform: rotate(-14deg); } 70% { transform: rotate(12deg); } }
 .lesson p { margin: 0 0 8px; } .lesson ul { margin: 0 0 8px; padding-left: 20px; }
-.note { border-left: 4px solid var(--accent2); background: var(--panel2); border-radius: 10px; padding: 8px 12px; font-size: .92rem; }
+.note { border-left: 4px solid var(--accent); background: var(--panel2); border-radius: 8px; padding: 8px 12px; font-size: .92rem; }
 .good { color: var(--good); } .bad { color: var(--bad); }
-.cap { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 28px; font-size: .85rem; }
-.cap .ic { display: inline-flex; flex-wrap: wrap; align-items: center; }
-.cap .ic svg { width: 20px; height: 20px; margin-right: -6px; }
+.cap { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 28px; font-size: .9rem; font-variant-numeric: tabular-nums; }
 .mv { display: grid; grid-template-columns: 2.2em 1fr 1fr; gap: 2px 6px; font-size: .9rem; max-height: 210px; overflow: auto; font-variant-numeric: tabular-nums; }
-.mv span.n { color: var(--muted); } .mv span.cur { background: var(--panel2); border-radius: 6px; font-weight: 700; padding: 0 4px; }
-.panel:not([hidden]) { animation: pin .22s ease-out; }
-@keyframes pin { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-@media (max-width: 860px) { .grid { grid-template-columns: minmax(0, 1fr); } svg.board { max-height: none; } h1 { font-size: 1.35rem; } }
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+.mv span.n { color: var(--muted); }
 #board { touch-action: none; }
-.acts { display: flex; gap: 10px; justify-content: center; margin-top: 10px; min-height: 46px; flex-wrap: wrap; }
+.acts { display: flex; gap: 10px; justify-content: center; margin-top: 16px; min-height: 46px; flex-wrap: wrap; }
 .acts .btn { min-height: 46px; min-width: 130px; }
 #board text { pointer-events: none; }
-.chk { display: flex; gap: 8px; align-items: center; }
-.chk input { width: 18px; height: 18px; }
-@media (max-width: 860px) { body { padding-left: max(8px, env(safe-area-inset-left, 0px)); padding-right: max(8px, env(safe-area-inset-right, 0px)); } .grid { padding-top: 6px; } }
+.chk { display: flex; gap: 8px; align-items: center; min-height: 32px; }
+.chk input { width: 20px; height: 20px; accent-color: var(--accent); }
+@media (max-width: 860px) { body { padding-left: max(8px, env(safe-area-inset-left, 0px)); padding-right: max(8px, env(safe-area-inset-right, 0px)); } .grid { grid-template-columns: minmax(0, 1fr); } svg.board { max-height: none; } h1 { font-size: 1.5rem; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
 <script src="../net/fit.js" defer></script>
 </head>
 <body>
 <div class="wrap">
   <div class="top">
-    <div class="brand"><a class="back" href="../">← Hoành Tâm Điện</a><h1><span>Cờ vây</span></h1></div>
+    <div class="brand"><a class="back" href="../">← Hoành Tâm Điện</a><h1>Cờ vây</h1></div>
     <nav role="tablist" aria-label="Chọn chế độ">
       <button role="tab" data-tab="play" aria-selected="true">Đấu máy</button>
       <button role="tab" data-tab="two" aria-selected="false">2 người</button>
-      <button role="tab" data-tab="online" aria-selected="false">🌐 Online</button>
+      <button role="tab" data-tab="online" aria-selected="false">Online</button>
       <button role="tab" data-tab="learn" aria-selected="false">Học cờ</button>
+      <button role="tab" data-tab="pz" aria-selected="false">Câu đố</button>
     </nav>
   </div>
   <div class="grid">
@@ -131,6 +154,7 @@ select { background: var(--panel2); border: 0; border-radius: 10px; padding: 8px
             <button class="btn" id="bResign">Xin thua</button>
           </div>
           <label class="small muted chk"><input type="checkbox" id="confirm"> Chạm chọn rồi bấm "Đặt quân" (chống bấm nhầm)</label>
+          <label class="small muted chk"><input type="checkbox" id="risk" checked> Khoanh đỏ đám quân chỉ còn 1 khí</label>
         </div>
         <div class="box stack">
           <div class="cap"><span><span class="dot" style="background:#111"></span>Đen bắt được</span><b id="capB">0</b></div>
@@ -140,6 +164,16 @@ select { background: var(--panel2); border: 0; border-radius: 10px; padding: 8px
           <div class="mv" id="moves" aria-label="Các nước đã đi"></div>
           <div class="small muted" id="statLine"></div>
         </div>
+      </section>
+      <section class="panel stack" id="p-pz" hidden>
+        <div class="box stack">
+          <h2 id="pzTitle"></h2>
+          <div id="pzDe"></div>
+          <div class="ban" id="pzBan"><span id="pzMat" aria-hidden="true"></span><div class="loi" id="pzMsg" role="status"></div></div>
+          <div class="row"><button class="btn sm" id="pzHint">Xem khí</button><button class="btn sm" id="pzShow">Xem đáp án</button><button class="btn sm" id="pzAgain">Làm lại</button></div>
+          <div class="row"><button class="btn" id="pzPrev">Câu trước</button><button class="btn primary" id="pzNext">Câu sau</button></div>
+        </div>
+        <div class="box stack"><div class="small muted" id="pzCount"></div><div class="so" id="pzList" role="group" aria-label="Chọn câu đố"></div></div>
       </section>
       <section class="panel stack" id="p-learn" hidden>
         <div class="box stack"><div class="chips" id="lessonChips" role="group" aria-label="Chọn bài học"></div></div>
@@ -154,6 +188,7 @@ select { background: var(--panel2); border: 0; border-radius: 10px; padding: 8px
 <script src="../net/sfx.js"></script>
 <script src="engine.js"></script>
 <script src="../net/plan.js"></script>
+<script src="puzzles.js"></script>
 <script>
 (function () {
   'use strict';
@@ -211,6 +246,14 @@ select { background: var(--panel2); border: 0; border-radius: 10px; padding: 8px
     if (last >= 0 && st.b[last]) h += S('circle', { cx: X(last), cy: Y(last), r: r * 0.45, fill: 'none', stroke: st.b[last] === 1 ? '#fff' : '#111', 'stroke-width': Math.max(2, c * 0.07) });
     if (st.ko >= 0 && !sc) h += S('rect', { x: X(st.ko) - r * 0.45, y: Y(st.ko) - r * 0.45, width: r * 0.9, height: r * 0.9, fill: 'none', stroke: '#b3261e', 'stroke-width': 2.5 });
     if (lesson && lesson.mark) lesson.mark.forEach(function (p) { if (!st.b[p]) h += S('circle', { cx: X(p), cy: Y(p), r: r * 0.55, fill: 'rgba(30,120,230,.35)', stroke: '#1e6fd0', 'stroke-width': 2 }); });
+    if (lesson ? lesson.rings : ($('risk').checked && !over && !scoring)) {
+      var seen = {};
+      for (i = 0; i < n * n; i++) if (st.b[i] && !seen[i]) {
+        var gr = GOPZ.liberties(GO, st.b, n, i); gr.stones.forEach(function (q) { seen[q] = 1; });
+        if (lesson) { if (st.b[i] === 2 || (lesson.q && lesson.q.kieu === 'cuu')) gr.libs.forEach(function (q) { h += S('circle', { cx: X(q), cy: Y(q), r: r * 0.22, fill: '#fff', stroke: '#b3261e', 'stroke-width': 3 }); }); }
+        else if (gr.libs.length === 1) gr.stones.forEach(function (q) { h += S('circle', { cx: X(q), cy: Y(q), r: r * 1.08, fill: 'none', stroke: '#c22a1a', 'stroke-width': Math.max(2, c * 0.06), 'stroke-dasharray': '5 4' }); });
+      }
+    }
     if (hintAt >= 0) h += S('circle', { cx: X(hintAt), cy: Y(hintAt), r: r * 0.9, fill: 'rgba(40,190,90,.45)', stroke: '#14803c', 'stroke-width': 3 });
     if (pending >= 0 && !st.b[pending]) {
       h += S('path', { d: 'M' + m + ' ' + Y(pending) + 'H' + (600 - m) + 'M' + X(pending) + ' ' + m + 'V' + (600 - m), stroke: '#1e6fd0', 'stroke-width': 2, opacity: 0.8 });
@@ -427,7 +470,43 @@ select { background: var(--panel2); border: 0; border-radius: 10px; padding: 8px
     if (L.task) { $('lAgain').onclick = loadLesson; $('lShow').onclick = function () { if (!lesson.done) { lesson.mark = L.ok; draw(); } }; }
     draw();
   }
+  /* ---- câu đố ---- */
+  var pzI = lsGet('go.pzi', 0), pzDone = lsGet('go.pzdone', {});
+  function face(mood) {
+    var eye = mood === 'vui' ? '<path d="M17 27q4-6 8 0M35 27q4-6 8 0" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>' : '<circle cx="21" cy="26" r="3.5" fill="#fff"/><circle cx="39" cy="26" r="3.5" fill="#fff"/>';
+    var mouth = mood === 'vui' ? '<path d="M21 37q9 11 18 0z" fill="#fff"/>' : mood === 'buon' ? '<path d="M23 43q7-6 14 0" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>' : '<path d="M24 39q6 4 12 0" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>';
+    return '<svg viewBox="0 0 60 60"><ellipse cx="31" cy="53" rx="22" ry="5" fill="rgba(0,0,0,.18)"/><circle cx="30" cy="30" r="25" fill="#1c1e26"/><ellipse cx="21" cy="14" rx="8" ry="4" fill="rgba(255,255,255,.3)" transform="rotate(-30 21 14)"/>' + eye + mouth + '</svg>';
+  }
+  function pzSay(text, mood) { var b = $('pzBan'); b.className = 'ban'; void b.offsetWidth; b.className = 'ban ' + (mood || ''); $('pzMat').innerHTML = face(mood); $('pzMsg').textContent = text; }
+  function pzMarks() {
+    var n = GOPZ.list.filter(function (q, i) { return pzDone[i]; }).length;
+    $('pzCount').textContent = 'Đã giải ' + n + '/' + GOPZ.list.length + ' câu';
+    Array.prototype.forEach.call($('pzList').children, function (b, i) { b.setAttribute('aria-pressed', i === pzI); b.classList.toggle('xong', !!pzDone[i]); });
+  }
+  function loadPz(i) {
+    var N = GOPZ.list.length; pzI = (i + N) % N; lsSet('go.pzi', pzI); var q = GOPZ.list[pzI];
+    lesson = { q: q, G: GOPZ.setup(GO, q), done: false, mark: null, rings: false }; pending = hintAt = -1;
+    $('pzTitle').textContent = 'Câu ' + (pzI + 1) + ': ' + q.t; $('pzDe').textContent = 'Đen đi. ' + q.de;
+    pzSay('Bạn cầm quân Đen. Chạm vào điểm muốn đi.'); pzMarks(); draw();
+  }
+  function pzTap(p) {
+    if (lesson.done || lesson.G.b[p]) return;
+    var q = lesson.q, t = GOPZ.setup(GO, q), err = GO.play(t, p);
+    if (err) return pzSay(err + '.', 'buon');
+    if (!GOPZ.solves(GO, q, p)) return pzSay(q.kieu === 'cuu' ? 'Đi đó thì quân Đen vẫn còn nguy. Thử lại nhé.' : q.kieu === 'doi' ? 'Chưa dọa được cả hai. Đếm khí từng quân Trắng xem.' : 'Chưa bắt được. Đếm khí quân Trắng xem còn ở đâu.', 'buon');
+    GO.play(lesson.G, p); lesson.done = true; lesson.mark = null; pzDone[pzI] = 1; lsSet('go.pzdone', pzDone);
+    pzSay(q.kieu === 'cuu' ? 'Hay quá, quân Đen thoát rồi!' : q.kieu === 'doi' ? 'Đánh đôi! Trắng chỉ cứu được một bên.' : 'Bắt được rồi, giỏi quá!', 'vui'); pzMarks(); draw();
+    if (window.SFX && SFX.play) try { SFX.play('capture'); } catch (e) { }
+  }
+  GOPZ.list.forEach(function (q, i) { var b = document.createElement('button'); b.className = 'chip'; b.type = 'button'; b.textContent = i + 1; b.setAttribute('aria-label', 'Câu ' + (i + 1) + ': ' + q.t); b.onclick = function () { loadPz(i); if (innerWidth <= 860) svg.scrollIntoView({ block: 'nearest' }); }; $('pzList').appendChild(b); });
+  $('pzPrev').onclick = function () { loadPz(pzI - 1); }; $('pzNext').onclick = function () { loadPz(pzI + 1); };
+  $('pzAgain').onclick = function () { loadPz(pzI); };
+  $('pzHint').onclick = function () { lesson.rings = true; pzSay(lesson.q.kieu === 'cuu' ? 'Các chấm đỏ là khí của từng đám.' : 'Các chấm đỏ là khí của quân Trắng.'); draw(); };
+  $('pzShow').onclick = function () { if (lesson.done) return; lesson.mark = GOPZ.answers(GO, lesson.q); pzSay('Điểm màu xanh là đáp án.'); draw(); };
+  $('risk').checked = lsGet('go.risk', true); $('risk').onchange = function () { lsSet('go.risk', this.checked); ui(); };
+
   function lessonTap(p) {
+    if (lesson.q) return pzTap(p);
     var L = lesson.L; if (lesson.done || !L.task) return;
     if (lesson.G.b[p]) return;
     if (L.ok.indexOf(p) < 0) { lesson.msg = '<b class="bad">Chưa đúng.</b> Thử chỗ khác.'; return lessonRender(); }
@@ -439,9 +518,11 @@ select { background: var(--panel2); border: 0; border-radius: 10px; padding: 8px
   function setMode(m) {
     cancel(); mode = m; if (m !== 'online') lsSet('go.tab', m);
     Array.prototype.forEach.call(document.querySelectorAll('nav button'), function (b) { b.setAttribute('aria-selected', b.dataset.tab === m ? 'true' : 'false'); });
-    $('p-game').hidden = m === 'learn'; $('p-learn').hidden = m !== 'learn'; $('acts').hidden = m === 'learn';
+    var study = m === 'learn' || m === 'pz';
+    $('p-game').hidden = study; $('p-learn').hidden = m !== 'learn'; $('p-pz').hidden = m !== 'pz'; $('acts').hidden = study;
     $('banner').hidden = true; $('hintTxt').textContent = ''; pending = hintAt = -1; lesson = null;
     if (m === 'learn') { loadLesson(); return; }
+    if (m === 'pz') { loadPz(pzI); return; }
     if (m === 'online') return;
     var sv = lsGet('go.save.' + m, null), g = sv && sv.moves && sv.moves.length ? rebuild(sv, sv.moves) : null;
     if (!g) { newGame(); return; }
@@ -467,8 +548,8 @@ select { background: var(--panel2); border: 0; border-radius: 10px; padding: 8px
     onLeave: function () { if (mode === 'online') setMode('play'); }
   });
   var start = lsGet('go.tab', 'play'), hh = (location.hash || '').replace('#', '');
-  if (['play', 'two', 'learn'].indexOf(start) < 0) start = 'play';
-  if (['play', 'two', 'learn'].indexOf(hh) >= 0) start = hh;
+  if (['play', 'two', 'learn', 'pz'].indexOf(start) < 0) start = 'play';
+  if (['play', 'two', 'learn', 'pz'].indexOf(hh) >= 0) start = hh;
   setMode(start);
   window.__go = { get G() { return G; }, get over() { return over; }, get scoring() { return scoring; }, get dead() { return dead; }, setMode: setMode, LESSONS: LESSONS, pt: function (p) { var b = svg.getBoundingClientRect(); return [b.left + (geo.m + (p % geo.n) * geo.c) * b.width / 600, b.top + (geo.m + (p / geo.n | 0) * geo.c) * b.height / 600]; } };
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) { window.addEventListener('load', function () { navigator.serviceWorker.register('../sw.js').catch(function () { }); }); }
