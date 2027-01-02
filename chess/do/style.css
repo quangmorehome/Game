@@ -13,8 +13,8 @@ h1,h2,#rate{font-family:Lora,Georgia,serif}
 h1{flex:1;font-size:1.25rem;margin:0;text-align:center}
 .back{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--panel);display:grid;place-items:center;text-decoration:none;color:var(--ink);font-size:1.4rem;line-height:1;padding:0}
 #snd{font-size:1.1rem}
-nav{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:#1e0a11;padding:4px;border-radius:14px;margin:10px 0}
-nav button{border:0;background:none;border-radius:10px;min-height:40px;font-weight:700;color:var(--muted);font-size:.93rem}
+nav{display:grid;grid-template-columns:repeat(5,1fr);gap:2px;background:#1e0a11;padding:4px;border-radius:14px;margin:10px 0}
+nav button{border:0;background:none;border-radius:10px;min-height:40px;font-weight:700;color:var(--muted);font-size:.86rem;padding:0 2px}
 nav button[aria-current="true"]{background:var(--brass);color:#2b1018}
 #rank{display:flex;align-items:center;gap:12px;margin-bottom:8px}
 #knight{width:38px;height:57px;object-fit:contain}
@@ -64,6 +64,13 @@ nav button[aria-current="true"]{background:var(--brass);color:#2b1018}
 .days button.done{background:#1f5c3c;border-color:var(--good)}.days button[aria-pressed="true"]{outline:3px solid var(--brass)}
 .note{color:var(--muted);font-size:.87rem}
 footer,#ver{color:var(--muted)}
+#board.tex .sq{background-color:transparent}
+.mhead{display:flex;align-items:center;gap:8px;text-align:center;margin-bottom:8px}.mhead b{flex:1}.mhead .btn{flex:0;min-width:48px;min-height:40px}.btn:disabled{opacity:.35}
+.days span{text-align:center;font-size:.75rem;color:var(--muted)}.days button:disabled{opacity:.3}
+.chart{display:grid;grid-template-columns:auto;gap:2px;margin-bottom:10px;font-size:.75rem;color:var(--muted)}.chart svg{width:100%;height:120px;background:#1e0a11;border-radius:10px}
+.cards.stat div{background:var(--panel);border-radius:12px;padding:10px 12px;font-size:.82rem;color:var(--muted)}.cards.stat b{display:block;font:700 1.5rem Lora,serif;color:var(--ink)}
+#panel h3{font:700 1rem Lora,serif;margin:16px 0 8px}
+#th .row{display:grid;grid-template-columns:130px 1fr 52px;gap:8px;align-items:center;font-size:.88rem;margin:4px 0}#th b{text-align:right}
 @media (orientation:landscape) and (min-width:760px){
  #app{display:grid;grid-template-rows:auto 1fr;max-width:1180px}
  main{display:grid;grid-template-columns:min(calc(100vh - 110px),58vw) minmax(280px,1fr);grid-template-rows:auto 1fr;column-gap:24px;align-items:start;margin-top:10px}

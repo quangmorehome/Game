@@ -1,13 +1,14 @@
 (function () {
   'use strict';
   var X = self.Chess, $ = function (id) { return document.getElementById(id); };
+  function applySkin() { var u = Skin.url('go'), b = $('board'); b.classList.toggle('tex', !!u); b.classList.toggle('xua', !u); $('sqs').style.backgroundImage = u ? 'url("' + u + '")' : ''; }
   var ALL = PUZZLES.map(function (s, i) { var a = s.split('|'); return { i: i, f: a[0], setup: a[1], sol: a[2].split(' '), th: a[3] ? a[3].split(',') : [], r: +a[4], id: a[0] + a[1] }; });
   var THEMES = [['m1', 'Chiếu bí 1 nước', 'Một nước là hết cờ'], ['m2', 'Chiếu bí 2 nước', 'Dồn vua rồi kết liễu'], ['m3', 'Chiếu bí 3 nước', 'Tính xa hơn'], ['back', 'Bí hàng cuối', 'Vua kẹt sau hàng tốt'], ['fork', 'Bắt đôi', 'Một quân đánh hai'], ['pin', 'Ghim quân', 'Quân không dám đi'], ['skewer', 'Xiên quân', 'Quân lớn chạy, quân sau mất'], ['disc', 'Tấn công mở', 'Đi một quân, quân sau bắn'], ['hang', 'Ăn quân hở', 'Quân không ai giữ'], ['sac', 'Thí quân', 'Bỏ nhỏ được lớn'], ['promo', 'Phong cấp', 'Tốt về đích']];
   var TIP = { m1: 'Chiếu mà vua không chạy, không đỡ, không ăn được quân chiếu.', m2: 'Nước đầu thường chiếu hoặc bịt đường chạy của vua.', m3: 'Xét các nước chiếu trước, đối thủ càng ít lựa chọn càng dễ tính.', back: 'Vua bị chính tốt của mình chặn nên không lên được.', fork: 'Một quân cùng lúc đánh hai mục tiêu, đối thủ chỉ cứu được một.', pin: 'Quân bị ghim mà đi thì lộ quân quý phía sau.', skewer: 'Đánh quân lớn, nó phải tránh và bỏ lại quân phía sau.', disc: 'Quân vừa đi mở đường cho quân đứng sau tấn công.', hang: 'Quân không được bảo vệ thì cứ ăn.', sac: 'Bỏ quân để đổi lấy thứ đáng giá hơn.', promo: 'Tốt xuống hàng cuối được đổi thành hậu hoặc quân khác.' };
   var NAME = ['', 'tốt', 'mã', 'tượng', 'xe', 'hậu', 'vua'];
   var RANKS = [[0, 'Tập sự'], [900, 'Biết đòn'], [1150, 'Tay cứng'], [1400, 'Cao thủ'], [1650, 'Kiện tướng'], [1900, 'Đại kiện tướng']];
   var st; try { st = JSON.parse(localStorage.getItem('cvdo')) || {}; } catch (e) { st = {}; }
-  st.r = st.r || 800; st.n = st.n || 0; st.seen = st.seen || {}; st.daily = st.daily || {}; st.best = st.best || 0; st.streak = st.streak || 0; st.th = st.th || 'fork'; if (st.snd === undefined) st.snd = 1;
+  st.r = st.r || 800; st.n = st.n || 0; st.seen = st.seen || {}; st.daily = st.daily || {}; st.best = st.best || 0; st.streak = st.streak || 0; st.th = st.th || 'fork'; st.hist = st.hist || []; st.stat = st.stat || {}; if (st.snd === undefined) st.snd = 1;
   function save() { try { localStorage.setItem('cvdo', JSON.stringify(st)); } catch (e) { } }
 
   /* ---- âm thanh ---- */
@@ -148,7 +149,8 @@
   function rate(score) {
     if (st.seen[cur.id]) return; // câu đã làm không tính điểm lại
     var e = 1 / (1 + Math.pow(10, (cur.r - st.r) / 400)), d = Math.round((st.n < 20 ? 60 : 28) * (score - e)); if (score && d < 1) d = 1;
-    st.r = Math.max(400, st.r + d); st.n++; st.seen[cur.id] = 1; var x = $('delta'); x.textContent = (d > 0 ? '+' : '') + d; x.className = d > 0 ? 'up' : 'down';
+    st.r = Math.max(400, st.r + d); st.n++; st.seen[cur.id] = 1; st.hist.push(st.r); if (st.hist.length > 300) st.hist.shift();
+    cur.th.forEach(function (t) { var a = st.stat[t] = st.stat[t] || [0, 0]; a[0] += score; a[1]++; }); var x = $('delta'); x.textContent = (d > 0 ? '+' : '') + d; x.className = d > 0 ? 'up' : 'down';
   }
   function finish(m, shown) {
     done = true; locked = true;
@@ -174,13 +176,35 @@
   /* ---- hằng ngày ---- */
   function key(d) { return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); }
   function dailyPuzzle(k) { var pool = ALL.filter(function (p) { return p.r >= 700 && p.r <= 1600; }); if (!pool.length) pool = ALL; var h = (Math.imul(k, 2654435761) >>> 0) % pool.length; return pool[h]; }
+  var shown = 0; // số tháng lùi so với tháng này
   function drawDays() {
-    var box = $('panel'); box.innerHTML = '<p class="note">14 ngày gần đây. Ô xanh là đã giải.</p><div class="days"></div>'; var g = box.lastChild, now = new Date();
-    for (var i = 13; i >= 0; i--) (function (i) {
-      var d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i), k = key(d), b = document.createElement('button'); b.type = 'button'; b.textContent = d.getDate(); b.className = st.daily[k] ? 'done' : ''; b.setAttribute('aria-pressed', k === dayKey); b.setAttribute('aria-label', 'Ngày ' + d.getDate() + ' tháng ' + (d.getMonth() + 1) + (st.daily[k] ? ', đã giải' : ''));
+    var box = $('panel'), now = new Date(), f = new Date(now.getFullYear(), now.getMonth() - shown, 1), y = f.getFullYear(), m = f.getMonth(), n = new Date(y, m + 1, 0).getDate(), solved = 0;
+    box.innerHTML = '<div class="mhead"><button type="button" class="btn" aria-label="Tháng trước">‹</button><b></b><button type="button" class="btn" aria-label="Tháng sau">›</button></div><div class="days"></div><p class="note"></p>';
+    var nav = box.querySelectorAll('.mhead button'), g = box.querySelector('.days'); box.querySelector('.mhead b').textContent = 'Tháng ' + (m + 1) + '/' + y;
+    nav[0].disabled = shown >= 12; nav[1].disabled = !shown; nav[0].onclick = function () { shown++; drawDays(); }; nav[1].onclick = function () { shown--; drawDays(); };
+    ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'].forEach(function (t) { var h = document.createElement('span'); h.textContent = t; g.appendChild(h); });
+    for (var i = 0; i < f.getDay(); i++) g.appendChild(document.createElement('span'));
+    for (var d = 1; d <= n; d++) (function (d) {
+      var k = key(new Date(y, m, d)), b = document.createElement('button'); b.type = 'button'; b.textContent = d; b.className = st.daily[k] ? 'done' : ''; if (st.daily[k]) solved++; b.disabled = k > key(now); b.setAttribute('aria-pressed', k === dayKey); b.setAttribute('aria-label', 'Ngày ' + d + (st.daily[k] ? ', đã giải' : ''));
       b.onclick = function () { dayKey = k; load(dailyPuzzle(k)); drawDays(); window.scrollTo(0, 0); }; g.appendChild(b);
-    })(i);
+    })(d);
+    box.querySelector('.note').textContent = 'Ô xanh là đã giải: ' + solved + ' ngày trong tháng này.';
   }
+
+  /* ---- tiến bộ ---- */
+  function drawStats() {
+    var box = $('panel'), h = st.hist.slice(-100), svg = '';
+    $('task').textContent = 'Tiến bộ của bạn'; say(h.length ? 'Điểm sau mỗi câu, tối đa 100 câu gần nhất.' : 'Giải vài câu ở mục Luyện để có biểu đồ.'); $('acts').innerHTML = '';
+    if (h.length > 1) {
+      var lo = Math.min.apply(null, h) - 20, hi = Math.max.apply(null, h) + 20, pts = h.map(function (r, i) { return (i / (h.length - 1) * 300).toFixed(1) + ',' + (100 - (r - lo) / (hi - lo) * 100).toFixed(1); }).join(' ');
+      svg = '<div class="chart"><span>' + hi + '</span><svg viewBox="0 -4 300 108" preserveAspectRatio="none" aria-label="Biểu đồ điểm"><polyline points="' + pts + '" fill="none" stroke="#e4b45a" stroke-width="3" vector-effect="non-scaling-stroke"/></svg><span>' + lo + '</span></div>';
+    }
+    var solved = Object.keys(st.daily).length;
+    box.innerHTML = svg + '<div class="cards stat"><div><b>' + st.n + '</b>câu đã tính điểm</div><div><b>' + (st.hist.length ? Math.max.apply(null, st.hist) : st.r) + '</b>điểm cao nhất</div><div><b>' + st.best + '</b>kỷ lục 3 phút</div><div><b>' + solved + '</b>câu hằng ngày</div></div><h3>Đúng ngay theo từng đòn</h3><div id="th"></div><h3>Chọn lại trình độ</h3><div class="cards"></div>';
+    THEMES.forEach(function (t) { var a = st.stat[t[0]]; if (!a) return; var p = Math.round(100 * a[0] / a[1]), r = document.createElement('div'); r.className = 'row'; r.innerHTML = '<span>' + t[1] + '</span><div class="bar"><i style="width:' + p + '%"></i></div><b>' + a[0] + '/' + a[1] + '</b>'; box.querySelector('#th').appendChild(r); });
+    levels(box.querySelector('.cards:not(.stat)'), drawStats);
+  }
+  function levels(c, after) { [['Mới chơi', 650], ['Biết chơi', 1000], ['Chơi khá', 1400], ['Rất khá', 1750]].forEach(function (l) { var b = document.createElement('button'); b.type = 'button'; b.innerHTML = '<b>' + l[0] + '</b><span>từ ' + l[1] + ' điểm</span>'; b.onclick = function () { st.r = l[1]; save(); drawRank(); after(); }; c.appendChild(b); }); }
 
   /* ---- 3 phút ---- */
   function drawExtra() { $('extra').textContent = rush ? Math.floor(rush.left / 60) + ':' + ('0' + rush.left % 60).slice(-2) + ' · ' + rush.score + ' câu ' + '✕'.repeat(rush.miss) : (st.streak > 1 ? '🔥 ' + st.streak : ''); }
@@ -213,7 +237,7 @@
     } else if (mode === 'train') {
       box.innerHTML = '<p class="note">Bộ ' + ALL.length + ' câu, chọn theo điểm của bạn. Làm đúng ngay lần đầu thì điểm tăng.</p>' + (st.n < 3 ? '<div class="cards"></div>' : '');
       var c = box.querySelector('.cards');
-      if (c) [['Mới chơi', 650], ['Biết chơi', 1000], ['Chơi khá', 1400]].forEach(function (l) { var b = document.createElement('button'); b.type = 'button'; b.innerHTML = '<b>' + l[0] + '</b><span>bắt đầu từ ' + l[1] + '</span>'; b.onclick = function () { st.r = l[1]; save(); drawRank(); next(); panel(); }; c.appendChild(b); });
+      if (c) levels(c, function () { next(); panel(); });
     }
   }
   function setMode(m) {
@@ -221,7 +245,8 @@
     Array.prototype.forEach.call(document.querySelectorAll('nav button'), function (b) { b.setAttribute('aria-current', b.dataset.m === m); });
     drawRank();
     if (m === 'rush') { if (!pos) { pos = X.fromFEN(ALL[0].f); setBoard(); paint(); } return rushIdle(); }
-    if (m === 'daily') { dayKey = key(new Date()); load(dailyPuzzle(dayKey)); drawDays(); return; }
+    if (m === 'daily') { shown = 0; dayKey = key(new Date()); load(dailyPuzzle(dayKey)); drawDays(); return; }
+    if (m === 'stats') { token++; done = true; locked = true; if (!pos) { pos = X.fromFEN(ALL[0].f); setBoard(); paint(); } return drawStats(); }
     next(); panel();
   }
 
@@ -234,7 +259,7 @@
   }
   var drag = null;
   function sqAt(e) { var r = $('sqs').getBoundingClientRect(), x = Math.floor((e.clientX - r.left) / r.width * 8), y = Math.floor((e.clientY - r.top) / r.height * 8); return x < 0 || x > 7 || y < 0 || y > 7 ? -1 : view(y * 8 + x); }
-  build();
+  build(); document.querySelector('header').insertBefore(Skin.button('go', 'back'), $('snd')); Skin.onchange = applySkin; applySkin();
   var B = $('sqs');
   B.addEventListener('pointerdown', function (e) {
     var sq = sqAt(e); if (sq < 0 || locked || e.button > 0) return; e.preventDefault();

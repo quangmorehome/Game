@@ -17,11 +17,13 @@ const assert = require('assert'); const { chromium } = require('playwright');
     await p.click('#timer'); assert(await p.isVisible('#veil')); await p.click('#bResume');
     for (const j of blanks) { const c = await G(); if (c.v[j] === c.s[j]) continue; await cell(j); await num(c.s[j]); }
     assert((await G()).done, 'thắng'); assert(await p.isVisible('#done'));
-    await p.click('#bWall'); assert.strictEqual(await p.locator('.ngay.co').count(), 1, 'treo tranh'); await p.click('#dX');
+    await p.click('#bWall'); assert.strictEqual(await p.locator('.ngay.co').count(), 1, 'treo tranh'); 
+    await p.click('#bSet'); await p.click('text=Ngọc'); assert(await p.evaluate(() => document.body.classList.contains('men-ngoc'))); await p.click('#dX');
+    await p.click('#bHow'); await p.click('text=Học bằng cách làm thử'); for (const d of ['6', '5', '7']) { await p.click(`#dB .row button:text-is("${d}")`); await p.click('#dB .go'); }
     await p.click('#rNext'); await p.waitForFunction(() => __sd.G.lv === 1);
     // đề hôm nay cố định
     const a = (await G()).p; await p.evaluate(() => localStorage.clear()); await p.reload(); await p.waitForFunction(() => window.__sd && __sd.G); await p.click('#levels button:nth-child(2)'); await p.waitForFunction(() => __sd.G.lv === 1); assert.deepStrictEqual((await G()).p, a, 'đề ngày cố định');
-    for (const k of ['naked', 'hidden', 'pair', 'point']) { await p.evaluate(k => __sd.practice(k), k); await p.waitForFunction(k => __sd.G.practice === k, k, { timeout: 60000 }); await p.click('#tHint'); await p.click('#tHint'); }
+    for (const k of ['naked', 'hidden', 'pair', 'point', 'hpair', 'triple', 'xwing', 'ywing']) { await p.evaluate(k => __sd.practice(k), k); await p.waitForFunction(k => __sd.G.practice === k, k, { timeout: 60000 }); await p.click('#tHint'); await p.click('#tHint'); }
     assert.deepStrictEqual(errs, []); console.log('ĐẠT');
   } finally { await b.close(); }
 })().catch(e => { console.error(e.message); process.exit(1); });

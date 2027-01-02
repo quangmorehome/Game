@@ -28,6 +28,8 @@ for (const s of P) {
     await ready(); await pg.click('text=Xem lời giải'); await pg.waitForFunction(() => __do.done);
     await pg.click('nav [data-m=daily]'); await ready(); await play(); assert(await pg.locator('.days .done').count() === 1);
     await pg.click('nav [data-m=theme]'); await ready(); await pg.click('text=Gợi ý'); await pg.click('text=Gợi ý'); assert(await pg.locator('.sq.hint').count() === 2);
+    await pg.click('#skinBtn'); await pg.click('#skinDlg >> text=Ngọc lục'); await pg.click('#skinDlg >> text=Đồng và thép'); await pg.click('#skinDlg .x'); assert((await pg.evaluate(() => document.getElementById('sqs').style.backgroundImage)).includes('ngoc'));
+    await pg.click('nav [data-m=stats]'); assert(await pg.locator('.cards.stat').count() === 1);
     await pg.click('nav [data-m=rush]'); await pg.click('text=Bắt đầu'); await ready(); await play(); assert(/1 câu/.test(await pg.textContent('#extra')) || /câu/.test(await pg.textContent('#extra')));
     const w = await pg.evaluate(() => document.documentElement.scrollWidth); assert(w <= vp.width, 'tràn ngang ' + w);
     await pg.close();

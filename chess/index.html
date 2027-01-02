@@ -438,6 +438,7 @@ select { background: var(--panel2); border: 0; border-radius: 10px; padding: 8px
 })(typeof self !== 'undefined' ? self : this);
 
 </script>
+<script src="skin.js"></script>
 <script src="openings.js"></script>
 <script src="book.js"></script>
 <script src="../net/net.js"></script>
@@ -463,7 +464,9 @@ select { background: var(--panel2); border: 0; border-radius: 10px; padding: 8px
   function xy(sq) { var r = sq >> 3, c = sq & 7; if (V.flip) { r = 7 - r; c = 7 - c; } return [M + c * S, M + r * S]; }
   function draw() {
     var p = V.pos, s = '<rect width="' + W + '" height="' + W + '" rx="12" fill="url(#frm)"/><rect x="1.5" y="1.5" width="' + (W - 3) + '" height="' + (W - 3) + '" rx="11" fill="none" stroke="url(#frGold)" stroke-width="3"/><rect x="' + (M - 6) + '" y="' + (M - 6) + '" width="' + (8 * S + 12) + '" height="' + (8 * S + 12) + '" fill="none" stroke="url(#frGold)" stroke-width="2.5"/><rect x="' + (M - 2) + '" y="' + (M - 2) + '" width="' + (8 * S + 4) + '" height="' + (8 * S + 4) + '" fill="none" stroke="rgba(0,0,0,.6)" stroke-width="2"/>', sq, a, i;
-    for (sq = 0; sq < 64; sq++) { a = xy(sq); s += '<rect x="' + a[0] + '" y="' + a[1] + '" width="' + S + '" height="' + S + '" fill="url(#' + ((((sq >> 3) + (sq & 7)) & 1) ? 'sqD' : 'sqL') + ')"/>'; }
+    var tex = window.Skin && Skin.url('xua');
+    if (tex) s += '<image href="' + tex + '" x="' + M + '" y="' + M + '" width="' + 8 * S + '" height="' + 8 * S + '"/>';
+    else for (sq = 0; sq < 64; sq++) { a = xy(sq); s += '<rect x="' + a[0] + '" y="' + a[1] + '" width="' + S + '" height="' + S + '" fill="url(#' + ((((sq >> 3) + (sq & 7)) & 1) ? 'sqD' : 'sqL') + ')"/>'; }
     s += '<g font-size="14" font-weight="700" fill="#f1d58a" text-anchor="middle" font-family="Inter,sans-serif">';
     for (i = 0; i < 8; i++) { var f = V.flip ? 7 - i : i, rk = V.flip ? i + 1 : 8 - i; s += '<text x="' + (M + i * S + S / 2) + '" y="' + (W - 7) + '">' + 'abcdefgh'[f] + '</text><text x="' + (M / 2) + '" y="' + (M + i * S + S / 2 + 5) + '">' + rk + '</text>'; }
     s += '</g>';
@@ -854,6 +857,7 @@ select { background: var(--panel2); border: 0; border-radius: 10px; padding: 8px
   }
   Array.prototype.forEach.call(document.querySelectorAll('nav button'), function (b) { b.onclick = function () { if (b.dataset.tab === 'online') { Room.show(); return; } if (mode === 'online' && Room.ol) Room.leave(); setMode(b.dataset.tab); }; });
   var start = lsGet('ch.tab', 'play'); if (['play', 'two', 'learn'].indexOf(start) < 0) start = 'play';
+  var skb = Skin.button('xua', 'back'); skb.style.border = '0'; skb.style.cursor = 'pointer'; document.querySelector('.brand').appendChild(skb); Skin.onchange = function () { if (V.pos) draw(); };
   Room.init({
     app: 'chess', title: 'Cờ vua',
     onStart: function (i) { onSide = i.first ? 1 : -1; onNames = [i.names[i.first ? i.seat : 1 - i.seat], i.names[i.first ? 1 - i.seat : i.seat]]; setMode('online'); newGame(); $('bNew').hidden = !Room.host(); },

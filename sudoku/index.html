@@ -16,10 +16,10 @@
 <header>
 <a class="ib" href="../" aria-label="Về phòng game"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 5l8 6.5M6.5 10v9h11v-9"/></svg></a>
 <h1>Sudoku<small id="title"></small></h1>
-<button class="ib" id="bWall" aria-label="Tường tranh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg></button>
-<button class="ib" id="bStats" aria-label="Kỷ lục"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-7M12 20V5M19 20v-10"/></svg></button>
-<button class="ib" id="bHow" aria-label="Cách chơi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C10 5 7 4.5 4 5v13.5c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V5c-3-.5-6 0-8 1.5V20"/></svg></button>
-<button class="ib" id="bSet" aria-label="Cài đặt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button>
+<button class="ib" id="bWall" aria-label="Tường tranh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg><span>Tường</span></button>
+<button class="ib" id="bStats" aria-label="Kỷ lục"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-7M12 20V5M19 20v-10"/></svg><span>Kỷ lục</span></button>
+<button class="ib" id="bHow" aria-label="Cách chơi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C10 5 7 4.5 4 5v13.5c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V5c-3-.5-6 0-8 1.5V20"/></svg><span>Cách chơi</span></button>
+<button class="ib" id="bSet" aria-label="Cài đặt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg><span>Cài đặt</span></button>
 </header>
 <div class="bar">
 <div class="seg" id="levels" role="group" aria-label="Độ khó"></div>
@@ -28,6 +28,7 @@
 <main>
 <div class="frame"><div id="board" role="grid" aria-label="Bảng Sudoku 9 nhân 9"></div>
 <div class="veil" id="veil" hidden><b id="veilT"></b><button class="go" id="bResume">Chơi tiếp</button></div></div>
+<div class="key"><span><i></i>Đề cho sẵn</span><span><i class="b"></i>Bạn điền</span></div>
 </main>
 <section class="side">
 <div class="tools">
@@ -43,9 +44,11 @@
 <button class="go" id="rNext"></button><div class="row"><button class="line" id="rFlip">Xem lại số</button><button class="line" id="rShare">Chép để khoe</button></div></div>
 <div class="row"><button class="line" id="bExtra">Đề thêm</button><button class="line" id="bPractice">Luyện kỹ thuật</button></div>
 </section>
+<section id="wall" aria-label="Tường tranh"></section>
 </div>
 <dialog id="dlg"><div class="shh"><h2 id="dT"></h2><button class="ib" id="dX" aria-label="Đóng"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div id="dB"></div></dialog>
 <script src="engine.js"></script>
+<script src="tech.js"></script>
 <script src="app.js"></script>
 <script src="../ver.js"></script>
 </body>
